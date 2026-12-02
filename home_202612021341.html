@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文件库 · 共 74 份</title>
+<style>
+/* ── 主题变量 ───────────────────────────── */
+:root,html[data-theme="pro"]{
+  --bg:#faf9f6; --ink:#26231f; --sub:#7a7368; --line:#e3dcd0;
+  --head:#33465c; --acc:#a4622a; --new:#b8452c;
+  --topbg:rgba(250,249,246,.98); --cardbg:#fff;
+  --tagbg:#fff; --tagfg:#33465c; --tagbd:#e3dcd0;
+  --grp:#a4622a; --cpbd:#e0d8c8; --cpbg:#f8f5ee; --cpfg:#8a8278; --newbg:#fde9e3;
+  --okbg:#4a7a3f; --accfg:#fff;
+}
+html[data-theme="ball"]{           /* 精灵球：红 / 白 / 黑　*/
+  --bg:#f6f5f3; --ink:#1e1c1a; --sub:#6d6964; --line:#dcd7d1;
+  --head:#1e1c1a; --acc:#d32f10; --new:#d32f10;
+  --topbg:rgba(246,245,243,.98); --cardbg:#fff;
+  --tagbg:#fff; --tagfg:#1e1c1a; --tagbd:#d9d3cc;
+  --grp:#d32f10; --cpbd:#e2dcd6; --cpbg:#faf8f6; --cpfg:#8a8278; --newbg:#fbe4de;
+  --okbg:#2f7d4f; --accfg:#fff;
+}
+html[data-theme="pika"]{           /* 皮卡丘：暖白底 + 金黄只做点缀 + 腮红　*/
+  --bg:#fdfcf8; --ink:#3a3227; --sub:#8b7f68; --line:#e9e0cb;
+  --head:#584626; --acc:#e0b215; --new:#d9483b;
+  --topbg:rgba(253,252,248,.98); --cardbg:#fff;
+  --tagbg:#fffefb; --tagfg:#584626; --tagbd:#e6dcc0;
+  --grp:#ab8415; --cpbd:#e6dcc0; --cpbg:#fdfaf0; --cpfg:#a3946a; --newbg:#fdeeec;
+  --okbg:#6f8f2f; --accfg:#3a2a10;
+}
+html[data-theme="mix"]{            /* 混合：暖白底 + 皮卡丘黄点缀 + 精灵球红　*/
+  --bg:#fdfcf8; --ink:#2b2320; --sub:#7a6b56; --line:#eadfc6;
+  --head:#2b2320; --acc:#d32f10; --new:#d32f10;
+  --topbg:rgba(253,252,248,.98); --cardbg:#fff;
+  --tagbg:#fffefb; --tagfg:#3a2a10; --tagbd:#e8d9b4;
+  --grp:#d32f10; --cpbd:#e8d9b4; --cpbg:#fdfaef; --cpfg:#a08b5f; --newbg:#fbe4de;
+  --okbg:#2f7d4f; --accfg:#fff;
+}
+/* ───────────────────────────────────────── */
+
+*{box-sizing:border-box}
+html{scroll-padding-top:152px}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;font-size:14.5px;line-height:1.7;
+  transition:background .18s}
+.top{position:sticky;top:0;z-index:30;background:var(--topbg);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);transition:background .18s}
+.top .in{max-width:1200px;margin:0 auto;padding:12px 22px 9px}
+.r1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ttl{font-size:19px;font-weight:700;margin:0}
+.stat{font-size:12.5px;color:var(--sub)}
+.themebar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 9px;
+  padding:7px 10px;background:var(--cardbg);border:1px solid var(--line);border-radius:8px}
+.themebar .lb{font-size:12.5px;color:var(--sub);margin-right:3px}
+.tb{font-family:inherit;font-size:12.5px;cursor:pointer;padding:4px 12px;border-radius:14px;
+  border:1px solid var(--tagbd);background:var(--tagbg);color:var(--tagfg);transition:.12s}
+.tb:hover{border-color:var(--acc)}
+.tb.on{background:var(--acc);color:var(--accfg);border-color:var(--acc);font-weight:700}
+.tb .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.14)}
+.tb[data-t="pro"] .dot{background:linear-gradient(135deg,#33465c 50%,#a4622a 50%)}
+.tb[data-t="ball"] .dot{background:linear-gradient(180deg,#d32f10 46%,#1e1c1a 46%,#1e1c1a 54%,#fff 54%)}
+.tb[data-t="pika"] .dot{background:linear-gradient(180deg,#ffe873 62%,#c1272d 62%)}
+.tb[data-t="mix"] .dot{background:linear-gradient(135deg,#ffe873 50%,#d32f10 50%)}
+
+#q{width:100%;padding:9px 14px;font-size:14px;border:1px solid var(--line);border-radius:8px;
+  background:var(--cardbg);color:var(--ink);outline:none;font-family:inherit;margin:8px 0 9px}
+#q:focus{border-color:var(--acc)}
+.nav{display:flex;gap:7px;flex-wrap:wrap}
+
+details.drop{position:relative}
+details.drop > summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+  font-size:13.5px;padding:5px 12px;border:1px solid var(--tagbd);background:var(--tagbg);color:var(--tagfg);
+  border-radius:16px;list-style:none;user-select:none;transition:.12s}
+details.drop > summary::-webkit-details-marker{display:none}
+details.drop > summary:hover{border-color:var(--acc)}
+details.drop[open] > summary{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+details.drop[open] > summary .n{opacity:.72}
+details.drop .n{font-size:12px;opacity:.7}
+details.drop .car{font-size:10px;transition:.18s;display:inline-block}
+details.drop[open] .car{transform:rotate(180deg)}
+details.drop .menu{position:absolute;left:0;top:calc(100% + 7px);min-width:196px;z-index:40;
+  background:var(--cardbg);border:1px solid var(--line);border-radius:10px;
+  box-shadow:0 8px 26px rgba(70,55,35,.18);padding:6px}
+details.drop .mh{font-size:11.5px;color:var(--sub);padding:5px 10px 6px;border-bottom:1px solid var(--line);margin-bottom:4px}
+details.drop .menu a{display:flex;align-items:center;justify-content:space-between;gap:10px;text-decoration:none;
+  color:var(--ink);font-size:13.5px;padding:7px 10px;border-radius:6px;white-space:nowrap}
+details.drop .menu a:hover{background:var(--bg);color:var(--acc)}
+details.drop .menu a i{font-style:normal;font-size:12px;color:var(--sub)}
+
+.wrap{max-width:1200px;margin:0 auto;padding:16px 22px 80px}
+.board{margin:0 0 30px}
+.board h2{font-size:19px;margin:0 0 4px;padding-left:11px;border-left:4px solid var(--acc);
+  display:flex;align-items:baseline;gap:9px;scroll-margin-top:152px;color:var(--head)}
+.bnum{font-size:12.5px;color:var(--sub);font-weight:400}
+.grp{margin:14px 0 0;scroll-margin-top:152px}
+.grp h3{font-size:14.5px;margin:0 0 9px;color:var(--grp);display:flex;align-items:center;gap:8px;font-weight:700}
+.grp h3::after{content:"";flex:1;height:1px;background:var(--line)}
+.cnt{font-size:12px;color:var(--sub);font-weight:400;background:var(--bg);border:1px solid var(--line);
+  border-radius:10px;padding:1px 8px;order:2}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:10px}
+
+.cw{position:relative}
+.cw .card{display:flex;flex-direction:column;justify-content:space-between;min-height:78px;
+  background:var(--cardbg);border:1px solid var(--line);border-radius:9px;padding:12px 14px;padding-right:42px;
+  text-decoration:none;color:inherit;transition:.15s}
+.cw .card:hover{border-color:var(--acc);box-shadow:0 3px 12px rgba(120,90,50,.14)}
+.ct{font-size:14.5px;font-weight:700;line-height:1.45;color:var(--head)}
+.cm{font-size:12px;color:var(--sub);margin-top:7px;display:flex;justify-content:space-between}
+.new{display:inline-block;background:var(--newbg);color:var(--new);font-size:11px;font-weight:700;
+  padding:0 6px;border-radius:8px;margin-left:6px;vertical-align:middle}
+.cp{position:absolute;top:8px;right:8px;font-family:inherit;font-size:14px;line-height:1;cursor:pointer;
+  width:24px;height:24px;display:flex;align-items:center;justify-content:center;padding:0;
+  border:1px solid var(--cpbd);background:var(--cpbg);color:var(--cpfg);border-radius:5px;
+  opacity:.75;transition:.15s}
+.cp:hover{opacity:1;background:var(--acc);border-color:var(--acc);color:#fff}
+.cp.done{background:var(--okbg);border-color:var(--okbg);color:#fff;opacity:1}
+
+.foot{margin-top:34px;padding-top:13px;border-top:1px solid var(--line);color:var(--sub);font-size:12.5px}
+@media (max-width:760px){
+  html{scroll-padding-top:176px}
+  .board h2,.grp{scroll-margin-top:176px}
+  .grid{grid-template-columns:1fr}
+  .themebar .lb{font-size:12px}
+}
+</style></head><body>
+
+<div class="top"><div class="in">
+  <div class="r1">
+    <span class="ttl">文件库</span>
+    <span class="stat">共 74 份 · 点板块看子目录 · 卡片右上角复制</span>
+  </div>
+  <div class="themebar">
+    <span class="lb">配色：</span>
+    <button class="tb on" data-t="ball" type="button"><span class="dot"></span>精灵球</button>
+    <button class="tb" data-t="pro" type="button"><span class="dot"></span>默认</button>
+    <button class="tb" data-t="pika" type="button"><span class="dot"></span>皮卡丘</button>
+    <button class="tb" data-t="mix" type="button"><span class="dot"></span>混合</button>
+    <span class="lb" style="margin-left:auto" id="curTheme"></span>
+  </div>
+  <input id="q" type="search" placeholder="搜标题……">
+  <div class="nav"><details class="drop" data-bi="0"><summary>经营管理<span class="n">22</span><span class="car">▾</span></summary><div class="menu"><div class="mh">经营管理 · 4 个子目录</div><a href="#s0-0">战略与规划<i>5</i></a><a href="#s0-1">经营分析<i>6</i></a><a href="#s0-2">会议主持<i>6</i></a><a href="#s0-3">法务与合规<i>5</i></a></div></details><details class="drop" data-bi="1"><summary>人力资源<span class="n">14</span><span class="car">▾</span></summary><div class="menu"><div class="mh">人力资源 · 4 个子目录</div><a href="#s1-0">招聘<i>4</i></a><a href="#s1-1">薪酬与绩效<i>1</i></a><a href="#s1-2">简历与人才<i>1</i></a><a href="#s1-3">培训与分享<i>8</i></a></div></details><details class="drop" data-bi="2"><summary>抖音运营<span class="n">18</span><span class="car">▾</span></summary><div class="menu"><div class="mh">抖音运营 · 3 个子目录</div><a href="#s2-0">抖音项目<i>12</i></a><a href="#s2-1">达人数据<i>2</i></a><a href="#s2-2">内容营销<i>4</i></a></div></details><details class="drop" data-bi="3"><summary>产品开发<span class="n">13</span><span class="car">▾</span></summary><div class="menu"><div class="mh">产品开发 · 1 个子目录</div><a href="#s3-0">产品线与品类<i>13</i></a></div></details><details class="drop" data-bi="4"><summary>供应链<span class="n">2</span><span class="car">▾</span></summary><div class="menu"><div class="mh">供应链 · 1 个子目录</div><a href="#s4-0">库存与看板<i>2</i></a></div></details><details class="drop" data-bi="5"><summary>其他<span class="n">5</span><span class="car">▾</span></summary><div class="menu"><div class="mh">其他 · 2 个子目录</div><a href="#s5-0">工具与技能<i>3</i></a><a href="#s5-1">未分类<i>2</i></a></div></details></div>
+</div></div>
+
+<div class="wrap">
+<section class="board" id="b0"><h2>经营管理<span class="bnum">22 份</span></h2><div class="grp" id="s0-0"><h3>战略与规划<span class="cnt">5</span></h3><div class="grid"><div class="cw" data-k="治国策略与理念的演变 · 从周秦到当代 经营管理战略与规划"><a class="card" href="3925dac8d8.html" target="_blank"><div class="ct">治国策略与理念的演变 · 从周秦到当代</div><div class="cm">11月10日<span>25 KB</span></div></a><button class="cp" type="button" data-c="治国策略与理念的演变 · 从周秦到当代：https://jnzs666.github.io/files/3925dac8d8.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="治国策略与理念的演变 · 从周秦到当代 经营管理战略与规划"><a class="card" href="217e8e4e85.html" target="_blank"><div class="ct">治国策略与理念的演变 · 从周秦到当代</div><div class="cm">11月8日<span>15 KB</span></div></a><button class="cp" type="button" data-c="治国策略与理念的演变 · 从周秦到当代：https://jnzs666.github.io/files/217e8e4e85.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="27年六大战役 · 目标 / 节点 / 验收 经营管理战略与规划"><a class="card" href="ac64ad8e97.html" target="_blank"><div class="ct">27年六大战役 · 目标 / 节点 / 验收</div><div class="cm">11月3日<span>28 KB</span></div></a><button class="cp" type="button" data-c="27年六大战役 · 目标 / 节点 / 验收：https://jnzs666.github.io/files/ac64ad8e97.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="27年翻一番 · 家底盘点与缺口清单 经营管理战略与规划"><a class="card" href="cfa0d9c6dc.html" target="_blank"><div class="ct">27年翻一番 · 家底盘点与缺口清单</div><div class="cm">10月13日<span>17 KB</span></div></a><button class="cp" type="button" data-c="27年翻一番 · 家底盘点与缺口清单：https://jnzs666.github.io/files/cfa0d9c6dc.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="企业微信资料库扫描 · 关键发现 经营管理战略与规划"><a class="card" href="f46415ca50.html" target="_blank"><div class="ct">企业微信资料库扫描 · 关键发现</div><div class="cm">10月13日<span>20 KB</span></div></a><button class="cp" type="button" data-c="企业微信资料库扫描 · 关键发现：https://jnzs666.github.io/files/f46415ca50.html" title="点击复制「文件名：链接」">⧉</button></div></div></div><div class="grp" id="s0-1"><h3>经营分析<span class="cnt">6</span></h3><div class="grid"><div class="cw" data-k="q4 宣讲 · 三件重点事项 经营管理经营分析"><a class="card" href="664c26d308.html" target="_blank"><div class="ct">Q4 宣讲 · 三件重点事项</div><div class="cm">10月22日<span>19 KB</span></div></a><button class="cp" type="button" data-c="Q4 宣讲 · 三件重点事项：https://jnzs666.github.io/files/664c26d308.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="聊天记录数据底稿 经营管理经营分析"><a class="card" href="325979c572.html" target="_blank"><div class="ct">聊天记录数据底稿</div><div class="cm">10月13日<span>20 KB</span></div></a><button class="cp" type="button" data-c="聊天记录数据底稿：https://jnzs666.github.io/files/325979c572.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="全平台综合数据看板 · 2026年1-9月 经营管理经营分析"><a class="card" href="148ea11575.html" target="_blank"><div class="ct">全平台综合数据看板 · 2026年1-9月</div><div class="cm">10月12日<span>28 KB</span></div></a><button class="cp" type="button" data-c="全平台综合数据看板 · 2026年1-9月：https://jnzs666.github.io/files/148ea11575.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="哪些能信 · 迁移信息审计总结 经营管理经营分析"><a class="card" href="3c945b8387.html" target="_blank"><div class="ct">哪些能信 · 迁移信息审计总结</div><div class="cm">9月30日<span>11 KB</span></div></a><button class="cp" type="button" data-c="哪些能信 · 迁移信息审计总结：https://jnzs666.github.io/files/3c945b8387.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="公司数据看板体系 · 技术交接总文档 经营管理经营分析"><a class="card" href="449ba3b8fe.html" target="_blank"><div class="ct">公司数据看板体系 · 技术交接总文档</div><div class="cm"><span>8 KB</span></div></a><button class="cp" type="button" data-c="公司数据看板体系 · 技术交接总文档：https://jnzs666.github.io/files/449ba3b8fe.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="数据看板体系 · 页面原型（全页面） 经营管理经营分析"><a class="card" href="c4e6753862.html" target="_blank"><div class="ct">数据看板体系 · 页面原型（全页面）</div><div class="cm"><span>27 KB</span></div></a><button class="cp" type="button" data-c="数据看板体系 · 页面原型（全页面）：https://jnzs666.github.io/files/c4e6753862.html" title="点击复制「文件名：链接」">⧉</button></div></div></div><div class="grp" id="s0-2"><h3>会议主持<span class="cnt">6</span></h3><div class="grid"><div class="cw" data-k="三季度表彰 + 四季度动员 · 主持稿 经营管理会议主持"><a class="card" href="8ff21fafcc.html" target="_blank"><div class="ct">三季度表彰 + 四季度动员 · 主持稿</div><div class="cm">10月22日<span>19 KB</span></div></a><button class="cp" type="button" data-c="三季度表彰 + 四季度动员 · 主持稿：https://jnzs666.github.io/files/8ff21fafcc.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="三季度总结表彰暨四季度动员大会 · 主持词 经营管理会议主持"><a class="card" href="8f2d9564c0.html" target="_blank"><div class="ct">三季度总结表彰暨四季度动员大会 · 主持词</div><div class="cm">10月22日<span>36 KB</span></div></a><button class="cp" type="button" data-c="三季度总结表彰暨四季度动员大会 · 主持词：https://jnzs666.github.io/files/8f2d9564c0.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="主持一页纸 · 三季度表彰 + 四季度动员 经营管理会议主持"><a class="card" href="9039e206cb.html" target="_blank"><div class="ct">主持一页纸 · 三季度表彰 + 四季度动员</div><div class="cm">10月22日<span>7 KB</span></div></a><button class="cp" type="button" data-c="主持一页纸 · 三季度表彰 + 四季度动员：https://jnzs666.github.io/files/9039e206cb.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="主持提词卡 · 三季度表彰 + 四季度动员 经营管理会议主持"><a class="card" href="de6665fa86.html" target="_blank"><div class="ct">主持提词卡 · 三季度表彰 + 四季度动员</div><div class="cm">10月22日<span>12 KB</span></div></a><button class="cp" type="button" data-c="主持提词卡 · 三季度表彰 + 四季度动员：https://jnzs666.github.io/files/de6665fa86.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="主持提词卡 · 打印版 · 三季度总结表彰暨四季度动员大会 经营管理会议主持"><a class="card" href="97b06c56fe.html" target="_blank"><div class="ct">主持提词卡 · 打印版 · 三季度总结表彰暨四季度动员大会</div><div class="cm">10月22日<span>23 KB</span></div></a><button class="cp" type="button" data-c="主持提词卡 · 打印版 · 三季度总结表彰暨四季度动员大会：https://jnzs666.github.io/files/97b06c56fe.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="主持提词卡 · 三季度总结表彰暨四季度动员大会 经营管理会议主持"><a class="card" href="39db49a83d.html" target="_blank"><div class="ct">主持提词卡 · 三季度总结表彰暨四季度动员大会</div><div class="cm">10月22日<span>17 KB</span></div></a><button class="cp" type="button" data-c="主持提词卡 · 三季度总结表彰暨四季度动员大会：https://jnzs666.github.io/files/39db49a83d.html" title="点击复制「文件名：链接」">⧉</button></div></div></div><div class="grp" id="s0-3"><h3>法务与合规<span class="cnt">5</span></h3><div class="grid"><div class="cw" data-k="与律师深谈要点 · 杨超案 经营管理法务与合规"><a class="card" href="4feac7168d.html" target="_blank"><div class="ct">与律师深谈要点 · 杨超案</div><div class="cm">10月9日<span>13 KB</span></div></a><button class="cp" type="button" data-c="与律师深谈要点 · 杨超案：https://jnzs666.github.io/files/4feac7168d.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="谈律师作战包 · 杨超案 经营管理法务与合规"><a class="card" href="be27a20ed1.html" target="_blank"><div class="ct">谈律师作战包 · 杨超案</div><div class="cm">10月9日<span>12 KB</span></div></a><button class="cp" type="button" data-c="谈律师作战包 · 杨超案：https://jnzs666.github.io/files/be27a20ed1.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="调解申请书 经营管理法务与合规"><a class="card" href="6d58fc7d1d.html" target="_blank"><div class="ct">调解申请书</div><div class="cm">10月8日<span>4 KB</span></div></a><button class="cp" type="button" data-c="调解申请书：https://jnzs666.github.io/files/6d58fc7d1d.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="dms筋膜枪投诉案 · 和解协议草案 + 参数整改清单 经营管理法务与合规"><a class="card" href="77e400dacf.html" target="_blank"><div class="ct">DMS筋膜枪投诉案 · 和解协议草案 + 参数整改清单</div><div class="cm">9月30日<span>14 KB</span></div></a><button class="cp" type="button" data-c="DMS筋膜枪投诉案 · 和解协议草案 + 参数整改清单：https://jnzs666.github.io/files/77e400dacf.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="调解申请书 经营管理法务与合规"><a class="card" href="f3e9790e98.html" target="_blank"><div class="ct">调解申请书</div><div class="cm">9月30日<span>4 KB</span></div></a><button class="cp" type="button" data-c="调解申请书：https://jnzs666.github.io/files/f3e9790e98.html" title="点击复制「文件名：链接」">⧉</button></div></div></div></section><section class="board" id="b1"><h2>人力资源<span class="bnum">14 份</span></h2><div class="grp" id="s1-0"><h3>招聘<span class="cnt">4</span></h3><div class="grid"><div class="cw" data-k="okr 目标拆解 · 公司到岗位 人力资源招聘"><a class="card" href="f0bbb4f96b.html" target="_blank"><div class="ct">OKR 目标拆解 · 公司到岗位</div><div class="cm">11月21日<span>25 KB</span></div></a><button class="cp" type="button" data-c="OKR 目标拆解 · 公司到岗位：https://jnzs666.github.io/files/f0bbb4f96b.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="私域负责人 · jd 优化版 人力资源招聘"><a class="card" href="8b0852da43.html" target="_blank"><div class="ct">私域负责人 · JD 优化版</div><div class="cm">10月30日<span>22 KB</span></div></a><button class="cp" type="button" data-c="私域负责人 · JD 优化版：https://jnzs666.github.io/files/8b0852da43.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="私域负责人 · 岗位与考核方案 v2 人力资源招聘"><a class="card" href="ef603e6138.html" target="_blank"><div class="ct">私域负责人 · 岗位与考核方案 v2</div><div class="cm">10月30日<span>19 KB</span></div></a><button class="cp" type="button" data-c="私域负责人 · 岗位与考核方案 v2：https://jnzs666.github.io/files/ef603e6138.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="私域负责人 · 岗位方向调整 v3 人力资源招聘"><a class="card" href="0f026993b5.html" target="_blank"><div class="ct">私域负责人 · 岗位方向调整 v3</div><div class="cm">10月30日<span>20 KB</span></div></a><button class="cp" type="button" data-c="私域负责人 · 岗位方向调整 v3：https://jnzs666.github.io/files/0f026993b5.html" title="点击复制「文件名：链接」">⧉</button></div></div></div><div class="grp" id="s1-1"><h3>薪酬与绩效<span class="cnt">1</span></h3><div class="grid"><div class="cw" data-k="2026年9月薪资表检核报告 · 10.20-1版 人力资源薪酬与绩效"><a class="card" href="4dd3a657ba.html" target="_blank"><div class="ct">2026年9月薪资表检核报告 · 10.20-1版</div><div class="cm"><span>21 KB</span></div></a><button class="cp" type="button" data-c="2026年9月薪资表检核报告 · 10.20-1版：https://jnzs666.github.io/files/4dd3a657ba.html" title="点击复制「文件名：链接」">⧉</button></div></div></div><div class="grp" id="s1-2"><h3>简历与人才<span class="cnt">1</span></h3><div class="grid"><div class="cw" data-k="渠道岗标准框架 × 刘晓臣简历 · 对照与补齐建议 人力资源简历与人才"><a class="card" href="dc324222b6.html" target="_blank"><div class="ct">渠道岗标准框架 × 刘晓臣简历 · 对照与补齐建议</div><div class="cm">10月30日<span>12 KB</span></div></a><button class="cp" type="button" data-c="渠道岗标准框架 × 刘晓臣简历 · 对照与补齐建议：https://jnzs666.github.io/files/dc324222b6.html" title="点击复制「文件名：链接」">⧉</button></div></div></div><div class="grp" id="s1-3"><h3>培训与分享<span class="cnt">8</span></h3><div class="grid"><div class="cw" data-k="ai 认知地图 · 22 页 人力资源培训与分享"><a class="card" href="a07b1466dc.html" target="_blank"><div class="ct">AI 认知地图 · 22 页<span class="new">NEW</span></div><div class="cm">12月2日<span>57 KB</span></div></a><button class="cp" type="button" data-c="AI 认知地图 · 22 页：https://jnzs666.github.io/files/a07b1466dc.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="中层管理培训 · 翻页版 人力资源培训与分享"><a class="card" href="c0e1947228.html" target="_blank"><div class="ct">中层管理培训 · 翻页版</div><div class="cm">11月27日<span>50 KB</span></div></a><button class="cp" type="button" data-c="中层管理培训 · 翻页版：https://jnzs666.github.io/files/c0e1947228.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="中层管理培训 · 目标 · 执行 · 时间 人力资源培训与分享"><a class="card" href="1b89f92f48.html" target="_blank"><div class="ct">中层管理培训 · 目标 · 执行 · 时间</div><div class="cm">11月24日<span>40 KB</span></div></a><button class="cp" type="button" data-c="中层管理培训 · 目标 · 执行 · 时间：https://jnzs666.github.io/files/1b89f92f48.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="pdca 与时间管理 · 中层培训 人力资源培训与分享"><a class="card" href="7a939f323d.html" target="_blank"><div class="ct">PDCA 与时间管理 · 中层培训</div><div class="cm">11月22日<span>13 KB</span></div></a><button class="cp" type="button" data-c="PDCA 与时间管理 · 中层培训：https://jnzs666.github.io/files/7a939f323d.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="ai 认知地图 · 三层与四样 人力资源培训与分享"><a class="card" href="e76b52e44f.html" target="_blank"><div class="ct">AI 认知地图 · 三层与四样</div><div class="cm">11月21日<span>8 KB</span></div></a><button class="cp" type="button" data-c="AI 认知地图 · 三层与四样：https://jnzs666.github.io/files/e76b52e44f.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="目标怎么串起来 · 中层管理培训 人力资源培训与分享"><a class="card" href="e0c2cd2fb8.html" target="_blank"><div class="ct">目标怎么串起来 · 中层管理培训</div><div class="cm">11月21日<span>32 KB</span></div></a><button class="cp" type="button" data-c="目标怎么串起来 · 中层管理培训：https://jnzs666.github.io/files/e0c2cd2fb8.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="品 · 渠 · 人 · 钱 —— 年度目标规划：从经营结论到人力承接 人力资源培训与分享"><a class="card" href="7dc5c07b92.html" target="_blank"><div class="ct">品 · 渠 · 人 · 钱 —— 年度目标规划：从经营结论到人力承接</div><div class="cm">11月16日<span>36 KB</span></div></a><button class="cp" type="button" data-c="品 · 渠 · 人 · 钱 —— 年度目标规划：从经营结论到人力承接：https://jnzs666.github.io/files/7dc5c07b92.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="进化的力量 · 第三次进化 ｜ 刘润年度演讲 2026 思维导图 人力资源培训与分享"><a class="card" href="757ae739d8.html" target="_blank"><div class="ct">进化的力量 · 第三次进化 ｜ 刘润年度演讲 2026 思维导图</div><div class="cm"><span>31 KB</span></div></a><button class="cp" type="button" data-c="进化的力量 · 第三次进化 ｜ 刘润年度演讲 2026 思维导图：https://jnzs666.github.io/files/757ae739d8.html" title="点击复制「文件名：链接」">⧉</button></div></div></div></section><section class="board" id="b2"><h2>抖音运营<span class="bnum">18 份</span></h2><div class="grp" id="s2-0"><h3>抖音项目<span class="cnt">12</span></h3><div class="grid"><div class="cw" data-k="抖音 2027 · 数据交接单（给 workbuddy） 抖音运营抖音项目"><a class="card" href="ce2ffdec1c.html" target="_blank"><div class="ct">抖音 2027 · 数据交接单（给 WorkBuddy）</div><div class="cm">11月23日<span>11 KB</span></div></a><button class="cp" type="button" data-c="抖音 2027 · 数据交接单（给 WorkBuddy）：https://jnzs666.github.io/files/ce2ffdec1c.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="抖音 2027 · gmv 翻倍与不亏损边界 抖音运营抖音项目"><a class="card" href="66f507056d.html" target="_blank"><div class="ct">抖音 2027 · GMV 翻倍与不亏损边界</div><div class="cm">11月23日<span>16 KB</span></div></a><button class="cp" type="button" data-c="抖音 2027 · GMV 翻倍与不亏损边界：https://jnzs666.github.io/files/66f507056d.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="抖音 2027 年度规划 · 四个方向逐项拆解 抖音运营抖音项目"><a class="card" href="b7ce85b1c2.html" target="_blank"><div class="ct">抖音 2027 年度规划 · 四个方向逐项拆解</div><div class="cm">11月23日<span>9 KB</span></div></a><button class="cp" type="button" data-c="抖音 2027 年度规划 · 四个方向逐项拆解：https://jnzs666.github.io/files/b7ce85b1c2.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="抖音 2027 年度规划 · 数据校准版 抖音运营抖音项目"><a class="card" href="44bc09c14f.html" target="_blank"><div class="ct">抖音 2027 年度规划 · 数据校准版</div><div class="cm">11月23日<span>20 KB</span></div></a><button class="cp" type="button" data-c="抖音 2027 年度规划 · 数据校准版：https://jnzs666.github.io/files/44bc09c14f.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="抖音 2027 打法：凭什么赢、怎么做、不做什么 抖音运营抖音项目"><a class="card" href="84565e2bfa.html" target="_blank"><div class="ct">抖音 2027 打法：凭什么赢、怎么做、不做什么</div><div class="cm">11月21日<span>4 KB</span></div></a><button class="cp" type="button" data-c="抖音 2027 打法：凭什么赢、怎么做、不做什么：https://jnzs666.github.io/files/84565e2bfa.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="抖音 2027 执行表 · 800 万退后收入 抖音运营抖音项目"><a class="card" href="0b0ffbb20c.html" target="_blank"><div class="ct">抖音 2027 执行表 · 800 万退后收入</div><div class="cm">11月21日<span>18 KB</span></div></a><button class="cp" type="button" data-c="抖音 2027 执行表 · 800 万退后收入：https://jnzs666.github.io/files/0b0ffbb20c.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="抖音 2027 规划 · 一页纸 抖音运营抖音项目"><a class="card" href="3a5f8d7b63.html" target="_blank"><div class="ct">抖音 2027 规划 · 一页纸</div><div class="cm">11月21日<span>7 KB</span></div></a><button class="cp" type="button" data-c="抖音 2027 规划 · 一页纸：https://jnzs666.github.io/files/3a5f8d7b63.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="抖音项目 · 会上宣讲三件事 抖音运营抖音项目"><a class="card" href="425d5fee1c.html" target="_blank"><div class="ct">抖音项目 · 会上宣讲三件事</div><div class="cm">10月22日<span>16 KB</span></div></a><button class="cp" type="button" data-c="抖音项目 · 会上宣讲三件事：https://jnzs666.github.io/files/425d5fee1c.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="抖音项目 · 三件事的落地拆解 抖音运营抖音项目"><a class="card" href="9c88766865.html" target="_blank"><div class="ct">抖音项目 · 三件事的落地拆解</div><div class="cm">10月22日<span>19 KB</span></div></a><button class="cp" type="button" data-c="抖音项目 · 三件事的落地拆解：https://jnzs666.github.io/files/9c88766865.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="抖音项目 · 最重要的三件事 抖音运营抖音项目"><a class="card" href="9edb492af6.html" target="_blank"><div class="ct">抖音项目 · 最重要的三件事</div><div class="cm">10月22日<span>14 KB</span></div></a><button class="cp" type="button" data-c="抖音项目 · 最重要的三件事：https://jnzs666.github.io/files/9edb492af6.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="抖音项目 · 三件事（数据修正版） 抖音运营抖音项目"><a class="card" href="b875d8552c.html" target="_blank"><div class="ct">抖音项目 · 三件事（数据修正版）</div><div class="cm">10月22日<span>17 KB</span></div></a><button class="cp" type="button" data-c="抖音项目 · 三件事（数据修正版）：https://jnzs666.github.io/files/b875d8552c.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="抖音数据分析 · 2026年9月 抖音运营抖音项目"><a class="card" href="04c6416900.html" target="_blank"><div class="ct">抖音数据分析 · 2026年9月</div><div class="cm">10月12日<span>17 KB</span></div></a><button class="cp" type="button" data-c="抖音数据分析 · 2026年9月：https://jnzs666.github.io/files/04c6416900.html" title="点击复制「文件名：链接」">⧉</button></div></div></div><div class="grp" id="s2-1"><h3>达人数据<span class="cnt">2</span></h3><div class="grid"><div class="cw" data-k="富兰克林球 · 使用方法与达人脚本 抖音运营达人数据"><a class="card" href="61c57cae2b.html" target="_blank"><div class="ct">富兰克林球 · 使用方法与达人脚本</div><div class="cm">10月29日<span>33 KB</span></div></a><button class="cp" type="button" data-c="富兰克林球 · 使用方法与达人脚本：https://jnzs666.github.io/files/61c57cae2b.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="达人月度业绩趋势 · top50 · 2026年1-9月 抖音运营达人数据"><a class="card" href="3d1ac02595.html" target="_blank"><div class="ct">达人月度业绩趋势 · TOP50 · 2026年1-9月</div><div class="cm">10月13日<span>42 KB</span></div></a><button class="cp" type="button" data-c="达人月度业绩趋势 · TOP50 · 2026年1-9月：https://jnzs666.github.io/files/3d1ac02595.html" title="点击复制「文件名：链接」">⧉</button></div></div></div><div class="grp" id="s2-2"><h3>内容营销<span class="cnt">4</span></h3><div class="grid"><div class="cw" data-k="theratools rrt 肌肉松解仪 · 内容营销方案 v1 抖音运营内容营销"><a class="card" href="a5f8899d91.html" target="_blank"><div class="ct">Theratools RRT 肌肉松解仪 · 内容营销方案 v1</div><div class="cm">9月21日<span>29 KB</span></div></a><button class="cp" type="button" data-c="Theratools RRT 肌肉松解仪 · 内容营销方案 v1：https://jnzs666.github.io/files/a5f8899d91.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="theratools 空气波 · 产品整理与内容营销方案 v1 抖音运营内容营销"><a class="card" href="778a182972.html" target="_blank"><div class="ct">Theratools 空气波 · 产品整理与内容营销方案 v1</div><div class="cm">9月21日<span>30 KB</span></div></a><button class="cp" type="button" data-c="Theratools 空气波 · 产品整理与内容营销方案 v1：https://jnzs666.github.io/files/778a182972.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="空气波 · 爆款选题方案（医学机制版）v1 抖音运营内容营销"><a class="card" href="23ea75c0f0.html" target="_blank"><div class="ct">空气波 · 爆款选题方案（医学机制版）v1</div><div class="cm">9月21日<span>36 KB</span></div></a><button class="cp" type="button" data-c="空气波 · 爆款选题方案（医学机制版）v1：https://jnzs666.github.io/files/23ea75c0f0.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="蝉妈妈「全域时代内容增长」学习笔记 抖音运营内容营销"><a class="card" href="674195f69f.html" target="_blank"><div class="ct">蝉妈妈「全域时代内容增长」学习笔记</div><div class="cm"><span>33 KB</span></div></a><button class="cp" type="button" data-c="蝉妈妈「全域时代内容增长」学习笔记：https://jnzs666.github.io/files/674195f69f.html" title="点击复制「文件名：链接」">⧉</button></div></div></div></section><section class="board" id="b3"><h2>产品开发<span class="bnum">13 份</span></h2><div class="grp" id="s3-0"><h3>产品线与品类<span class="cnt">13</span></h3><div class="grid"><div class="cw" data-k="产品开发多维表单框架 产品开发产品线与品类"><a class="card" href="97af33e3ca.html" target="_blank"><div class="ct">产品开发多维表单框架</div><div class="cm">11月10日<span>19 KB</span></div></a><button class="cp" type="button" data-c="产品开发多维表单框架：https://jnzs666.github.io/files/97af33e3ca.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="产品经理流程sop 产品开发产品线与品类"><a class="card" href="c67eb1d566.html" target="_blank"><div class="ct">产品经理流程SOP</div><div class="cm">11月10日<span>23 KB</span></div></a><button class="cp" type="button" data-c="产品经理流程SOP：https://jnzs666.github.io/files/c67eb1d566.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="气压类 12 款退款诊断与整改清单 产品开发产品线与品类"><a class="card" href="ec50e2b3ad.html" target="_blank"><div class="ct">气压类 12 款退款诊断与整改清单</div><div class="cm">11月5日<span>24 KB</span></div></a><button class="cp" type="button" data-c="气压类 12 款退款诊断与整改清单：https://jnzs666.github.io/files/ec50e2b3ad.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="运动恢复 27年规划 · 能做多大、各店怎么做、品牌怎么推 产品开发产品线与品类"><a class="card" href="c99604e8d1.html" target="_blank"><div class="ct">运动恢复 27年规划 · 能做多大、各店怎么做、品牌怎么推</div><div class="cm">11月3日<span>30 KB</span></div></a><button class="cp" type="button" data-c="运动恢复 27年规划 · 能做多大、各店怎么做、品牌怎么推：https://jnzs666.github.io/files/c99604e8d1.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="运动恢复 15 条线 · 解读与分层判断 产品开发产品线与品类"><a class="card" href="fca9cc0fa2.html" target="_blank"><div class="ct">运动恢复 15 条线 · 解读与分层判断</div><div class="cm">10月23日<span>22 KB</span></div></a><button class="cp" type="button" data-c="运动恢复 15 条线 · 解读与分层判断：https://jnzs666.github.io/files/fca9cc0fa2.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="27年产品规划 · 品类机会与结构设计 产品开发产品线与品类"><a class="card" href="ec1fbb5ef1.html" target="_blank"><div class="ct">27年产品规划 · 品类机会与结构设计</div><div class="cm">10月22日<span>25 KB</span></div></a><button class="cp" type="button" data-c="27年产品规划 · 品类机会与结构设计：https://jnzs666.github.io/files/ec1fbb5ef1.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="运动恢复 · 具体产品清单 产品开发产品线与品类"><a class="card" href="afdf0dacf7.html" target="_blank"><div class="ct">运动恢复 · 具体产品清单</div><div class="cm">10月22日<span>25 KB</span></div></a><button class="cp" type="button" data-c="运动恢复 · 具体产品清单：https://jnzs666.github.io/files/afdf0dacf7.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="运动恢复六条线 · 我们该走哪条 产品开发产品线与品类"><a class="card" href="ea185b1d08.html" target="_blank"><div class="ct">运动恢复六条线 · 我们该走哪条</div><div class="cm">10月22日<span>20 KB</span></div></a><button class="cp" type="button" data-c="运动恢复六条线 · 我们该走哪条：https://jnzs666.github.io/files/ea185b1d08.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="产品线 27年打法（细化版） 产品开发产品线与品类"><a class="card" href="8fb39060da.html" target="_blank"><div class="ct">产品线 27年打法（细化版）</div><div class="cm">10月14日<span>21 KB</span></div></a><button class="cp" type="button" data-c="产品线 27年打法（细化版）：https://jnzs666.github.io/files/8fb39060da.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="产品线 · 全景汇总与27年打法 产品开发产品线与品类"><a class="card" href="28e74bf0df.html" target="_blank"><div class="ct">产品线 · 全景汇总与27年打法</div><div class="cm">10月14日<span>22 KB</span></div></a><button class="cp" type="button" data-c="产品线 · 全景汇总与27年打法：https://jnzs666.github.io/files/28e74bf0df.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="产品线 · 数据修正 + 27年打法 产品开发产品线与品类"><a class="card" href="fe49101a8b.html" target="_blank"><div class="ct">产品线 · 数据修正 + 27年打法</div><div class="cm">10月14日<span>20 KB</span></div></a><button class="cp" type="button" data-c="产品线 · 数据修正 + 27年打法：https://jnzs666.github.io/files/fe49101a8b.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="产品线 · 信息与问题汇总 产品开发产品线与品类"><a class="card" href="2156f0c298.html" target="_blank"><div class="ct">产品线 · 信息与问题汇总</div><div class="cm">10月13日<span>25 KB</span></div></a><button class="cp" type="button" data-c="产品线 · 信息与问题汇总：https://jnzs666.github.io/files/2156f0c298.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="产品线专题 · 现状盘点 产品开发产品线与品类"><a class="card" href="9ed74e743e.html" target="_blank"><div class="ct">产品线专题 · 现状盘点</div><div class="cm">10月13日<span>15 KB</span></div></a><button class="cp" type="button" data-c="产品线专题 · 现状盘点：https://jnzs666.github.io/files/9ed74e743e.html" title="点击复制「文件名：链接」">⧉</button></div></div></div></section><section class="board" id="b4"><h2>供应链<span class="bnum">2 份</span></h2><div class="grp" id="s4-0"><h3>库存与看板<span class="cnt">2</span></h3><div class="grid"><div class="cw" data-k="供应链库存数据异常与真实趋势 · 2026-11-06 供应链库存与看板"><a class="card" href="3e427a4e66.html" target="_blank"><div class="ct">供应链库存数据异常与真实趋势 · 2026-11-06</div><div class="cm">11月6日<span>14 KB</span></div></a><button class="cp" type="button" data-c="供应链库存数据异常与真实趋势 · 2026-11-06：https://jnzs666.github.io/files/3e427a4e66.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="起批量 · 采购节奏体检看板 2026-09-09 供应链库存与看板"><a class="card" href="9bca15c42d.html" target="_blank"><div class="ct">起批量 · 采购节奏体检看板 2026-09-09</div><div class="cm"><span>1.1 MB</span></div></a><button class="cp" type="button" data-c="起批量 · 采购节奏体检看板 2026-09-09：https://jnzs666.github.io/files/9bca15c42d.html" title="点击复制「文件名：链接」">⧉</button></div></div></div></section><section class="board" id="b5"><h2>其他<span class="bnum">5 份</span></h2><div class="grp" id="s5-0"><h3>工具与技能<span class="cnt">3</span></h3><div class="grid"><div class="cw" data-k="c 盘空间整理方案 其他工具与技能"><a class="card" href="4a44252480.html" target="_blank"><div class="ct">C 盘空间整理方案</div><div class="cm">10月24日<span>20 KB</span></div></a><button class="cp" type="button" data-c="C 盘空间整理方案：https://jnzs666.github.io/files/4a44252480.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="开源 skill 平台地图 + 每日追踪方案 其他工具与技能"><a class="card" href="585554fafe.html" target="_blank"><div class="ct">开源 Skill 平台地图 + 每日追踪方案</div><div class="cm">10月24日<span>16 KB</span></div></a><button class="cp" type="button" data-c="开源 Skill 平台地图 + 每日追踪方案：https://jnzs666.github.io/files/585554fafe.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="给智能体加感情 · 三个 github 技能包对比 · 2026-10-30 其他工具与技能"><a class="card" href="bf6c4fa985.html" target="_blank"><div class="ct">给智能体加感情 · 三个 GitHub 技能包对比 · 2026-10-30</div><div class="cm"><span>11 KB</span></div></a><button class="cp" type="button" data-c="给智能体加感情 · 三个 GitHub 技能包对比 · 2026-10-30：https://jnzs666.github.io/files/bf6c4fa985.html" title="点击复制「文件名：链接」">⧉</button></div></div></div><div class="grp" id="s5-1"><h3>未分类<span class="cnt">2</span></h3><div class="grid"><div class="cw" data-k="okr 目标拆解图 · 一页看全 其他未分类"><a class="card" href="d71c740b32.html" target="_blank"><div class="ct">OKR 目标拆解图 · 一页看全</div><div class="cm">11月21日<span>11 KB</span></div></a><button class="cp" type="button" data-c="OKR 目标拆解图 · 一页看全：https://jnzs666.github.io/files/d71c740b32.html" title="点击复制「文件名：链接」">⧉</button></div><div class="cw" data-k="试用期整改通知书 · 视频号运营岗 其他未分类"><a class="card" href="98c29d4045.html" target="_blank"><div class="ct">试用期整改通知书 · 视频号运营岗</div><div class="cm">11月11日<span>9 KB</span></div></a><button class="cp" type="button" data-c="试用期整改通知书 · 视频号运营岗：https://jnzs666.github.io/files/98c29d4045.html" title="点击复制「文件名：链接」">⧉</button></div></div></div></section>
+<div class="foot">已排除：组织架构图（总经办体系）两份 —— 2026-09-30 作废，以花名册为准。 · 版本 v10</div>
+</div>
+
+<script>
+/* 配色切换：URL 参数 ?t= 优先，其次记忆，最后默认 */
+(function(){
+  var root=document.documentElement;
+  var NAMES={pro:'默认·深蓝', ball:'精灵球·红白黑', pika:'皮卡丘·亮黄', mix:'混合·黄红'};
+  var qs=new URLSearchParams(location.search).get('t');
+  var saved=qs || localStorage.getItem('lib-theme') || 'ball';
+  if(!NAMES[saved]) saved='pro';
+  root.setAttribute('data-theme',saved);
+
+  var btns=[].slice.call(document.querySelectorAll('.tb'));
+  var cur=document.getElementById('curTheme');
+  function paint(t){
+    btns.forEach(function(x){ x.classList.toggle('on', x.dataset.t===t); });
+    if(cur) cur.textContent='当前：'+(NAMES[t]||t);
+  }
+  paint(saved);
+
+  btns.forEach(function(b){
+    b.addEventListener('click',function(){
+      var t=b.dataset.t;
+      root.setAttribute('data-theme',t);
+      localStorage.setItem('lib-theme',t);
+      paint(t);
+      try{ history.replaceState(null,'','?t='+t); }catch(e){}
+    });
+  });
+})();
+
+/* 下拉：原生 details，这里只管点别处收起 */
+document.addEventListener('click',function(e){
+  var inside=e.target.closest('details.drop');
+  document.querySelectorAll('details.drop[open]').forEach(function(d){
+    if(d!==inside) d.removeAttribute('open');
+  });
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape') document.querySelectorAll('details.drop[open]').forEach(function(d){d.removeAttribute('open')});
+});
+document.querySelectorAll('details.drop .menu a').forEach(function(a){
+  a.addEventListener('click',function(){
+    var id=a.getAttribute('href').slice(1);
+    var el=document.getElementById(id);
+    if(el) setTimeout(function(){ el.scrollIntoView({behavior:'smooth',block:'start'}); },30);
+    var d=a.closest('details.drop'); if(d) d.removeAttribute('open');
+  });
+});
+
+/* 搜索 */
+var q=document.getElementById('q');
+q.addEventListener('input',function(){
+  var v=q.value.trim().toLowerCase();
+  document.querySelectorAll('.cw').forEach(function(c){
+    c.style.display=(!v||c.dataset.k.indexOf(v)>-1)?'':'none';
+  });
+  document.querySelectorAll('.grp').forEach(function(g){
+    var any=[].slice.call(g.querySelectorAll('.cw')).some(function(c){return c.style.display!=='none'});
+    g.style.display=any?'':'none';
+  });
+  document.querySelectorAll('.board').forEach(function(b){
+    var any=[].slice.call(b.querySelectorAll('.grp')).some(function(g){return g.style.display!=='none'});
+    b.style.display=any?'':'none';
+  });
+});
+
+/* 复制：文件名：链接 */
+function copyText(txt){
+  if(navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(txt);
+  return new Promise(function(res,rej){
+    var ta=document.createElement('textarea');
+    ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); res(); }catch(err){ rej(err); }
+    document.body.removeChild(ta);
+  });
+}
+document.querySelectorAll('.cp').forEach(function(btn){
+  btn.addEventListener('click',function(e){
+    e.preventDefault(); e.stopPropagation();
+    var txt=btn.dataset.c;
+    copyText(txt).then(function(){
+      btn.textContent='✓'; btn.classList.add('done');
+      setTimeout(function(){ btn.textContent='⧉'; btn.classList.remove('done'); },1600);
+    }).catch(function(){ window.prompt('复制这个：', txt); });
+  });
+});
+</script>
+</body></html>
