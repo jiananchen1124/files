@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI 认知地图 · 22 页</title>
+<title>AI 认知地图 · 23 页</title>
 <style>
 :root{
   --paper:#F7F4EC; --sheet:#F7F4EC;
@@ -357,6 +357,15 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 .slide.on .addon:nth-child(3) i{animation-delay:.38s}
 .slide.on .addon:nth-child(4) i{animation-delay:.46s}
 
+
+/* ===== 七层页 ===== */
+.l7s{display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,auto);grid-template-columns:1fr 1fr;column-gap:56px;margin-top:22px}
+.l7r{display:grid;grid-template-columns:34px 92px 1fr;gap:10px;align-items:baseline;
+  padding:11px 0;border-bottom:1px solid var(--line2)}
+.l7r .no{font-size:11px;color:var(--blue);font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.l7r b{font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.l7r p{font-size:12.5px;color:var(--ink2);line-height:1.6}
+
 @media print{
   @page{size:1280px 720px;margin:0}
   html,body{height:auto;overflow:visible;background:#fff}
@@ -404,44 +413,37 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
     <ellipse cx="268" cy="176" rx="52" ry="30" fill="#FFFFFF" opacity=".75" filter="url(#soft)"/>
   </g>
 </svg></div>
-  <div class="fxd"><div>22 页 · 约 60 分钟 · 老板与人资</div><div>01 / 22</div></div>
+  <div class="fxd"><div>23 页 · 约 65 分钟 · 老板与人资</div><div>01 / 23</div></div>
 </section>
 
 <!-- 02 全貌 -->
 <section class="slide">
-  <div class="hd"><div class="sec"><b>00</b>全貌</div><div class="pg">02 / 22</div></div>
+  <div class="hd"><div class="sec"><b>00</b>全貌</div><div class="pg">02 / 23</div></div>
   <div class="two">
     <div class="l">
-      <h2>三层是底子<br>四样往上加</h2>
-      <p class="sub">上面一层用下面一层。第 1 层你碰不到，第 3 层你能交活。</p>
-      <p class="note7">七层流水线上的七个词——Token、提示词、上下文、Agent、Harness、MCP、Skills——都散在这三层里，后面一页页对。</p>
+      <h2>三层是底子</h2>
+      <p class="sub">上面一层用下面一层。第 1 层你碰不到，第 2 层你天天在碰，第 3 层你能交活。</p>
+      <p class="note7">网上那套「AI 七层」，说的也是这三层里的事，第 18 页单独拆。</p>
     </div>
     <div class="r" style="flex:0 0 560px">
-      <div class="addon-cap">四样 · 装在第 3 层上</div>
-      <div class="addons">
-        <div class="addon"><b>Skill</b><i>&#8595;</i></div>
-        <div class="addon"><b>知识库</b><i>&#8595;</i></div>
-        <div class="addon"><b>接口</b><i>&#8595;</i></div>
-        <div class="addon"><b>自动化</b><i>&#8595;</i></div>
-      </div>
       <div class="tl t3"><span class="lv">第 3 层</span><b>工作台</b><i>WorkBuddy · DSH · Coze</i></div>
       <div class="tl t2"><span class="lv">第 2 层</span><b>工具</b><i>豆包 · 通义 · Kimi</i></div>
       <div class="tl t1"><span class="lv">第 1 层</span><b>大模型</b><i>DeepSeek · 千问 · GPT · Claude</i></div>
     </div>
   </div>
-  <div class="take">七层是工序，三层是归属。<b>记住这三层就行。</b></div>
+  <div class="take">先记住这三层。<b>四样是加在上面的，后面单独讲。</b></div>
 </section>
 
 <!-- 03 大模型 概念 -->
 <section class="slide">
-  <div class="hd"><div class="sec"><b>第 1 层</b>大模型 · 是什么</div><div class="pg">03 / 22</div></div>
+  <div class="hd"><div class="sec"><b>第 1 层</b>大模型 · 是什么</div><div class="pg">03 / 23</div></div>
   <div class="two">
     <div class="l">
-      <h2>它只会接着<br>往下写</h2>
-      <p class="sub">你给它一段字，它一个词一个词往下猜。它猜得像，是因为读得多。</p>
-      <p class="tag7">这一页的三个词，就是七层里的前三个：Token、提示词、上下文</p>
+      <h2>它是个<br>接话的机器</h2>
+      <p class="sub">你给它一句话，它接着往下说。它不知道什么叫对，只知道下一个词哪个最顺。</p>
+      <p class="tag7">「最顺」不是「最对」。所以它给的东西要人来核</p>
       <div class="demo">
-        <div class="dline">8 月抖音做了 260 万，9 月大概能做 <span class="bl"></span></div>
+        <div class="dline">8 月抖音做了 260 万，9 月大概 <span class="bl"></span></div>
         <div class="cands">
           <div class="cand o1"><div class="w">280 万</div><div class="bar"></div><div class="p">它最可能这么说</div></div>
           <div class="cand o2"><div class="w">305 万</div><div class="bar"></div><div class="p">也可能</div></div>
@@ -494,7 +496,7 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
   </g>
   <path d="M40 47a46 30 0 0 1 52-12" fill="none" stroke="#fff" stroke-width="4" opacity=".8" stroke-linecap="round"/>
   <path d="M112 47a46 30 0 0 1 48 12" fill="none" stroke="#fff" stroke-width="4" opacity=".65" stroke-linecap="round"/>
-</svg><div class="sec"><b>第 1 层</b>大模型 · 有哪些</div><div class="pg">04 / 22</div></div>
+</svg><div class="sec"><b>第 1 层</b>大模型 · 有哪些</div><div class="pg">04 / 23</div></div>
   <h2 style="margin-top:4px">市面上就这几家</h2>
   <p class="sub">强弱是分项的，没有全能的。<b>按你的活来挑，不按排名挑。</b></p>
   <div class="list">
@@ -514,7 +516,7 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 
 <!-- 05 工具 概念 -->
 <section class="slide">
-  <div class="hd"><div class="sec"><b>第 2 层</b>工具 · 是什么</div><div class="pg">05 / 22</div></div>
+  <div class="hd"><div class="sec"><b>第 2 层</b>工具 · 是什么</div><div class="pg">05 / 23</div></div>
   <div class="two">
     <div class="l">
       <h2>同一层<br>三个入口</h2>
@@ -535,7 +537,7 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 
 <!-- 06 工具 选型 -->
 <section class="slide">
-  <div class="hd"><div class="sec"><b>第 2 层</b>工具 · 有哪些</div><div class="pg">06 / 22</div></div>
+  <div class="hd"><div class="sec"><b>第 2 层</b>工具 · 有哪些</div><div class="pg">06 / 23</div></div>
   <h2 style="margin-top:4px">大家平时在用的，就这几类</h2>
   <p class="sub">这层最好上手，也最容易只拿来闲聊。<b>差别在能不能上传文件、能不能连办公系统。</b></p>
   <div class="list">
@@ -554,7 +556,7 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 
 <!-- 07 工作台 概念 -->
 <section class="slide">
-  <div class="hd"><div class="sec"><b>第 3 层</b>工作台 · 是什么</div><div class="pg">07 / 22</div></div>
+  <div class="hd"><div class="sec"><b>第 3 层</b>工作台 · 是什么</div><div class="pg">07 / 23</div></div>
   <div style="margin-top:20px">
     <h2>能接活，能动手</h2>
     <p class="sub">工具是你问它答；工作台是你交一件活，它自己跑完再给你。</p>
@@ -577,7 +579,7 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 
 <!-- 08 工作台 选型 -->
 <section class="slide">
-  <div class="hd"><div class="sec"><b>第 3 层</b>工作台 · 有哪些</div><div class="pg">08 / 22</div></div>
+  <div class="hd"><div class="sec"><b>第 3 层</b>工作台 · 有哪些</div><div class="pg">08 / 23</div></div>
   <h2 style="margin-top:4px">就这三个，够用了</h2>
   <p class="sub">一个是写代码的，一个是装好就能用的，一个是自己搭的。</p>
   <div class="list roomy">
@@ -592,7 +594,7 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 
 <!-- 09 Skill 概念 -->
 <section class="slide">
-  <div class="hd"><div class="sec"><b>四样之一</b>Skill · 是什么</div><div class="pg">09 / 22</div></div>
+  <div class="hd"><div class="sec"><b>四样之一</b>Skill · 是什么</div><div class="pg">09 / 23</div></div>
   <div class="two">
     <div class="l">
       <h2>把干活的步骤<br>存下来</h2>
@@ -618,7 +620,7 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 
 <!-- 10 Skill 演示 -->
 <section class="slide">
-  <div class="hd"><div class="sec"><b>四样之一</b>Skill · 长什么样</div><div class="pg">10 / 22</div></div>
+  <div class="hd"><div class="sec"><b>四样之一</b>Skill · 长什么样</div><div class="pg">10 / 23</div></div>
   <h2 style="margin-top:4px">一个 Skill，就是这三段</h2>
   <p class="sub">左边你说一句，中间是它照着做的规矩，右边是它交出来的东西。</p>
   <div class="sd">
@@ -661,7 +663,7 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 
 <!-- 10 Skill 选型 -->
 <section class="slide">
-  <div class="hd"><div class="sec"><b>四样之一</b>Skill · 有哪些</div><div class="pg">11 / 22</div></div>
+  <div class="hd"><div class="sec"><b>四样之一</b>Skill · 有哪些</div><div class="pg">11 / 23</div></div>
   <h2 style="margin-top:4px">三个来源：官方给的、平台搭的、自己写的</h2>
   <p class="sub">越往下越贴我们的活，也越要自己维护。</p>
   <div class="list">
@@ -678,7 +680,7 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 
 <!-- 11 知识库 概念 -->
 <section class="slide">
-  <div class="hd"><div class="sec"><b>四样之二</b>知识库 · 是什么</div><div class="pg">12 / 22</div></div>
+  <div class="hd"><div class="sec"><b>四样之二</b>知识库 · 是什么</div><div class="pg">12 / 23</div></div>
   <div class="two">
     <div class="l">
       <h2>先查我们的<br>再回答</h2>
@@ -703,7 +705,7 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 
 <!-- 12 知识库 选型 -->
 <section class="slide">
-  <div class="hd"><div class="sec"><b>四样之二</b>知识库 · 有哪些</div><div class="pg">13 / 22</div></div>
+  <div class="hd"><div class="sec"><b>四样之二</b>知识库 · 有哪些</div><div class="pg">13 / 23</div></div>
   <h2 style="margin-top:4px">四类：本地笔记、办公套件、平台、自己搭</h2>
   <p class="sub">先看数据能不能留在公司，再看好不好用。</p>
   <div class="list">
@@ -720,7 +722,7 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 
 <!-- 13 接口 概念 -->
 <section class="slide">
-  <div class="hd"><div class="sec"><b>四样之三</b>接口 · 是什么</div><div class="pg">14 / 22</div></div>
+  <div class="hd"><div class="sec"><b>四样之三</b>接口 · 是什么</div><div class="pg">14 / 23</div></div>
   <div style="margin-top:20px">
     <h2>让它去读写别的系统</h2>
     <p class="sub">没接口，它只能看你给的；有接口，它能自己拿，也能自己往回写。</p>
@@ -743,7 +745,7 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 
 <!-- 14 接口 选型 -->
 <section class="slide">
-  <div class="hd"><div class="sec"><b>四样之三</b>接口 · 有哪些</div><div class="pg">15 / 22</div></div>
+  <div class="hd"><div class="sec"><b>四样之三</b>接口 · 有哪些</div><div class="pg">15 / 23</div></div>
   <h2 style="margin-top:4px">四条路，从窄到宽</h2>
   <p class="sub">越往后，能碰的系统越多，需要的权限也越大。</p>
   <div class="list">
@@ -759,7 +761,7 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 
 <!-- 15 自动化 概念 -->
 <section class="slide">
-  <div class="hd"><div class="sec"><b>四样之四</b>自动化 · 是什么</div><div class="pg">16 / 22</div></div>
+  <div class="hd"><div class="sec"><b>四样之四</b>自动化 · 是什么</div><div class="pg">16 / 23</div></div>
   <div style="margin-top:20px">
     <h2>到点自己跑</h2>
     <p class="sub">前三样是人叫它干；自动化是它自己到点干。<b>好处在这，麻烦也在这。</b></p>
@@ -782,7 +784,7 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 
 <!-- 16 自动化 选型 -->
 <section class="slide">
-  <div class="hd"><div class="sec"><b>四样之四</b>自动化 · 有哪些</div><div class="pg">17 / 22</div></div>
+  <div class="hd"><div class="sec"><b>四样之四</b>自动化 · 有哪些</div><div class="pg">17 / 23</div></div>
   <h2 style="margin-top:4px">从最轻的开始</h2>
   <p class="sub">能用手点一下解决的，别上自动化。<b>上之前先问：错了谁看得见。</b></p>
   <div class="list">
@@ -796,9 +798,27 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
   <div class="take">先用办公套件自带的。<b>它覆盖不了的，再往上走。</b></div>
 </section>
 
+<!-- 18 七层 -->
+<section class="slide">
+  <div class="hd"><div class="sec"><b>00</b>七层</div><div class="pg">18 / 23</div></div>
+  <h2 style="margin-top:8px">七个词，一条流水线</h2>
+  <p class="sub">网上说的「AI 七层」，讲的是机器内部怎么跑完一件事——从你打一个字，到它交一份东西。</p>
+  <div class="l7s">
+      <div class="l7r"><span class="no">01</span><b>Token</b><p>文字先被切成小块。按块收费，也决定它一次能记多少</p></div>
+      <div class="l7r"><span class="no">02</span><b>提示词</b><p>你怎么把要求说清楚：角色、任务、约束、举个例子</p></div>
+      <div class="l7r"><span class="no">03</span><b>上下文</b><p>这次对话的记性。有上限，聊久了会忘掉前面</p></div>
+      <div class="l7r"><span class="no">04</span><b>Agent</b><p>能自己拆步骤、自己调工具的“干活的人”</p></div>
+      <div class="l7r"><span class="no">05</span><b>Harness</b><p>给 Agent 定的规矩：能干什么、错了要不要重试</p></div>
+      <div class="l7r"><span class="no">06</span><b>MCP</b><p>接外部系统的统一插头。一个口，接很多工具</p></div>
+      <div class="l7r"><span class="no">07</span><b>Skills</b><p>提前写好的手艺。写周报、做月报，靠的就是它</p></div>
+  </div>
+  <p class="tag7">这七个词分别住哪：1-3 在第 1 层，4-5 在第 3 层，6 是接口，7 是 Skill。第 2 层它们都不提，因为那层是人点开 App 的地方。</p>
+  <div class="take">七层是工序，三层是归属。<b>先记住三层，七层当背景。</b></div>
+</section>
+
 <!-- 17 顺序 -->
 <section class="slide">
-  <div class="hd"><div class="sec"><b>四样</b>别一起上</div><div class="pg">18 / 22</div></div>
+  <div class="hd"><div class="sec"><b>四样</b>别一起上</div><div class="pg">19 / 23</div></div>
   <div style="margin-top:4px">
     <h2>顺序不能倒</h2>
     <p class="sub">改流程 &lt; 给资料 &lt; 给手脚 &lt; 给自由。越往后，越要人管。</p>
@@ -814,7 +834,7 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 
 <!-- 18 月报 -->
 <section class="slide">
-  <div class="hd"><div class="sec"><b>串起来</b>一件活</div><div class="pg">19 / 22</div></div>
+  <div class="hd"><div class="sec"><b>串起来</b>一件活</div><div class="pg">20 / 23</div></div>
   <div style="margin-top:4px">
     <h2>每月月报：四样一起上</h2>
     <p class="sub">缺哪一样，就卡在哪一步。</p>
@@ -843,7 +863,7 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 
 <!-- 19 三问 -->
 <section class="slide">
-  <div class="hd"><div class="sec"><b>大概率被问</b>三个问题</div><div class="pg">20 / 22</div></div>
+  <div class="hd"><div class="sec"><b>大概率被问</b>三个问题</div><div class="pg">21 / 23</div></div>
   <div class="qa">
     <div class="qrow">
       <div class="q">哪个模型最强</div>
@@ -862,7 +882,7 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 
 <!-- 20 底线 -->
 <section class="slide">
-  <div class="hd"><div class="sec"><b>底线</b>什么不能往里贴</div><div class="pg">21 / 22</div></div>
+  <div class="hd"><div class="sec"><b>底线</b>什么不能往里贴</div><div class="pg">22 / 23</div></div>
   <div style="margin-top:4px">
     <h2>这四类，不往里贴</h2>
     <p class="sub">不管用哪个工具、哪一层，都不贴。</p>
@@ -878,7 +898,7 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 
 <!-- 21 收尾 -->
 <section class="slide">
-  <div class="hd"><div class="sec"><b>收尾</b>三个动作</div><div class="pg">22 / 22</div></div>
+  <div class="hd"><div class="sec"><b>收尾</b>三个动作</div><div class="pg">23 / 23</div></div>
   <div style="margin-top:4px">
     <h2>记住三层<br>四样一样一样加</h2>
   </div>
@@ -926,6 +946,7 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 </script>
 </body>
 </html>
+
 
 
 
