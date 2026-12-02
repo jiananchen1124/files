@@ -336,6 +336,27 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 
 .tag7{font-size:12px;color:var(--ink3);margin-top:10px;padding-left:10px;border-left:2px solid var(--blue);line-height:1.7}
 
+
+/* ===== 第 2 页：四样是四个模块，插在工作台上 ===== */
+.addon-cap{width:66%;font-size:12px;color:var(--blue);letter-spacing:.06em;margin-bottom:10px}
+.addons{display:flex;justify-content:space-between;width:66%;margin-bottom:0}
+.addon{display:flex;flex-direction:column;align-items:center;width:23%}
+.addon b{display:flex;align-items:center;justify-content:center;width:100%;height:46px;
+  background:var(--card);border:1px solid var(--line);border-top:2px solid var(--blue);
+  font-size:13px;font-weight:700;color:var(--ink);letter-spacing:.01em}
+.addon i{display:block;color:var(--blue);font-style:normal;font-size:12px;line-height:16px;margin:2px 0 0}
+@keyframes dropIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.slide.on .addon b{animation:dropIn .45s cubic-bezier(.22,1,.36,1) both}
+.slide.on .addon:nth-child(1) b{animation-delay:.10s}
+.slide.on .addon:nth-child(2) b{animation-delay:.18s}
+.slide.on .addon:nth-child(3) b{animation-delay:.26s}
+.slide.on .addon:nth-child(4) b{animation-delay:.34s}
+.slide.on .addon i{animation:fadeIn .4s both}
+.slide.on .addon:nth-child(1) i{animation-delay:.22s}
+.slide.on .addon:nth-child(2) i{animation-delay:.30s}
+.slide.on .addon:nth-child(3) i{animation-delay:.38s}
+.slide.on .addon:nth-child(4) i{animation-delay:.46s}
+
 @media print{
   @page{size:1280px 720px;margin:0}
   html,body{height:auto;overflow:visible;background:#fff}
@@ -396,13 +417,13 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
       <p class="note7">七层流水线上的七个词——Token、提示词、上下文、Agent、Harness、MCP、Skills——都散在这三层里，后面一页页对。</p>
     </div>
     <div class="r" style="flex:0 0 560px">
+      <div class="addon-cap">四样 · 装在第 3 层上</div>
       <div class="addons">
-        <div class="addon"><span>Skill</span><i></i></div>
-        <div class="addon"><span>知识库</span><i></i></div>
-        <div class="addon"><span>接口</span><i></i></div>
-        <div class="addon"><span>自动化</span><i></i></div>
+        <div class="addon"><b>Skill</b><i>&#8595;</i></div>
+        <div class="addon"><b>知识库</b><i>&#8595;</i></div>
+        <div class="addon"><b>接口</b><i>&#8595;</i></div>
+        <div class="addon"><b>自动化</b><i>&#8595;</i></div>
       </div>
-      <div class="bus"></div>
       <div class="tl t3"><span class="lv">第 3 层</span><b>工作台</b><i>WorkBuddy · DSH · Coze</i></div>
       <div class="tl t2"><span class="lv">第 2 层</span><b>工具</b><i>豆包 · 通义 · Kimi</i></div>
       <div class="tl t1"><span class="lv">第 1 层</span><b>大模型</b><i>DeepSeek · 千问 · GPT · Claude</i></div>
