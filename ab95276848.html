@@ -310,27 +310,8 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 /* 柱子依次长出来，三层依次落位 */
 @keyframes growY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes rise2{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-.slide.on .addon i{transform-origin:bottom;animation:growY .42s cubic-bezier(.22,1,.36,1) both}
-.slide.on .addon:nth-child(1) i{animation-delay:.10s}
-.slide.on .addon:nth-child(2) i{animation-delay:.17s}
-.slide.on .addon:nth-child(3) i{animation-delay:.24s}
-.slide.on .addon:nth-child(4) i{animation-delay:.31s}
-.slide.on .addon span{animation:fadeIn .4s both}
-.slide.on .addon:nth-child(1) span{animation-delay:.10s}
-.slide.on .addon:nth-child(2) span{animation-delay:.17s}
-.slide.on .addon:nth-child(3) span{animation-delay:.24s}
-.slide.on .addon:nth-child(4) span{animation-delay:.31s}
-.slide.on .bus{animation:fadeIn .45s .36s both}
-.slide.on .r > .tl:nth-child(3){animation:rise2 .5s cubic-bezier(.22,1,.36,1) .44s both}
-.slide.on .r > .tl:nth-child(4){animation:rise2 .5s cubic-bezier(.22,1,.36,1) .54s both}
-.slide.on .r > .tl:nth-child(5){animation:rise2 .5s cubic-bezier(.22,1,.36,1) .64s both}
 
 /* 台阶依次升起 */
-.slide.on .st{animation:rise2 .55s cubic-bezier(.22,1,.36,1) both}
-.slide.on .st:nth-child(1){animation-delay:.10s}
-.slide.on .st:nth-child(2){animation-delay:.20s}
-.slide.on .st:nth-child(3){animation-delay:.30s}
-.slide.on .st:nth-child(4){animation-delay:.40s}
 
 .note7{font-size:12.5px;color:var(--ink3);margin-top:14px;line-height:1.9;max-width:430px}
 
@@ -346,16 +327,6 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
   font-size:13px;font-weight:700;color:var(--ink);letter-spacing:.01em}
 .addon i{display:block;color:var(--blue);font-style:normal;font-size:12px;line-height:16px;margin:2px 0 0}
 @keyframes dropIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
-.slide.on .addon b{animation:dropIn .45s cubic-bezier(.22,1,.36,1) both}
-.slide.on .addon:nth-child(1) b{animation-delay:.10s}
-.slide.on .addon:nth-child(2) b{animation-delay:.18s}
-.slide.on .addon:nth-child(3) b{animation-delay:.26s}
-.slide.on .addon:nth-child(4) b{animation-delay:.34s}
-.slide.on .addon i{animation:fadeIn .4s both}
-.slide.on .addon:nth-child(1) i{animation-delay:.22s}
-.slide.on .addon:nth-child(2) i{animation-delay:.30s}
-.slide.on .addon:nth-child(3) i{animation-delay:.38s}
-.slide.on .addon:nth-child(4) i{animation-delay:.46s}
 
 
 /* ===== 七层页 ===== */
@@ -365,6 +336,87 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 .l7r .no{font-size:11px;color:var(--blue);font-variant-numeric:tabular-nums;letter-spacing:.06em}
 .l7r b{font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
 .l7r p{font-size:12.5px;color:var(--ink2);line-height:1.6}
+
+
+/* ===== 入场：通用 ===== */
+@keyframes rise8{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fade8{from{opacity:0}to{opacity:1}}
+@keyframes drawX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+.slide.on .hd{animation:rise8 .45s cubic-bezier(.22,1,.36,1) .02s both}
+.slide.on h2,.slide.on h1{animation:rise8 .5s cubic-bezier(.22,1,.36,1) .08s both}
+.slide.on .sub,.slide.on .lead,.slide.on .kick{animation:rise8 .5s cubic-bezier(.22,1,.36,1) .15s both}
+.slide.on .tag7{animation:rise8 .45s cubic-bezier(.22,1,.36,1) .30s both}
+.slide.on .take{animation:rise8 .45s cubic-bezier(.22,1,.36,1) .40s both}
+
+/* 塔：从下往上，一层一层 */
+.slide.on .r > .tl:nth-child(1){animation:rise8 .5s cubic-bezier(.22,1,.36,1) .14s both}
+.slide.on .r > .tl:nth-child(2){animation:rise8 .5s cubic-bezier(.22,1,.36,1) .30s both}
+.slide.on .r > .tl:nth-child(3){animation:rise8 .5s cubic-bezier(.22,1,.36,1) .46s both}
+
+/* 表格：一行一行往下出 */
+.slide.on .list .row{animation:rise8 .38s cubic-bezier(.22,1,.36,1) both}
+.slide.on .list .row:nth-child(1){animation-delay:0.10s}
+.slide.on .list .row:nth-child(2){animation-delay:0.15s}
+.slide.on .list .row:nth-child(3){animation-delay:0.20s}
+.slide.on .list .row:nth-child(4){animation-delay:0.24s}
+.slide.on .list .row:nth-child(5){animation-delay:0.28s}
+.slide.on .list .row:nth-child(6){animation-delay:0.33s}
+.slide.on .list .row:nth-child(7){animation-delay:0.38s}
+.slide.on .list .row:nth-child(8){animation-delay:0.42s}
+.slide.on .list .row:nth-child(9){animation-delay:0.46s}
+.slide.on .list .row:nth-child(10){animation-delay:0.51s}
+
+/* 接口页：线先拉开，插头再落下 */
+.slide.on .wire{transform-origin:left center;animation:drawX .62s cubic-bezier(.22,1,.36,1) .16s both}
+.slide.on .plugfig > .sys:first-child{animation:rise8 .45s .10s both}
+.slide.on .plugfig > .sys.dark{animation:rise8 .45s .62s both}
+.slide.on .wire .plug{animation:pop .4s cubic-bezier(.22,1,.36,1) .58s both}
+.slide.on .wire .wl{animation:fade8 .4s .76s both}
+
+/* 时间轴：横线拉开，节点依次亮 */
+.slide.on .tl2::before{transform-origin:left;animation:drawX .7s cubic-bezier(.22,1,.36,1) .10s both}
+.slide.on .tp{animation:rise8 .45s cubic-bezier(.22,1,.36,1) both}
+.slide.on .tp:nth-child(1){animation-delay:0.22s}
+.slide.on .tp:nth-child(2){animation-delay:0.34s}
+.slide.on .tp:nth-child(3){animation-delay:0.46s}
+.slide.on .tp:nth-child(4){animation-delay:0.58s}
+
+/* 台阶 */
+.slide.on .st{animation:rise8 .55s cubic-bezier(.22,1,.36,1) both}
+.slide.on .st:nth-child(1){animation-delay:.10s}
+.slide.on .st:nth-child(2){animation-delay:.22s}
+.slide.on .st:nth-child(3){animation-delay:.34s}
+.slide.on .st:nth-child(4){animation-delay:.46s}
+
+/* 纸、资料堆、云：自带 transform，只淡入 */
+.slide.on .paper,.slide.on .docs,.slide.on .clouds{animation:fade8 .6s .18s both}
+
+
+/* 三个云：错位摆放 + 缓慢漂浮 */
+.clouds{position:relative;height:330px}
+.cloud-item{position:absolute}
+.cloud-item:nth-child(1){left:0;top:34px}
+.cloud-item:nth-child(2){left:196px;top:0}
+.cloud-item:nth-child(3){left:74px;top:172px}
+.cloud-item svg{display:block;width:100%%;height:auto;animation:floaty 8s ease-in-out infinite}
+.cloud-item:nth-child(1) svg{animation-delay:0s}
+.cloud-item:nth-child(2) svg{animation-delay:-2.6s}
+.cloud-item:nth-child(3) svg{animation-delay:-5.2s}
+@keyframes floaty{0%%,100%%{transform:translateY(0)}50%%{transform:translateY(-9px)}}
+
+.cloudmeta{font-size:12.5px;color:var(--ink3);margin-top:auto;padding-top:10px}
+
+/* 第 18 页：框架 */
+.fw{display:flex;gap:36px;margin-top:18px;align-items:flex-start}
+.fwcol{flex:1;display:flex;flex-direction:column;gap:16px}
+.fwbox{flex:0 0 auto;border:1px solid var(--line);background:var(--card);padding:14px 20px 10px;
+  border-top:2px solid var(--blue)}
+.fwbox.out{border-top-color:var(--ink3);background:transparent}
+.fwtag{font-size:12px;color:var(--blue);letter-spacing:.08em;font-weight:700;margin-bottom:6px}
+.fwbox.out .fwtag{color:var(--ink3)}
+.fw .l7r{grid-template-columns:30px 84px 1fr;padding:9px 0;border-bottom:1px solid var(--line2)}
+.fw .l7r:last-child{border-bottom:none}
 
 @media print{
   @page{size:1280px 720px;margin:0}
@@ -524,14 +576,65 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
       <p class="sub" style="margin-top:4px">你能改的只有一个对话框。功能、按钮、每天能问几次，都是厂家定死的。</p>
     </div>
     <div class="r">
-      <div class="apps">
-        <div class="app a1">豆包</div>
-        <div class="app a2">通义</div>
-        <div class="app a3">Kimi</div>
-        <div class="meta2">豆包是字节的<br>通义是阿里的<br>Kimi 是月之暗面的</div>
+      <div class="clouds">
+        <div class="cloud-item" style="width:214px">
+  <svg viewBox="0 0 300 190" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="cl196" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#FBF7EC"/><stop offset="1" stop-color="#E2DACA"/>
+      </linearGradient>
+      <filter id="cb196" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+    </defs>
+    <g filter="url(#cb196)">
+      <ellipse cx="96" cy="128" rx="66" ry="42" fill="url(#cl196)"/>
+      <ellipse cx="160" cy="112" rx="82" ry="52" fill="url(#cl196)"/>
+      <ellipse cx="222" cy="132" rx="58" ry="38" fill="url(#cl196)"/>
+      <ellipse cx="150" cy="88" rx="58" ry="40" fill="url(#cl196)"/>
+    </g>
+    <text x="150" y="126" text-anchor="middle" font-size="26" font-weight="700"
+      font-family="Arial,'Noto Sans SC','Microsoft YaHei'" fill="#16245F">豆包</text>
+  </svg>
+</div>
+        <div class="cloud-item" style="width:166px">
+  <svg viewBox="0 0 300 190" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="cl150" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#FBF7EC"/><stop offset="1" stop-color="#E2DACA"/>
+      </linearGradient>
+      <filter id="cb150" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+    </defs>
+    <g filter="url(#cb150)">
+      <ellipse cx="96" cy="128" rx="66" ry="42" fill="url(#cl150)"/>
+      <ellipse cx="160" cy="112" rx="82" ry="52" fill="url(#cl150)"/>
+      <ellipse cx="222" cy="132" rx="58" ry="38" fill="url(#cl150)"/>
+      <ellipse cx="150" cy="88" rx="58" ry="40" fill="url(#cl150)"/>
+    </g>
+    <text x="150" y="126" text-anchor="middle" font-size="26" font-weight="700"
+      font-family="Arial,'Noto Sans SC','Microsoft YaHei'" fill="#16245F">通义</text>
+  </svg>
+</div>
+        <div class="cloud-item" style="width:192px">
+  <svg viewBox="0 0 300 190" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="cl176" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#FBF7EC"/><stop offset="1" stop-color="#E2DACA"/>
+      </linearGradient>
+      <filter id="cb176" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+    </defs>
+    <g filter="url(#cb176)">
+      <ellipse cx="96" cy="128" rx="66" ry="42" fill="url(#cl176)"/>
+      <ellipse cx="160" cy="112" rx="82" ry="52" fill="url(#cl176)"/>
+      <ellipse cx="222" cy="132" rx="58" ry="38" fill="url(#cl176)"/>
+      <ellipse cx="150" cy="88" rx="58" ry="40" fill="url(#cl176)"/>
+    </g>
+    <text x="150" y="126" text-anchor="middle" font-size="26" font-weight="700"
+      font-family="Arial,'Noto Sans SC','Microsoft YaHei'" fill="#16245F">Kimi</text>
+  </svg>
+</div>
       </div>
     </div>
   </div>
+  <p class="cloudmeta">豆包是字节的 · 通义是阿里的 · Kimi 是月之暗面的</p>
   <div class="take">同一个问题，两家答得不一样，正常。<b>底层不是同一个模型。</b></div>
 </section>
 
@@ -803,16 +906,27 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
   <div class="hd"><div class="sec"><b>00</b>七层</div><div class="pg">18 / 23</div></div>
   <h2 style="margin-top:8px">七个词，一条流水线</h2>
   <p class="sub">网上说的「AI 七层」，讲的是机器内部怎么跑完一件事——从你打一个字，到它交一份东西。</p>
-  <div class="l7s">
+  <div class="fw">
+    <div class="fwbox">
+      <div class="fwtag">第 1 层 · 大模型</div>
       <div class="l7r"><span class="no">01</span><b>Token</b><p>文字先被切成小块。按块收费，也决定它一次能记多少</p></div>
       <div class="l7r"><span class="no">02</span><b>提示词</b><p>你怎么把要求说清楚：角色、任务、约束、举个例子</p></div>
       <div class="l7r"><span class="no">03</span><b>上下文</b><p>这次对话的记性。有上限，聊久了会忘掉前面</p></div>
-      <div class="l7r"><span class="no">04</span><b>Agent</b><p>能自己拆步骤、自己调工具的“干活的人”</p></div>
+    </div>
+    <div class="fwcol">
+      <div class="fwbox">
+        <div class="fwtag">第 3 层 · 工作台</div>
+        <div class="l7r"><span class="no">04</span><b>Agent</b><p>能自己拆步骤、自己调工具的“干活的人”</p></div>
       <div class="l7r"><span class="no">05</span><b>Harness</b><p>给 Agent 定的规矩：能干什么、错了要不要重试</p></div>
-      <div class="l7r"><span class="no">06</span><b>MCP</b><p>接外部系统的统一插头。一个口，接很多工具</p></div>
+      </div>
+      <div class="fwbox out">
+        <div class="fwtag">不在三层里，单独算两样</div>
+        <div class="l7r"><span class="no">06</span><b>MCP</b><p>接外部系统的统一插头。一个口，接很多工具</p></div>
       <div class="l7r"><span class="no">07</span><b>Skills</b><p>提前写好的手艺。写周报、做月报，靠的就是它</p></div>
+      </div>
+    </div>
   </div>
-  <p class="tag7">这七个词分别住哪：1-3 在第 1 层，4-5 在第 3 层，6 是接口，7 是 Skill。第 2 层它们都不提，因为那层是人点开 App 的地方。</p>
+  <p class="tag7">第 2 层（工具）在七层里没有位置——因为那一步是人点开 App，不是机器自己走。</p>
   <div class="take">七层是工序，三层是归属。<b>先记住三层，七层当背景。</b></div>
 </section>
 
@@ -946,6 +1060,8 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 </script>
 </body>
 </html>
+
+
 
 
 
