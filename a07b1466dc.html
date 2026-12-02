@@ -299,6 +299,39 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 
 .s4 b{color:#fff}.s4 span{color:rgba(255,255,255,.75)}
 
+
+/* ===== 第 2 页：柱子坐在工作台上 ===== */
+.addons{display:flex;justify-content:space-around;width:66%}
+.addon{display:flex;flex-direction:column;align-items:center}
+.addon span{font-size:12.5px;color:var(--ink2);margin-bottom:9px;letter-spacing:.02em}
+.addon i{display:block;width:2px;height:22px;background:var(--blue);opacity:.85}
+.bus{height:1px;background:var(--line);width:66%;margin:0 0 9px}
+
+/* 柱子依次长出来，三层依次落位 */
+@keyframes growY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes rise2{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.slide.on .addon i{transform-origin:bottom;animation:growY .42s cubic-bezier(.22,1,.36,1) both}
+.slide.on .addon:nth-child(1) i{animation-delay:.10s}
+.slide.on .addon:nth-child(2) i{animation-delay:.17s}
+.slide.on .addon:nth-child(3) i{animation-delay:.24s}
+.slide.on .addon:nth-child(4) i{animation-delay:.31s}
+.slide.on .addon span{animation:fadeIn .4s both}
+.slide.on .addon:nth-child(1) span{animation-delay:.10s}
+.slide.on .addon:nth-child(2) span{animation-delay:.17s}
+.slide.on .addon:nth-child(3) span{animation-delay:.24s}
+.slide.on .addon:nth-child(4) span{animation-delay:.31s}
+.slide.on .bus{animation:fadeIn .45s .36s both}
+.slide.on .r > .tl:nth-child(3){animation:rise2 .5s cubic-bezier(.22,1,.36,1) .44s both}
+.slide.on .r > .tl:nth-child(4){animation:rise2 .5s cubic-bezier(.22,1,.36,1) .54s both}
+.slide.on .r > .tl:nth-child(5){animation:rise2 .5s cubic-bezier(.22,1,.36,1) .64s both}
+
+/* 台阶依次升起 */
+.slide.on .st{animation:rise2 .55s cubic-bezier(.22,1,.36,1) both}
+.slide.on .st:nth-child(1){animation-delay:.10s}
+.slide.on .st:nth-child(2){animation-delay:.20s}
+.slide.on .st:nth-child(3){animation-delay:.30s}
+.slide.on .st:nth-child(4){animation-delay:.40s}
+
 @media print{
   @page{size:1280px 720px;margin:0}
   html,body{height:auto;overflow:visible;background:#fff}
@@ -358,12 +391,13 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
       <p class="sub">上面一层用下面一层。第 1 层你碰不到，第 3 层你能交活。</p>
     </div>
     <div class="r" style="flex:0 0 560px">
-      <div class="pills4">
-        <div class="pill4"><i></i>Skill</div>
-        <div class="pill4"><i></i>知识库</div>
-        <div class="pill4"><i></i>接口</div>
-        <div class="pill4"><i></i>自动化</div>
+      <div class="addons">
+        <div class="addon"><span>Skill</span><i></i></div>
+        <div class="addon"><span>知识库</span><i></i></div>
+        <div class="addon"><span>接口</span><i></i></div>
+        <div class="addon"><span>自动化</span><i></i></div>
       </div>
+      <div class="bus"></div>
       <div class="tl t3"><span class="lv">第 3 层</span><b>工作台</b><i>WorkBuddy · DSH · Coze</i></div>
       <div class="tl t2"><span class="lv">第 2 层</span><b>工具</b><i>豆包 · 通义 · Kimi</i></div>
       <div class="tl t1"><span class="lv">第 1 层</span><b>大模型</b><i>DeepSeek · 千问 · GPT · Claude</i></div>
@@ -862,6 +896,7 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 </script>
 </body>
 </html>
+
 
 
 
