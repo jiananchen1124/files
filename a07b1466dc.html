@@ -6,11 +6,11 @@
 <title>AI 认知地图 · 22 页</title>
 <style>
 :root{
-  --paper:#070A13; --sheet:#080C16;
-  --ink:#EDF1FA; --ink2:#9AA4BA; --ink3:#626B84;
-  --line:rgba(126,152,220,.20); --line2:rgba(126,152,220,.09);
+  --paper:#0C1220; --sheet:#0D1322;
+  --ink:#F4F7FF; --ink2:#C8D2E6; --ink3:#9CA6BE;
+  --line:rgba(132,162,232,.26); --line2:rgba(132,162,232,.13);
   --red:#F2A03D; --blue:#4D7CFE; --blue-l:#9DB6FF;
-  --card:rgba(125,155,255,.055); --soft:rgba(125,155,255,.075);
+  --card:rgba(150,180,255,.10); --soft:rgba(150,180,255,.13);
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%;overflow:hidden;background:var(--paper);
@@ -33,7 +33,7 @@ h2{font-size:42px;line-height:1.16;font-weight:700;letter-spacing:-.03em}
 .sub{font-size:15.5px;line-height:1.9;color:var(--ink2);margin-top:12px;max-width:560px}
 .sub b{color:var(--ink);font-weight:700}
 .kick{font-size:13px;color:var(--ink3)}
-.take{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--ink2)}
+.take{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink2)}
 .take b{color:var(--ink)}
 .grow{flex:1;display:flex;flex-direction:column;justify-content:center}
 
@@ -79,16 +79,16 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 .gr-note b{color:var(--ink)}
 /* 塔 */
 .pills4{display:flex;gap:30px;margin-bottom:10px}
-.pill4{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2)}
-.pill4 i{display:block;width:2px;height:14px;background:var(--ink3)}
+.pill4{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px;color:var(--ink2)}
+.pill4 i{display:block;width:2px;height:16px;background:rgba(120,160,255,.85)}
 .tl{display:flex;align-items:baseline;gap:13px;padding:12px 20px;margin-bottom:6px}
-.tl .lv{font-size:11px;opacity:.7;flex:0 0 auto}
+.tl .lv{font-size:11.5px;opacity:.9;flex:0 0 auto}
 .tl b{font-size:23px;font-weight:700;letter-spacing:-.02em;flex:0 0 auto}
-.tl i{font-style:normal;font-size:12px;opacity:.62;line-height:1.5}
+.tl i{font-style:normal;font-size:12.5px;opacity:.82;line-height:1.5}
 .t3{width:66%;background:rgba(76,125,255,.16)}
 .t3 b{color:#9EB8FF}
-.t2{width:83%;background:rgba(255,255,255,.07)}
-.t1{width:100%;background:rgba(255,255,255,.11);color:#fff}
+.t2{width:83%;background:rgba(255,255,255,.11)}
+.t1{width:100%;background:rgba(255,255,255,.15);color:#fff}
 .t1 .lv,.t1 i{color:#fff;opacity:.62}
 
 /* 演示 */
@@ -101,8 +101,8 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 .cand .p{font-size:12px;color:var(--ink3);margin-top:6px;font-variant-numeric:tabular-nums}
 .cand.o1 .w{color:var(--blue)}
 .cand.o1 .bar{background:var(--blue);width:100%}
-.cand.o2{opacity:.4}.cand.o2 .bar{width:34%}
-.cand.o3{opacity:.18}.cand.o3 .bar{width:18%}
+.cand.o2{opacity:.55}.cand.o2 .bar{width:34%}
+.cand.o3{opacity:.34}.cand.o3 .bar{width:18%}
 .notes{display:flex;flex-direction:column;justify-content:center;border-left:1px solid var(--line);padding-left:30px}
 .note{padding:12px 0;border-bottom:1px solid var(--line2)}
 .note:first-child{padding-top:0}
@@ -116,12 +116,12 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 
 /* App 堆 */
 .apps{position:relative;height:290px}
-.app{position:absolute;width:106px;height:106px;border-radius:27px;background:#161B26;
-  display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#3a3a3c}
+.app{position:absolute;width:106px;height:106px;border-radius:27px;background:#1C2436;
+  display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#E4EBFA}
 .a1{top:0;left:0}
-.a2{top:76px;left:114px;background:#1B2130}
-.a3{top:152px;left:6px;background:#232A3B}
-.apps .meta2{position:absolute;right:4px;top:4px;font-size:12px;color:var(--ink3);text-align:right;line-height:1.9}
+.a2{top:76px;left:114px;background:#242E44}
+.a3{top:152px;left:6px;background:#2C3852}
+.apps .meta2{position:absolute;right:4px;top:4px;font-size:13px;color:var(--ink2);text-align:right;line-height:1.9}
 
 /* 流程 */
 .flow{display:flex;align-items:center}
@@ -201,7 +201,7 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 
 /* 接口 */
 .plugfig{display:flex;align-items:center}
-.sys{flex:0 0 auto;padding:16px 24px;font-size:15px;font-weight:700;background:#161B26}
+.sys{flex:0 0 auto;padding:16px 24px;font-size:15px;font-weight:700;background:#202A3E}
 .sys.dark{background:#4C7DFF;color:#fff}
 .wire{flex:1;height:2px;background:var(--ink);position:relative;margin:0 18px}
 .wire .plug{position:absolute;left:50%;top:-9px;transform:translateX(-50%);display:flex;gap:3px}
@@ -226,10 +226,10 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 .stairs{display:flex;align-items:flex-end;gap:10px;flex:1;padding-bottom:36px}
 .st{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 16px}
 .st b{font-size:16px;font-weight:700}
-.st span{font-size:12px;opacity:.65;margin-top:3px;line-height:1.6}
-.s1{height:106px;background:#131826}
-.s2{height:158px;background:#1B2436}
-.s3{height:210px;background:#26344E}
+.st span{font-size:12.5px;opacity:.82;margin-top:3px;line-height:1.6}
+.s1{height:106px;background:#1A2438}
+.s2{height:158px;background:#223050}
+.s3{height:210px;background:#2E4066}
 .s4{height:262px;background:var(--red);color:#fff}
 .s4 b{color:#fff}
 .s4 span{color:#fff;opacity:.8}
@@ -237,7 +237,7 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 /* 流水线 */
 .pipe{display:flex;align-items:center}
 .pnode{flex:0 0 auto;text-align:center;min-width:92px}
-.pnode .pi{width:50px;height:50px;border-radius:50%;background:#161B26;margin:0 auto;
+.pnode .pi{width:50px;height:50px;border-radius:50%;background:#222C42;margin:0 auto;
   display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--ink2)}
 .pnode.on .pi{background:#4C7DFF;color:#fff}
 .pnode .pl2{font-size:12px;color:var(--ink3);margin-top:6px}
@@ -942,6 +942,9 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 </script>
 </body>
 </html>
+
+
+
 
 
 
