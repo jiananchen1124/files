@@ -6,34 +6,31 @@
 <title>AI 认知地图 · 22 页</title>
 <style>
 :root{
-  --paper:#0C1220; --sheet:#0D1322;
-  --ink:#F4F7FF; --ink2:#C8D2E6; --ink3:#9CA6BE;
-  --line:rgba(132,162,232,.26); --line2:rgba(132,162,232,.13);
-  --red:#F2A03D; --blue:#4D7CFE; --blue-l:#9DB6FF;
-  --card:rgba(150,180,255,.10); --soft:rgba(150,180,255,.13);
+  --paper:#F7F4EC; --sheet:#F7F4EC;
+  --ink:#16245F; --ink2:#3F4148; --ink3:#8A8578;
+  --line:#DCD7C9; --line2:#EAE5D9;
+  --red:#2E4FD8; --blue:#2E4FD8;
+  --card:#FFFDF7; --soft:#F1ECE0;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%;overflow:hidden;background:var(--paper);
-  font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+  font-family:Arial,"Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif;
   color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.7}
 #stage{position:absolute;top:0;left:0;width:1280px;height:720px;background:var(--sheet);
   transform-origin:top left;overflow:hidden}
-.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:36px 64px 28px;background:var(--sheet);
-  background-image:radial-gradient(1100px 620px at 76% -10%,rgba(77,124,254,.13),transparent 62%),
-                   radial-gradient(900px 500px at 6% 108%,rgba(77,124,254,.06),transparent 60%);
-  background-size:190% 190%;animation:drift 30s ease-in-out infinite alternate}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:36px 64px 28px;background:var(--sheet)}
 .slide.on{display:flex}
 
 .hd{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:10px;flex:0 0 auto}
 .hd .sec{font-size:13px;color:var(--ink2)}
-.hd .sec b{color:var(--blue);font-weight:700;margin-right:9px}
+.hd .sec b{color:var(--red);font-weight:700;margin-right:9px}
 .hd .pg{font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums}
 
 h2{font-size:42px;line-height:1.16;font-weight:700;letter-spacing:-.03em}
 .sub{font-size:15.5px;line-height:1.9;color:var(--ink2);margin-top:12px;max-width:560px}
 .sub b{color:var(--ink);font-weight:700}
 .kick{font-size:13px;color:var(--ink3)}
-.take{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink2)}
+.take{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--ink2)}
 .take b{color:var(--ink)}
 .grow{flex:1;display:flex;flex-direction:column;justify-content:center}
 
@@ -72,24 +69,24 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 .gr{border-left:3px solid var(--line);padding:0 0 0 22px;display:flex;flex-direction:column;justify-content:center}
 .gr .gt{font-size:16px;font-weight:700;letter-spacing:-.01em}
 .gr .gs{font-size:12.5px;color:var(--ink3);margin-top:5px;line-height:1.6}
-.g1{height:156px;border-left-color:#141414}
+.g1{height:156px;border-left-color:#16245F}
 .g2{height:104px;border-left-color:var(--red)}
 .g3{height:104px;border-left-color:#b8b8b4}
 .gr-note{font-size:12.5px;color:var(--ink2);margin-top:22px;padding-top:14px;border-top:1px solid var(--line);line-height:1.8}
 .gr-note b{color:var(--ink)}
 /* 塔 */
 .pills4{display:flex;gap:30px;margin-bottom:10px}
-.pill4{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px;color:var(--ink2)}
-.pill4 i{display:block;width:2px;height:16px;background:rgba(120,160,255,.85)}
+.pill4{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2)}
+.pill4 i{display:block;width:2px;height:14px;background:var(--ink3)}
 .tl{display:flex;align-items:baseline;gap:13px;padding:12px 20px;margin-bottom:6px}
-.tl .lv{font-size:11.5px;opacity:.9;flex:0 0 auto}
+.tl .lv{font-size:11px;opacity:.7;flex:0 0 auto}
 .tl b{font-size:23px;font-weight:700;letter-spacing:-.02em;flex:0 0 auto}
-.tl i{font-style:normal;font-size:12.5px;opacity:.82;line-height:1.5}
-.t3{width:66%;background:rgba(76,125,255,.16)}
-.t3 b{color:#9EB8FF}
-.t2{width:83%;background:rgba(255,255,255,.11)}
-.t1{width:100%;background:rgba(255,255,255,.15);color:#fff}
-.t1 .lv,.t1 i{color:#fff;opacity:.62}
+.tl i{font-style:normal;font-size:12px;opacity:.62;line-height:1.5}
+.t3{width:66%;background:#EFEADF}
+.t3 b{color:var(--red)}
+.t2{width:83%;background:#E4DED1}
+.t1{width:100%;background:#16245F;color:#fff}
+.t1 .lv,.t1 i{color:#fff;opacity:.5}
 
 /* 演示 */
 .demo{margin-top:40px}
@@ -99,10 +96,10 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 .cand .w{font-size:40px;font-weight:700;letter-spacing:-.035em;line-height:1.05}
 .cand .bar{height:3px;margin-top:7px;background:var(--line)}
 .cand .p{font-size:12px;color:var(--ink3);margin-top:6px;font-variant-numeric:tabular-nums}
-.cand.o1 .w{color:var(--blue)}
-.cand.o1 .bar{background:var(--blue);width:100%}
-.cand.o2{opacity:.55}.cand.o2 .bar{width:34%}
-.cand.o3{opacity:.34}.cand.o3 .bar{width:18%}
+.cand.o1 .w{color:var(--red)}
+.cand.o1 .bar{background:var(--red);width:100%}
+.cand.o2{opacity:.4}.cand.o2 .bar{width:34%}
+.cand.o3{opacity:.18}.cand.o3 .bar{width:18%}
 .notes{display:flex;flex-direction:column;justify-content:center;border-left:1px solid var(--line);padding-left:30px}
 .note{padding:12px 0;border-bottom:1px solid var(--line2)}
 .note:first-child{padding-top:0}
@@ -112,23 +109,23 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 .nh b{font-size:14.5px;font-weight:700}
 .note p{font-size:12.5px;line-height:1.8;color:var(--ink2);margin-top:4px}
 .note .j{font-size:12.5px;color:var(--ink);margin-top:6px}
-.note .j::before{content:"";display:inline-block;width:10px;height:1px;background:var(--blue);vertical-align:middle;margin-right:7px}
+.note .j::before{content:"";display:inline-block;width:10px;height:1px;background:var(--red);vertical-align:middle;margin-right:7px}
 
 /* App 堆 */
 .apps{position:relative;height:290px}
-.app{position:absolute;width:106px;height:106px;border-radius:27px;background:#1C2436;
-  display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#E4EBFA}
+.app{position:absolute;width:106px;height:106px;border-radius:27px;background:#DCD7C9;
+  display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#3a3a3c}
 .a1{top:0;left:0}
-.a2{top:76px;left:114px;background:#242E44}
-.a3{top:152px;left:6px;background:#2C3852}
-.apps .meta2{position:absolute;right:4px;top:4px;font-size:13px;color:var(--ink2);text-align:right;line-height:1.9}
+.a2{top:76px;left:114px;background:#dcdcd7}
+.a3{top:152px;left:6px;background:#d0d0ca}
+.apps .meta2{position:absolute;right:4px;top:4px;font-size:12px;color:var(--ink3);text-align:right;line-height:1.9}
 
 /* 流程 */
 .flow{display:flex;align-items:center}
 .fend{flex:0 0 auto;min-width:170px}
 .fend .fk{font-size:12px;color:var(--ink3)}
 .fend .fv{font-size:19px;font-weight:700;margin-top:3px}
-.fend.dark .fv{color:var(--blue)}
+.fend.dark .fv{color:var(--red)}
 .fline{flex:1;height:2px;background:var(--ink);position:relative;margin:0 24px}
 .fline::after{content:"";position:absolute;right:-2px;top:-4px;width:0;height:0;
   border-left:9px solid var(--ink);border-top:5px solid transparent;border-bottom:5px solid transparent}
@@ -147,20 +144,20 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 /* Skill 演示 */
 .sd{display:grid;grid-template-columns:1fr 1fr 1fr;gap:48px;margin-top:24px;flex:1;align-items:start;align-content:center}
 .sdc .lab{font-size:12px;color:var(--ink3);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--line2)}
-.inputrow{border:1px solid rgba(140,160,210,.30);border-radius:24px;padding:16px 20px;font-size:15px;color:var(--ink);line-height:1.4}
+.inputrow{border:1px solid #dcdcd8;border-radius:24px;padding:16px 20px;font-size:15px;color:var(--ink);line-height:1.4}
 .files{display:flex;gap:8px;margin-top:14px}
-.file{width:80px;height:62px;border:1px solid rgba(140,160,210,.22);background:rgba(255,255,255,.03);font-size:10px;color:var(--ink3);
+.file{width:80px;height:62px;border:1px solid #e2e2de;background:#fff;font-size:10px;color:var(--ink3);
   display:flex;align-items:flex-end;padding:7px;line-height:1.3}
 .sdc .hint2{font-size:11.5px;color:var(--ink3);margin-top:12px;line-height:1.6}
-.sopmini{background:#0E121C;border:1px solid rgba(140,160,210,.22);padding:20px 22px;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.sopmini{background:#fff;border:1px solid #DCD7C9;padding:20px 22px;box-shadow:0 8px 20px rgba(22,36,95,.06)}
 .sopmini .st2{font-size:13px;font-weight:700;border-bottom:1px solid var(--line2);padding-bottom:8px;margin-bottom:8px}
-.sopmini .ln{font-size:11.5px;color:var(--ink2);line-height:1.6;padding:6px 0;border-bottom:1px dashed #f1f1ee}
+.sopmini .ln{font-size:11.5px;color:var(--ink2);line-height:1.6;padding:6px 0;border-bottom:1px dashed #EFEADF}
 .sopmini .ln:last-child{border-bottom:none}
 .sopmini .ln b{color:var(--red)}
-.report{background:#0E121C;border:1px solid rgba(140,160,210,.22);padding:20px 22px;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.report{background:#fff;border:1px solid #DCD7C9;padding:20px 22px;box-shadow:0 8px 20px rgba(22,36,95,.06)}
 .report .rt{font-size:13px;font-weight:700;padding-bottom:8px;border-bottom:1px solid var(--line2)}
 .report .rline{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink2);
-  padding:7px 0;border-bottom:1px dashed #f1f1ee}
+  padding:7px 0;border-bottom:1px dashed #EFEADF}
 .report .rline span:last-child{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:700}
 .report .rchk{font-size:11px;color:var(--red);margin-top:10px;font-weight:700}
 .row{display:grid;gap:18px;align-items:center;padding:2px 0;border-bottom:1px solid var(--line2)}
@@ -175,11 +172,11 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 .c3{grid-template-columns:190px 1fr 1fr}
 
 /* SOP */
-.paper{background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.03));border:1px solid rgba(140,160,210,.34);padding:22px 24px 20px;transform:rotate(-1.4deg);
-  box-shadow:0 18px 40px rgba(0,0,0,.55);width:390px;margin:0 auto}
+.paper{background:#fff;border:1px solid #DCD7C9;padding:22px 24px 20px;transform:rotate(-1.4deg);
+  box-shadow:0 10px 24px rgba(22,36,95,.07);width:390px;margin:0 auto}
 .paper .pt{font-size:15.5px;font-weight:700;padding-bottom:8px;border-bottom:1px solid var(--line2)}
 .paper ol{list-style:none;margin-top:9px}
-.paper li{font-size:12.5px;color:var(--ink2);line-height:1.7;padding:7px 0 7px 23px;position:relative;border-bottom:1px dashed #efefec}
+.paper li{font-size:12.5px;color:var(--ink2);line-height:1.7;padding:7px 0 7px 23px;position:relative;border-bottom:1px dashed #EFEADF}
 .paper li:last-child{border-bottom:none}
 .paper li em{position:absolute;left:0;top:8px;font-style:normal;font-size:10.5px;color:var(--ink3);font-weight:700}
 .paper li.chk{color:var(--red);font-weight:700}
@@ -188,21 +185,19 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 
 /* 资料堆 */
 .docs{position:relative;height:250px}
-.doc{position:absolute;width:290px;height:188px;border:1px solid rgba(140,160,210,.26);
-  background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.028));
-  box-shadow:0 14px 30px rgba(0,0,0,.55)}
-.d1{top:0;left:46px;transform:rotate(2deg);opacity:.45}
-.d2{top:8px;left:28px;transform:rotate(-1deg);opacity:.65}
-.d3{top:16px;left:10px;transform:rotate(1.5deg);opacity:.85}
-.d4{top:26px;left:0;padding:15px 17px;background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.045));border-color:rgba(140,160,210,.40)}
+.doc{position:absolute;width:290px;height:188px;background:#fff;border:1px solid #DCD7C9}
+.d1{top:0;left:46px;transform:rotate(2deg);background:#FCFAF2}
+.d2{top:8px;left:28px;transform:rotate(-1deg);background:#FFFDF7}
+.d3{top:16px;left:10px;transform:rotate(1.5deg);background:#fff}
+.d4{top:26px;left:0;box-shadow:0 12px 26px rgba(20,20,20,.08);padding:15px 17px}
 .d4 .dt{font-size:13px;font-weight:700}
 .d4 .dl{font-size:11.5px;color:var(--ink3);margin-top:4px;line-height:1.7}
-.d4 .dv{margin-top:9px;font-size:11px;color:var(--ink3)}
+.d4 .dv{margin-top:9px;font-size:11px;color:var(--red)}
 
 /* 接口 */
 .plugfig{display:flex;align-items:center}
-.sys{flex:0 0 auto;padding:16px 24px;font-size:15px;font-weight:700;background:#202A3E}
-.sys.dark{background:#4C7DFF;color:#fff}
+.sys{flex:0 0 auto;padding:16px 24px;font-size:15px;font-weight:700;background:#EFEADF}
+.sys.dark{background:#16245F;color:#fff}
 .wire{flex:1;height:2px;background:var(--ink);position:relative;margin:0 18px}
 .wire .plug{position:absolute;left:50%;top:-9px;transform:translateX(-50%);display:flex;gap:3px}
 .wire .plug i{display:block;width:5px;height:18px;background:var(--ink)}
@@ -223,23 +218,23 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 .tp.last .tt{color:var(--red)}
 
 /* 台阶 */
-.stairs{display:flex;align-items:flex-end;gap:10px;flex:1;padding-bottom:36px}
+.stairs{display:flex;align-items:flex-end;gap:10px;flex:1;padding-bottom:4px}
 .st{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 16px}
 .st b{font-size:16px;font-weight:700}
-.st span{font-size:12.5px;opacity:.82;margin-top:3px;line-height:1.6}
-.s1{height:106px;background:#1A2438}
-.s2{height:158px;background:#223050}
-.s3{height:210px;background:#2E4066}
-.s4{height:262px;background:var(--red);color:#fff}
-.s4 b{color:#fff}
-.s4 span{color:#fff;opacity:.8}
+.st span{font-size:12px;opacity:.65;margin-top:3px;line-height:1.6}
+.s1{height:106px;background:#EFEADF}
+.s2{height:158px;background:#E1DACB}
+.s3{height:210px;background:#CFC7B6}
+.s4{height:262px;background:#16245F;color:#fff}
+.s4 b{color:#ff6a62}
+.s4 span{color:#fff;opacity:.55}
 
 /* 流水线 */
 .pipe{display:flex;align-items:center}
 .pnode{flex:0 0 auto;text-align:center;min-width:92px}
-.pnode .pi{width:50px;height:50px;border-radius:50%;background:#222C42;margin:0 auto;
+.pnode .pi{width:50px;height:50px;border-radius:50%;background:#EFEADF;margin:0 auto;
   display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--ink2)}
-.pnode.on .pi{background:#4C7DFF;color:#fff}
+.pnode.on .pi{background:#16245F;color:#fff}
 .pnode .pl2{font-size:12px;color:var(--ink3);margin-top:6px}
 .seg{flex:1;height:1px;background:var(--line);position:relative;margin:0 6px 22px}
 .seg::after{content:"";position:absolute;right:0;top:-3px;width:7px;height:7px;
@@ -255,7 +250,7 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 .qrow .q{flex:0 0 400px;font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.4}
 .qrow .a{flex:1;font-size:14px;color:var(--ink2);line-height:1.85;padding-top:3px}
 .qrow .a b{color:var(--ink)}
-.qrow .a em{font-style:normal;color:var(--ink);font-weight:700}
+.qrow .a em{font-style:normal;color:var(--red);font-weight:700}
 
 /* 禁区 */
 .forbid{display:flex;gap:36px;margin-top:38px}
@@ -276,47 +271,38 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 .cv-r .lct{color:#6f6f6c}
 
 
-/* ===== 深色动效封面 ===== */
-.cv.dark{padding:0;background:#05070E;overflow:hidden;align-items:flex-start;justify-content:center}
-#fx{position:absolute;inset:0;width:1280px;height:720px}
-.fxhalo{position:absolute;right:-120px;top:-60px;width:900px;height:820px;pointer-events:none;
-  background:radial-gradient(circle at 52% 46%,rgba(56,96,225,.22) 0%,rgba(24,44,130,.10) 40%,transparent 66%)}
-.fxvign{position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(ellipse at 62% 52%,transparent 42%,rgba(3,5,10,.72) 100%)}
-.cvdl{position:relative;left:0;top:0;transform:none;margin-left:64px;max-width:620px}
-.kick2{font-size:13px;letter-spacing:.24em;color:#4C7DFF;font-weight:700}
-.h1d{font-size:86px;line-height:1.03;font-weight:700;letter-spacing:-.035em;margin-top:26px;color:#EAF0FA}
-.subd{font-size:19px;line-height:1.95;color:#8A93A8;margin-top:32px;max-width:420px}
-.subd b{color:#C9D6EE;font-weight:400}
-.fxd{position:absolute;left:64px;right:64px;bottom:38px;display:flex;justify-content:space-between;
-  align-items:baseline;font-size:12px;color:#525A70;letter-spacing:.08em;
-  border-top:1px solid rgba(140,160,210,.14);padding-top:14px}
 
 
-/* ===== 入场动效 ===== */
-@keyframes riseIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-@keyframes drift{from{background-position:8% 6%}to{background-position:64% 44%}}
-.slide.on .hd{animation:riseIn .48s cubic-bezier(.22,1,.36,1) .02s both}
-.slide.on h2,.slide.on h1{animation:riseIn .56s cubic-bezier(.22,1,.36,1) .08s both}
-.slide.on .sub,.slide.on .lead,.slide.on .kick,.slide.on .tag{animation:riseIn .56s cubic-bezier(.22,1,.36,1) .16s both}
-.slide.on .two,.slide.on .list,.slide.on .stairs,.slide.on .qa,.slide.on .forbid,
-.slide.on .end,.slide.on .sd,.slide.on .flow,.slide.on .pipe,.slide.on .plugfig,
-.slide.on .tl2,.slide.on .fmid,.slide.on .pipe-foot,.slide.on .pl-notes,.slide.on .cv-r{
-  animation:riseIn .62s cubic-bezier(.22,1,.36,1) .22s both}
-/* 这几个自带 transform（倾斜/旋转），只能淡入 */
-.slide.on .paper,.slide.on .docs,.slide.on .apps{
-  animation:fadeIn .62s ease .22s both}
-.slide.on .take,.slide.on .foot{animation:fadeIn .6s ease .34s both}
-.slide.on .cvdl{animation:riseIn .8s cubic-bezier(.22,1,.36,1) .2s both}
-.slide.on .fxd{animation:fadeIn .8s ease .5s both}
 
-@media (prefers-reduced-motion:reduce){ .slide,.slide *{animation:none!important} }
-@media print{ .slide,.slide *{animation:none!important;opacity:1!important;transform:none!important} }
+/* ===== 母题：顶部贯通细线 + 蓝点导航 ===== */
+.slide::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--line);z-index:9}
+.dots{position:absolute;top:13px;right:64px;display:flex;gap:5px;align-items:center;z-index:9}
+.dots i{display:block;width:4px;height:4px;border-radius:50%;background:#DCD7C9}
+.dots i.on{width:14px;height:4px;border-radius:2px;background:var(--blue)}
+
+
+/* ===== 封面 ===== */
+.cv{flex-direction:row;align-items:center;justify-content:space-between;padding:60px 64px 56px}
+.cv-left{flex:0 0 520px}
+.cv .kick{font-size:13px;letter-spacing:.16em;color:var(--blue);font-weight:700}
+.cv h1{font-size:78px;line-height:1.08;letter-spacing:-.02em;color:var(--ink);margin-top:22px;font-weight:700}
+.blueline{width:64px;height:2px;background:var(--blue);margin-top:22px}
+.cv .sub{font-size:18px;line-height:1.9;color:var(--ink2);margin-top:26px;max-width:430px}
+.cv .sub b{color:var(--ink);font-weight:400}
+.cv-art{flex:0 0 560px;display:flex;align-items:center;justify-content:center}
+.cloud{width:100%;height:auto}
+.fxd{position:absolute;left:64px;right:64px;bottom:34px;display:flex;justify-content:space-between;
+  align-items:baseline;font-size:12px;color:var(--ink3);border-top:1px solid var(--line);padding-top:12px}
+
+
+.ring{position:absolute;right:118px;top:22px;width:104px;height:auto;opacity:.96}
+
+.s4 b{color:#fff}.s4 span{color:rgba(255,255,255,.75)}
+
 @media print{
   @page{size:1280px 720px;margin:0}
-  html,body{height:auto;overflow:visible;background:#070A12}
-  #stage{position:static;transform:none!important;width:1280px;height:auto;overflow:visible;background:#070A12}
+  html,body{height:auto;overflow:visible;background:#fff}
+  #stage{position:static;transform:none!important;width:1280px;height:auto;overflow:visible;background:#fff}
   .slide{position:relative;inset:auto;display:flex!important;width:1280px;height:720px;
     page-break-after:always;break-after:page;overflow:hidden}
   .slide:last-child{page-break-after:auto;break-after:auto}
@@ -327,15 +313,39 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 <div id="stage">
 
 <!-- 01 -->
-<section class="slide on cv dark">
-  <canvas id="fx" width="2560" height="1440"></canvas>
-  <div class="fxhalo"></div>
-  <div class="fxvign"></div>
-  <div class="cvdl">
-    <div class="kick2">内部培训 · 2026 年 11 月</div>
-    <h1 class="h1d">AI<br>认知地图</h1>
-    <p class="subd">三层是底子，四样往上加。<br><b>先看全景，再谈哪一层能替我们干活。</b></p>
+<section class="slide on cv">
+  <div class="cv-left">
+    <div class="kick">内部培训 · 2026 年 11 月</div>
+    <h1>AI 认知地图</h1>
+    <div class="blueline"></div>
+    <p class="sub">三层是底子，四样往上加。<br><b>先看全景，再谈哪一层能替我们干活。</b></p>
   </div>
+  <div class="cv-art"><svg class="cloud" viewBox="0 0 560 380" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#FBF7EC"/><stop offset="1" stop-color="#D6CCB8"/>
+    </linearGradient>
+    <linearGradient id="cg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E6DECC"/>
+    </linearGradient>
+    <radialGradient id="sh" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#16245F" stop-opacity=".16"/><stop offset="1" stop-color="#16245F" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>
+  </defs>
+  <ellipse cx="290" cy="330" rx="200" ry="34" fill="url(#sh)"/>
+  <g filter="url(#soft)">
+    <ellipse cx="196" cy="268" rx="96" ry="62" fill="url(#cg)"/>
+    <ellipse cx="300" cy="250" rx="122" ry="80" fill="url(#cg2)"/>
+    <ellipse cx="392" cy="276" rx="86" ry="56" fill="url(#cg)"/>
+    <ellipse cx="250" cy="206" rx="86" ry="62" fill="url(#cg2)"/>
+    <ellipse cx="338" cy="198" rx="72" ry="54" fill="url(#cg)"/>
+  </g>
+  <g opacity=".85">
+    <ellipse cx="300" cy="196" rx="102" ry="62" fill="#FFFFFF" opacity=".55" filter="url(#soft)"/>
+    <ellipse cx="268" cy="176" rx="52" ry="30" fill="#FFFFFF" opacity=".75" filter="url(#soft)"/>
+  </g>
+</svg></div>
   <div class="fxd"><div>22 页 · 约 60 分钟 · 老板与人资</div><div>01 / 22</div></div>
 </section>
 
@@ -405,7 +415,25 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 
 <!-- 04 大模型 选型 -->
 <section class="slide">
-  <div class="hd"><div class="sec"><b>第 1 层</b>大模型 · 有哪些</div><div class="pg">04 / 22</div></div>
+  <div class="hd"><svg class="ring" viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="rg1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#FBF6EA"/><stop offset="1" stop-color="#C9C0AC"/>
+    </linearGradient>
+    <linearGradient id="rg2" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#FFFDF7"/><stop offset="1" stop-color="#D5CCBA"/>
+    </linearGradient>
+    <filter id="rsh" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#16245F" flood-opacity=".18"/>
+    </filter>
+  </defs>
+  <g filter="url(#rsh)">
+    <ellipse cx="72" cy="60" rx="46" ry="30" fill="none" stroke="url(#rg1)" stroke-width="17"/>
+    <ellipse cx="128" cy="60" rx="46" ry="30" fill="none" stroke="url(#rg2)" stroke-width="17"/>
+  </g>
+  <path d="M40 47a46 30 0 0 1 52-12" fill="none" stroke="#fff" stroke-width="4" opacity=".8" stroke-linecap="round"/>
+  <path d="M112 47a46 30 0 0 1 48 12" fill="none" stroke="#fff" stroke-width="4" opacity=".65" stroke-linecap="round"/>
+</svg><div class="sec"><b>第 1 层</b>大模型 · 有哪些</div><div class="pg">04 / 22</div></div>
   <h2 style="margin-top:4px">市面上就这几家</h2>
   <p class="sub">强弱是分项的，没有全能的。<b>按你的活来挑，不按排名挑。</b></p>
   <div class="list">
@@ -752,7 +780,6 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 <!-- 19 三问 -->
 <section class="slide">
   <div class="hd"><div class="sec"><b>大概率被问</b>三个问题</div><div class="pg">20 / 22</div></div>
-  <h2 style="margin-top:8px">先备好答案</h2>
   <div class="qa">
     <div class="qrow">
       <div class="q">哪个模型最强</div>
@@ -800,123 +827,7 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 
 </div>
 
-<script>
-(function(){
-  var cv=document.getElementById("fx");
-  if(!cv) return;
 
-  var cv = document.getElementById('fx');
-  var ctx = cv.getContext('2d');
-  var W = 1280, H = 720, DPR = 2;
-  ctx.scale(DPR, DPR);
-
-  var mouse = {x:0, y:0, tx:0, ty:0};
-  document.addEventListener('mousemove', function(e){
-    mouse.tx = (e.clientX / window.innerWidth - 0.5) * 2;
-    mouse.ty = (e.clientY / window.innerHeight - 0.5) * 2;
-  });
-
-  // ---- 生成粒子：树冠 + 树干 + 地面环 ----
-  var N = 1500, P = [];
-  function rnd(a,b){ return a + Math.random()*(b-a); }
-  for (var i=0; i<N; i++){
-    var t = Math.random(), x, y, z, br, kind;
-    if (t < 0.62){                       // 树冠：球
-      var u = Math.random()*2-1, th = Math.random()*Math.PI*2, r = Math.sqrt(1-u*u);
-      var R = 232 * (0.62 + Math.random()*0.40);
-      x = Math.cos(th)*r*R;
-      z = Math.sin(th)*r*R;
-      y = u*R*0.92 + 150;                 // 中心抬高
-      br = 1.0;
-    } else if (t < 0.88){                 // 树干：上下收窄
-      var h = Math.random();
-      var rad = 30 * (1 - h*0.55) * Math.random();
-      var ang = Math.random()*Math.PI*2;
-      x = Math.cos(ang)*rad;
-      z = Math.sin(ang)*rad;
-      y = h*120;
-      br = 0.8;
-    } else {                              // 地面环
-      var ang2 = Math.random()*Math.PI*2;
-      var rr = rnd(150, 300);
-      x = Math.cos(ang2)*rr;
-      z = Math.sin(ang2)*rr;
-      y = rnd(-4, 6);
-      br = 0.45;
-    }
-    P.push({x:x, y:y, z:z, br:br, ph: Math.random()*Math.PI*2, sp: rnd(0.6,1.4)});
-  }
-
-  var angle = 0, t0 = performance.now();
-
-  function frame(now){
-    var dt = Math.min(60, now - t0); t0 = now;
-    angle += dt * 0.00006;
-    mouse.x += (mouse.tx - mouse.x) * 0.05;
-    mouse.y += (mouse.ty - mouse.y) * 0.05;
-
-    ctx.clearRect(0, 0, W, H);
-
-    var F = 640;                 // 焦距
-    var horizon = H * 0.615;     // 水线
-    var cos = Math.cos(angle), sin = Math.sin(angle);
-    var bob = Math.sin(now * 0.0006) * 5;
-
-    // 倒影（先画，压在下面）
-    ctx.globalCompositeOperation = 'lighter';
-    for (var k=0; k<P.length; k++){
-      var p = P[k];
-      var rx = p.x * cos - p.z * sin;
-      var rz = p.x * sin + p.z * cos;
-      var sc = F / (F + rz + 620);
-      var sx = W*0.615 + rx*sc + mouse.x*14;
-      var sy = horizon - (p.y + bob) * sc + mouse.y*8;
-      // 倒影
-      var dy = horizon + (horizon - sy) * 0.52;
-      var wave = Math.sin(sy*0.06 + now*0.0016 + p.ph) * 6;
-      var a = (0.16 + 0.40*sc) * p.br;
-      if (a <= 0.01) continue;
-      var rad = Math.max(0.4, sc*1.5*p.br);
-      ctx.fillStyle = 'rgba(110,165,255,'+ (a*0.72).toFixed(3) +')';
-      ctx.fillRect(sx - rad + wave, dy, rad*2, rad*1.4);
-    }
-    // 主体
-    for (var j=0; j<P.length; j++){
-      var q = P[j];
-      var qx = q.x*cos - q.z*sin;
-      var qz = q.x*sin + q.z*cos;
-      var s2 = F / (F + qz + 620);
-      var px = W*0.615 + qx*s2 + mouse.x*14;
-      var py = horizon - (q.y + bob)*s2 + mouse.y*8;
-      var depth = (s2 - 0.55) / 0.5;          // 0 远 1 近
-      var op = Math.max(0, Math.min(1, 0.30 + depth*0.78)) * q.br;
-      var r2 = Math.max(0.8, s2*2.3*q.br);
-      var c = depth > 0.72 ? '232,240,255' : (depth > 0.42 ? '150,190,255' : '82,120,220');
-      ctx.fillStyle = 'rgba('+c+','+ (op*0.16).toFixed(3) +')';
-      ctx.fillRect(px - r2*3.4, py - r2*3.4, r2*6.8, r2*6.8);
-      ctx.fillStyle = 'rgba('+c+','+ op.toFixed(3) +')';
-      ctx.fillRect(px - r2, py - r2, r2*2, r2*2);
-    }
-    ctx.globalCompositeOperation = 'source-over';
-
-    // 水面几道细线
-    for (var w=0; w<4; w++){
-      var yy = horizon + 16 + w*34;
-      ctx.beginPath();
-      for (var xx=0; xx<=W; xx+=8){
-        var off = Math.sin(xx*0.012 + now*0.0011 + w)*3.2;
-        if (xx===0) ctx.moveTo(xx, yy+off); else ctx.lineTo(xx, yy+off);
-      }
-      ctx.strokeStyle = 'rgba(80,130,235,'+ (0.10 - w*0.02) +')';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    }
-
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-})();
-</script>
 <script>
 (function(){
   var stage=document.getElementById('stage');
@@ -939,17 +850,18 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
   if(h>=1&&h<=s.length&&h-1!==i){ s[i].classList.remove('on'); i=h-1; s[i].classList.add('on'); }
   window.addEventListener('resize',fit); window.addEventListener('load',fit); fit();
 })();
+
+(function(){
+  var sl=[].slice.call(document.querySelectorAll('.slide')), n=sl.length;
+  sl.forEach(function(el,idx){
+    var d=document.createElement('div'); d.className='dots';
+    for(var k=0;k<n;k++){ var b=document.createElement('i'); if(k===idx) b.className='on'; d.appendChild(b); }
+    el.appendChild(d);
+  });
+})();
 </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
 
 
 

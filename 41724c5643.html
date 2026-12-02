@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Theratools 产品货盘 · 14 条产品线 43 个 SKU</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#faf9f7; --ink:#1e1c1a; --body:#3f4148; --muted:#6d6964;
+  --line:#e3ddd6; --card:#ffffff; --red:#d32f10; --tint:#f2eeea;
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC","Source Han Sans SC",-apple-system,sans-serif;
+  font-size:16px; line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+.mono{font-family:"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums}
+
+header.bar{
+  border-bottom:1px solid var(--line);
+}
+header.bar .wrap{display:flex;justify-content:space-between;align-items:center;height:64px}
+.brand{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);font-weight:600}
+.bar-meta{font-size:13px;color:var(--muted)}
+
+.hero{padding:88px 0 0}
+.eyebrow{font-size:13px;color:var(--muted);margin:0 0 20px;letter-spacing:.02em}
+h1{
+  font-size:54px;line-height:1.16;margin:0 0 24px;font-weight:600;
+  letter-spacing:-.015em;max-width:20em;
+}
+.lead{font-size:16px;color:var(--body);margin:0;max-width:38em}
+
+.keyline{
+  display:flex;flex-wrap:wrap;list-style:none;margin:44px 0 0;padding:0;
+  border-top:1px solid var(--line);
+}
+.keyline li{padding:20px 36px 20px 0;margin-right:36px;border-right:1px solid var(--line)}
+.keyline li:last-child{border-right:0;margin-right:0;padding-right:0}
+.keyline .k{display:block;font-size:28px;line-height:1.2;font-weight:500}
+.keyline .l{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+
+.verdict{
+  margin:56px 0 0;padding:2px 0 2px 24px;border-left:3px solid var(--red);
+  font-size:22px;line-height:1.6;max-width:34em;
+}
+
+section.band{padding:72px 0 0}
+.sec-head{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.sec-head h2{font-size:28px;margin:0;font-weight:600;letter-spacing:-.01em}
+.sec-head .n{font-size:13px;color:var(--muted);margin-left:auto}
+.sec-note{font-size:13px;color:var(--muted);margin:12px 0 20px}
+.brow{display:grid;grid-template-columns:168px 1fr 104px;align-items:center;height:30px;gap:20px}
+.bname{font-size:13px;color:var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btrack{position:relative;height:6px;background:var(--tint);border-radius:3px}
+.bar{position:absolute;top:0;height:6px;background:#b8b0a5;border-radius:3px}
+.bar.single{background:#7d766c;width:3px!important;border-radius:2px}
+.bprice{font-size:13px;color:var(--ink);text-align:right;font-family:"Cascadia Mono",Consolas,monospace}
+.axis{display:grid;grid-template-columns:168px 1fr 104px;gap:20px;margin-top:8px}
+.axis-track{position:relative;height:18px}
+.tick{position:absolute;top:0;transform:translateX(-50%)}
+.tick b{font-weight:400;font-size:13px;color:var(--muted);font-family:"Cascadia Mono",Consolas,monospace}
+.tick::before{content:"";position:absolute;left:50%;top:-8px;width:1px;height:6px;background:var(--line)}
+
+section.catalog{padding:88px 0 0}
+.group{padding:56px 0 0}
+.group-head{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--ink);padding-bottom:12px}
+.gcode{font-size:13px;color:var(--muted);font-family:"Cascadia Mono",Consolas,monospace}
+.group-head h2{font-size:28px;margin:0;font-weight:600;letter-spacing:-.01em}
+.gmeta{font-size:13px;color:var(--muted);margin-left:auto;font-family:"Cascadia Mono",Consolas,monospace}
+.gscope{font-size:16px;color:var(--muted);margin:14px 0 8px;max-width:40em}
+
+.item{border-top:1px solid var(--line);padding:26px 0 24px}
+.item:first-of-type{border-top:0}
+.item-h{display:grid;grid-template-columns:56px 1fr auto;gap:16px;align-items:baseline}
+.no{font-size:13px;color:var(--muted);font-family:"Cascadia Mono",Consolas,monospace}
+.item-h h3{font-size:22px;margin:0;font-weight:600;line-height:1.4}
+.count{font-size:13px;color:var(--muted);font-weight:400;margin-left:12px;font-family:"Cascadia Mono",Consolas,monospace}
+.alias{font-size:13px;color:var(--muted);margin:2px 0 0}
+.price{font-size:22px;font-family:"Cascadia Mono",Consolas,monospace;font-weight:500;white-space:nowrap}
+.body{margin:16px 0 0 72px}
+.row{display:grid;grid-template-columns:56px 1fr;gap:16px;margin-bottom:10px}
+.row dt{font-size:13px;color:var(--muted);padding-top:3px}
+.row dd{margin:0}
+.skus{display:flex;flex-wrap:wrap;gap:8px}
+.sku{
+  font-size:13px;line-height:1.5;padding:3px 9px;border:1px solid var(--line);border-radius:4px;
+  color:var(--body);background:transparent;
+}
+.use{font-size:16px;color:var(--body);max-width:46em}
+.tags{font-size:13px;color:var(--muted)}
+
+section.index{padding:88px 0 0}
+.srow{display:grid;grid-template-columns:260px 1fr;gap:24px;padding:14px 0;border-bottom:1px solid var(--line)}
+.s1{font-size:16px}
+.s2{font-size:16px;color:var(--muted)}
+
+footer{margin:88px 0 0;border-top:1px solid var(--line);padding:28px 0 64px}
+footer p{font-size:13px;color:var(--muted);margin:0 0 6px;max-width:60em}
+
+.reveal{opacity:0;transform:translateY(10px);transition:opacity .5s ease,transform .5s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+@media (max-width:860px){
+  .wrap{padding:0 20px}
+  h1{font-size:34px}
+  .keyline li{padding:16px 24px 16px 0;margin-right:24px}
+  .keyline .k{font-size:22px}
+  .verdict{font-size:18px}
+  .brow{grid-template-columns:104px 1fr 84px;gap:12px;height:34px}
+  .axis{grid-template-columns:104px 1fr 84px;gap:12px}
+  .item-h{grid-template-columns:40px 1fr;grid-template-areas:"no name" ". price";row-gap:4px}
+  .no{grid-area:no}.name{grid-area:name}.price{grid-area:price;font-size:18px}
+  .body{margin-left:0}
+  .row{grid-template-columns:44px 1fr;gap:12px}
+  .srow{grid-template-columns:1fr;gap:2px}
+}
+@media print{
+  body{background:#fff}
+  .reveal{opacity:1;transform:none}
+  .item{break-inside:avoid;page-break-inside:avoid}
+  .group-head{break-after:avoid}
+  header.bar{position:static}
+  section.band{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><span class="brand">Theratools</span><span class="bar-meta mono">产品货盘 / 2026</span></div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">14 条产品线 · 43 个 SKU · 康复器械</p>
+    <h1>从 16.8 元的弹力带，<br>到 1,699 元的腿部按摩仪</h1>
+    <p class="lead">按「放松 — 康复 — 训练 — 理疗」四类整理。价格、规格、用法照原表核对，一条线一节，方便按需求找。</p>
+    <ul class="keyline">
+      <li><span class="k mono">14</span><span class="l">条产品线</span></li>
+      <li><span class="k mono">43</span><span class="l">个在售规格</span></li>
+      <li><span class="k mono">¥16.8</span><span class="l">最低起售</span></li>
+      <li><span class="k mono">¥1,699</span><span class="l">最高客单</span></li>
+    </ul>
+    <p class="verdict">8 条线百元内起售，4 条线 329 元起：低价线走量和连带，仪器线撑客单价。</p>
+  </section>
+
+  <section class="band reveal">
+    <div class="sec-head"><h2>价格带</h2><span class="n">单位：元 · 按起售价排序</span></div>
+    <p class="sec-note">每一行是一条产品线，从起售价画到最高价；细线代表只有一个价位。</p>
+    <div class="brow"><span class="bname">复合弹力带</span><span class="btrack"><i class="bar" style="left:0.93%;width:7.84%"></i></span><span class="bprice">¥16.8–158</span></div>
+<div class="brow"><span class="bname">富兰克林球</span><span class="btrack"><i class="bar" style="left:1.11%;width:1.78%"></i></span><span class="bprice">¥20–52</span></div>
+<div class="brow"><span class="bname">巫毒带</span><span class="btrack"><i class="bar" style="left:2.00%;width:14.56%"></i></span><span class="bprice">¥36–298</span></div>
+<div class="brow"><span class="bname">足弓训练器</span><span class="btrack"><i class="bar" style="left:3.28%;width:1.67%"></i></span><span class="bprice">¥59–89</span></div>
+<div class="brow"><span class="bname">普拉提训练球</span><span class="btrack"><i class="bar single" style="left:3.78%;width:0.35%"></i></span><span class="bprice">¥68</span></div>
+<div class="brow"><span class="bname">髌骨分离器</span><span class="btrack"><i class="bar" style="left:3.83%;width:1.67%"></i></span><span class="bprice">¥69–99</span></div>
+<div class="brow"><span class="bname">瑜伽球</span><span class="btrack"><i class="bar" style="left:3.83%;width:21.67%"></i></span><span class="bprice">¥69–459</span></div>
+<div class="brow"><span class="bname">泡沫轴套装</span><span class="btrack"><i class="bar single" style="left:5.50%;width:0.35%"></i></span><span class="bprice">¥99</span></div>
+<div class="brow"><span class="bname">蓝色瑜伽柱</span><span class="btrack"><i class="bar single" style="left:9.33%;width:0.35%"></i></span><span class="bprice">¥168</span></div>
+<div class="brow"><span class="bname">电动筋膜球</span><span class="btrack"><i class="bar" style="left:18.28%;width:8.39%"></i></span><span class="bprice">¥329–480</span></div>
+<div class="brow"><span class="bname">RRT</span><span class="btrack"><i class="bar single" style="left:22.11%;width:0.35%"></i></span><span class="bprice">¥398</span></div>
+<div class="brow"><span class="bname">红光眼镜</span><span class="btrack"><i class="bar" style="left:22.17%;width:3.33%"></i></span><span class="bprice">¥399–459</span></div>
+<div class="brow"><span class="bname">空气压力波</span><span class="btrack"><i class="bar" style="left:22.17%;width:72.22%"></i></span><span class="bprice">¥399–1,699</span></div>
+<div class="brow"><span class="bname">BFR 训练带</span><span class="btrack"><i class="bar single" style="left:43.89%;width:0.35%"></i></span><span class="bprice">¥790</span></div>
+    <div class="axis"><span></span><div class="axis-track"><span class="tick" style="left:0.00%"><b>0</b></span>
+<span class="tick" style="left:27.78%"><b>500</b></span>
+<span class="tick" style="left:55.56%"><b>1000</b></span>
+<span class="tick" style="left:83.33%"><b>1500</b></span>
+<span class="tick" style="left:100.00%"><b>1,800</b></span></div><span></span></div>
+  </section>
+
+  <section class="catalog">
+    <div class="sec-head"><h2>产品目录</h2><span class="n">4 类 · 14 条线 · 43 个 SKU</span></div>
+
+    <section class="group reveal">
+      <div class="group-head">
+        <span class="gcode">01</span>
+        <h2>放松与恢复</h2>
+        <span class="gmeta">5 条线 · 24 个 SKU</span>
+      </div>
+      <p class="gscope">筋膜、肌肉、足底的日常松解。客单 20–480 元，是最好上手的入口。</p>
+      
+      <article class="item">
+        <div class="item-h">
+          <span class="no">A1</span>
+          <div class="name">
+            <h3>巫毒带<span class="count">7 SKU</span></h3>
+            <p class="alias">Flossband 筋膜加压带</p>
+          </div>
+          <div class="price">¥36–298</div>
+        </div>
+        <div class="body">
+          <div class="row"><dt>规格</dt><dd class="skus"><span class="sku">红色加长 3.5m×5cm×1.5mm</span><span class="sku">筋膜加压套装（6 只装）</span><span class="sku">绿色 2m×2.5cm×1mm</span><span class="sku">红色窄 2.0m×2.5cm×1.3mm</span><span class="sku">橘色窄 2.0m×2.5cm×1.5mm</span><span class="sku">绿色加长 3.5m×5cm×1mm</span><span class="sku">红色加长薄 3.5m×5cm×1.3mm</span></dd></div>
+          <div class="row"><dt>用法</dt><dd class="use">从肢体远端向近端缠绕，每圈重叠半圈，压力适中、不发麻。缠好后做关节屈伸和转动，每次 2–5 分钟。用于消肿止痛、改善关节活动度、辅助康复训练。仅限四肢使用，不适即停。</dd></div>
+          <div class="row"><dt>场景</dt><dd class="tags">消肿 · 关节活动度 · 四肢</dd></div>
+        </div>
+      </article>
+      <article class="item">
+        <div class="item-h">
+          <span class="no">A2</span>
+          <div class="name">
+            <h3>富兰克林球<span class="count">13 SKU</span></h3>
+            <p class="alias">筋膜球 / 训练球</p>
+          </div>
+          <div class="price">¥20–52</div>
+        </div>
+        <div class="body">
+          <div class="row"><dt>规格</dt><dd class="skus"><span class="sku">橘色 3 英寸 1 个</span><span class="sku">红色 4 英寸 1 个</span><span class="sku">柠檬黄 5 英寸 1 个</span><span class="sku">荧光紫 3 英寸 1 个</span><span class="sku">海湾蓝 4 英寸 1 个</span><span class="sku">粉色 4 英寸 1 个</span><span class="sku">【充气款】橘色 7.6cm 2 个装（送气筒）</span><span class="sku">【充气款】红色 10cm 2 个装（送气筒）</span><span class="sku">【实心款】橘色 7.6cm 2 个装</span><span class="sku">【实心款】红色 10cm 2 个装</span><span class="sku">【充气款】柠檬黄 12.7cm 2 个装（送气筒）</span><span class="sku">【充气款】橘色 7.6cm + 红色 10cm + 附赠打气筒</span><span class="sku">【充气款】新款云雾粉 4 英寸 2 个装</span></dd></div>
+          <div class="row"><dt>用法</dt><dd class="use">放松按摩：背、肩、臀俯卧压球，滚动按压肩颈、腰背、臀部。核心训练：坐姿或站姿把球夹在膝间、踝间，配合深蹲、卷腹增强稳定性。康复训练：手或脚轻压球做屈伸、绕环，改善关节活动度、强化深层肌肉。力度循序渐进，避免尖锐物接触。</dd></div>
+          <div class="row"><dt>场景</dt><dd class="tags">筋膜放松 · 核心稳定 · 关节活动</dd></div>
+        </div>
+      </article>
+      <article class="item">
+        <div class="item-h">
+          <span class="no">A3</span>
+          <div class="name">
+            <h3>泡沫轴套装<span class="count">1 SKU</span></h3>
+            <p class="alias">筋膜按摩套装 · 一套四件</p>
+          </div>
+          <div class="price">¥99</div>
+        </div>
+        <div class="body">
+          <div class="row"><dt>规格</dt><dd class="skus"><span class="sku">花生球、筋膜球、mini 泡沫轴、泡沫轴（四件套）</span></dd></div>
+          <div class="row"><dt>用法</dt><dd class="use">把滚轴垫在目标肌群下，用自身体重缓慢滚动，酸痛点停 10–30 秒。背部仰卧垫背前后滚；臀腿用坐姿、侧卧或俯卧滚臀部与大腿前侧、外侧、后侧、小腿；肩胸侧卧小幅前后滚。用于运动后放松、日常缓解僵硬。避开脊柱和关节，新手轻压起步。</dd></div>
+          <div class="row"><dt>场景</dt><dd class="tags">筋膜放松 · 体态 · 运动后</dd></div>
+        </div>
+      </article>
+      <article class="item">
+        <div class="item-h">
+          <span class="no">A4</span>
+          <div class="name">
+            <h3>蓝色瑜伽柱<span class="count">1 SKU</span></h3>
+            <p class="alias">加长 90cm 柔性泡沫轴</p>
+          </div>
+          <div class="price">¥168</div>
+        </div>
+        <div class="body">
+          <div class="row"><dt>规格</dt><dd class="skus"><span class="sku">加长 90cm 柔性泡沫轴</span></dd></div>
+          <div class="row"><dt>用法</dt><dd class="use">腿部放松：仰卧把轴置于大腿下方，缓慢滚到小腿，重点按压股四头肌、腘绳肌，每侧 3–5 分钟。背部放松：侧卧把轴置于背部侧面，松解斜方肌、背阔肌，避开脊柱。后颈放松：坐姿把轴绕在颈后，双手握住两端上下滚。力度轻柔，痛点处可停 30 秒。</dd></div>
+          <div class="row"><dt>场景</dt><dd class="tags">筋膜放松 · 颈背 · 大腿</dd></div>
+        </div>
+      </article>
+      <article class="item">
+        <div class="item-h">
+          <span class="no">A5</span>
+          <div class="name">
+            <h3>电动筋膜球<span class="count">2 SKU</span></h3>
+            <p class="alias">5 档震动</p>
+          </div>
+          <div class="price">¥329–480</div>
+        </div>
+        <div class="body">
+          <div class="row"><dt>规格</dt><dd class="skus"><span class="sku">小球 8.8cm（329）</span><span class="sku">大球 13cm（480）</span></dd></div>
+          <div class="row"><dt>用法</dt><dd class="use">足底放松：光脚踩在球上前后、左右滚，重点压痛点，5–10 分钟一次，5 档震动按需调。腰背放松：仰卧把球置于腰背痛点下方，用身体重量缓慢滚。肩颈放松：坐姿把球抵在墙面与肩颈之间，缓慢移动身体按压。避开骨骼突出处，力度以酸胀舒适为宜。</dd></div>
+          <div class="row"><dt>场景</dt><dd class="tags">足底 · 腰背 · 肩颈</dd></div>
+        </div>
+      </article>
+    </section>
+    <section class="group reveal">
+      <div class="group-head">
+        <span class="gcode">02</span>
+        <h2>康复与矫正</h2>
+        <span class="gmeta">3 条线 · 4 个 SKU</span>
+      </div>
+      <p class="gscope">围绕膝关节、足弓和血流限制的康复工具，客单 59–790 元，多半需要指导使用。</p>
+      
+      <article class="item">
+        <div class="item-h">
+          <span class="no">B1</span>
+          <div class="name">
+            <h3>足弓训练器<span class="count">2 SKU</span></h3>
+            <p class="alias">足部肌肉精准训练</p>
+          </div>
+          <div class="price">¥59–89</div>
+        </div>
+        <div class="body">
+          <div class="row"><dt>规格</dt><dd class="skus"><span class="sku">二代</span><span class="sku">三代</span></dd></div>
+          <div class="row"><dt>用法</dt><dd class="use">基础：脚趾抓握、踮脚提踵、脚掌拍地。进阶：踮脚蹲、单脚平衡，强化足弓力量。用于改善扁平足、缓解足底疲劳、辅助腿型矫正。</dd></div>
+          <div class="row"><dt>场景</dt><dd class="tags">扁平足 · 足底疲劳 · 腿型</dd></div>
+        </div>
+      </article>
+      <article class="item">
+        <div class="item-h">
+          <span class="no">B2</span>
+          <div class="name">
+            <h3>髌骨分离器<span class="count">1 SKU</span></h3>
+            <p class="alias">UPTA 联合开发</p>
+          </div>
+          <div class="price">¥69–99</div>
+        </div>
+        <div class="body">
+          <div class="row"><dt>规格</dt><dd class="skus"><span class="sku">髌骨分离器</span></dd></div>
+          <div class="row"><dt>用法</dt><dd class="use">准备：清洁并擦干膝盖及髌骨周边皮肤，确保无油脂、汗液残留。佩戴：定位圈对准髌骨，贴合髌腱位置放好，按压排气排出内部空气，靠负压吸附在髌骨区域。训练：在专业指导下推动器械，带动髌骨做上下左右的被动活动，增大髌骨活动范围。</dd></div>
+          <div class="row"><dt>场景</dt><dd class="tags">膝前痛 · 髌骨活动度</dd></div>
+        </div>
+      </article>
+      <article class="item">
+        <div class="item-h">
+          <span class="no">B3</span>
+          <div class="name">
+            <h3>BFR 训练带<span class="count">1 SKU</span></h3>
+            <p class="alias">血流限制训练系统</p>
+          </div>
+          <div class="price">¥790</div>
+        </div>
+        <div class="body">
+          <div class="row"><dt>规格</dt><dd class="skus"><span class="sku">BFR 训练带血流限制</span></dd></div>
+          <div class="row"><dt>用法</dt><dd class="use">戴对位置：绑在胳膊或大腿靠近身体的一端，绑好后能塞进 1 根手指，别太松也别太紧。充气：用自带气泵打气，新手不用打满，感觉紧但不勒痛即可。训练：小重量动作（举轻哑铃、半蹲、抬小腿），每组 15–30 次、练 4 组，组间歇 30 秒，中途不放气。练完马上放气解下，发麻发凉立刻停。</dd></div>
+          <div class="row"><dt>场景</dt><dd class="tags">力量恢复 · 术后 · 训练强化</dd></div>
+        </div>
+      </article>
+    </section>
+    <section class="group reveal">
+      <div class="group-head">
+        <span class="gcode">03</span>
+        <h2>训练与塑形</h2>
+        <span class="gmeta">3 条线 · 9 个 SKU</span>
+      </div>
+      <p class="gscope">弹力、核心、盆底三条线，客单 16.8–459 元，居家和工作室都能用。</p>
+      
+      <article class="item">
+        <div class="item-h">
+          <span class="no">C1</span>
+          <div class="name">
+            <h3>复合弹力带<span class="count">4 SKU</span></h3>
+            <p class="alias">多档调节 · 紧致体态</p>
+          </div>
+          <div class="price">¥16.8–158</div>
+        </div>
+        <div class="body">
+          <div class="row"><dt>规格</dt><dd class="skus"><span class="sku">组合款 加长带 270cm + 美臀带 + 8 格伸展带（158）</span><span class="sku">加长复合弹力带 270cm（119）</span><span class="sku">美臀带 95cm（27.6）</span><span class="sku">8 格伸展带（16.8）</span></dd></div>
+          <div class="row"><dt>用法</dt><dd class="use">上肢：双脚踩住带子中段，双手握两端做侧平举、弯举，练肩臂。下肢：轻弹力带套在双膝上方，做侧步蹲、臀桥，激活臀中肌与臀大肌，改善假胯宽。体态：带子绕在背后、双手向前拉伸，打开胸腔，改善含胸驼背。康复：术后低阻力关节活动，逐步恢复肌力。</dd></div>
+          <div class="row"><dt>场景</dt><dd class="tags">肩臂 · 臀腿 · 体态</dd></div>
+        </div>
+      </article>
+      <article class="item">
+        <div class="item-h">
+          <span class="no">C2</span>
+          <div class="name">
+            <h3>普拉提训练球<span class="count">1 SKU</span></h3>
+            <p class="alias">紧致盆底肌</p>
+          </div>
+          <div class="price">¥68</div>
+        </div>
+        <div class="body">
+          <div class="row"><dt>规格</dt><dd class="skus"><span class="sku">普拉提训练球</span></dd></div>
+          <div class="row"><dt>用法</dt><dd class="use">塑形：臀桥挤压、膝间夹压、卷腹辅助，强化核心、臀腿、肩背；臀桥夹球、单腿平衡、侧卧侧腰训练。体态：坐姿外拉开阔肩背，平躺腿划圈稳定骨盆。康复辅助：低强度夹球、压腰训练，增强肌肉控制，改善关节活动度。</dd></div>
+          <div class="row"><dt>场景</dt><dd class="tags">盆底肌 · 体态 · 康复辅助</dd></div>
+        </div>
+      </article>
+      <article class="item">
+        <div class="item-h">
+          <span class="no">C3</span>
+          <div class="name">
+            <h3>瑜伽球<span class="count">4 SKU</span></h3>
+            <p class="alias">塑形 · 平衡 · 产后</p>
+          </div>
+          <div class="price">¥69–459</div>
+        </div>
+        <div class="body">
+          <div class="row"><dt>规格</dt><dd class="skus"><span class="sku">黄色 45cm（69）</span><span class="sku">红色 55cm（79）</span><span class="sku">绿色 65cm（89）</span><span class="sku">专业款五只套装（459）</span></dd></div>
+          <div class="row"><dt>用法</dt><dd class="use">核心激活：仰卧屈膝把球夹在双腿之间，收紧核心缓慢夹球，15 次一组、做 3 组。背部舒展：坐姿把球垫在背后，双手抱头缓慢后仰拉伸脊柱，改善圆肩驼背。平衡：单脚站在球旁、手扶球，缓慢抬起另一只脚。产后修复：坐姿夹球配合盆底肌收缩。</dd></div>
+          <div class="row"><dt>场景</dt><dd class="tags">核心 · 平衡 · 产后</dd></div>
+        </div>
+      </article>
+    </section>
+    <section class="group reveal">
+      <div class="group-head">
+        <span class="gcode">04</span>
+        <h2>仪器与理疗</h2>
+        <span class="gmeta">3 条线 · 6 个 SKU</span>
+      </div>
+      <p class="gscope">气压、冲击、红光三类设备，客单 398–1,699 元，客单价和专业感都靠这三条线。</p>
+      
+      <article class="item">
+        <div class="item-h">
+          <span class="no">D1</span>
+          <div class="name">
+            <h3>空气压力波<span class="count">3 SKU</span></h3>
+            <p class="alias">腿部按摩仪</p>
+          </div>
+          <div class="price">¥399–1,699</div>
+        </div>
+        <div class="body">
+          <div class="row"><dt>规格</dt><dd class="skus"><span class="sku">青少年款（1,699）</span><span class="sku">单肢（399）</span><span class="sku">插电款 绿色拉链（898）</span></dd></div>
+          <div class="row"><dt>用法</dt><dd class="use">准备：清洁双腿皮肤，套上腿套，把腿套导管与主机接口接牢，接通电源、开机自检。设置：选间歇模式，压力从 30–50mmHg 起步，治疗时长 15–30 分钟。治疗：设备从脚踝向大腿梯度充气挤压，皮肤疼或发红就调低压力或停机。收尾：等压力归零再取下腿套，断开导管、关机拔电源。</dd></div>
+          <div class="row"><dt>场景</dt><dd class="tags">下肢循环 · 消肿 · 放松</dd></div>
+        </div>
+      </article>
+      <article class="item">
+        <div class="item-h">
+          <span class="no">D2</span>
+          <div class="name">
+            <h3>RRT<span class="count">1 SKU</span></h3>
+            <p class="alias">筋膜枪 25 款绿色</p>
+          </div>
+          <div class="price">¥398</div>
+        </div>
+        <div class="body">
+          <div class="row"><dt>规格</dt><dd class="skus"><span class="sku">25 款 RRT 绿色</span></dd></div>
+          <div class="row"><dt>用法</dt><dd class="use">选头：球形头用于肩颈腰背等大块肌肉，Y 形头贴脊柱两侧，圆柱头打深层肌群。装好后接通电源、长按开机。调频：新手从 1 档起步，沿肌纤维方向缓慢移动，酸痛点停 20 秒左右，每个部位 2–5 分钟。收尾：关机、软布擦净按摩头，长期不用断开电源。</dd></div>
+          <div class="row"><dt>场景</dt><dd class="tags">深层松解 · 肩颈腰背</dd></div>
+        </div>
+      </article>
+      <article class="item">
+        <div class="item-h">
+          <span class="no">D3</span>
+          <div class="name">
+            <h3>红光眼镜<span class="count">2 SKU</span></h3>
+            <p class="alias">运动感知训练</p>
+          </div>
+          <div class="price">¥399–459</div>
+        </div>
+        <div class="body">
+          <div class="row"><dt>规格</dt><dd class="skus"><span class="sku">标准款（399）</span><span class="sku">红光眼镜 + 3 张挂图（459）</span></dd></div>
+          <div class="row"><dt>用法</dt><dd class="use">佩戴：双手持镜腿轻戴，调整到贴合面部、鼻梁不打滑；按说明书用卡扣或粘贴装好支架，调至稳固舒适，再检查眼镜平衡。打开红光，看挂图做感统训练。孕妇、哺乳期女性禁用；儿童需成人监护、低强度短时使用；眼部有炎症或损伤者避开患处，痊愈后再用。</dd></div>
+          <div class="row"><dt>场景</dt><dd class="tags">视觉训练 · 感统</dd></div>
+        </div>
+      </article>
+    </section>
+  </section>
+
+  <section class="index reveal">
+    <div class="sec-head"><h2>场景索引</h2><span class="n">按原表用法归类</span></div>
+    <div class="srow"><span class="s1">跑后、练后放松</span><span class="s2">泡沫轴套装 · 蓝色瑜伽柱 · 富兰克林球</span></div><div class="srow"><span class="s1">膝前不适、髌骨活动受限</span><span class="s2">髌骨分离器 · 巫毒带</span></div><div class="srow"><span class="s1">扁平足、足底疲劳</span><span class="s2">足弓训练器</span></div><div class="srow"><span class="s1">久坐肩颈僵</span><span class="s2">电动筋膜球 · RRT</span></div><div class="srow"><span class="s1">下肢肿胀、循环差</span><span class="s2">空气压力波</span></div><div class="srow"><span class="s1">产后、盆底肌</span><span class="s2">普拉提训练球 · 瑜伽球</span></div><div class="srow"><span class="s1">力量恢复、术后</span><span class="s2">BFR 训练带 · 复合弹力带</span></div><div class="srow"><span class="s1">视觉、感统训练</span><span class="s2">红光眼镜</span></div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <p>价格单位为元，区间取原表的最低到最高；SKU 按原表逐条拆分，共 43 个。</p>
+  <p>用法为原表文案整理，动作要点和注意事项未改。各条线的产品图见原货盘表。</p>
+</div></footer>
+
+<script>
+(function(){
+  var els=document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return;}
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}});
+  },{threshold:0.12});
+  els.forEach(function(e){io.observe(e)});
+})();
+</script>
+</body>
+</html>
