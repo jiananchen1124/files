@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>进化的力量 · 第三次进化 ｜ 刘润年度演讲 2026 思维导图</title>
+<style>
+  :root{
+    --bg:#faf9f7;
+    --ink:#1e1c1a;
+    --mute:#6d6964;
+    --line:#e3ddd6;
+    --card:#ffffff;
+    --head:#f2eeea;
+    --red:#d32f10;
+    --red-soft:#f6e4df;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Source Han Sans SC",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- 顶栏 ---------- */
+  .bar{
+    position:sticky;top:0;z-index:30;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:12px 20px;
+    background:rgba(250,249,247,.94);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    flex-wrap:wrap;
+  }
+  .bar-l{display:flex;align-items:center;gap:12px;min-width:0;}
+  .mark{
+    width:4px;height:34px;border-radius:2px;background:var(--red);flex:0 0 auto;
+  }
+  .bar h1{
+    margin:0;font-size:16px;font-weight:600;letter-spacing:.2px;line-height:1.3;
+  }
+  .bar p{
+    margin:2px 0 0;font-size:12px;color:var(--mute);line-height:1.3;
+  }
+  .bar-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+
+  .seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card);}
+  .seg button{
+    border:0;background:transparent;padding:6px 14px;font-size:13px;color:var(--mute);
+    cursor:pointer;font-family:inherit;
+  }
+  .seg button.on{background:var(--ink);color:#fff;}
+
+  .btn{
+    border:1px solid var(--line);background:var(--card);color:var(--ink);
+    padding:6px 12px;font-size:13px;border-radius:6px;cursor:pointer;font-family:inherit;
+    transition:border-color .15s,color .15s;
+  }
+  .btn:hover{border-color:#c9c0b6;}
+  .btn:active{transform:translateY(.5px);}
+
+  #q{
+    border:1px solid var(--line);background:var(--card);border-radius:6px;
+    padding:6px 10px;font-size:13px;font-family:inherit;color:var(--ink);
+    width:180px;outline:none;
+  }
+  #q:focus{border-color:#c9c0b6;}
+  #q::placeholder{color:#a8a29c;}
+
+  .zoom{display:flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:1px;}
+  .zoom button{
+    border:0;background:transparent;cursor:pointer;font-family:inherit;
+    font-size:13px;color:var(--mute);padding:5px 9px;border-radius:4px;
+  }
+  .zoom button:hover{background:var(--head);color:var(--ink);}
+  .zoom span{font-size:12px;color:var(--mute);min-width:40px;text-align:center;font-variant-numeric:tabular-nums;}
+
+  /* ---------- 舞台 ---------- */
+  #stage{
+    position:relative;overflow:auto;
+    height:calc(100vh - 64px);
+    padding:32px;
+  }
+  #canvas{
+    position:relative;
+    margin:0 auto;
+  }
+  #links{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;}
+  #nodes{position:absolute;left:0;top:0;}
+
+  /* ---------- 节点 ---------- */
+  .node{
+    position:absolute;left:0;top:0;
+    border:1px solid var(--line);
+    background:var(--card);
+    border-radius:6px;
+    padding:8px 11px;
+    transition:transform .24s cubic-bezier(.4,0,.2,1),opacity .2s,box-shadow .18s,border-color .18s;
+    will-change:transform;
+  }
+  body.boot .node{transition:none;}
+
+  .node .lbl{display:block;line-height:1.42;}
+  .node .kicker,.node .idx,.node .sub{display:block;}
+
+  /* 中心 */
+  .lv0{
+    padding:16px 18px;
+    border:1px solid var(--line);
+    border-top:3px solid var(--red);
+    border-radius:8px;
+    box-shadow:0 1px 2px rgba(30,28,26,.04);
+  }
+  .lv0 .kicker{font-size:11px;letter-spacing:1.4px;color:var(--red);text-transform:uppercase;}
+  .lv0 .lbl{font-size:20px;font-weight:700;margin-top:6px;letter-spacing:.5px;}
+  .lv0 .sub{font-size:12px;color:var(--mute);margin-top:6px;line-height:1.6;}
+
+  /* 一级：八个部分 */
+  .lv1{
+    padding:10px 12px 10px 11px;
+    border-left:3px solid var(--red);
+    cursor:pointer;
+    box-shadow:0 1px 2px rgba(30,28,26,.03);
+  }
+  .lv1.is-left{padding:10px 11px 10px 12px;border-left:1px solid var(--line);border-right:3px solid var(--red);}
+  .lv1 .idx{font-size:11px;color:var(--red);letter-spacing:1px;font-variant-numeric:tabular-nums;}
+  .lv1 .lbl{font-size:15px;font-weight:600;margin-top:1px;}
+  .lv1 .sub{font-size:11.5px;color:var(--mute);margin-top:4px;line-height:1.5;}
+
+  /* 二级 */
+  .lv2{
+    padding:7px 10px;
+    cursor:pointer;
+  }
+  .lv2 .lbl{font-size:13.5px;font-weight:500;}
+  .lv2 .sub{font-size:11.5px;color:var(--mute);margin-top:3px;line-height:1.5;}
+
+  /* 三级：纯文字，不放卡片 */
+  .lv3{
+    padding:0;border:0;background:transparent;
+  }
+  .lv3 .lbl{font-size:12.5px;color:var(--mute);line-height:1.55;}
+  .lv3.is-left .lbl{text-align:right;}
+
+  .lv1.is-left .lbl,.lv1.is-left .idx,.lv2.is-left .lbl,.lv2.is-left .sub{text-align:right;}
+  .lv3::before{content:"";}
+
+  .node:hover{border-color:#cfc7bd;box-shadow:0 2px 8px rgba(30,28,26,.06);}
+  .lv3.node:hover,.lv3:hover{border-color:transparent;box-shadow:none;}
+  .lv3:hover .lbl{color:var(--ink);}
+
+  .cnt{
+    position:absolute;top:50%;transform:translateY(-50%);
+    right:-9px;
+    min-width:20px;height:18px;line-height:18px;
+    padding:0 5px;border-radius:9px;
+    background:var(--head);border:1px solid var(--line);
+    font-size:10.5px;color:var(--mute);text-align:center;
+    font-variant-numeric:tabular-nums;
+  }
+  .is-left .cnt{right:auto;left:-9px;}
+
+  /* 搜索命中 */
+  .node.hit{border-color:var(--red);background:#fffaf8;}
+  .node.hit .lbl{color:var(--red);}
+  .lv3.hit{background:#fff4f0;border-radius:4px;padding:1px 4px;}
+
+  /* ---------- 大纲 ---------- */
+  #outline{
+    height:calc(100vh - 64px);overflow:auto;padding:32px 40px 80px;
+    max-width:860px;margin:0 auto;
+  }
+  #outline ul{list-style:none;margin:0;padding-left:18px;border-left:1px solid var(--line);}
+  #outline > ul{padding-left:0;border-left:0;}
+  #outline li{position:relative;padding:5px 0 5px 2px;}
+  #outline li::before{content:"";position:absolute;left:-18px;top:16px;width:12px;height:1px;background:var(--line);}
+  #outline > ul > li::before{display:none;}
+  #outline .o0{font-size:18px;font-weight:700;}
+  #outline .o1{font-size:14.5px;font-weight:600;}
+  #outline .o2{font-size:13.5px;}
+  #outline .o3{font-size:12.5px;color:var(--mute);}
+  #outline .os{color:var(--mute);font-weight:400;}
+
+  /* ---------- 页脚说明 ---------- */
+  .tip{
+    position:fixed;left:20px;bottom:16px;z-index:20;
+    font-size:11.5px;color:#a8a29c;line-height:1.7;
+    pointer-events:none;background:rgba(250,249,247,.9);padding:6px 10px;border-radius:6px;
+  }
+  @media (max-width:900px){.tip{display:none;}}
+
+  @media print{
+    .bar,.tip{display:none;}
+    #stage{height:auto;overflow:visible;padding:0;}
+    body{background:#fff;}
+    .node{break-inside:avoid;}
+  }
+</style>
+</head>
+<body class="boot">
+
+<header class="bar">
+  <div class="bar-l">
+    <span class="mark"></span>
+    <div>
+      <h1>进化的力量 · 第三次进化</h1>
+      <p>刘润年度演讲 2026 ｜ 2026.11.28 ｜ 原文约 5.1 万字，提炼 8 个部分</p>
+    </div>
+  </div>
+  <div class="bar-r">
+    <div class="seg" role="group" aria-label="视图">
+      <button id="btnMap" class="on">导图</button>
+      <button id="btnOutline">大纲</button>
+    </div>
+    <input id="q" type="search" placeholder="搜关键词，如 天轴" autocomplete="off">
+    <button class="btn" id="btnExpand">展开全部</button>
+    <button class="btn" id="btnCollapse">收起全部</button>
+    <div class="zoom">
+      <button id="zOut" title="缩小">−</button>
+      <span id="zVal">100%</span>
+      <button id="zIn" title="放大">+</button>
+      <button id="zFit" title="适应宽度">适应</button>
+    </div>
+  </div>
+</header>
+
+<main id="stage"><div id="canvas"><svg id="links"></svg><div id="nodes"></div></div></main>
+<aside id="outline" hidden></aside>
+
+<div class="tip">点节点展开／收起　·　滚轮上下翻，横向自动缩放　·　想复制文字切到「大纲」<br>原文：刘润公众号 2026-11-28 年度演讲全文（约 5.1 万字）</div>
+
+<script>
+/* =========================================================
+   数据：8 个部分
+   t = 标题   s = 说明/证据   c = 子节点
+   ========================================================= */
+const D = {
+  t:'第三次进化',
+  kicker:'进化的力量',
+  s:'第 6 年年度演讲<br>8 个部分 · 一条主线：通用技术是孤儿，伴生技术养大它',
+  c:[
+
+  /* ---------- 01 ---------- */
+  { t:'伟大的孤儿', s:'AI 不是没用，是还没等到伴生技术', c:[
+    { t:'老赵的厌倦', c:[
+      { t:'五金厂 60 多人，干了 18 年' },
+      { t:'收藏 200 多篇 AI 文章，一篇没读完' },
+      { t:'装 5 个 App、花 2 万报班，业绩一个数字没变' },
+      { t:'2023 震撼 → 2024 拥抱 → 2025 自责 → 2026 厌倦' }
+    ]},
+    { t:'不只是老赵', c:[
+      { t:'NBER 查七国 9000 位高管：78% 在用，83% 说生产率没影响' },
+      { t:'实习生贴三张 A4：别把老板的 AI 焦虑变成员工的 KPI' },
+      { t:'2026.4 旧金山有人向奥特曼住宅扔燃烧瓶' }
+    ]},
+    { t:'电的故事 1882—1913', c:[
+      { t:'1882.9.4 珍珠街合闸：27 吨发电机、约 400 盏灯' },
+      { t:'1899 年，电只占美国工厂动力不到 5%' },
+      { t:'旧工厂靠「天轴+皮带」，机器只能迁就动力' },
+      { t:'只换大电机＝双重投资，资本生产率反而更慢' },
+      { t:'1910 高地公园工厂：每台机器都有自己的小电机' },
+      { t:'流水线 1913：磁电机 20 分钟→5 分钟，底盘 12h28m→93 分钟' },
+      { t:'T 型车 850→260 美元，日薪 2.34→5 美元' }
+    ]},
+    { t:'通用技术 / 伴生技术', c:[
+      { t:'GPT 缩写：电、计算机、AI，都叫通用技术' },
+      { t:'1919 电力过半 → 1920s 全要素生产率 1% 跳到 5%+' },
+      { t:'这一跳，一半记在小电机头上' },
+      { t:'计算机：索洛悖论 → 沃尔玛用软件重画进货配送' },
+      { t:'AI：200 字周报扩成 2000 字，又压回 200 字' },
+      { t:'通用技术来点灯，伴生技术来拆天轴' }
+    ]}
+  ]},
+
+  /* ---------- 02 ---------- */
+  { t:'小软件', s:'AI 时代的伴生技术，长在每一道工序上', c:[
+    { t:'软件为什么贵', c:[
+      { t:'COBOL 老代码，就是银行头顶的天轴' },
+      { t:'Anthropic 说能读懂改写：IBM 单日跌 13%，蒸发约 300 亿美元' },
+      { t:'软件＝解码＋编码；上帝是个程序员' },
+      { t:'药店几百万道「报童问题」，问题比软件贵' },
+      { t:'老赵：值 200 万的问题，报价 500 万' }
+    ]},
+    { t:'几十年的死循环', c:[
+      { t:'成本按「人月」算（《人月神话》）' },
+      { t:'怕改 → 要签字 → 看不见就确认 → 一改再改 → 更贵' },
+      { t:'标准 SaaS 500 万降到 50 万，却逼你删掉 80 万学费换来的审批' },
+      { t:'那不是最佳实践，是削足适履' }
+    ]},
+    { t:'AI 拆掉了编码这层', c:[
+      { t:'五层蛋糕：想法／产品／架构／代码，最烧钱的是代码' },
+      { t:'编码便宜了：昨晚提需求，今早看见第一版' },
+      { t:'谷歌 AI 写码：去年 50% → 今年 4 月 75%' },
+      { t:'Retool 调研：35% 已换掉至少一个 SaaS，78% 要写得更多' }
+    ]},
+    { t:'200 万·AI 落地营（三期）', c:[
+      { t:'装修图公司：群里改图 → 发链接点选，三五天→三五十分钟一轮' },
+      { t:'练字连锁：销冠话术逐段打分，变成标准答案' },
+      { t:'亚马逊卖家：竞品+评论+趋势，算出爆款公式' },
+      { t:'黄金首饰：跨行业找灵感，复古运动风也能用' },
+      { t:'出口检测：4 小时的人工报告，半小时核对完成' }
+    ]},
+    { t:'安全，还有程序员', c:[
+      { t:'越南工厂 ERP：数据库密码明文写在客户端' },
+      { t:'人写的代码到处是漏洞，AI 一晚上能找出成千上万个' },
+      { t:'全球真正用 AI 写码的，只有约 0.04%' },
+      { t:'35 岁以上程序员第二春：编码交给 AI，解码靠阅历' },
+      { t:'老赵三件事：找贵问题 / 给卡点写软件 / 招个 ITBP' }
+    ]}
+  ]},
+
+  /* ---------- 03 ---------- */
+  { t:'意图经济', s:'谁接住意图，谁拿到生意', c:[
+    { t:'一个公式', c:[
+      { t:'意图 ＋ 行为 ＝ 结果' },
+      { t:'心想事成，就是把行为一段段外包出去' },
+      { t:'流量＝被平台绑定的意图' },
+      { t:'平台先绑意图，再把流量租出去' }
+    ]},
+    { t:'意图入口争夺战', c:[
+      { t:'2026 年 AI 长出手：LLM 是大脑，Harness 是马具' },
+      { t:'一个月三家：Meta Muse、Manus 2.0、OpenAI dots' },
+      { t:'亚马逊连续封堵谷歌、Perplexity、Meta' },
+      { t:'Alexa for Shopping：3 亿人问过，购买概率 +60%' }
+    ]},
+    { t:'你有两个货架', c:[
+      { t:'人需要被打动，AI 需要被说服' },
+      { t:'玉米文案：晚风与母亲的温度 vs 升糖指数与售后政策' },
+      { t:'一个给人看，拼位置和包装' },
+      { t:'一个给 AI 看，拼你能不能读得懂、调得动' }
+    ]},
+    { t:'从懒惰税到信任', c:[
+      { t:'品牌＝意图＋商标，一焊就是几十年' },
+      { t:'宝洁全球广告费，每年 90 亿美元以上' },
+      { t:'懒惰税：懒得再比，多付那 5 块钱' },
+      { t:'AI 不懒：今天瑞幸，明天库迪' },
+      { t:'以后每一次复购，都是首购' }
+    ]}
+  ]},
+
+  /* ---------- 04 ---------- */
+  { t:'暖科技', s:'冷科技替掉人，暖科技补上人', c:[
+    { t:'冷科技的问题', c:[
+      { t:'slop 成了韦氏 2025 年度词' },
+      { t:'美国拒绝 AI 的人，是拥抱的近 3 倍' },
+      { t:'52% 中国人觉得 5 年内工作可能被取代' }
+    ]},
+    { t:'共生的样本', c:[
+      { t:'加拉帕戈斯：象龟与达尔文雀，各取所需' },
+      { t:'线粒体，来自一个被吞下没消化的细菌' },
+      { t:'巨兽够不着的脖子：判断和担责' },
+      { t:'人够不着的地方：孤单和软肋' }
+    ]},
+    { t:'四个暖科技', c:[
+      { t:'留点空白：Microduck 399 美元，一万只一万种嗓子' },
+      { t:'体谅软弱：馋猫外卖，虚拟下单，钱存进钱罐' },
+      { t:'藏起技术：Fraimic 画框，目标 1 万美元筹到 112 万' },
+      { t:'替人扛事：Apate 陪骗子聊 250 万次，耗掉 17 年' }
+    ]},
+    { t:'「我在呢」', c:[
+      { t:'一年 100 段行程，南京去了 12 次' },
+      { t:'讯飞耳朵＋DeepSeek 脑子＋MiniMax 嗓子' },
+      { t:'不卖，全部开源' },
+      { t:'从 Vibe Coding，走向 Vibe Making' }
+    ]},
+    { t:'三次进化', c:[
+      { t:'第一次靠基因：改一点点要几万年' },
+      { t:'第二次靠文明：把知识搬出身体' },
+      { t:'第三次靠共生：跨出一颗大脑的边界' },
+      { t:'工具只会使用，物种才会一起进化' }
+    ]}
+  ]},
+
+  /* ---------- 05 ---------- */
+  { t:'幸福高地', s:'60 到 70 岁，退而不老的那十年', c:[
+    { t:'两条线错开了', c:[
+      { t:'「退」的线：1951 年定 60 岁，2025 起延到 63 岁' },
+      { t:'「老」的线：不看活了多少年，看还剩多少年' },
+      { t:'平均还剩 15 年，才算进入老年' },
+      { t:'这个算法，联合国人口司也在用' }
+    ]},
+    { t:'一组数字', c:[
+      { t:'2025 年预期寿命 79.25 岁' },
+      { t:'50 岁的条件余寿，约还有 29 年' },
+      { t:'60 岁的人平均活到 81.9 岁 → 66.9 岁才算老' },
+      { t:'退而不老：1975 年 0 年 → 2025 年将近 7 年' },
+      { t:'60 到 69 岁，九成以上生活能自理' }
+    ]},
+    { t:'为什么叫高地', c:[
+      { t:'三样地基：金钱、时间、身体' },
+      { t:'人生里第一次，三样都齐了' },
+      { t:'78 岁阿姨一天 38 道菜，人均 110 块' },
+      { t:'复旦彭希哲：六七十岁的人最幸福' },
+      { t:'你现在吃的苦，是在给那十年攒门票' }
+    ]},
+    { t:'商业怎么接住', c:[
+      { t:'社交：壹天聚乐部，3 年 4 店，单店月入 200 万以上' },
+      { t:'价值：GetSetUp 一年 400 多万次课' },
+      { t:'价值：SeniorJob，765 人重新上岗，平均 62.7 岁' },
+      { t:'远方：新东方文旅，浙东唐诗 3999 元，南极 18 天' },
+      { t:'格力馨天翁、达能敢迈，产品开始降门槛' }
+    ]},
+    { t:'给自己留三件事', c:[
+      { t:'每周动一动，60 岁那年膝盖会谢你' },
+      { t:'每月见个老朋友，别等退了休才约不到人' },
+      { t:'留一件热爱的事，乐器、摄影、跳舞都行' }
+    ]}
+  ]},
+
+  /* ---------- 06 ---------- */
+  { t:'100 万亿的服务', s:'钱从货架上，搬到了人身边', c:[
+    { t:'一组数字', c:[
+      { t:'「十五五」期间，服务业规模突破 100 万亿' },
+      { t:'2025 年 80.9 万亿，5 年再长近 20 万亿' },
+      { t:'占 GDP：1978 年 24.7% → 2025 年 57.7%' },
+      { t:'对经济增长贡献 61.4%' },
+      { t:'社零 +1.1%，但服务零售 +5%' },
+      { t:'人均 29476 元里，13602 元花在服务上' },
+      { t:'就业：1978 年 12% → 2025 年 49% 多' }
+    ]},
+    { t:'人为什么越来越贵', c:[
+      { t:'莫拉维克悖论：对人最容易的，对机器最难' },
+      { t:'鲍莫尔成本病：音乐会还是 18 分钟，成本涨到 13 倍' },
+      { t:'美国电视便宜了 98%，托儿所涨到 2.7 倍' },
+      { t:'能机器做的越来越便宜，只能人做的越来越贵' }
+    ]},
+    { t:'服务创新六字诀', c:[
+      { t:'送：友谊长椅，12 位精神科医生撑不起一个国家' },
+      { t:'送：半年后仍在抑郁里的，从近一半降到 13.7%' },
+      { t:'拼：chocoZAP，洗衣＋唱K＋健身，2000 多家店' },
+      { t:'卖：个人色彩诊断，一小时 400–700 元' },
+      { t:'租：GE 按飞行小时收费，服务是硬件的 3 倍' },
+      { t:'换：象印联网水壶，用的人不付钱，付钱的人不用' },
+      { t:'代：退职代行，2.2 万日元替你说「我不干了」' }
+    ]},
+    { t:'老赵的三件事', c:[
+      { t:'翻通话记录：问多少钱的归 AI，问怎么办的归你' },
+      { t:'把赠品变成产品，按「保你不停机」收费' },
+      { t:'重奖最让客户放心的老师傅' },
+      { t:'AI 越聪明，人对人的「在场」就越贵' }
+    ]}
+  ]},
+
+  /* ---------- 07 ---------- */
+  { t:'Glocal', s:'带着 Global 的本事，俯下身子解 Local 的难题', c:[
+    { t:'巨无霸也得重做', c:[
+      { t:'1996 新德里首店：没有牛肉，也没有猪肉' },
+      { t:'先换羊肉，再换鸡肉，2016 年出素版' },
+      { t:'后厨荤素分开，连毛巾都分颜色' },
+      { t:'日本加 4 块肉，4 天卖 332 万个' },
+      { t:'加拿大 2 舍 3 入、7 舍 8 入，因为 1 分硬币停了' }
+    ]},
+    { t:'走出去的四个阶段', c:[
+      { t:'外贸：别人来，复杂别人替你扛' },
+      { t:'跨境：货出去，人还在家' },
+      { t:'出海：人出去，厂店仓建在当地' },
+      { t:'全球化：研发在这国，工厂在那国，互为备份' }
+    ]},
+    { t:'四个格子', c:[
+      { t:'两个问题：扎根还是借道？向上卖还是向下卖？' },
+      { t:'制高点：美的把空调重做，外机挂窗框，连接管压到 2.7cm' },
+      { t:'制高点：进《时代》年度最佳发明，欧洲卖断货' },
+      { t:'突破口：彩蝶在埃及，本地增值 40–60%，30 个中国人带 300 个埃及人' },
+      { t:'桥头堡：塔什干展厅贴满采购底单，一年 1000 个油壶' },
+      { t:'根据地：巴西一年报税 1501 小时，TCL 40% ＋ SEMP 60%' }
+    ]},
+    { t:'一句话', c:[
+      { t:'别想着降维打击，没有谁喜欢被打击' },
+      { t:'帮当地人把日子过好，门自己会开' },
+      { t:'老赵也配出海：先选格子，再去现场，先算账再找人' },
+      { t:'Made in China → Made by Chinese' }
+    ]}
+  ]},
+
+  /* ---------- 08 ---------- */
+  { t:'商业年轮', s:'情绪不是故障，是报警系统', c:[
+    { t:'莫尔格勒河', c:[
+      { t:'319 公里，上千道弯，还是奔向了大海' },
+      { t:'草原＝平台期，坡没了，只能向两边找路' },
+      { t:'GDP：9.5%（1978–2018）→ 5% → 4.6%' },
+      { t:'在平台期，只要方向朝着大海，蜿蜒也是前进' }
+    ]},
+    { t:'四种情绪，四个动作', c:[
+      { t:'焦虑：尚未发生的坏事 → 准备' },
+      { t:'后悔：已经发生的坏事 → 复盘' },
+      { t:'沮丧：改变不了的现状 → 拐弯' },
+      { t:'委屈：不公平 → 攒底牌' }
+    ]},
+    { t:'四个真事', c:[
+      { t:'97 年创业者：提前准备，单品一年卖 3.3 亿' },
+      { t:'摩洛哥女华商：15 万税罚到八九十万，卖了上海的房子' },
+      { t:'统一润滑油：燃油车 16.4 升 → 电车 4.8 升，冷却液 +197%' },
+      { t:'圣农：深山十年、十几个亿，磨出圣泽 901' }
+    ]},
+    { t:'别内耗', c:[
+      { t:'听见预报不带伞，整晚盯着窗外，就是内耗' },
+      { t:'从情绪，走向行为' },
+      { t:'七件事都不难，难的是今天动手' }
+    ]},
+    { t:'六圈年轮', c:[
+      { t:'2021 进化的力量 · 2022 寻找确定性' },
+      { t:'2023 寒武纪大爆发 · 2024 总会花开' },
+      { t:'2025 大迁徙 · 2026 第三次进化' }
+    ]}
+  ]}
+  ]
+};
+
+/* =========================================================
+   布局
+   ========================================================= */
+const W = [232, 182, 196, 236];   // 各层节点宽度
+const HGAP = 48, VGAP = 9;
+
+const stage   = document.getElementById('stage');
+const canvas  = document.getElementById('canvas');
+const nodesEl = document.getElementById('nodes');
+const svg     = document.getElementById('links');
+const outlineEl = document.getElementById('outline');
+
+let zoom = 1;
+let lastW = 1200;
+
+/* 初始化状态：默认展开到第 2 层 */
+function prep(n, depth, parent, side){
+  n._id = 'n' + (++prep.uid);
+  n._depth = depth;
+  n._parent = parent;
+  n._side = side;
+  if(n._open === undefined) n._open = depth <= 1;
+  (n.c || []).forEach(k => prep(k, depth + 1, n, side));
+}
+prep.uid = 0;
+D._open = true;
+D._depth = 0; D._side = 'core';
+(D.c || []).forEach((b, i) => prep(b, 1, D, i < 4 ? 'right' : 'left'));
+
+function kids(n){
+  return (n._open && n.c && n.c.length) ? n.c : [];
+}
+
+function countAll(n){
+  let s = 0;
+  (n.c || []).forEach(k => { s += 1 + countAll(k); });
+  return s;
+}
+
+/* ---------- 渲染 ---------- */
+function render(){
+  nodesEl.innerHTML = '';
+  svg.innerHTML = '';
+  svg.setAttribute('width', 10);
+  svg.setAttribute('height', 10);
+
+  // 1. 收集可见节点
+  const list = [];
+  (function walk(n){ list.push(n); kids(n).forEach(walk); })(D);
+
+  // 2. 建 DOM，先隐藏测量
+  list.forEach(n => {
+    const el = document.createElement('div');
+    el.className = 'node lv' + n._depth + (n._side === 'left' ? ' is-left' : '');
+    el.style.width = W[n._depth] + 'px';
+    el.style.visibility = 'hidden';
+    el.dataset.nid = n._id;
+
+    if(n._depth === 0){
+      el.innerHTML =
+        '<span class="kicker">' + n.kicker + '</span>' +
+        '<span class="lbl">' + n.t + '</span>' +
+        '<span class="sub">' + n.s + '</span>';
+    } else if(n._depth === 3){
+      el.innerHTML = '<span class="lbl">' + n.t + '</span>';
+    } else {
+      const idx = n._depth === 1 ? ('0' + (D.c.indexOf(n) + 1)).slice(-2) : '';
+      let html = '';
+      if(idx) html += '<span class="idx">' + idx + '</span>';
+      html += '<span class="lbl">' + n.t + '</span>';
+      if(n.s) html += '<span class="sub">' + n.s + '</span>';
+      el.innerHTML = html;
+      if(n.c && n.c.length){
+        el.style.cursor = 'pointer';
+        if(!n._open){
+          const b = document.createElement('span');
+          b.className = 'cnt';
+          b.textContent = countAll(n);
+          el.appendChild(b);
+        }
+      }
+    }
+
+    n._el = el;
+    nodesEl.appendChild(el);
+    n._h = el.offsetHeight;
+  });
+
+  // 3. 分左右布局
+  const rightB = D.c.filter(b => b._side === 'right');
+  const leftB  = D.c.filter(b => b._side === 'left');
+
+  const colR = [0];
+  for(let d = 1; d <= 3; d++) colR[d] = colR[d-1] + W[d-1] + HGAP;
+
+  const colL = [0];
+  for(let d = 1; d <= 3; d++) colL[d] = colL[d-1] - (W[d] + HGAP);
+
+  let cy = 0;
+  rightB.forEach(b => { cy = place(b, colR, cy); });
+  let cy2 = 0;
+  leftB.forEach(b => { cy2 = place(b, colL, cy2); });
+
+  function place(n, col, yTop){
+    n._x = col[n._depth];
+    const ks = kids(n);
+    if(!ks.length){
+      n._y = yTop;
+      return yTop + n._h + VGAP;
+    }
+    let y = yTop;
+    ks.forEach(k => { y = place(k, col, y); });
+    const first = ks[0], last = ks[ks.length - 1];
+    n._y = (first._y + last._y + last._h) / 2 - n._h / 2;
+    return y;
+  }
+
+  // 4. 归一化纵向坐标
+  // 中心节点不走 place()，每轮必须先归零，否则上一轮的旧坐标会被算进包围盒
+  D._x = 0;
+  D._y = 0;
+  let minY = Infinity, maxY = -Infinity;
+  list.forEach(n => {
+    if(n._y < minY) minY = n._y;
+    if(n._y + n._h > maxY) maxY = n._y + n._h;
+  });
+  if(!isFinite(minY)) { minY = 0; maxY = 0; }
+  list.forEach(n => { n._y -= minY; });
+
+  // 5. 横向边界：按实际可见节点算，避免收起后留大片空白
+  let minX = Infinity, maxX = -Infinity;
+  list.forEach(n => {
+    if(n._x < minX) minX = n._x;
+    if(n._x + W[n._depth] > maxX) maxX = n._x + W[n._depth];
+  });
+  if(!isFinite(minX)){ minX = 0; maxX = W[0]; }
+  const offsetX = -minX;
+  const totalW = maxX - minX;
+
+  // 6. 中心节点竖直居中
+  const coreH = D._h;
+  const contentH = Math.max(maxY - minY, coreH);
+  D._y = (contentH - coreH) / 2;
+
+  // 7. 定位 + 连线
+  const totalH = contentH + 4;
+  svg.setAttribute('width', totalW);
+  svg.setAttribute('height', totalH);
+  nodesEl.style.width = totalW + 'px';
+  nodesEl.style.height = totalH + 'px';
+  canvas.style.width = totalW + 'px';
+  canvas.style.height = totalH + 'px';
+  lastW = totalW;
+
+  list.forEach(n => {
+    n._x += offsetX;
+    n._y += 2;
+    n._el.style.visibility = 'visible';
+    n._el.style.transform = 'translate(' + n._x + 'px,' + n._y + 'px)';
+  });
+
+  // 连线
+  list.forEach(n => {
+    if(n._depth === 0) return;
+    const p = n._parent;
+    const right = n._side === 'right';
+    const sx = right ? (p._x + W[p._depth]) : p._x;
+    const sy = p._y + p._h / 2;
+    const tx = right ? n._x : (n._x + W[n._depth]);
+    const ty = n._y + n._h / 2;
+    const dx = Math.abs(tx - sx) * 0.5;
+    const d = 'M ' + sx + ' ' + sy +
+              ' C ' + (sx + (right ? dx : -dx)) + ' ' + sy + ',' +
+                      (tx + (right ? -dx : dx)) + ' ' + ty + ',' +
+                      tx + ' ' + ty;
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', '#d9d1c8');
+    path.setAttribute('stroke-width', '1.2');
+    path.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(path);
+    n._edge = path;
+  });
+
+  bindEvents(list);
+}
+
+/* ---------- 交互 ---------- */
+function bindEvents(list){
+  list.forEach(n => {
+    const el = n._el;
+    el.addEventListener('click', e => {
+      if(!(n.c && n.c.length)) return;
+      n._open = !n._open;
+      render();
+      e.stopPropagation();
+    });
+    el.addEventListener('mouseenter', () => {
+      let cur = n;
+      while(cur && cur._edge){
+        cur._edge.setAttribute('stroke', '#d32f10');
+        cur._edge.setAttribute('stroke-width', '1.6');
+        cur = cur._parent;
+      }
+    });
+    el.addEventListener('mouseleave', () => {
+      let cur = n;
+      while(cur && cur._edge){
+        cur._edge.setAttribute('stroke', '#d9d1c8');
+        cur._edge.setAttribute('stroke-width', '1.2');
+        cur = cur._parent;
+      }
+    });
+  });
+}
+
+/* ---------- 缩放 ---------- */
+function applyZoom(z){
+  zoom = Math.min(1.6, Math.max(0.35, z));
+  canvas.style.zoom = zoom;
+  document.getElementById('zVal').textContent = Math.round(zoom * 100) + '%';
+}
+function fit(){
+  const cw = lastW || 1200;
+  applyZoom(Math.min(1, (stage.clientWidth - 72) / cw));
+}
+
+document.getElementById('zIn').onclick  = () => applyZoom(zoom + 0.1);
+document.getElementById('zOut').onclick = () => applyZoom(zoom - 0.1);
+document.getElementById('zFit').onclick = fit;
+
+/* ---------- 展开 / 收起 ---------- */
+function setAll(n, v){
+  if(n.c && n.c.length){
+    n._open = v;
+    n.c.forEach(k => setAll(k, v));
+  }
+}
+document.getElementById('btnExpand').onclick = () => {
+  D._open = true;
+  D.c.forEach(b => setAll(b, true));
+  render(); fit();
+};
+document.getElementById('btnCollapse').onclick = () => {
+  D.c.forEach(b => { setAll(b, false); });
+  render(); fit();
+};
+
+/* ---------- 搜索 ---------- */
+let timer = null;
+document.getElementById('q').addEventListener('input', function(){
+  clearTimeout(timer);
+  const q = this.value.trim().toLowerCase();
+  timer = setTimeout(() => doSearch(q), 180);
+});
+
+function doSearch(q){
+  const all = [];
+  (function walk(n){ all.push(n); (n.c || []).forEach(walk); })(D);
+  all.forEach(n => { n._hit = false; });
+
+  if(!q){
+    render(); fit();
+    return;
+  }
+
+  let first = null;
+  all.forEach(n => {
+    const hay = ((n.t || '') + ' ' + (n.s || '') + ' ' + (n.kicker || '')).toLowerCase();
+    if(hay.indexOf(q) > -1){
+      n._hit = true;
+      if(!first) first = n;
+      let p = n._parent;
+      while(p){ p._open = true; p = p._parent; }
+    }
+  });
+
+  render(); fit();
+
+  (function mark(n){
+    if(n._el && n._hit) n._el.classList.add('hit');
+    kids(n).forEach(mark);
+  })(D);
+
+  const el = document.querySelector('.node.hit');
+  if(el) el.scrollIntoView({block:'center', inline:'center', behavior:'smooth'});
+}
+
+/* ---------- 大纲 ---------- */
+function buildOutline(){
+  const uls = document.createElement('ul');
+  (function build(n, parentUl){
+    const li = document.createElement('li');
+    const cls = 'o' + Math.min(n._depth || 0, 3);
+    let html = '<span class="' + cls + '">' + n.t + '</span>';
+    if(n.s) html += ' <span class="os">' + n.s.replace(/<br>/g, ' ') + '</span>';
+    li.innerHTML = html;
+    parentUl.appendChild(li);
+    if(n.c && n.c.length){
+      const ul = document.createElement('ul');
+      li.appendChild(ul);
+      n.c.forEach(k => build(k, ul));
+    }
+  })(D, uls);
+  uls.firstChild.removeAttribute('class');
+  outlineEl.innerHTML = '';
+  outlineEl.appendChild(uls);
+}
+
+document.getElementById('btnMap').onclick = function(){
+  this.classList.add('on');
+  document.getElementById('btnOutline').classList.remove('on');
+  stage.hidden = false; outlineEl.hidden = true;
+  fit();
+};
+document.getElementById('btnOutline').onclick = function(){
+  this.classList.add('on');
+  document.getElementById('btnMap').classList.remove('on');
+  if(!outlineEl.dataset.built){ buildOutline(); outlineEl.dataset.built = '1'; }
+  stage.hidden = true; outlineEl.hidden = false;
+};
+
+/* ---------- 键盘 ---------- */
+document.addEventListener('keydown', e => {
+  if(e.key === '+' || e.key === '=') applyZoom(zoom + 0.1);
+  if(e.key === '-') applyZoom(zoom - 0.1);
+  if(e.key === '0') fit();
+  if(e.key === 'Escape'){ document.getElementById('q').value = ''; doSearch(''); }
+});
+
+/* ---------- 启动 ---------- */
+render();
+fit();
+if(window.requestAnimationFrame){
+  window.requestAnimationFrame(() => {
+    window.requestAnimationFrame(() => document.body.classList.remove('boot'));
+  });
+} else {
+  document.body.classList.remove('boot');
+}
+window.addEventListener('resize', () => { clearTimeout(window._rz); window._rz = setTimeout(fit, 150); });
+</script>
+</body>
+</html>
