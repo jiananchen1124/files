@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BOSS 简历筛选报告 · 抖音小店运营（含千川投流）</title>
+<style>
+:root{
+  --bg:#FAF6EA; --paper:#FFFDF6; --navy:#211B12; --blue:#FFC72C; --blueInk:#8A5F00;
+  --ink:#211B12; --body:#4A423A; --muted:#6E6659;
+  --line:#E6DFC9; --tint:#FBF0CE;
+  --dark:#211B12; --onDark:#CBBFA4; --blueLight:#FFD766; --darkLine:#4A3B22;
+  --r:26px; --r-sm:14px; --r-pill:999px;
+  --w:1160px; --pad:60px;
+  --fs-xl:54px; --fs-h2:28px; --fs-h3:22px; --fs-body:16px; --fs-small:13px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);
+  font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+  font-size:var(--fs-body);line-height:1.8;-webkit-font-smoothing:antialiased}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 var(--pad)}
+.kicker{font-family:Arial,Helvetica,sans-serif;font-size:var(--fs-small);letter-spacing:2.2px;
+  color:var(--blueInk);text-transform:uppercase;display:block;margin-bottom:18px}
+.h1{font-size:var(--fs-xl);line-height:1.24;font-weight:700;color:var(--navy)}
+.h2{font-size:var(--fs-h2);line-height:1.4;font-weight:700;color:var(--navy);margin-bottom:18px}
+.lead{font-size:var(--fs-h3);line-height:1.7;color:var(--body);max-width:820px;margin-top:18px}
+.num{font-variant-numeric:tabular-nums}
+.small{font-size:var(--fs-small);line-height:1.7;color:var(--muted);letter-spacing:.4px}
+.muted{color:var(--muted)}
+header.top{padding:76px 0 44px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:40px 0 8px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:26px 24px}
+.kpi .n{font-size:var(--fs-h2);font-weight:700;color:var(--navy);line-height:1.2}
+.kpi .l{font-size:var(--fs-small);color:var(--muted);letter-spacing:.4px;margin-top:6px}
+.kpi.gold{background:var(--blue);border-color:var(--blue)}
+.kpi.gold .n,.kpi.gold .l{color:var(--ink)}
+.verdict{background:var(--dark);border-radius:var(--r);padding:34px 36px;margin:36px 0 56px}
+.verdict p{color:var(--blueLight);font-size:var(--fs-h3);line-height:1.65;font-weight:600}
+.verdict .vw{color:var(--onDark);font-weight:400}
+section{padding:8px 0 40px}
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--paper);
+  border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+th{background:var(--tint);color:var(--blueInk);font-size:var(--fs-small);letter-spacing:.6px;
+  text-align:left;padding:14px 18px;font-weight:700;border-bottom:1px solid var(--line)}
+td{padding:16px 18px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--body)}
+tr:last-child td{border-bottom:none}
+td.rank{color:var(--blueInk);font-weight:700;width:56px}
+td .sub{font-size:var(--fs-small);color:var(--muted)}
+.tier{display:inline-block;font-size:var(--fs-small);font-weight:700;padding:3px 12px;border-radius:var(--r-pill);letter-spacing:.4px}
+.tier-A{background:var(--dark);color:var(--blueLight)}
+.tier-B{background:var(--tint);color:var(--blueInk)}
+.tier-C{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.cand{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);margin-bottom:14px;overflow:hidden}
+.cand summary{cursor:pointer;padding:20px 24px;display:flex;align-items:center;gap:14px;list-style:none}
+.cand summary::-webkit-details-marker{display:none}
+.cname{font-size:var(--fs-h3);color:var(--navy)}
+.cmeta{font-size:var(--fs-small);color:var(--muted)}
+.cscore{margin-left:auto;font-size:var(--fs-h3);font-weight:700;color:var(--navy)}
+.cbody{padding:0 24px 24px}
+.cline{color:var(--body);margin-bottom:18px}
+table.req th,table.req td{padding:12px 14px;font-size:var(--fs-small);line-height:1.65}
+td.imp{color:var(--blueInk);font-weight:700;white-space:nowrap}
+td.evi{color:var(--muted)}
+.chip{display:inline-block;font-size:var(--fs-small);padding:2px 10px;border-radius:var(--r-pill);white-space:nowrap}
+.chip-met{background:var(--dark);color:var(--blueLight)}
+.chip-partial{background:var(--tint);color:var(--blueInk)}
+.chip-unverified{border:1px dashed var(--line);color:var(--muted)}
+.chip-not_met{border:1px solid var(--navy);color:var(--navy)}
+.chip-missing{background:#fff0f0;color:#8a0000}
+.qa{margin-top:18px;padding:18px 22px;background:var(--tint);border-radius:var(--r-sm)}
+.qa-title{display:block;font-size:var(--fs-small);font-weight:700;color:var(--blueInk);letter-spacing:.6px;margin-bottom:8px}
+.qa ol,.qa ul{padding-left:22px;color:var(--body)}
+.qa li{margin:4px 0}
+footer{margin-top:56px;padding:26px 0 60px;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;font-size:var(--fs-small);color:var(--muted)}
+.copybar{position:fixed;right:26px;bottom:26px;z-index:70}
+.copybar button{font-family:inherit;font-size:var(--fs-small);letter-spacing:1px;padding:12px 20px;
+  border-radius:var(--r-pill);border:1px solid var(--navy);background:var(--bg);color:var(--navy);
+  cursor:pointer;transition:.25s}
+.copybar button:hover{background:var(--navy);color:var(--blue);translate:0 -2px}
+.copybar button.ok{background:var(--navy);border-color:var(--navy);color:var(--blue)}
+@media print{.copybar{display:none}body{background:#fff}}
+@media (max-width:860px){:root{--pad:22px} .kpis{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="kicker">BOSS 直聘 · 招聘方筛选 · 自动评分</span>
+    <h1 class="h1">抖音小店运营（含千川投流）<br>候选人筛选报告</h1>
+    <p class="lead">按岗位 JD 拆出的 8 条要求逐项核对，硬性条件不满足直接出局。
+      分是算出来的，不是感觉出来的：每条结论后面都跟着简历里的原话。</p>
+    <div class="kpis">
+      <div class="kpi"><div class="n num">5</div><div class="l">看过简历</div></div>
+      <div class="kpi gold"><div class="n num">3</div><div class="l">建议联系</div></div>
+      <div class="kpi"><div class="n num">1</div><div class="l">A 档 · 直接约面</div></div>
+      <div class="kpi"><div class="n num">2</div><div class="l">C 档 · 不考虑</div></div>
+    </div>
+  </header>
+
+  <div class="verdict"><p>5 份简历里，3 份值得聊——先看 耿**、袁**、胡**<span class='vw'>。其余 2 份缺硬性条件，不必花时间。</span></p></div>
+
+  <section>
+    <h2 class="h2">一、排名</h2>
+    <table>
+      <thead><tr><th>#</th><th>候选人</th><th>经验</th><th>学历</th><th>匹配分</th><th>档位</th><th>一句话</th></tr></thead>
+      <tbody>
+      <tr>
+        <td class="rank">01</td>
+        <td><b>耿**</b><div class="sub">郑州 国内电商运营 · 10-13K</div></td>
+        <td>2年</td>
+        <td>大专</td>
+        <td class="num"><b>89.1</b></td>
+        <td><span class="tier tier-A">A 档 · 直接约面</span></td>
+        <td>抖店+千川双线都实打实做过，还管过体验分和达人，最接近现成能用的人。</td>
+      </tr>
+      <tr>
+        <td class="rank">02</td>
+        <td><b>袁**</b><div class="sub">郑州 国内电商运营 · 8-13K</div></td>
+        <td>7年</td>
+        <td>大专</td>
+        <td class="num"><b>81.4</b></td>
+        <td><span class="tier tier-B">B 档 · 先追问</span></td>
+        <td>投流和素材是他的强项，短板在体验分与售后这条线上。</td>
+      </tr>
+      <tr>
+        <td class="rank">03</td>
+        <td><b>胡**</b><div class="sub">郑州 国内电商运营 · 面议</div></td>
+        <td>4年</td>
+        <td>本科</td>
+        <td class="num"><b>63.2</b></td>
+        <td><span class="tier tier-B">B 档 · 先追问</span></td>
+        <td>得物鞋服出身的运营，数据复盘真扎实，但抖店和千川都只是“了解”，八成要培养。</td>
+      </tr>
+      <tr>
+        <td class="rank">04</td>
+        <td><b>常**</b><div class="sub">郑州 国内电商运营 · 7-10K</div></td>
+        <td>7年</td>
+        <td>本科</td>
+        <td class="num"><b>55.9</b></td>
+        <td><span class="tier tier-C">C 档 · 不考虑</span></td>
+        <td>做投流一年，但看不出操盘抖店后台，也说不清千川账目，硬性条件对不上。</td>
+      </tr>
+      <tr>
+        <td class="rank">05</td>
+        <td><b>白**</b><div class="sub">郑州 国内电商运营 · 6-10K</div></td>
+        <td>10年以上</td>
+        <td>本科</td>
+        <td class="num"><b>48.6</b></td>
+        <td><span class="tier tier-C">C 档 · 不考虑</span></td>
+        <td>商品与供应链的老手，但没投过千川，硬性条件直接不过。</td>
+      </tr></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 class="h2">二、逐份明细</h2>
+    
+    <details class="cand open">
+      <summary>
+        <span class="tier tier-A">A</span>
+        <b class="cname">耿**</b>
+        <span class="cmeta">22岁 · 2年 · 大专 · 离职-随时到岗</span>
+        <span class="cscore num">89.1</span>
+      </summary>
+      <div class="cbody">
+        <p class="cline">抖店+千川双线都实打实做过，还管过体验分和达人，最接近现成能用的人。</p>
+        <table class="req">
+          <thead><tr><th>权重</th><th>评估项</th><th>结论</th><th>简历里的依据</th></tr></thead>
+          <tbody>
+          <tr>
+            <td class="imp">硬性</td>
+            <td>抖音小店运营经验 ≥1 年，能独立操作小店后台（商品/订单/售后）</td>
+            <td><span class="chip chip-met">满足</span></td>
+            <td class="evi">3年抖音全球购全链路实战经验，独立负责个护、保健品类目店铺从0到1搭建与日常运营，涵盖商品上架、活动策划、直播节奏配合、用户服务、售后处理…</td>
+          </tr>
+          <tr>
+            <td class="imp">硬性</td>
+            <td>千川付费投流实操：独立搭计划、测素材、控 ROI</td>
+            <td><span class="chip chip-met">满足</span></td>
+            <td class="evi">巨量千川投放实操经验，熟练抖音千川投流操作以及星图操作</td>
+          </tr>
+          <tr>
+            <td class="imp">核心</td>
+            <td>体验分与带货口碑维护，商品-订单-售后全链路</td>
+            <td><span class="chip chip-met">满足</span></td>
+            <td class="evi">持续提升店铺体验分与复购率</td>
+          </tr>
+          <tr>
+            <td class="imp">核心</td>
+            <td>数据复盘：日报周报、ROI/GMV 归因、Excel 熟练</td>
+            <td><span class="chip chip-partial">部分满足</span></td>
+            <td class="evi">独立完成商务沟通、寄样、内容共创与数据复盘</td>
+          </tr>
+          <tr>
+            <td class="imp">核心</td>
+            <td>素材测试与爆款素材方法论沉淀</td>
+            <td><span class="chip chip-partial">部分满足</span></td>
+            <td class="evi">对流量与转化数据敏感，能快速迭谈话术与投放策略</td>
+          </tr>
+          <tr>
+            <td class="imp">加分</td>
+            <td>沟通协作：达人、供应商、内部团队</td>
+            <td><span class="chip chip-met">满足</span></td>
+            <td class="evi">累计对接100+抖音及小红书达人（含星图达人）</td>
+          </tr>
+          <tr>
+            <td class="imp">加分</td>
+            <td>类目经验匹配（食品/服饰/日用/本地生活等）</td>
+            <td><span class="chip chip-met">满足</span></td>
+            <td class="evi">独立负责个护、保健品类目店铺</td>
+          </tr>
+          <tr>
+            <td class="imp">加分</td>
+            <td>平台规则跟进与策略快速调整</td>
+            <td><span class="chip chip-met">满足</span></td>
+            <td class="evi">深入研究抖音全球购规则体系与高频违规点，制定合规运营SOP</td>
+          </tr></tbody>
+        </table>
+        <div class='qa'><span class='qa-title'>面试先问这几句</span><ol><li>你做的全球购店铺，和国内小店在售后与体验分考核上差在哪？</li><li>你说提升复购率，具体做到多少、靠什么动作？</li></ol></div><div class='qa'><span class='qa-title'>风险点</span><ul><li>做过的是抖音全球购（跨境），国内小店与跨境在履约、售后规则上不同</li><li>2 年经验里含跨境，国内抖店实际时长要确认</li></ul></div>
+      </div>
+    </details>
+    <details class="cand ">
+      <summary>
+        <span class="tier tier-B">B</span>
+        <b class="cname">袁**</b>
+        <span class="cmeta">28岁 · 7年 · 大专 · 离职-随时到岗</span>
+        <span class="cscore num">81.4</span>
+      </summary>
+      <div class="cbody">
+        <p class="cline">投流和素材是他的强项，短板在体验分与售后这条线上。</p>
+        <table class="req">
+          <thead><tr><th>权重</th><th>评估项</th><th>结论</th><th>简历里的依据</th></tr></thead>
+          <tbody>
+          <tr>
+            <td class="imp">硬性</td>
+            <td>抖音小店运营经验 ≥1 年，能独立操作小店后台（商品/订单/售后）</td>
+            <td><span class="chip chip-met">满足</span></td>
+            <td class="evi">对抖音 天猫品牌头部店铺的运营有三年经验<br>对产品直播与运营有从0-1的经验</td>
+          </tr>
+          <tr>
+            <td class="imp">硬性</td>
+            <td>千川付费投流实操：独立搭计划、测素材、控 ROI</td>
+            <td><span class="chip chip-met">满足</span></td>
+            <td class="evi">做过服饰 家清 蚊香泪目的头部直播间的规划与投流<br>千川投放</td>
+          </tr>
+          <tr>
+            <td class="imp">核心</td>
+            <td>体验分与带货口碑维护，商品-订单-售后全链路</td>
+            <td><span class="chip chip-unverified">未见证据</span></td>
+            <td class="evi"><span class='muted'>—</span></td>
+          </tr>
+          <tr>
+            <td class="imp">核心</td>
+            <td>数据复盘：日报周报、ROI/GMV 归因、Excel 熟练</td>
+            <td><span class="chip chip-partial">部分满足</span></td>
+            <td class="evi">产品对标的数据分析会比较细致化</td>
+          </tr>
+          <tr>
+            <td class="imp">核心</td>
+            <td>素材测试与爆款素材方法论沉淀</td>
+            <td><span class="chip chip-met">满足</span></td>
+            <td class="evi">对不同的品类所需要的素材有创意性的见解</td>
+          </tr>
+          <tr>
+            <td class="imp">加分</td>
+            <td>沟通协作：达人、供应商、内部团队</td>
+            <td><span class="chip chip-unverified">未见证据</span></td>
+            <td class="evi"><span class='muted'>—</span></td>
+          </tr>
+          <tr>
+            <td class="imp">加分</td>
+            <td>类目经验匹配（食品/服饰/日用/本地生活等）</td>
+            <td><span class="chip chip-partial">部分满足</span></td>
+            <td class="evi">服饰 家清 蚊香</td>
+          </tr>
+          <tr>
+            <td class="imp">加分</td>
+            <td>平台规则跟进与策略快速调整</td>
+            <td><span class="chip chip-unverified">未见证据</span></td>
+            <td class="evi"><span class='muted'>—</span></td>
+          </tr></tbody>
+        </table>
+        <div class='qa'><span class='qa-title'>面试先问这几句</span><ol><li>店铺体验分你管过吗？掉分时你具体怎么捞回来？</li><li>2024 年 4 月之后在做什么？</li></ol></div><div class='qa'><span class='qa-title'>风险点</span><ul><li>体验分/售后/订单履约一整条未提及，恰是岗位日常</li><li>2024.04 后空窗至今</li></ul></div>
+      </div>
+    </details>
+    <details class="cand ">
+      <summary>
+        <span class="tier tier-B">B</span>
+        <b class="cname">胡**</b>
+        <span class="cmeta">27岁 · 4年 · 本科 · 在职-考虑机会</span>
+        <span class="cscore num">63.2</span>
+      </summary>
+      <div class="cbody">
+        <p class="cline">得物鞋服出身的运营，数据复盘真扎实，但抖店和千川都只是“了解”，八成要培养。</p>
+        <table class="req">
+          <thead><tr><th>权重</th><th>评估项</th><th>结论</th><th>简历里的依据</th></tr></thead>
+          <tbody>
+          <tr>
+            <td class="imp">硬性</td>
+            <td>抖音小店运营经验 ≥1 年，能独立操作小店后台（商品/订单/售后）</td>
+            <td><span class="chip chip-partial">部分满足</span></td>
+            <td class="evi">3年得物鞋服类垂直电商运营经验</td>
+          </tr>
+          <tr>
+            <td class="imp">硬性</td>
+            <td>千川付费投流实操：独立搭计划、测素材、控 ROI</td>
+            <td><span class="chip chip-partial">部分满足</span></td>
+            <td class="evi">自主了解巨量千川全域投放、抖店罗盘，意向深耕千川运营岗</td>
+          </tr>
+          <tr>
+            <td class="imp">核心</td>
+            <td>体验分与带货口碑维护，商品-订单-售后全链路</td>
+            <td><span class="chip chip-unverified">未见证据</span></td>
+            <td class="evi"><span class='muted'>—</span></td>
+          </tr>
+          <tr>
+            <td class="imp">核心</td>
+            <td>数据复盘：日报周报、ROI/GMV 归因、Excel 熟练</td>
+            <td><span class="chip chip-met">满足</span></td>
+            <td class="evi">擅长数据复盘，熟练使用Excel搭建报表，输出优化方案</td>
+          </tr>
+          <tr>
+            <td class="imp">核心</td>
+            <td>素材测试与爆款素材方法论沉淀</td>
+            <td><span class="chip chip-partial">部分满足</span></td>
+            <td class="evi">挖掘产品核心卖点、对标竞品转化话术，详情转化文案</td>
+          </tr>
+          <tr>
+            <td class="imp">加分</td>
+            <td>沟通协作：达人、供应商、内部团队</td>
+            <td><span class="chip chip-unverified">未见证据</span></td>
+            <td class="evi"><span class='muted'>—</span></td>
+          </tr>
+          <tr>
+            <td class="imp">加分</td>
+            <td>类目经验匹配（食品/服饰/日用/本地生活等）</td>
+            <td><span class="chip chip-partial">部分满足</span></td>
+            <td class="evi">得物鞋服类垂直电商</td>
+          </tr>
+          <tr>
+            <td class="imp">加分</td>
+            <td>平台规则跟进与策略快速调整</td>
+            <td><span class="chip chip-unverified">未见证据</span></td>
+            <td class="evi"><span class='muted'>—</span></td>
+          </tr></tbody>
+        </table>
+        <div class='qa'><span class='qa-title'>面试先问这几句</span><ol><li>抖店罗盘你实际用过哪些模块？看过哪几个指标？</li><li>如果这周就要你搭一条千川计划，你第一步做什么？</li></ol></div><div class='qa'><span class='qa-title'>风险点</span><ul><li>得物与抖音小店是两套后台与规则</li><li>在职，到岗周期要问</li></ul></div>
+      </div>
+    </details>
+    <details class="cand ">
+      <summary>
+        <span class="tier tier-C">C</span>
+        <b class="cname">常**</b>
+        <span class="cmeta">29岁 · 7年 · 本科 · 刚刚活跃</span>
+        <span class="cscore num">55.9</span>
+      </summary>
+      <div class="cbody">
+        <p class="cline">做投流一年，但看不出操盘抖店后台，也说不清千川账目，硬性条件对不上。</p>
+        <table class="req">
+          <thead><tr><th>权重</th><th>评估项</th><th>结论</th><th>简历里的依据</th></tr></thead>
+          <tbody>
+          <tr>
+            <td class="imp">硬性</td>
+            <td>抖音小店运营经验 ≥1 年，能独立操作小店后台（商品/订单/售后）</td>
+            <td><span class="chip chip-partial">部分满足</span></td>
+            <td class="evi">最近一年多在做国内电商投流运营</td>
+          </tr>
+          <tr>
+            <td class="imp">硬性</td>
+            <td>千川付费投流实操：独立搭计划、测素材、控 ROI</td>
+            <td><span class="chip chip-partial">部分满足</span></td>
+            <td class="evi">抖音快手视频号都在做</td>
+          </tr>
+          <tr>
+            <td class="imp">核心</td>
+            <td>体验分与带货口碑维护，商品-订单-售后全链路</td>
+            <td><span class="chip chip-unverified">未见证据</span></td>
+            <td class="evi"><span class='muted'>—</span></td>
+          </tr>
+          <tr>
+            <td class="imp">核心</td>
+            <td>数据复盘：日报周报、ROI/GMV 归因、Excel 熟练</td>
+            <td><span class="chip chip-partial">部分满足</span></td>
+            <td class="evi">数据分析</td>
+          </tr>
+          <tr>
+            <td class="imp">核心</td>
+            <td>素材测试与爆款素材方法论沉淀</td>
+            <td><span class="chip chip-unverified">未见证据</span></td>
+            <td class="evi"><span class='muted'>—</span></td>
+          </tr>
+          <tr>
+            <td class="imp">加分</td>
+            <td>沟通协作：达人、供应商、内部团队</td>
+            <td><span class="chip chip-unverified">未见证据</span></td>
+            <td class="evi"><span class='muted'>—</span></td>
+          </tr>
+          <tr>
+            <td class="imp">加分</td>
+            <td>类目经验匹配（食品/服饰/日用/本地生活等）</td>
+            <td><span class="chip chip-unverified">未见证据</span></td>
+            <td class="evi"><span class='muted'>—</span></td>
+          </tr>
+          <tr>
+            <td class="imp">加分</td>
+            <td>平台规则跟进与策略快速调整</td>
+            <td><span class="chip chip-unverified">未见证据</span></td>
+            <td class="evi"><span class='muted'>—</span></td>
+          </tr></tbody>
+        </table>
+        <div class='qa'><span class='qa-title'>面试先问这几句</span><ol><li>千川计划是你自己搭的吗？跑过多少预算、ROI 大概多少？</li><li>2024 年那两段经历时间重叠，怎么解释？</li></ol></div><div class='qa'><span class='qa-title'>风险点</span><ul><li>2020.01 至今仍挂 iOS 岗位，跨行轨迹不清</li><li>两段经历时间重叠（2024.05-2025.08 与 2024.09-2026.11）</li></ul></div>
+      </div>
+    </details>
+    <details class="cand ">
+      <summary>
+        <span class="tier tier-C">C</span>
+        <b class="cname">白**</b>
+        <span class="cmeta">38岁 · 10年以上 · 本科 · 离职-随时到岗</span>
+        <span class="cscore num">48.6</span>
+      </summary>
+      <div class="cbody">
+        <p class="cline">商品与供应链的老手，但没投过千川，硬性条件直接不过。</p>
+        <table class="req">
+          <thead><tr><th>权重</th><th>评估项</th><th>结论</th><th>简历里的依据</th></tr></thead>
+          <tbody>
+          <tr>
+            <td class="imp">硬性</td>
+            <td>抖音小店运营经验 ≥1 年，能独立操作小店后台（商品/订单/售后）</td>
+            <td><span class="chip chip-partial">部分满足</span></td>
+            <td class="evi">参与过天猫，抖音平台女装商品运营</td>
+          </tr>
+          <tr>
+            <td class="imp">硬性</td>
+            <td>千川付费投流实操：独立搭计划、测素材、控 ROI</td>
+            <td><span class="chip chip-not_met">不满足</span></td>
+            <td class="evi">优势部分通篇为选品、波段上新、进销存、库存调拨</td>
+          </tr>
+          <tr>
+            <td class="imp">核心</td>
+            <td>体验分与带货口碑维护，商品-订单-售后全链路</td>
+            <td><span class="chip chip-unverified">未见证据</span></td>
+            <td class="evi"><span class='muted'>—</span></td>
+          </tr>
+          <tr>
+            <td class="imp">核心</td>
+            <td>数据复盘：日报周报、ROI/GMV 归因、Excel 熟练</td>
+            <td><span class="chip chip-met">满足</span></td>
+            <td class="evi">跟踪销售、毛利、售罄率指标<br>杭州郑仕服饰 数据分析</td>
+          </tr>
+          <tr>
+            <td class="imp">核心</td>
+            <td>素材测试与爆款素材方法论沉淀</td>
+            <td><span class="chip chip-unverified">未见证据</span></td>
+            <td class="evi"><span class='muted'>—</span></td>
+          </tr>
+          <tr>
+            <td class="imp">加分</td>
+            <td>沟通协作：达人、供应商、内部团队</td>
+            <td><span class="chip chip-partial">部分满足</span></td>
+            <td class="evi">熟悉直营与加盟模式<br>库存管控</td>
+          </tr>
+          <tr>
+            <td class="imp">加分</td>
+            <td>类目经验匹配（食品/服饰/日用/本地生活等）</td>
+            <td><span class="chip chip-partial">部分满足</span></td>
+            <td class="evi">鞋服商品全链路</td>
+          </tr>
+          <tr>
+            <td class="imp">加分</td>
+            <td>平台规则跟进与策略快速调整</td>
+            <td><span class="chip chip-unverified">未见证据</span></td>
+            <td class="evi"><span class='muted'>—</span></td>
+          </tr></tbody>
+        </table>
+        <div class='qa'><span class='qa-title'>风险点</span><ul><li>无千川投流，岗位一半职责接不住</li><li>10 年以上经验给 6-10K，动机要问</li></ul></div>
+      </div>
+    </details>
+  </section>
+</div>
+
+<footer class="wrap">
+  <span>数据来源：BOSS 直聘推荐牛人 · 评分卡 scorecard-douyin-shop.json</span>
+  <span class="num">生成 2026-12-03 17:48:15</span>
+</footer>
+
+<div class="copybar">
+  <button id="copyFileBtn" type="button">复制文件到剪贴板</button>
+</div>
+<script>
+(function(){
+  'use strict';
+  var btn = document.getElementById('copyFileBtn');
+  if (!btn) return;
+  var label = btn.textContent;
+  function flash(text, ok){
+    btn.textContent = text;
+    if (ok) btn.classList.add('ok');
+    setTimeout(function(){ btn.textContent = label; btn.classList.remove('ok'); }, 2600);
+  }
+  btn.addEventListener('click', function(){
+    if (location.protocol !== 'file:') { flash('请先在本地用浏览器打开这份文件'); return; }
+    var p = decodeURIComponent(location.pathname);
+    if (p.charAt(0) === '/') p = p.slice(1);
+    fetch('http://127.0.0.1:7799/copy?path=' + encodeURIComponent(p), { cache: 'no-store' })
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if (j && j.ok) flash('已复制，去微信 Ctrl+V', true);
+        else flash('复制失败：' + ((j && j.error) || '未知'));
+      })
+      .catch(function(){ flash('复制助手没启动，跟我说一声'); });
+  });
+})();
+</script>
+</body>
+</html>
