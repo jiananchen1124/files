@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>纠纷前置防线工具包 · 2026-11-26</title>
+<style>
+:root{--bg:#fdf6f0;--fg:#3f3547;--sub:#8b7f95;--line:#ece1ee;--accent:#ffb5c5;}
+*{box-sizing:border-box;}
+body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--fg);max-width:980px;margin:0 auto;padding:26px 34px;line-height:1.75;}
+header{background:#fdf1f6;border:1px solid #f5dbe6;border-radius:16px;padding:22px 26px;margin-bottom:16px;}
+header h1{margin:0 0 6px;font-size:21px;letter-spacing:.2px;}
+header .meta{color:#5d4e6d;font-size:12.5px;}
+header .kv{margin-top:10px;font-size:12px;color:#8b7f95;}
+header .kv b{color:#5d4e6d;font-weight:600;}
+h2{font-size:16.5px;margin:26px 0 9px;padding-left:12px;border-left:5px solid var(--accent);}
+h3{font-size:14px;margin:16px 0 5px;color:#7c6ab0;}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(180,160,200,.12);padding:15px 19px;margin:11px 0;}
+table{border-collapse:collapse;width:100%;margin:7px 0;font-size:12.5px;}
+th{background:#fbf5fb;color:#5d4e6d;font-weight:600;text-align:left;}
+th,td{border:1px solid var(--line);padding:6px 9px;vertical-align:top;}
+.alert{background:#fff0f2;border-left:4px solid #ff9aa2;border-radius:0 8px 8px 0;padding:10px 14px;margin:11px 0;font-size:13px;color:#a5404f;}
+.alert b{color:#8f2f3f;}
+.note{background:#fff8e6;border-left:4px solid #ffdca8;border-radius:0 8px 8px 0;padding:10px 14px;margin:11px 0;font-size:12.5px;color:#8a6d3b;}
+.ok{background:#eefaf3;border-left:4px solid #6ec49b;border-radius:0 8px 8px 0;padding:10px 14px;margin:11px 0;font-size:12.5px;color:#3d7a5d;}
+.quote{background:#f7f3fb;border-radius:10px;padding:10px 15px;margin:9px 0;font-size:13px;color:#5d4e6d;border-left:4px solid #b5a6f0;}
+.tag{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:10px;margin-right:5px;}
+.t-red{background:#ffe0ec;color:#b5465f;}
+.t-green{background:#d9f2e4;color:#2f7d5a;}
+.t-yellow{background:#fff3c2;color:#9a7b1f;}
+.t-blue{background:#e2ecff;color:#4a5f8f;}
+.t-gray{background:#f0ecf3;color:#7a6f85;}
+ol,ul{padding-left:21px;margin:5px 0;}
+li{margin:3px 0;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px;}
+@media(max-width:720px){.grid,.grid3{grid-template-columns:1fr;}body{padding:18px 16px;}}
+.mini{font-size:12px;color:#8b7f95;}
+.kpi{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(180,160,200,.12);padding:14px 16px;text-align:center;}
+.kpi .n{font-size:26px;font-weight:700;color:#b5465f;line-height:1.2;}
+.kpi .l{font-size:12px;color:#8b7f95;margin-top:2px;}
+.tree{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#fbf8fd;border:1px solid var(--line);border-radius:10px;padding:12px 16px;white-space:pre;overflow-x:auto;color:#5d4e6d;}
+.footer{color:var(--sub);font-size:11.5px;margin-top:26px;text-align:center;line-height:1.9;}
+@media print{body{background:#fff;padding:0;} .card{box-shadow:none;border:1px solid #eee;}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>纠纷前置防线工具包</h1>
+  <div class="meta">2026-11-26 ｜ 参数对齐 + 禁用文案两道闸门 ｜ 基于杨超案（JF-20260724-PDD-001）沉淀</div>
+  <div class="kv">知识库 <b>05_纠纷应对知识库/wiki/topics/</b> ｜ 新增 2 页 <b>T2-P1 / T2-P2</b> ｜ 全库 <b>21 页</b>，断链 0、孤立页 0</div>
+</header>
+
+<div class="card">
+  <b>一句话</b>：本库的两条最要紧的缺口（裁判文书、商品页快照）都卡在别人手上，今天先把<strong>自己能控的那部分</strong>做成表——出事的成本是赔钱，不做的成本是重复出事。
+</div>
+
+<h2>一、今天补的是哪两块</h2>
+<div class="grid3">
+  <div class="kpi"><div class="n">21</div><div class="l">知识库页面<br>原 19 + 新增 2</div></div>
+  <div class="kpi"><div class="n">2</div><div class="l">前置闸门<br>参数 / 文案</div></div>
+  <div class="kpi"><div class="n">1</div><div class="l">新发现的硬缺口<br>器械广告审查批件</div></div>
+</div>
+<p class="mini" style="margin-top:10px">之前这两条只是"要求"：参数四要素对齐写在概念页里，禁用语散在整改清单里。要求靠人记，表格靠人签——本案 22.6 万件销量背后就一张有问题的详情页，靠记是靠不住的。</p>
+
+<h2>二、闸门 1 ｜ 参数四要素对齐表</h2>
+<p class="mini">一张表一个 SKU，四列并排。页面、铭牌、检测报告、说明书——任意两处不一致，不许上架。</p>
+
+<table>
+<thead><tr><th style="width:22%">参数项</th><th>页面标注</th><th>铭牌</th><th>检测报告（编号）</th><th>说明书</th><th style="width:14%">判定</th></tr></thead>
+<tbody>
+<tr><td>额定功率 W</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>峰值功率 W</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>转速 rpm（注明档位）</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>频率 / 振幅</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>净重 kg</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>含配件重量 kg</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>注册证载明适用范围</td><td></td><td>—</td><td>—</td><td></td><td></td></tr>
+</tbody>
+</table>
+
+<div class="quote">签字栏：产品经理（填 + 提供原始件）→ 店长（核对页面截图）→ 运营复核（抽 1 个参数回原件核）。<b>三方签齐才可上架。</b></div>
+
+<h3>判定规则（写死，不留裁量）</h3>
+<table>
+<thead><tr><th style="width:30%">情形</th><th style="width:16%">判定</th><th>处置</th></tr></thead>
+<tbody>
+<tr><td>任意两处数值不一致</td><td><span class="tag t-red">不一致</span></td><td>不许上架；已上架 24h 内改齐</td></tr>
+<tr><td>页面有值，三份原始件都没有</td><td><span class="tag t-gray">无依据</span></td><td>直接删数字，不许写"约""左右"糊过去</td></tr>
+<tr><td>数值等价、单位不同</td><td><span class="tag t-yellow">口径不同</span></td><td>允许，但全店统一显示单位</td></tr>
+<tr><td>报告型号 ≠ 在售型号</td><td><span class="tag t-gray">视为无报告</span></td><td>补对应型号报告，"典型型号覆盖全系"不成立</td></tr>
+<tr><td>额定与峰值用同一个数</td><td><span class="tag t-red">不一致</span></td><td>分列两行，页面标明是哪一种</td></tr>
+</tbody>
+</table>
+
+<div class="alert"><b>本案原样</b>：DMS 页面同时出现 96W / 102W / 108W，出厂报告根本没测功率——上面五种情形占了三种。这不是"写错了"，是<b>四个来源从来没对过</b>。</div>
+
+<h3>三个触发点（不只在"上架"时用）</h3>
+<table>
+<thead><tr><th>触发点</th><th>谁发起</th><th>范围</th><th>时限</th></tr></thead>
+<tbody>
+<tr><td>新品上架</td><td>产品经理</td><td>该 SKU 全平台</td><td>无表不上架</td></tr>
+<tr><td>老品改版（改图/改文案/改规格）</td><td>运营</td><td>该 SKU 全平台</td><td>改版后 48h 补表</td></tr>
+<tr><td>大促前复核</td><td>店长</td><td>店铺 TOP20 销量 SKU</td><td>大促前 7 日</td></tr>
+</tbody>
+</table>
+
+<h2>三、闸门 2 ｜ 全店禁用词清单</h2>
+<p class="mini">三层红线：法定 &gt; 平台 &gt; 自定（自定最严）。有争议的按最严那条执行。</p>
+
+<table>
+<thead><tr><th style="width:15%">类别</th><th style="width:27%">禁用示例</th><th style="width:29%">合规替代</th><th>依据</th></tr></thead>
+<tbody>
+<tr><td><b>绝对化</b></td><td>最好 / 第一 / 顶级 / 国家级 / 唯一 / 100% / 绝对 / 全网最低</td><td>改可举证事实："6 档强度""双通道输出"</td><td>广告法 9 条</td></tr>
+<tr><td><b>赔付承诺</b></td><td><span class="tag t-red">假一赔十</span>假一赔万 / 假一罚百 / 十倍赔偿</td><td>"支持专柜验货；依法承担退换修责任"</td><td>消保法 55 条；非食品无十倍法定</td></tr>
+<tr><td><b>疗效宣称</b><br><span class="mini">康复器械最高危</span></td><td>治疗 / 治愈 / 根治 / 消炎 / 降压 / 医院同款 / 医生推荐 / 患者对比图 / 7 天见效</td><td>严格照注册证"适用范围"原文，不意译、不加词</td><td>广告法 16 条</td></tr>
+<tr><td><b>参数无据</b></td><td>医用级 / 军工级 / 德国技术 / 力度提升 3 倍（无实测）</td><td>写具体型号、产地、报告编号与实测值</td><td>反不正当竞争法 8 条</td></tr>
+<tr><td><b>认证背书</b></td><td>国家认证 / 官方指定 / 央视展播 / 专利技术（无专利号）</td><td>只写真实持有的证书名称 + 编号</td><td>广告法 28 条</td></tr>
+<tr><td><b>贬低对比</b></td><td>比 XX 品牌好 / 别家都是假货</td><td>只讲自身参数，不做横向贬损</td><td>反法商业诋毁</td></tr>
+</tbody>
+</table>
+
+<h3>灰度词：能写，但不能裸写</h3>
+<table>
+<thead><tr><th style="width:18%">词</th><th style="width:38%">安全写法</th><th>踩线写法</th></tr></thead>
+<tbody>
+<tr><td>康复</td><td>作品类名：康复器械、康复训练</td><td>作疗效承诺："帮你康复"</td></tr>
+<tr><td>缓解</td><td>"放松肌肉""缓解运动后酸胀感"</td><td>"缓解颈椎病"</td></tr>
+<tr><td>专业</td><td>"专业级结构设计"</td><td>"专业医疗机构指定"</td></tr>
+<tr><td>无痛 / 安全</td><td>"非侵入式，无需针刺"</td><td>"绝对无痛""零风险"</td></tr>
+<tr><td>老少皆宜</td><td>必须同屏写禁忌人群（孕妇、起搏器、骨质疏松）</td><td>只写适宜、不写禁忌</td></tr>
+</tbody>
+</table>
+
+<div class="note"><b>扫描五处，一个都不能漏</b>：商品标题与卖点｜SKU 属性值｜主图与视频字幕｜客服快捷话术与自动回复｜包裹卡 / 说明书随页 / 直播口播稿。<br>口头承诺同样可被录屏举证——直播间和客服语音都在范围内。</div>
+
+<h2>四、顺带查出一个更硬的缺口</h2>
+<div class="alert">
+<b>医疗器械广告审查批准文号，全店是否取得，未核。</b><br>
+《广告法》第 46 条 + 《医疗器械监督管理条例》第 60 条：医疗器械广告<b>发布前须经审查</b>，未经审查不得发布。<br>
+这意味着：如果一直按"普通商品文案"在投，问题不是措辞好不好，而是<b>程序性违法</b>——行政线的敞口比本案（参数不符、民事赔付两万）大得多。<br>
+<b>下一步</b>：运营去各平台後台调广告审查批件；没有批件，就按清单"类 3"先把疗效类表述全部收口。
+</div>
+
+<h2>五、下周就能动的三件事</h2>
+<table>
+<thead><tr><th style="width:6%">#</th><th style="width:34%">动作</th><th style="width:16%">谁</th><th>交付物</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>用参数表把 <b>DMS 在售型号</b>跑一遍（就一个型号，半天）</td><td>产品经理 + 店长</td><td>填好的对齐表 + 整改前后截图</td></tr>
+<tr><td>2</td><td>按 60 个禁用词扫一遍<b>全店详情页与客服话术</b></td><td>运营</td><td>命中清单（SKU / 位置 / 原文 / 处置）</td></tr>
+<tr><td>3</td><td>调取<b>医疗器械广告审查批件</b>，确认有无</td><td>运营 → 男哥</td><td>批件扫描件或"无"的书面确认</td></tr>
+</tbody>
+</table>
+<p class="mini">这三件事都不依赖外部人，也不需要额外预算。做完之后，再谈"上架流程改造"才有东西可改。</p>
+
+<div class="card">
+  <b>两个 🔴 缺口仍然开着，等你手上的东西</b>
+  <ul style="margin-top:6px">
+    <li><b>裁判文书</b>：开庭（2026-10-15）后无任何文书 → 拿不到"假一赔十在本院是否被支持"，这是全库最值钱的一条经验。</li>
+    <li><b>商品页当时快照</b>：含"假一赔十"原文的页面存档，只有运营后台能捞，<b>再拖就消失</b>。</li>
+  </ul>
+</div>
+
+<div class="footer">
+  知识库 <b>D:\个人知识库\05_纠纷应对知识库\</b>（wiki/topics 下 T2-P1/P2）｜ 案卷 <b>D:\个人知识库\06_纠纷档案\</b><br>
+  本文为操作口径，不构成法律意见；对外文案与和解条款须执业律师审核后使用。2026-11-26
+</div>
+
+</body>
+</html>

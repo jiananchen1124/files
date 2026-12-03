@@ -1,0 +1,163 @@
+# -*- coding: utf-8 -*-
+"""文件库（总链接）公共逻辑：读清单、渲染首页、跑 git。
+
+权威数据只有一份：manifest.json。index.html 永远由 build 生成，不许手改。
+"""
+import os
+import json
+import hashlib
+import datetime
+import subprocess
+from pathlib import Path
+
+REPO = Path(os.environ.get("HUB_REPO") or r"D:\个人知识库\03_输出报告\_github_pages")
+BASE_URL = "https://jnzs666.github.io/files/"
+MANIFEST = REPO / "manifest.json"
+TEMPLATE = REPO / "template.html"
+INDEX = REPO / "index.html"
+
+# 兜底板块：拿不准就放这里
+DEFAULT_BOARD = "其他"
+DEFAULT_GROUP = "未分类"
+
+
+def load():
+    return json.loads(MANIFEST.read_text(encoding="utf-8"))
+
+
+def save(m):
+    MANIFEST.write_text(json.dumps(m, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def esc(s):
+    return (str(s).replace("&", "&amp;").replace("<", "&lt;")
+            .replace(">", "&gt;").replace('"', "&quot;"))
+
+
+def fmt_size(n):
+    kb = max(int(n), 0) / 1024
+    if kb >= 1024:
+        return "%.1f MB" % (kb / 1024)
+    return "%d KB" % round(kb)
+
+
+def today():
+    return datetime.date.today()
+
+
+def fmt_date(iso):
+    if not iso:
+        return ""
+    d = datetime.date.fromisoformat(iso)
+    now = today()
+    if d.year == now.year:
+        return "%d月%d日" % (d.month, d.day)
+    return "%d年%d月%d日" % (d.year, d.month, d.day)
+
+
+def doc_id(name):
+    """短链 id 规则：原文件名（含 .html）的 md5 前 10 位，跟历史一致。"""
+    return hashlib.md5(name.encode("utf-8")).hexdigest()[:10]
+
+
+def board_map(m):
+    """{板块名: [子目录名...]}"""
+    return {b["name"]: [g["name"] for g in b["groups"]] for b in m["boards"]}
+
+
+def find_group(m, board, group):
+    for b in m["boards"]:
+        if b["name"] == board:
+            for g in b["groups"]:
+                if g["name"] == group:
+                    return g
+            return None
+    return None
+
+
+def _cards(items, board, group):
+    out = []
+    for it in sorted(items, key=lambda x: x.get("date") or "", reverse=True):
+        key = "%s %s%s" % (it["title"], board, group)
+        badge = ""
+        try:
+            fresh = (today() - datetime.date.fromisoformat(it["date"])).days <= 14
+        except Exception:
+            fresh = False
+        if it.get("new") and fresh:
+            badge = '<span class="new">NEW</span>'
+        out.append(
+            '<div class="cw" data-k="%s"><a class="card" href="%s" target="_blank">'
+            '<div class="ct">%s%s</div><div class="cm">%s<span>%s</span></div></a>'
+            '<button class="cp" type="button" data-c="%s：%s%s.html" '
+            'title="点击复制「文件名：链接」">⧉</button></div>'
+            % (esc(key).lower(), it["id"] + ".html", esc(it["title"]), badge,
+               esc(fmt_date(it.get("date"))), fmt_size(it.get("bytes", 0)),
+               esc(it["title"]), BASE_URL, it["id"])
+        )
+    return "".join(out)
+
+
+def _nav(m):
+    out = []
+    for i, b in enumerate(m["boards"]):
+        n = sum(len(g["items"]) for g in b["groups"])
+        subs = "".join('<a href="#%s">%s<i>%d</i></a>' % (g["id"], esc(g["name"]), len(g["items"]))
+                       for g in b["groups"])
+        out.append(
+            '<details class="drop" data-bi="%d"><summary>%s<span class="n">%d</span>'
+            '<span class="car">▾</span></summary><div class="menu">'
+            '<div class="mh">%s · %d 个子目录</div>%s</div></details>'
+            % (i, esc(b["name"]), n, esc(b["name"]), len(b["groups"]), subs)
+        )
+    return "".join(out)
+
+
+def _boards(m):
+    out = []
+    for i, b in enumerate(m["boards"]):
+        n = sum(len(g["items"]) for g in b["groups"])
+        body = "".join(
+            '<div class="grp" id="%s"><h3>%s<span class="cnt">%d</span></h3>'
+            '<div class="grid">%s</div></div>'
+            % (g["id"], esc(g["name"]), len(g["items"]), _cards(g["items"], b["name"], g["name"]))
+            for g in b["groups"]
+        )
+        out.append('<section class="board" id="%s"><h2>%s<span class="bnum">%d 份</span></h2>%s</section>'
+                   % (b["id"], esc(b["name"]), n, body))
+    return "".join(out)
+
+
+def render(m):
+    total = sum(len(g["items"]) for b in m["boards"] for g in b["groups"])
+    foot = m.get("note", "") + " · 版本 v%s" % m.get("version", "11")
+    html = TEMPLATE.read_text(encoding="utf-8")
+    html = (html.replace("{{COUNT}}", str(total))
+                .replace("{{NAV}}", _nav(m))
+                .replace("{{BOARDS}}", _boards(m))
+                .replace("{{FOOT}}", esc(foot)))
+    return html, total
+
+
+def build(m=None):
+    m = m or load()
+    html, total = render(m)
+    INDEX.write_text(html, encoding="utf-8")
+    return total
+
+
+def git(*args, check=True):
+    r = subprocess.run(["git", "-C", str(REPO)] + list(args),
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if check and r.returncode != 0:
+        raise RuntimeError((r.stdout or "") + (r.stderr or ""))
+    return r
+
+
+def sync(message):
+    """提交并推送；推送失败只报错，本地提交保留。"""
+    git("add", "-A")
+    r = git("commit", "-m", message, check=False)
+    committed = r.returncode == 0
+    push = git("push", check=False)
+    return committed, push.returncode == 0, (push.stderr or push.stdout or "").strip()

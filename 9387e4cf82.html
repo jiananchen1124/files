@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 经营规划 · 六模块落地版</title>
+<style>
+  :root{
+    --bg:#faf9f7; --ink:#1e1c1a; --muted:#6d6964; --line:#e3ddd6;
+    --card:#ffffff; --red:#d32f10; --head:#f2eeea;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.75 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:920px;margin:0 auto;padding:44px 24px 64px;}
+  header{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:26px;}
+  .kicker{font-size:13px;color:var(--muted);letter-spacing:.08em;margin-bottom:8px;}
+  h1{font-size:26px;line-height:1.4;margin:0 0 10px;font-weight:600;}
+  .meta{font-size:13px;color:var(--muted);}
+  h2{font-size:18px;margin:34px 0 10px;padding-left:10px;border-left:3px solid var(--red);font-weight:600;}
+  h3{font-size:15px;margin:18px 0 6px;font-weight:600;}
+  p{margin:0 0 10px;}
+  table{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:14px;background:var(--card);}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;}
+  th{background:var(--head);font-weight:600;}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;}
+  .note{font-size:13px;color:var(--muted);}
+  .hit{color:var(--red);font-weight:600;}
+  .gap{background:#fff5f2;}
+  .ok{background:#f5f8f4;}
+  .neg{background:#fdeeeb;color:#a02a0c;}
+  .pos{background:#f2f7f3;color:#2f6b46;}
+  .bold{font-weight:700;}
+  ol,ul{margin:0 0 10px;padding-left:20px;}
+  li{margin-bottom:5px;}
+  .tag{display:inline-block;font-size:11px;padding:1px 6px;border:1px solid var(--line);
+    border-radius:3px;color:var(--muted);background:#fbfaf9;margin-left:4px;vertical-align:1px;}
+  .lead{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--red);
+    padding:14px 16px;margin:0 0 18px;font-size:15px;}
+  .big{background:#fff5f2;border:1px solid #f0d9d2;padding:16px 18px;margin:14px 0;text-align:center;}
+  .big b{font-size:23px;color:var(--red);display:block;line-height:1.35;}
+  .big span{font-size:13px;color:var(--muted);}
+  .tree{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:10px 0 14px;
+    font-size:14px;line-height:2;}
+  .tree b{color:var(--red);}
+  footer{margin-top:38px;padding-top:14px;border-top:1px solid var(--line);
+    font-size:12px;color:var(--muted);line-height:1.8;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">健衡 · 2027 经营规划 · 六模块落地版</div>
+  <h1>增长 20%，钱不该从推广费里出</h1>
+  <div class="meta">2026-11-24 ｜ 框架：目标 · 产品 · 运营 · 供应链 · 人 · 预算 ｜ 基数：2026 官方 GMV 388 万</div>
+</header>
+
+<div class="lead">
+  你写的方向是"<b>缓一缓脚步，打造核心产品能力</b>"，业绩 +20%。这个组合是对的，但它有一个隐含前提必须先说清楚：<b>如果 20% 的增长靠加大投放买回来，那"缓一缓"就是假的</b>——你会用最缺的现金换最不值钱的流量。所以这份规划把增长拆成三条不依赖投放的来源，推广费<b>维持今年水平不增</b>，利润自然浮出来。
+</div>
+
+<h2>零、先把账算平：20% 增长对应的钱</h2>
+
+<p>沿用 11-23 那版从 2026-10 真实利润表倒推的口径（毛利率 53.96%、其他费用率 11.84%、佣金率 5.76%），只把目标从"翻倍 776 万"换成"增长 20%"。</p>
+
+<table>
+  <tr><th>项</th><th class="num">2026 实际</th><th class="num">2027 目标 +20%</th><th>说明</th></tr>
+  <tr><td>官方 GMV（含退款）</td><td class="num">388 万</td><td class="num bold">465.6 万</td><td>增量 77.6 万</td></tr>
+  <tr><td>净收入（退后）</td><td class="num">170 万</td><td class="num">261–289 万</td><td>按退款率 38%–44% 倒推，中值 274.7 万</td></tr>
+  <tr><td>毛利（53.96%）</td><td class="num">—</td><td class="num">141–156 万</td><td>中值 148.2 万</td></tr>
+  <tr><td>其他费用（11.84%）</td><td class="num">—</td><td class="num">31–34 万</td><td>刚性，跟单量走</td></tr>
+  <tr><td>达人佣金（5.76%）</td><td class="num">—</td><td class="num">15–17 万</td><td>跟达人单量走</td></tr>
+  <tr class="gap"><td><b>推广天花板</b></td><td class="num">—</td><td class="num bold">95–105 万</td><td><b>中值 99.9 万，即每月 8.3 万。花满即净利为零</b></td></tr>
+</table>
+
+<p>推广预算的三个档，自己挑一个：</p>
+
+<table>
+  <tr><th>推广方案</th><th class="num">月推广</th><th class="num">年推广</th><th class="num">全年净利</th><th class="num">净利率</th><th>判断</th></tr>
+  <tr class="ok"><td>维持今年</td><td class="num">6.0 万</td><td class="num">72 万</td><td class="num">27.9 万</td><td class="num">10.2%</td><td><b>推荐</b>。与"缓一缓"的基调一致</td></tr>
+  <tr><td>小幅加投</td><td class="num">7.0 万</td><td class="num">84 万</td><td class="num">15.9 万</td><td class="num">5.8%</td><td>可接受，但要想清楚这 12 万换来了什么</td></tr>
+  <tr class="neg"><td>加投扩量</td><td class="num">8.3 万</td><td class="num">99.6 万</td><td class="num">≈0</td><td class="num">0%</td><td>天花板。再往上每 1 万都是亏</td></tr>
+</table>
+
+<div class="big">
+  <b>净额 ROI ≥ 2.75</b>
+  <span>净收入 ÷ 推广消耗 ≥ 2.75 → 不亏；低于 2.75 → 每多投 1 万亏 1 万。2026-10 实际 4.13，有 1.5 倍余量</span>
+</div>
+
+<p class="note">口径提醒：<b>"增长 20%"如果是官方 GMV 口径，净收入只涨到 261–289 万；如果指退后收入涨 20%（170→204 万），那对应 GMV 只需 346–347 万，压力更小。</b>这两个口径差 40 多个点，必须钉死一个。<span class="tag">[需商家确认]</span></p>
+
+<h3>77.6 万增量从哪来（不靠投放）</h3>
+
+<table>
+  <tr><th>来源</th><th class="num">目标增量</th><th>怎么来</th><th>依赖</th></tr>
+  <tr><td>气压靴稳定增长 20%</td><td class="num">+38.8 万</td><td>主力品自然增长，客单与复购驱动</td><td>供应链不断货</td></tr>
+  <tr><td>第二条增长线（新品）</td><td class="num">+24 万</td><td>测品机制跑出来的新款，Q3 起量</td><td>产品经理到位 + 测品预算</td></tr>
+  <tr><td>课程线（线下课 + 小课包）</td><td class="num">+15 万</td><td>拓人→转化产品，兼降获客成本</td><td>课程销售岗位 + 内容</td></tr>
+  <tr class="gap"><td><b>合计</b></td><td class="num bold">+77.8 万</td><td>≈ 目标 77.6 万</td><td>—</td></tr>
+</table>
+
+<p class="note">气压靴按占 GMV 50%（约 194 万）假设推算，占多少要拿 2026 分品数据核。<span class="tag">[假设-需验证]</span></p>
+
+<h2>一、目标：把方向翻译成三个可判定的数</h2>
+
+<div class="tree">
+  <b>方向</b>：缓一缓脚步，打造核心产品能力<br>
+  <b>业绩</b>：GMV 465.6 万（+20%），净利 16–28 万（5.8%–10.2%）<br>
+  <b>结构</b>：气压靴稳增 20%，第二条增长线贡献 ≥5% GMV<br>
+  <b>能力</b>：全年跑通 12–20 个测品，沉淀 ≥2 条可复用的内容结构
+</div>
+
+<p>为什么要把"核心产品能力"写成可判定的数：能力类目标如果不落到"跑通多少个测品"、"沉淀多少条内容结构"这种可数的地方，年底一定变成"感觉有进步"。<b>测品数量是可数的，所以它是这条方向的唯一验收标准。</b></p>
+
+<h2>二、产品：三条线，两条硬规则</h2>
+
+<table>
+  <tr><th>线</th><th>品</th><th>角色</th><th>任务</th><th>判定标准</th></tr>
+  <tr><td rowspan="3">C 端</td><td>小工具</td><td>引流</td><td>拉新、首单转化，承担获客入口</td><td>新客占比 ≥60%</td></tr>
+  <tr><td>运动恢复</td><td>利润</td><td>贡献主要毛利</td><td>毛利贡献 ≥50%</td></tr>
+  <tr><td>气压靴</td><td>形象 + 利润</td><td>撑价格带、立品牌，稳增 20%</td><td>年增 20%，退款率 ≤40%</td></tr>
+  <tr><td>B 端</td><td>气压靴</td><td>渠道增量</td><td>机构/经销渠道，独立定价与账期</td><td>不与 C 端同价</td></tr>
+</table>
+
+<h3>硬规则一：B 端必须是独立 SKU，不能是同一款的另一个价</h3>
+<p>同款不同价，渠道一定会比价。B 端客户搜到 C 端零售价，你的机构价立刻失效；反过来 C 端消费者看到 B 端低价，价格带直接崩。<b>做法：B 端用独立型号命名、独立包装（机构装/多件装）、独立条码，C 端搜不到。</b>这一条不是营销技巧，是保护价格带的底线。</p>
+
+<h3>硬规则二：第二条增长线只能从三个方向出，不能拍脑袋</h3>
+<table>
+  <tr><th>方向</th><th>逻辑</th><th>风险</th></tr>
+  <tr><td>现有品类的延伸</td><td>在已验证的人群和设备上做加法，供应链复用</td><td>容易做成"同一批人买第二次"，增量有限</td></tr>
+  <tr><td>B 端需求反推</td><td>机构客户提的需求，反向做成 C 端品</td><td>B 端需求常是定制，起量慢</td></tr>
+  <tr><td>竞品缺口</td><td>成熟品类里找没被满足的价格带或场景</td><td>同质化，要靠内容突围</td></tr>
+</table>
+<p class="note">选哪条、选哪款，最终 GO/NO-GO 建议交给「选品运营专家」做判定，本规划只负责把测品机制和评分卡搭好。<span class="tag">[边界说明]</span></p>
+
+<h3>"精细测产品"落地成 SOP</h3>
+<table>
+  <tr><th>环节</th><th>标准</th></tr>
+  <tr><td>节奏</td><td>每季 3–5 款，全年 12–20 款</td></tr>
+  <tr><td>单款预算</td><td>≤8,000 元（打样 3,000 + 小批 3,000 + 内容 2,000）<span class="tag">[假设-需验证]</span></td></tr>
+  <tr><td>测试周期</td><td>30 天（含内容冷启 7 天）</td></tr>
+  <tr class="gap"><td><b>过关标准</b></td><td><b>三条同时满足才进批量：净额 ROI ≥2.75、退款率 ≤45%、30 天 GMV ≥3 万</b></td></tr>
+  <tr><td>过两条</td><td>复议一次，调内容或调价再跑 15 天，仍不过则停</td></tr>
+  <tr><td>只过一条</td><td>直接停，不追加任何投入</td></tr>
+</table>
+<p>这套 Gate 的作用是<b>把"要不要做这个品"从感觉题变成算术题</b>。你自评开品是弱项，弱项不靠天赋补，靠流程补——只要标准够硬，判定就不依赖个人判断力。</p>
+
+<h2>三、运营：三个战场，各有一个判定数</h2>
+
+<h3>3.1 店铺结构：先把"品类？"这个问号填掉</h3>
+<p>店铺结构排布的前提是品类角色分工。角色不定，首页怎么排都是猜：</p>
+<table>
+  <tr><th>角色</th><th>对应品</th><th>在店铺的位置</th><th>判定</th></tr>
+  <tr><td>引流</td><td>小工具（低客单）</td><td>首屏、主推位</td><td>新客占比 ≥60%，不考核毛利</td></tr>
+  <tr><td>利润</td><td>运动恢复主力</td><td>第二屏、关联推荐</td><td>毛利贡献 ≥50%</td></tr>
+  <tr><td>形象</td><td>气压靴</td><td>品牌区、详情页背书</td><td>客单价、评分、退款率三项</td></tr>
+  <tr><td>防守</td><td>对标竞品款</td><td>跟随上架</td><td>不亏即可，不追利润</td></tr>
+  <tr><td>活动</td><td>滞销品 / 临期</td><td>活动专区</td><td>回收率，见第四节</td></tr>
+</table>
+<p class="note">店铺运营层的具体排布方案（楼层效率诊断、漏斗敏感度）属「商城运营方案」范围，这轮先定角色，排布下一轮做。</p>
+
+<h3>3.2 内容生产（你标红的那块）</h3>
+<p>红字标注说明你知道它是要害。但内容这块最常见的错误是<b>考核"做了多少条"，而不是"跑出几条能复用的结构"</b>。300 条散装内容和 20 条能反复用的结构，后者的价值高一个量级。</p>
+<table>
+  <tr><th>项</th><th>做法</th><th>判定</th></tr>
+  <tr><td>产能</td><td>月产出条数与达人合作数，按岗位到位情况定<span class="tag">[待人力确认]</span></td><td>不断更</td></tr>
+  <tr><td>结构沉淀</td><td>每条内容归档"钩子类型 / 前 3 秒 / 转化点"</td><td>全年沉淀 ≥2 条可复用结构</td></tr>
+  <tr><td>与测品同频</td><td>测品期间内容优先供给测试款</td><td>测试款内容占比 ≥40%</td></tr>
+  <tr><td>达人</td><td>分层：头部试水、腰部走量、尾部铺量</td><td>达人 ROI ≥2.75</td></tr>
+</table>
+
+<h3>3.3 课程：把它当获客成本优化器，不是利润中心</h3>
+<p>你写的"拓人、做增量、要转化、降成本"，逻辑是通的，但落地上必须先定它的定位。<b>如果按利润中心考核，课程会被要求自己赚钱，拓人的动机就没了；按获客成本优化器考核，它才敢亏着拓人。</b></p>
+<div class="tree">
+  <b>漏斗</b>：线下课 / 公开课触达 → 到课 → 小课包转化 → 产品转化 → 复购<br>
+  <b>核心指标</b>：课程获客成本 vs 投放获客成本<br>
+  <b>判定</b>：课程单客获客成本 ＜ 投放获客成本 × 0.7 → 加投；介于 0.7–1.0 → 维持；＞1.0 → 停
+</div>
+<p class="note">这个判定式的意义：课程值不值得做，不取决于课程本身赚不赚钱，取决于它把人弄进来比投流便宜多少。便宜 30% 以上才值得投人力。</p>
+
+<h2>四、供应链：你写的都是目标状态，这里换成动作</h2>
+
+<table>
+  <tr><th>你的目标状态</th><th>动作</th><th>判定标准</th></tr>
+  <tr><td>ERP 数据准确</td><td>SKU 主数据清洗：名称/规格/条码/成本四要素对齐</td><td>主数据准确率 ≥98%，每月抽检 50 个 SKU</td></tr>
+  <tr><td>ERP 流转流程通畅</td><td>采购单→入库→发货→对账四段单据时效卡点</td><td>单段流转 ≤24h，全链 ≤5 天</td></tr>
+  <tr><td>采购：不断货</td><td>主力品设安全库存 = 日均销 ×（采购周期 + 7 天）</td><td>主力品缺货率 ≤3%</td></tr>
+  <tr><td>采购：看得见、盯得住</td><td>周度补货看板：在途、在库、可售天数三列</td><td>每周更新，异常 24h 内响应</td></tr>
+  <tr><td>仓储：井然有序、干净整洁</td><td>库位编码 + 月度循环盘点（不是年度大盘）</td><td>库位准确率 ≥99%，盘点差异 ≤0.5%</td></tr>
+  <tr class="gap"><td><b>滞销清理</b></td><td><b>分层处理 + 单独预算，见下</b></td><td><b>年内清理账面值 30%–40%</b></td></tr>
+</table>
+
+<h3>滞销清理：不给亏损预算，这条永远推不动</h3>
+<p>210 万滞销、占库存 40%，这是硬骨头。现实中它推不动的原因从来不是"不知道要清"，而是<b>没人愿意背那笔亏损</b>。所以必须先立规矩：</p>
+<table>
+  <tr><th>分层</th><th>特征</th><th>处理方式</th><th class="num">目标回收率</th><th>节奏</th></tr>
+  <tr><td>A 类</td><td>有历史动销，只是慢</td><td>降价 + 活动专区打包</td><td class="num">50%–60%</td><td>Q2</td></tr>
+  <tr><td>B 类</td><td>无动销、无内容资产</td><td>捆绑销售 / 批量折价给 B 端</td><td class="num">25%–35%</td><td>Q3</td></tr>
+  <tr><td>C 类</td><td>残次、临期、无价值</td><td>报废或捐赠（做公益口径）</td><td class="num">0</td><td>Q4</td></tr>
+</table>
+<div class="big">
+  <b>清理亏损单独列预算，不进电商损益</b>
+  <span>按账面 210 万、年内清 30%–40% 计，需预留 40–60 万亏损额度 <span class="tag" style="color:#d32f10">[假设-需验证]</span></span>
+</div>
+<p>这一条很关键：<b>如果把清滞销的亏损算进当年电商利润，电商团队就要为两年前的开品决策背锅，结果一定是没人动。</b>把它挂在库存跌价准备里，占现金、不占损益，这件事才推得动。</p>
+
+<h2>五、人：六个新岗排优先级，三个人定去留</h2>
+
+<p>你图上新增 6 个岗全打着问号。按"缺了它，哪块会瘫"排优先级，而不是按招聘难易排：</p>
+
+<table>
+  <tr><th>岗位</th><th>优先级</th><th>建议到位</th><th>缺位的直接后果</th></tr>
+  <tr class="gap"><td><b>产品经理</b></td><td><b>P0</b></td><td><b>Q1</b></td><td>测品机制没有执行人，"精细测产品"停在纸上，第二条增长线无法启动</td></tr>
+  <tr class="gap"><td><b>供应链负责人</b></td><td><b>P0</b></td><td><b>Q1</b></td><td>滞销清理与 ERP 治理无人牵头，210 万库存继续压着</td></tr>
+  <tr><td>内容运营 / 编辑</td><td>P1</td><td>Q1</td><td>内容产能上不去，测品没有素材供给</td></tr>
+  <tr><td>剪辑</td><td>P1</td><td>Q1–Q2</td><td>同上，是产能的物理瓶颈</td></tr>
+  <tr><td>品类运营</td><td>P1</td><td>Q2</td><td>品类角色分工落不了地，店铺结构无从优化</td></tr>
+  <tr><td>大店运营</td><td>P2</td><td>Q2</td><td>日常运营占住你的时间，你腾不出手做规划</td></tr>
+  <tr><td>课程销售</td><td>P2</td><td>Q2</td><td>课程线漏斗断在转化端，拓来的人浪费掉</td></tr>
+</table>
+
+<p class="note">两个 P0 的说服力：产品经理和供应链负责人不到位，这份规划里有 <b>3 个模块（产品、供应链、第二条增长线）直接没有执行人</b>。其余岗位不到位只是慢，这两个不到位是瘫。</p>
+
+<h3>优化三个人：给评估维度，判断留给你</h3>
+<p>图上"娟 / 晶 / 闫（课程）、高 / 涛（产品）、本学（供应链）"都带问号，说明你要判断的是"这三个人能不能接住新职责"，而不是"要不要留"。三个维度：</p>
+<ol>
+  <li><b>能不能独立出方案</b>：给他一个目标，他给方案还是给问题？</li>
+  <li><b>能不能对数字负责</b>：他的工作有没有可被考核的数，还是只有过程？</li>
+  <li><b>能不能带人</b>：新岗进来后，他能不能带，还是只能自己做？</li>
+</ol>
+<p>三个维度都是"能"，就是负责人；前两个能、第三个不能，就是骨干；只有一个能，就要考虑换岗。<b>这个判断我不替你做，因为涉及对人的了解，只有你有。</b></p>
+
+<h2>六、预算：把最空的那块填上</h2>
+
+<p>你图上预算完全空着，而它恰恰是把其他五块钉死的地基。按三本账分开记，不要混：</p>
+
+<h3>账一：电商损益内</h3>
+<table>
+  <tr><th>科目</th><th class="num">金额</th><th class="num">占净收入</th><th>说明</th></tr>
+  <tr><td>平台投放</td><td class="num">66–72 万</td><td class="num">24%–26%</td><td>5.5–6 万/月，维持今年水平</td></tr>
+  <tr><td>内容素材（拍剪、达人样品）</td><td class="num">8–10 万</td><td class="num">3%–4%</td><td>素材制作成本</td></tr>
+  <tr class="gap"><td><b>推广合计</b></td><td class="num bold">74–82 万</td><td class="num bold">27%–30%</td><td><b>留出 18–26 万净利（6.5%–9.5%）</b></td></tr>
+</table>
+
+<h3>账二：产品开发预算（不进电商损益）</h3>
+<table>
+  <tr><th>科目</th><th class="num">金额</th><th>说明</th></tr>
+  <tr><td>测品打样 + 小批</td><td class="num">10–12 万</td><td>12–20 款 × 8,000 元 <span class="tag">[假设-需验证]</span></td></tr>
+</table>
+
+<h3>账三：库存跌价准备（占现金，不占损益）</h3>
+<table>
+  <tr><th>科目</th><th class="num">金额</th><th>说明</th></tr>
+  <tr><td>滞销清理亏损</td><td class="num">40–60 万</td><td>账面 210 万清 30%–40% 的亏损额度 <span class="tag">[假设-需验证]</span></td></tr>
+</table>
+
+<h3>账四：新增人力（待你填）</h3>
+<table>
+  <tr><th>岗位</th><th class="num">人数</th><th class="num">年均成本</th><th class="num">小计</th></tr>
+  <tr><td>产品经理</td><td class="num">1</td><td class="num">待填</td><td class="num">待填</td></tr>
+  <tr><td>供应链负责人</td><td class="num">1</td><td class="num">待填</td><td class="num">待填</td></tr>
+  <tr><td>内容运营 / 编辑</td><td class="num">1</td><td class="num">待填</td><td class="num">待填</td></tr>
+  <tr><td>剪辑</td><td class="num">1</td><td class="num">待填</td><td class="num">待填</td></tr>
+  <tr><td>品类运营 + 大店运营</td><td class="num">2</td><td class="num">待填</td><td class="num">待填</td></tr>
+  <tr><td>课程销售</td><td class="num">1</td><td class="num">待填</td><td class="num">待填</td></tr>
+  <tr class="gap"><td><b>合计</b></td><td class="num bold">7</td><td class="num">—</td><td class="num bold">待填</td></tr>
+</table>
+<p class="note">人力成本我不估，因为郑州本地行情和你现有薪酬结构只有你有数。填进去之后有个判断式：<b>新增人力合计 ÷ 新增毛利（约 26 万）≤ 0.8，这个扩编才成立</b>；超过 0.8，说明招人比增长快，是在用利润买组织。</p>
+
+<h2>七、季度节奏：四个 Gate</h2>
+
+<table>
+  <tr><th>季度</th><th>关键动作</th><th class="num">GMV 目标</th><th>Gate 条件（不过则不开下一季动作）</th></tr>
+  <tr><td>Q1</td><td>产品经理与供应链负责人到位；测品机制上线跑 3 款；滞销盘点分类完成</td><td class="num">98 万</td><td>两个 P0 岗到位 + 首批 3 款进入测试</td></tr>
+  <tr><td>Q2</td><td>首批测品出结果；A 类滞销清完；品类角色分工落地</td><td class="num">108 万</td><td>≥1 款通过 Gate 进批量 + A 类回收率 ≥50%</td></tr>
+  <tr><td>Q3</td><td>第二条增长线定款铺量；B 类滞销清理；内容结构沉淀</td><td class="num">125 万</td><td>新品月销 ≥2 万 + 沉淀 ≥2 条内容结构</td></tr>
+  <tr><td>Q4</td><td>结构上移（高价品占比提升）；C 类处理；全年复盘定 2028</td><td class="num">134 万</td><td>净额 ROI ≥2.75 + 全年净利 ≥16 万</td></tr>
+</table>
+<p class="note">季度目标按年中促销与年末旺季的常规分布拆，属于经验值，要拿 2026 分月数据校准。<span class="tag">[假设-需验证]</span></p>
+
+<h2>八、三条红线</h2>
+
+<table>
+  <tr><th>红线</th><th>触发条件</th><th>动作</th></tr>
+  <tr class="neg"><td>净额 ROI 失守</td><td>连续 2 个月 ＜2.75</td><td>暂停扩量，查售价、退款、投放三件事哪件坏了</td></tr>
+  <tr class="neg"><td>退款率恶化</td><td>单月 ＞45%</td><td>停掉该品投放，先修产品与详情页，再谈量</td></tr>
+  <tr class="neg"><td>滞销未动</td><td>Q2 末 A 类清理＜30%</td><td>升级到你这里决策：加预算或改处理方式，不允许拖到下半年</td></tr>
+</table>
+
+<h2>九、这份规划里需要你确认的</h2>
+
+<table>
+  <tr><th>项</th><th>我的假设</th><th>为什么必须确认</th></tr>
+  <tr><td>"增长 20%"口径</td><td>官方 GMV</td><td>换成退后收入口径，GMV 目标降到 346 万，全盘数字都要重算</td></tr>
+  <tr><td>气压靴 GMV 占比</td><td>50%</td><td>决定 38.8 万增量是否成立，也决定测品压力大小</td></tr>
+  <tr><td>2027 可投入现金</td><td>未定</td><td>三本账合计需 124–154 万现金（推广 + 测品 + 清滞销），钱不够就要砍顺序</td></tr>
+  <tr><td>新增 7 人编制性质</td><td>待批</td><td>已批则 Q1 直接启动；要申请则整份规划的时间表整体后移一个季度</td></tr>
+  <tr><td>B 端气压靴是否独立款</td><td>应该独立</td><td>同款同价会打崩 C 端价格带，这是硬伤</td></tr>
+  <tr><td>毛利率与费用率全年一致性</td><td>沿用 2026-10 单月</td><td>单月样本，需 11、12 月利润表复核</td></tr>
+</table>
+
+<footer>
+  编制：抖抖 ｜ 2026-11-24 ｜ 框架来源：男哥 2027 规划思维导图（目标 / 产品 / 运营 / 供应链 / 人 / 预算）<br>
+  财务口径：2026-10 实测利润表（毛利率 53.96%、其他费用 11.84%、佣金 5.76%、净利率 12.12%）<br>
+  标注说明：<span class="tag">[需商家确认]</span> 硬性数据待核 ｜ <span class="tag">[假设-需验证]</span> 推算值 ｜ <span class="tag">[待实测]</span> 无数据支撑
+</footer>
+
+</div>
+</body>
+</html>
