@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>画布 + 节点内部设计（B1 / B2）</title>
+<style>
+  :root{--bg:#fdf6f0;--ink:#5d4e6d;--mute:#9a8caf;--line:#f0e4f0;
+    --coral:#ff9aa2;--mint:#b5ead7;--sky:#a0d2ff;--cream:#ffdac1;--green:#6ec49b;--red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:14px;line-height:1.65}
+  .wrap{max-width:1100px;margin:0 auto;padding:28px 20px 56px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);border-radius:18px;padding:20px 26px 16px;box-shadow:var(--shadow);margin-bottom:16px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:6px}
+  h1{font-size:23px;margin:0 0 4px;color:#4b3d5c}
+  .sub{font-size:13px;color:#6b5b7b;margin:0}
+
+  h2{font-size:18px;margin:26px 0 6px;padding-left:11px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  p{margin:6px 0} strong{color:#4b3d5c}
+  code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.85em;background:#f4eef6;color:#5d4e6d;border-radius:4px;padding:.1em .35em}
+
+  /* ================= 画布 ================= */
+  .board{background:#f7f4fb;background-image:radial-gradient(#ded4ea 1px,transparent 1px);background-size:17px 17px;
+    border-radius:16px;padding:24px 16px 20px;box-shadow:var(--shadow);overflow-x:auto;margin:8px 0 4px}
+  .line{display:flex;align-items:stretch;gap:0;min-width:max-content}
+  .node{flex:none;width:300px;background:#fff;border-radius:13px;border:1.5px solid #e4dbee;
+    box-shadow:0 4px 14px rgba(170,150,190,.16);overflow:hidden;display:flex;flex-direction:column}
+  .node .hd{display:flex;align-items:center;gap:7px;padding:8px 12px;font-size:12.5px;font-weight:700;color:#fff}
+  .node .hd .ic{width:18px;height:18px;border-radius:5px;background:rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:10px}
+  .node.start .hd{background:#5cbf9a}
+  .node.llm .hd{background:#5aa8d8}
+  .node.dec .hd{background:#e2798a}
+  .node.agg .hd{background:#8f9dd4}
+  .node.out .hd{background:#d9a35c}
+  .node .bd{padding:9px 12px 11px;flex:1;font-size:11.8px;color:#5d4e6d}
+  .node.start{border-color:#b5ead7}
+  .node.llm{border-color:#a0d2ff}
+  .node.out{border-color:#ffdac1}
+  .node.dec{border-color:#ffb5c5}
+  .node.agg{border-color:#c7ceea}
+
+  .kv{display:flex;gap:6px;margin:3px 0;align-items:flex-start}
+  .kv .kk{flex:none;width:56px;color:#9a8caf;font-size:10.5px;padding-top:1px}
+  .kv .vv{flex:1;color:#5d4e6d}
+  .vlist{margin:2px 0;padding-left:0;list-style:none}
+  .vlist li{position:relative;padding-left:11px;margin:2px 0;font-size:11.5px;color:#5d4e6d}
+  .vlist li::before{content:"·";position:absolute;left:2px;color:#a99ab8}
+  .req{display:inline-block;font-size:9.5px;padding:0 5px;border-radius:4px;background:#ffe0ec;color:#a94a55;margin-left:3px}
+  .opt{display:inline-block;font-size:9.5px;padding:0 5px;border-radius:4px;background:#eef0f3;color:#8a94a6;margin-left:3px}
+
+  .arv{flex:none;width:42px;display:flex;align-items:center;justify-content:center;position:relative}
+  .arv::before{content:"";position:absolute;left:0;right:7px;top:50%;height:2px;background:#c9bede}
+  .arv::after{content:"";position:absolute;right:0;top:calc(50% - 5px);border-left:8px solid #c9bede;border-top:5px solid transparent;border-bottom:5px solid transparent}
+  .arv .lb{position:absolute;top:calc(50% - 22px);left:0;right:0;text-align:center;font-size:10px;color:#8c7d9c}
+
+  .branch{display:flex;flex-direction:column;gap:14px;min-width:max-content}
+  .branch .line{justify-content:flex-start}
+
+  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11.5px;color:#7a6b8a;margin:8px 0 0}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+
+  .note{background:#f3f6ff;border-left:4px solid var(--sky);border-radius:0 9px 9px 0;padding:8px 12px;margin:9px 0;font-size:12.8px}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 9px 9px 0;padding:8px 12px;margin:9px 0;font-size:12.8px}
+  table{width:100%;border-collapse:collapse;margin:9px 0 4px;font-size:12.6px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:#fbf5fb;color:#6b5b7b;font-weight:600;text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+  td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .foot{margin-top:26px;padding-top:12px;border-top:1px dashed #e3d5e3;font-size:11.5px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">画布 + 每个节点里填什么</div>
+    <h1>B1 / B2 建成后的完整样子</h1>
+    <p class="sub">方块是画布上的节点，方块里的字就是节点里填的配置。照着填即可。</p>
+  </div>
+
+  <!-- ================= B1 ================= -->
+  <h2>A · B1 生成候选选题</h2>
+
+  <div class="board">
+    <div class="line">
+
+      <!-- 开始 -->
+      <div class="node start">
+        <div class="hd"><span class="ic">▶</span>开始</div>
+        <div class="bd">
+          <div class="kv"><span class="kk">变量 1</span><span class="vv"><code>goal</code> · 段落<span class="opt">选填</span><br>选题目标</span></div>
+          <div class="kv"><span class="kk">变量 2</span><span class="vv"><code>supplement</code> · 段落<span class="opt">选填</span><br>人工补充内容</span></div>
+          <div class="kv"><span class="kk">变量 3</span><span class="vv"><code>leads</code> · 段落<span class="req">必填</span><br>线索数组（JSON 文本）</span></div>
+          <div class="kv"><span class="kk">变量 4</span><span class="vv"><code>background</code> · 段落<span class="opt">选填</span><br>背景资料，未选传空串</span></div>
+        </div>
+      </div>
+
+      <div class="arv"></div>
+
+      <!-- LLM -->
+      <div class="node llm">
+        <div class="hd"><span class="ic">✦</span>LLM</div>
+        <div class="bd">
+          <div class="kv"><span class="kk">模型</span><span class="vv">DeepSeek（没有就用现有 chat 模型）</span></div>
+          <div class="kv"><span class="kk">温度</span><span class="vv">0.3</span></div>
+          <div class="kv"><span class="kk">SYSTEM</span><span class="vv">
+            <ul class="vlist">
+              <li>输入说明：4 个变量各是什么</li>
+              <li>任务：生成 0~10 条候选</li>
+              <li>规则① 三问：讲什么 / 对谁讲 / 什么角度</li>
+              <li>规则② 关联：要能指向线索里具体信息</li>
+              <li>规则③ 差异：四维至少一项实质不同</li>
+              <li>规则④ 不许编造、没依据就返回 0 条</li>
+              <li>输出：只出 JSON，含 linkBases</li>
+            </ul>
+          </span></div>
+          <div class="kv"><span class="kk">USER</span><span class="vv">两个标签 + 插入 <code>{{leads}}</code>、<code>{{goal}}</code> 等变量</span></div>
+        </div>
+      </div>
+
+      <div class="arv"></div>
+
+      <!-- 输出 -->
+      <div class="node out">
+        <div class="hd"><span class="ic">■</span>输出</div>
+        <div class="bd">
+          <div class="kv"><span class="kk">输出变量</span><span class="vv"><code>text</code> ← LLM 的输出</span></div>
+          <div class="kv"><span class="kk">结构化</span><span class="vv">关闭</span></div>
+          <div class="kv"><span class="kk">产出</span><span class="vv"><code>{"candidates":[{id, content, leadIds, linkBases}]}</code></span></div>
+        </div>
+      </div>
+
+    </div>
+    <div class="legend">
+      <span><i style="background:#5cbf9a"></i>开始</span>
+      <span><i style="background:#5aa8d8"></i>LLM</span>
+      <span><i style="background:#d9a35c"></i>输出</span>
+      <span>三个节点，一条直线</span>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>B1 有 5 个判断，但都在 LLM 里</b>：输入不完整→报错（软件端）、三问不过→丢、关联不成立→丢、重复→合并、剩 0 条→返回空数组。<br>
+    画布上不出现菱形，判断结果体现在「输出几条」上。
+  </div>
+
+  <!-- ================= B2 ================= -->
+  <h2>B · B2 选题目标分析</h2>
+
+  <div class="board">
+    <div class="line">
+
+      <div class="node start">
+        <div class="hd"><span class="ic">▶</span>开始</div>
+        <div class="bd">
+          <div class="kv"><span class="kk">变量 1</span><span class="vv"><code>goal</code> · 段落<span class="opt">选填</span><br>选题目标，可为空</span></div>
+          <div class="kv"><span class="kk">变量 2</span><span class="vv"><code>candidates</code> · 段落<span class="req">必填</span><br>B1 输出的候选数组</span></div>
+        </div>
+      </div>
+
+      <div class="arv"></div>
+
+      <div class="node llm">
+        <div class="hd"><span class="ic">✦</span>LLM</div>
+        <div class="bd">
+          <div class="kv"><span class="kk">模型</span><span class="vv">同上，温度 0.2~0.3</span></div>
+          <div class="kv"><span class="kk">SYSTEM</span><span class="vv">
+            <ul class="vlist">
+              <li>输入说明：linkBases 忽略；只读 id、content</li>
+              <li>任务：逐条判「候选 vs 目标」</li>
+              <li>规则① 判断只用：强匹配 / 弱匹配 / 不适用</li>
+              <li>规则② 依据只引目标 + 候选内容（不碰线索）</li>
+              <li>规则③ 偏差只谈对目标的影响</li>
+              <li>规则④ 目标为空 → not_applicable + na + 暂不判断</li>
+              <li>规则⑤ 条数 = 输入条数，candidateId 原样返回</li>
+              <li>输出：只出 JSON，含 status/verdict</li>
+            </ul>
+          </span></div>
+          <div class="kv"><span class="kk">USER</span><span class="vv">两行标签 + <code>{{goal}}</code>、<code>{{candidates}}</code></span></div>
+        </div>
+      </div>
+
+      <div class="arv"></div>
+
+      <div class="node out">
+        <div class="hd"><span class="ic">■</span>输出</div>
+        <div class="bd">
+          <div class="kv"><span class="kk">输出变量</span><span class="vv"><code>text</code> ← LLM 的输出</span></div>
+          <div class="kv"><span class="kk">结构化</span><span class="vv">关闭</span></div>
+          <div class="kv"><span class="kk">产出</span><span class="vv"><code>{"results":[{candidateId, status, verdict, analysis}]}</code></span></div>
+        </div>
+      </div>
+
+    </div>
+    <div class="legend">
+      <span><i style="background:#5cbf9a"></i>开始</span>
+      <span><i style="background:#5aa8d8"></i>LLM</span>
+      <span><i style="background:#d9a35c"></i>输出</span>
+      <span>三个节点，一条直线</span>
+    </div>
+  </div>
+
+  <div class="warn">
+    <b>两个应用唯一的区别在 LLM 里</b>：变量不同（4 个 vs 2 个）、提示词不同、输出结构不同。开始和输出节点的配置方式完全一样。
+  </div>
+
+  <!-- ================= 画法二 ================= -->
+  <h2>C · 如果你要画布上看得见分支（画法二）</h2>
+  <p style="font-size:12.8px;color:#7a6b8a">空目标不用模型判，改用节点判。多 3 个节点，两套提示词要同步维护。</p>
+
+  <div class="board">
+    <div class="branch">
+      <div class="line">
+        <div class="node start">
+          <div class="hd"><span class="ic">▶</span>开始</div>
+          <div class="bd">
+            <div class="kv"><span class="kk">变量</span><span class="vv"><code>goal</code><span class="opt">选填</span> · <code>candidates</code><span class="req">必填</span></span></div>
+          </div>
+        </div>
+        <div class="arv"></div>
+        <div class="node dec">
+          <div class="hd"><span class="ic">◆</span>条件分支</div>
+          <div class="bd">
+            <div class="kv"><span class="kk">判断</span><span class="vv"><code>goal</code> 是否为空？</span></div>
+            <div class="kv"><span class="kk">是</span><span class="vv">→ 走 LLM-A（空目标）</span></div>
+            <div class="kv"><span class="kk">否</span><span class="vv">→ 走 LLM-B（判匹配）</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="line">
+        <div class="node llm">
+          <div class="hd"><span class="ic">✦</span>LLM-A · 空目标</div>
+          <div class="bd">
+            <div class="kv"><span class="kk">任务</span><span class="vv">只输出固定模板：每条 <code>not_applicable + na</code></span></div>
+            <div class="kv"><span class="kk">依据</span><span class="vv">「未填写目标」</span></div>
+            <div class="kv"><span class="kk">建议</span><span class="vv">「暂不判断」</span></div>
+          </div>
+        </div>
+        <div class="arv"><span class="lb">是</span></div>
+        <div class="node agg">
+          <div class="hd"><span class="ic">⊕</span>变量聚合</div>
+          <div class="bd">
+            <div class="kv"><span class="kk">作用</span><span class="vv">把两条路的结果合成一个变量</span></div>
+            <div class="kv"><span class="kk">输入</span><span class="vv">LLM-A.text / LLM-B.text</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="line">
+        <div class="node llm">
+          <div class="hd"><span class="ic">✦</span>LLM-B · 判匹配</div>
+          <div class="bd">
+            <div class="kv"><span class="kk">任务</span><span class="vv">逐条判 strong / weak，四段式</span></div>
+            <div class="kv"><span class="kk">模型</span><span class="vv">同 B2 主提示词</span></div>
+          </div>
+        </div>
+        <div class="arv"><span class="lb">否</span></div>
+        <div class="node out">
+          <div class="hd"><span class="ic">■</span>输出</div>
+          <div class="bd"><div class="kv"><span class="kk">变量</span><span class="vv"><code>text</code> ← 聚合节点</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>D · 先搭哪个</h2>
+  <table>
+    <tr><th></th><th>画法一（A/B 两个图）</th><th>画法二（C 这个图）</th></tr>
+    <tr><td class="k">节点数</td><td>3</td><td>6</td></tr>
+    <tr><td class="k">提示词</td><td>1 套</td><td>2 套（要同步改）</td></tr>
+    <tr><td class="k">空目标可靠性</td><td>靠模型守规则</td><td>节点保证，不会错</td></tr>
+    <tr><td class="k">建议</td><td><b>先搭这个</b></td><td>画法一跑出问题再升级</td></tr>
+  </table>
+
+  <div class="foot">
+    <p><strong>一句话</strong>：先按 A、B 两张图搭（各 3 个节点），跑通 4 个用例；空目标真的守不住，再改 C。</p>
+  </div>
+
+</div>
+</body>
+</html>

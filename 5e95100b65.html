@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B1 / B2 业务标准 V2.2（拍板版）</title>
+<style>
+  :root{
+    --bg:#fdf6f0; --ink:#5d4e6d; --mute:#9a8caf;
+    --card:#fff; --line:#f0e4f0; --head:#fbf5fb;
+    --coral:#ff9aa2; --mint:#b5ead7; --sky:#a0d2ff; --cream:#ffdac1;
+    --green:#6ec49b; --red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:15px;line-height:1.8;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1040px;margin:0 auto;padding:34px 26px 64px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);
+    border-radius:20px;padding:26px 32px 22px;box-shadow:var(--shadow);margin-bottom:22px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:8px}
+  h1{font-size:26px;margin:0 0 6px;color:#4b3d5c}
+  .sub{font-size:14px;color:#6b5b7b;margin:0}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .pill{font-size:12.5px;padding:4px 12px;border-radius:999px;background:#fff;color:#6b5b7b}
+  .pill.hot{background:var(--coral);color:#fff}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px 10px;margin:0 0 26px;padding:14px 18px;background:#fff;border-radius:14px;box-shadow:var(--shadow);font-size:13px}
+  .toc a{color:#6b5b7b;text-decoration:none;padding:3px 9px;border-radius:8px;background:#fbf5fb;border:1px solid var(--line)}
+
+  h2{font-size:20px;margin:38px 0 12px;padding-left:13px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  h3{font-size:16px;margin:20px 0 8px;color:#5d4e6d}
+  p{margin:9px 0}
+  strong{color:#4b3d5c}
+  ul,ol{margin:9px 0;padding-left:22px}
+  li{margin:4px 0}
+
+  .card{background:var(--card);border-radius:14px;padding:18px 22px;box-shadow:var(--shadow);margin:14px 0}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .ok{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .tip{background:#f3f6ff;border-left:4px solid var(--sky);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+
+  table{width:100%;border-collapse:collapse;margin:13px 0 6px;font-size:13.5px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+  .yes{color:#2f7a5a;font-weight:700}
+  .no{color:#b04a58;font-weight:700}
+
+  code{font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace;font-size:.86em;background:#f4eef6;color:#5d4e6d;border-radius:5px;padding:.1em .4em}
+  pre{background:#2e2a35;color:#e9e3f2;border-radius:12px;padding:15px 17px;overflow:auto;
+    font-family:ui-monospace,"SF Mono","Cascadia Mono",Consolas,Menlo,monospace;font-size:12.7px;line-height:1.62}
+
+  .foot{margin-top:42px;padding-top:16px;border-top:1px dashed #e3d5e3;font-size:12.5px;color:var(--mute);line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">V2.2 · 拍板版 · 取代 V2.1</div>
+    <h1>B1 / B2 业务标准</h1>
+    <p class="sub">V2.1 的全部内容 + 四项拍板结果 + 角度类型管理规则。</p>
+    <div class="pills">
+      <span class="pill hot">方案 A 不变</span>
+      <span class="pill">0 条后允许换角度重来</span>
+      <span class="pill">上限保持 10</span>
+      <span class="pill">角度可扩展，加三约束</span>
+    </div>
+  </div>
+
+  <nav class="toc">
+    <a href="#c0">0 变更记录</a>
+    <a href="#c1">1 总则</a>
+    <a href="#c2">2 流程</a>
+    <a href="#c3">3 B1 标准</a>
+    <a href="#c4">4 B2 标准</a>
+    <a href="#c5">5 状态定义</a>
+    <a href="#c6">6 例外与失败</a>
+    <a href="#c7">7 人工入库</a>
+    <a href="#c8">8 边界</a>
+    <a href="#c9">9 拍板记录</a>
+  </nav>
+
+  <h2 id="c0">0 · 变更记录（相对 V2.1）</h2>
+  <table>
+    <tr><th>#</th><th>变更</th></tr>
+    <tr><td class="k">1</td><td>新增「0 条后换角度重来」的流程分支与边界（2.2 节）</td></tr>
+    <tr><td class="k">2</td><td>明确候选上限 10 是<strong>天花板，不是目标</strong>（3.2 的 06）</td></tr>
+    <tr><td class="k">3</td><td>新增「角度类型管理」规则：登记、可复用、总数上限、季度清理（3.2 的 03）</td></tr>
+    <tr><td class="k">4</td><td>第 9 节由「待拍板」改为「拍板记录」</td></tr>
+  </table>
+
+  <h2 id="c1">1 · 总则</h2>
+
+  <h3>1.1 职责分工（冻结）</h3>
+  <table>
+    <tr><th>环节</th><th>核心职责</th><th>明确不做</th></tr>
+    <tr><td class="k">B1</td><td>发现选题机会</td><td>不判断账号定位匹配，不因定位不符提前淘汰</td></tr>
+    <tr><td class="k">B2</td><td>选题目标分析</td><td>不做账号定位评审，不做五维价值评审</td></tr>
+    <tr><td class="k">B3-1/2/3</td><td>线索分析</td><td>不重复 B2 的目标分析</td></tr>
+    <tr><td class="k">B4</td><td>选题与账号定位分析</td><td>不重复 B2 的工作</td></tr>
+    <tr><td class="k">软件端</td><td>机械校验、流程控制</td><td>不做业务判断</td></tr>
+    <tr><td class="k">人工</td><td>最终入库决策</td><td>不替 AI 做分析</td></tr>
+  </table>
+
+  <h3>1.2 三条设计原则</h3>
+  <div class="card">
+    <ol>
+      <li><strong>B1 负责发现机会</strong>——不要过早淘汰机会。</li>
+      <li><strong>B2 负责评估机会</strong>——不要把缺少信息当成负面结论。</li>
+      <li><strong>人工负责最终决策</strong>——AI 结论是依据，不是决定。</li>
+    </ol>
+  </div>
+
+  <h2 id="c2">2 · 流程</h2>
+
+  <h3>2.1 主流程</h3>
+<pre>【上游软件校验】
+        ↓ 通过
+① B1 收输入 → ② B1 生成候选 → ③ B1 交结果
+                              ↓
+                       ④ 软件端分流
+                        ├─ 0 条 → 正常结束
+                        │     └─ 用户可选择：换角度重来（见 2.2）
+                        ├─ 1～10 条 → 进入 B2
+                        └─ 超 10 条 → 异常处理
+                              ↓
+⑤ B2 收输入 → ⑥ B2 逐条分析 → ⑦ B2 交结果
+                              ↓
+                    ⑧ 软件端逐条校验
+                              ↓
+                    ⑨ 人工确认：可入库 / 调整 / 舍弃</pre>
+
+  <h3>2.2 「换角度重来」的边界（新增）</h3>
+  <table>
+    <tr><th>要素</th><th>定义</th></tr>
+    <tr><td class="k">谁发起</td><td><strong>用户主动</strong></td></tr>
+    <tr><td class="k">改什么</td><td>改输入：换线索、改补充内容、改目标</td></tr>
+    <tr><td class="k">算不算同一次</td><td><strong>算新操作</strong>：上一批候选作废，候选标识重新编号</td></tr>
+    <tr><td class="k">禁止</td><td>系统在 0 条后<strong>自动</strong>再调 B1，直到有结果为止</td></tr>
+  </table>
+  <div class="warn">
+    这条不写清楚，「0 条是正常结果」的定位就保不住——很容易被实现成「没结果就自动重试」。
+  </div>
+
+  <h2 id="c3">3 · B1 业务标准</h2>
+
+  <h3>3.1 B1 收输入</h3>
+  <ol>
+    <li>每条线索是否有唯一标识</li>
+    <li>每条线索是否有类型和正文</li>
+    <li>背景资料最多一份</li>
+    <li>目标字段是否存在（允许为空）</li>
+    <li>必要字段是否完整</li>
+  </ol>
+  <p>剖析可以为空，但字段结构必须完整。</p>
+  <div class="warn"><strong>不合格处理</strong>：报错。不猜测、不自行补充、不使用残缺数据生成。</div>
+
+  <h3>3.2 B1 生成候选：四条判据</h3>
+
+  <h4>03 选题合格——三问</h4>
+  <table>
+    <tr><th>维度</th><th>判定问句</th><th>不合格示例</th></tr>
+    <tr><td class="k">讲什么</td><td>能用一句判断句或问句明确表达选题核心吗？</td><td>「装修报价」——只有话题</td></tr>
+    <tr><td class="k">对谁讲</td><td>是否明确具体人群或使用场景？删掉限定词，意思会变吗？</td><td>「大家都应该注意健康」——人群不明确</td></tr>
+    <tr><td class="k">什么角度</td><td>是否有清晰的内容切入角度？能归到某一类吗？</td><td>「聊聊装修那些坑」——没有具体切入点</td></tr>
+  </table>
+  <p>三问均须有明确答案，任一答「不能」即判不合格。</p>
+
+  <h4>03 附：角度类型管理（新增）</h4>
+  <p>初始类型：<strong>案例、反常识、清单、对比、复盘、反问</strong>。可扩展，但必须满足三条：</p>
+  <table>
+    <tr><th>约束</th><th>内容</th><th>防的问题</th></tr>
+    <tr><td class="k">必须登记</td><td>有一份角度清单，新增时写清「定义 + 例子」</td><td>同义重复（清单/要点罗列/checklist）</td></tr>
+    <tr><td class="k">必须可复用</td><td>新类型至少能用于 3 条以上不同选题</td><td>事后凑——先写选题再编一个角度名</td></tr>
+    <tr><td class="k">总数上限</td><td>≤10 类；超了先合并再新增</td><td>无限膨胀，最后谁也不用</td></tr>
+  </table>
+  <p>每季度清理一次：从未被使用的类型删除。</p>
+  <div class="tip">
+    <strong>为什么必须约束</strong>：03 的判据是「能归到某一类」。类别若可随意新增，「能归类」就失效了——<strong>只要能编个名字，任何选题都能归类</strong>。类封闭可枚举，判据才可复现。
+  </div>
+
+  <h4>04 线索关联成立——替换测试</h4>
+  <table>
+    <tr><th>等级</th><th>判断</th><th>处理</th></tr>
+    <tr><td class="k">L0</td><td>与线索没有实质关系</td><td>淘汰</td></tr>
+    <tr><td class="k">L1</td><td>只有主题相关，没有具体信息贡献</td><td>淘汰</td></tr>
+    <tr><td class="k">L2</td><td>使用了具体需求、场景、问题、观点或证据</td><td>合格</td></tr>
+  </table>
+  <p><strong>替换测试</strong>：找一条同主题的不同线索替换之——</p>
+  <ul>
+    <li>选题一个字都不用改 → L1，淘汰</li>
+    <li>选题必须跟着改 → L2，合格</li>
+  </ul>
+  <p><strong>判定原则</strong>：不要求一线索一选题，也不要求一选题一线索；允许多线索共同支撑一条选题；必须能指出用了线索中的什么信息；不得编造线索内容或关联。</p>
+  <div class="tip"><strong>「为什么值得讲」不单独作为第 4 问</strong>，已并入本条：能指出用了什么具体信息，就是「值得讲」的依据。</div>
+
+  <h4>05 选题差异度——四维判定</h4>
+  <p>从四个维度比较：<strong>目标人群 / 使用场景 / 核心问题或需求 / 内容角度与预期结论</strong>。</p>
+  <p>四项<strong>至少一项不同</strong>，否则视为重复；重复时保留更具体、信息价值更高的一条。</p>
+  <p>不能只看标题是否不同，必须判断是否能产生不同的内容。允许同主题多条，但须有实质差异。</p>
+
+  <h4>06 是否应该返回 0 条</h4>
+  <table>
+    <tr><th>情况</th><th>处理</th></tr>
+    <tr><td>线索不足以支撑任何合格选题</td><td>返回 0 条</td></tr>
+    <tr><td>有具体需求、问题或场景</td><td>应充分挖掘</td></tr>
+    <tr><td>只有一条合格选题</td><td>只输出一条</td></tr>
+    <tr><td>有多条不同的合格选题</td><td>输出全部合格选题</td></tr>
+    <tr><td>为凑数量而生成重复或空泛选题</td><td><span class="no">禁止</span></td></tr>
+  </table>
+  <p><strong>核心原则</strong>：不能因为写不出精彩标题就返回 0 条，也不能为了避免 0 条而降低质量标准。</p>
+  <div class="ok">
+    <strong>候选上限 10 是天花板，不是目标。</strong>合格几条出几条；「上限 10」不等于「要出到 10」。
+  </div>
+
+  <h3>3.3 B1 交付标准</h3>
+  <ol>
+    <li>候选数量 0～10 条</li>
+    <li>每条有唯一标识</li>
+    <li>每条有完整正文</li>
+    <li>每条至少关联一条输入线索</li>
+    <li>关联线索必须真实存在于本次输入</li>
+    <li>能说明选题使用了线索中的什么信息</li>
+    <li>不存在明显重复的候选</li>
+  </ol>
+  <p>单条不合格 → 淘汰该条；全部不合格 → 允许返回 0 条。</p>
+
+  <h2 id="c4">4 · B2 业务标准</h2>
+
+  <h3>4.1 B2 收输入</h3>
+  <ol>
+    <li>候选是否完整</li>
+    <li>每条候选是否有唯一标识和正文</li>
+  </ol>
+  <div class="warn">
+    <strong>不检查账号定位</strong>：账号定位是上游硬前置（未配置禁止生成），本环节不设「定位为空」分支，也不得虚构定位。
+  </div>
+
+  <h3>4.2 B2 分析：四段式</h3>
+  <table>
+    <tr><th>段</th><th>内容</th><th>要求</th></tr>
+    <tr><td class="k">第一段 判断</td><td>强匹配 / 弱匹配 / 不适用</td><td>必须与 <code>verdict</code> 一致</td></tr>
+    <tr><td class="k">第二段 依据</td><td>引用目标、候选内容或线索中的具体信息</td><td>不能只写笼统评价</td></tr>
+    <tr><td class="k">第三段 偏差与风险</td><td>目标理解偏差、内容同质化、表达不适配、专业表述风险等</td><td>无问题时写「未发现明显偏差」，不编造风险</td></tr>
+    <tr><td class="k">第四段 处理建议</td><td>保留 / 调整 / 不建议</td><td>「调整」须说明调什么</td></tr>
+  </table>
+
+  <h3>4.3 强 / 弱 / 不适用的定义</h3>
+  <table>
+    <tr><th>状态</th><th>判定标准</th></tr>
+    <tr><td class="k">强匹配</td><td>与目标高度一致，需求明确，内容有实际价值</td></tr>
+    <tr><td class="k">弱匹配</td><td>存在一定关联，但人群、场景或内容方向存在不足</td></tr>
+    <tr><td class="k">不适用</td><td>缺少判断依据（如目标为空），不等于选题差</td></tr>
+  </table>
+  <p><strong>弱匹配不等于差选题；不适用不等于选题没有价值。</strong></p>
+
+  <h3>4.4 目标为空时的处理</h3>
+  <ol>
+    <li>不得虚构目标</li>
+    <li>不得给出强匹配或弱匹配结论</li>
+    <li><code>status = not_applicable</code>，<code>verdict = na</code></li>
+    <li>说明原因是「未提供选题目标」</li>
+    <li>不得把「无法判断」解释成「选题质量差」</li>
+  </ol>
+
+  <h3>4.5 B2 交付标准</h3>
+  <ol>
+    <li>输出数量 = 输入候选数量</li>
+    <li>每条分析对应原候选唯一标识</li>
+    <li>不丢失、不串号、不重复</li>
+    <li>每条含四段式，或明确标注不适用（附原因）</li>
+    <li><code>status</code> 与 <code>verdict</code> 分开记录，组合必须合法</li>
+    <li>不得将分析失败伪装成不适用</li>
+    <li>不得编造依据、目标</li>
+  </ol>
+
+  <h2 id="c5">5 · 状态定义</h2>
+  <table>
+    <tr><th>字段</th><th>含义</th><th>取值</th></tr>
+    <tr><td class="k"><code>status</code></td><td>分析完成状态：工作做没做完</td><td><code>completed</code> / <code>not_applicable</code></td></tr>
+    <tr><td class="k"><code>verdict</code></td><td>判断结果：业务判断是什么</td><td><code>strong</code> / <code>weak</code> / <code>na</code></td></tr>
+  </table>
+
+  <h3>5.1 合法组合（只有三种）</h3>
+  <table>
+    <tr><th><code>status</code></th><th><code>verdict</code></th><th>含义</th><th>是否合法</th></tr>
+    <tr><td><code>completed</code></td><td><code>strong</code></td><td>分析完成，强匹配</td><td class="yes">合法</td></tr>
+    <tr><td><code>completed</code></td><td><code>weak</code></td><td>分析完成，弱匹配</td><td class="yes">合法</td></tr>
+    <tr><td><code>not_applicable</code></td><td><code>na</code></td><td>缺判断依据，未下结论</td><td class="yes">合法</td></tr>
+    <tr><td><code>completed</code></td><td><code>na</code></td><td>说完成又说不适用</td><td class="no">非法</td></tr>
+    <tr><td><code>not_applicable</code></td><td><code>strong</code>/<code>weak</code></td><td>说不适用却给了结论</td><td class="no">非法</td></tr>
+  </table>
+
+  <h3>5.2 两条铁律</h3>
+  <div class="ok">
+    <ol>
+      <li><code>completed</code> ⇒ <code>verdict</code> 只能是 <code>strong</code> 或 <code>weak</code></li>
+      <li><code>not_applicable</code> ⇒ <code>verdict</code> 只能是 <code>na</code></li>
+    </ol>
+  </div>
+
+  <h3>5.3 分析缺失怎么表达</h3>
+  <div class="warn">
+    <strong>不用状态表达。</strong>某条缺失时：该条不出现在结果里，或整次接口失败。禁止用 <code>completed + na</code> 表示「没做出来」。
+  </div>
+
+  <h2 id="c6">6 · 例外与失败</h2>
+  <table>
+    <tr><th>情况</th><th>业务处理</th></tr>
+    <tr><td>B1 返回 0 条</td><td>正常结果，结束链路；用户可主动换角度重来（见 2.2）</td></tr>
+    <tr><td>B1 超过 10 条</td><td>异常处理</td></tr>
+    <tr><td>目标为空</td><td>不虚构目标，<code>not_applicable</code> + <code>na</code></td></tr>
+    <tr><td>B2 任一接口失败或超时</td><td>本次整体失败，全部禁入库</td></tr>
+    <tr><td>整体成功但单条缺分析</td><td>该条禁入库，其他完整结果可继续</td></tr>
+    <tr><td>候选标识无法对应</td><td>对应结果禁入库</td></tr>
+    <tr><td>「不适用」</td><td>正常业务状态，不得用于掩盖失败</td></tr>
+    <tr><td>人工不认可</td><td>该条不入库，不影响其他条目</td></tr>
+  </table>
+  <p>不自动重试。保留原始输入，允许人工重新发起。</p>
+
+  <h2 id="c7">7 · 人工入库规则</h2>
+  <table>
+    <tr><th>动作</th><th>结果</th></tr>
+    <tr><td class="k">确认</td><td>允许入库</td></tr>
+    <tr><td class="k">调整</td><td>修改后重新确认</td></tr>
+    <tr><td class="k">舍弃</td><td>仅该条失效</td></tr>
+  </table>
+  <p><strong>AI 的分析结论是决策依据，不是最终决策。</strong></p>
+
+  <h2 id="c8">8 · 业务边界（冻结）</h2>
+  <table>
+    <tr><th>角色</th><th>不负责</th></tr>
+    <tr><td class="k">B1</td><td>账号定位匹配、最终价值决策、入库判断</td></tr>
+    <tr><td class="k">B2</td><td>重新生成选题、账号定位评审、五维价值评审、虚构定位、替代人工决策</td></tr>
+    <tr><td class="k">软件端</td><td>业务判断</td></tr>
+    <tr><td class="k">人工</td><td>替 AI 完成分析</td></tr>
+  </table>
+
+  <h2 id="c9">9 · 拍板记录</h2>
+  <table>
+    <tr><th>#</th><th>事项</th><th>结论</th></tr>
+    <tr><td class="k">1</td><td>B2 是否扩展为五维价值评审</td><td>否。方案 A：B2 保持目标分析，B4 不动</td></tr>
+    <tr><td class="k">2</td><td>0 条后是否允许换角度重来</td><td>允许，但必须用户主动发起，且算新操作（见 2.2）</td></tr>
+    <tr><td class="k">3</td><td>候选上限是否下调</td><td>不下调，保持 10；但 10 是天花板不是目标</td></tr>
+    <tr><td class="k">4</td><td>角度类型是否允许扩展</td><td>允许，须登记、可复用、总数 ≤10、季度清理</td></tr>
+    <tr><td class="k">5</td><td>账号定位是否进 B1</td><td>不进；定位只用于 B4</td></tr>
+  </table>
+
+  <div class="foot">
+    <p><strong>版本</strong>：V2.2（拍板版），取代 V2.1。</p>
+    <p><strong>接口变更</strong>：见《B2-接口变更清单-V2.1.md》（V2.2 未改接口，故变更清单沿用）。</p>
+    <p><strong>与 B4 的边界确认</strong>：见《B4-接口边界确认单.html》。</p>
+  </div>
+
+</div>
+</body>
+</html>

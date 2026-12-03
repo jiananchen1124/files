@@ -1,0 +1,195 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>起批量 · 采购决策板 — 改造版</title>
+<style>
+  :root{
+    --bg:#f7f1ea;
+    --card:#fffdfb;
+    --ink:#241c33;
+    --ink-2:#5a4d6e;
+    --mute:#6e6183;
+    --line:#e7dad0;
+    --accent:#9d2933;   /* 唯一的强对比，只给“已跌破” */
+    --accent-soft:#f3e3e1;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--ink);
+    font:14px/1.5 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    font-variant-numeric:tabular-nums;
+    padding:26px 34px 40px;
+  }
+  .wrap{max-width:1240px;margin:0 auto}
+
+  /* 顶部：标题 + 视图切换 */
+  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:18px}
+  .top h1{font-size:18px;font-weight:600;letter-spacing:.2px}
+  .top .meta{font-size:12px;color:var(--mute);margin-top:4px}
+  .switch{display:flex;font-size:12px;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--card)}
+  .switch b{padding:7px 14px;background:var(--ink);color:#fff;font-weight:500}
+  .switch span{padding:7px 14px;color:var(--mute)}
+
+  /* 结论条：一句人话替掉渐变 banner */
+  .verdict{
+    display:grid;grid-template-columns:482px 1fr;gap:34px;align-items:center;
+    background:var(--card);border:1px solid var(--line);border-radius:11px;
+    padding:20px 24px;margin-bottom:22px;
+  }
+  .verdict .lead{font-size:12px;color:var(--ink-2);letter-spacing:.3px}
+  .verdict .big{display:flex;align-items:baseline;gap:10px;margin-top:2px}
+  .verdict .big b{font-size:44px;line-height:1;font-weight:650;color:var(--accent);letter-spacing:-1px}
+  .verdict .big em{font-style:normal;font-size:14px;color:var(--ink-2)}
+  .verdict .big i{font-style:normal;font-size:12px;color:var(--mute)}
+  .subs{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-left:1px solid var(--line)}
+  .subs div{padding-left:20px}
+  .subs b{display:block;font-size:18px;font-weight:600}
+  .subs span{font-size:12px;color:var(--mute)}
+
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;background:var(--card);
+        border:1px solid var(--line);border-radius:11px;overflow:hidden}
+  th{
+    text-align:left;font-size:12px;font-weight:500;color:var(--mute);
+    padding:11px 16px;border-bottom:1px solid var(--line);background:#fbf6f1;
+    letter-spacing:.6px;
+  }
+  td{padding:13px 16px;border-bottom:1px solid #f1e7de;vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  .c-name{width:34%}
+  .c-state{width:12%}
+  .c-qty{width:14%}
+  .c-cov{width:24%}
+  .c-rop{width:16%}
+
+  .n{font-size:14px;font-weight:600;letter-spacing:.1px}
+  .s{font-size:12px;color:var(--mute);margin-top:2px}
+  .s u{text-decoration:none;color:var(--ink-2)}
+
+  /* 状态：实心只给“已跌破”，浅底给“临界”，文字给“正常” */
+  .st{display:inline-block;font-size:12px;padding:3px 9px;border-radius:5px;
+      letter-spacing:.4px;font-weight:600}
+  .st.broken{background:var(--accent);color:#fff}
+  .st.edge{background:var(--accent-soft);color:var(--accent)}
+  .st.cap{background:#efe6dc;color:#6b5d4e}   /* 不是缺货，是被起订量托住 */
+
+  .qty{font-size:18px;font-weight:650}
+  .qty small{font-size:12px;font-weight:400;color:var(--mute);margin-left:3px}
+
+  /* 覆盖天数条：唯一的图形语言 */
+  .bar{position:relative;height:6px;border-radius:3px;background:#efe6dc;width:150px}
+  .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#c8b7a6}
+  .bar i.crit{background:var(--accent)}
+  .bar u{position:absolute;top:-3px;bottom:-3px;width:1px;background:#b9a995}
+  .cov{display:flex;align-items:center;gap:10px}
+  .cov b{font-size:14px;font-weight:600;min-width:44px}
+  .cov b.crit{color:var(--accent)}
+
+  .rop{font-size:14px;color:var(--ink-2)}
+  .rop span{color:var(--mute);font-size:12px}
+
+  .foot{display:flex;justify-content:space-between;margin-top:14px;font-size:12px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div>
+      <h1>起批量 · 采购决策板</h1>
+      <div class="meta">数据截至 2026-09-09　·　口径：库存＋在途 vs 30 天日均销量</div>
+    </div>
+    <div class="switch"><b>待下单 294</b><span>全部 3,042</span></div>
+  </div>
+
+  <div class="verdict">
+    <div>
+      <div class="lead">今天要决定下单的 SKU</div>
+      <div class="big"><b>294</b><em>个</em><i>共 31,213 件</i></div>
+    </div>
+    <div class="subs">
+      <div><b>83</b><span>够卖不足 3 天</span></div>
+      <div><b>119</b><span>够卖不足 7 天</span></div>
+      <div><b>242</b><span>已触发断货线</span></div>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th class="c-name">商品 / 规格</th>
+        <th class="c-state">状态</th>
+        <th class="c-qty">建议下单</th>
+        <th class="c-cov">还能卖</th>
+        <th class="c-rop">触发线</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><div class="n">mini 电动筋膜刀</div><div class="s">白色　·　<u>赵小贝</u>　·　生产 7 天</div></td>
+        <td><span class="st broken">已跌破</span></td>
+        <td><span class="qty">1,543<small>件</small></span></td>
+        <td><div class="cov"><b class="crit">0.5</b><div class="bar"><i class="crit" style="width:5%"></i><u style="left:70%"></u></div></div></td>
+        <td><div class="rop">1,078 <span>/ 现 38</span></div></td>
+      </tr>
+      <tr>
+        <td><div class="n">玻尿酸筋膜膏</div><div class="s">默认规格1　·　<u>窦文祥</u>　·　生产 7 天</div></td>
+        <td><span class="st broken">已跌破</span></td>
+        <td><span class="qty">3,557<small>件</small></span></td>
+        <td><div class="cov"><b class="crit">0.9</b><div class="bar"><i class="crit" style="width:9%"></i><u style="left:70%"></u></div></div></td>
+        <td><div class="rop">2,524 <span>/ 现 146</span></div></td>
+      </tr>
+      <tr>
+        <td><div class="n">电动筋膜刀</div><div class="s">EMS 温热刮刀（白色）　·　<u>赵小贝</u>　·　生产 30 天</div></td>
+        <td><span class="st broken">已跌破</span></td>
+        <td><span class="qty">3,174<small>件</small></span></td>
+        <td><div class="cov"><b class="crit">0.9</b><div class="bar"><i class="crit" style="width:9%"></i><u style="left:70%"></u></div></div></td>
+        <td><div class="rop">2,736 <span>/ 现 66</span></div></td>
+      </tr>
+      <tr>
+        <td><div class="n">硅胶筋膜刀</div><div class="s">蓝色硅胶手柄单珠　·　<u>闫栋林</u>　·　生产 20 天</div></td>
+        <td><span class="st broken">已跌破</span></td>
+        <td><span class="qty">969<small>件</small></span></td>
+        <td><div class="cov"><b class="crit">1.1</b><div class="bar"><i class="crit" style="width:11%"></i><u style="left:70%"></u></div></div></td>
+        <td><div class="rop">800 <span>/ 现 31</span></div></td>
+      </tr>
+      <tr>
+        <td><div class="n">硅胶筋膜刀</div><div class="s">橙色硅胶手柄单珠　·　<u>闫栋林</u>　·　生产 20 天</div></td>
+        <td><span class="st broken">已跌破</span></td>
+        <td><span class="qty">965<small>件</small></span></td>
+        <td><div class="cov"><b class="crit">1.4</b><div class="bar"><i class="crit" style="width:14%"></i><u style="left:70%"></u></div></div></td>
+        <td><div class="rop">804 <span>/ 现 40</span></div></td>
+      </tr>
+      <tr>
+        <td><div class="n">治帮 SPS 螺旋弹力绳</div><div class="s">初级 6mm　·　<u>窦文祥</u>　·　生产 20 天</div></td>
+        <td><span class="st edge">临界</span></td>
+        <td><span class="qty">694<small>件</small></span></td>
+        <td><div class="cov"><b>3.0</b><div class="bar"><i class="crit" style="width:30%"></i><u style="left:70%"></u></div></div></td>
+        <td><div class="rop">608 <span>/ 现 66</span></div></td>
+      </tr>
+      <tr>
+        <td><div class="n">艾草精油</div><div class="s">欧芬妮 10ml 艾草　·　<u>杨涛</u>　·　生产 7 天</div></td>
+        <td><span class="st edge">临界</span></td>
+        <td><span class="qty">1,371<small>件</small></span></td>
+        <td><div class="cov"><b>6.9</b><div class="bar"><i class="crit" style="width:69%"></i><u style="left:70%"></u></div></div></td>
+        <td><div class="rop">1,365 <span>/ 现 631</span></div></td>
+      </tr>
+      <tr>
+        <td><div class="n">针式打气筒</div><div class="s">针式打气筒　·　<u>赵小贝</u>　·　生产 7 天</div></td>
+        <td><span class="st cap">起订量托底</span></td>
+        <td><span class="qty">1,000<small>件</small></span></td>
+        <td><div class="cov"><b>14.7</b><div class="bar"><i style="width:100%"></i><u style="left:70%"></u></div></div></td>
+        <td><div class="rop">1,984 <span>/ 现 1,948</span></div></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="foot">
+    <span>按还能卖天数升序　·　横条满格 10 天，竖线是 7 天警戒位，超过 10 天按满格</span>
+    <span>显示 8 / 294 条待下单</span>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>内容生产工作台 · L0 判定流程图（是 / 否）</title>
+<style>
+  :root{
+    --paper:#fbfaf7; --card:#fff; --ink:#1b1a17; --muted:#77716a; --line:#e6e0d6;
+    --yes:#15803d; --no:#b91c1c; --warn:#b45309; --accent:#0f766e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--paper); color:var(--ink);
+    font:14.2px/1.68 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1120px; margin:0 auto; padding:30px 22px 90px}
+  h1{font-size:23px; margin:0 0 6px}
+  .lede{color:var(--muted); font-size:13.4px; margin:0 0 18px; max-width:76ch}
+  h2{font-size:16.5px; margin:34px 0 8px; padding-bottom:6px; border-bottom:2px solid var(--ink)}
+  h2 .no{color:#b8b2a8; font-weight:400; margin-right:8px}
+  h3{font-size:14px; margin:18px 0 6px}
+  p{margin:7px 0}
+  code{font-family:ui-monospace,Consolas,monospace; font-size:12.4px; background:#f2efe9; padding:1px 5px; border-radius:4px}
+
+  .legend{display:flex; flex-wrap:wrap; gap:14px; font-size:12.2px; color:var(--muted);
+    background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin:0 0 8px}
+  .legend b{font-weight:600}
+  .lg{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:0}
+
+  /* 环节块 */
+  .stage{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:0 0 14px; margin:10px 0 16px; overflow:hidden}
+  .sh{display:flex; align-items:center; gap:10px; padding:11px 16px; background:#f7f4ee; border-bottom:1px solid var(--line); flex-wrap:wrap}
+  .sh .sn{width:26px;height:26px;flex:0 0 26px;border-radius:7px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+  .sh h3{margin:0; font-size:14.5px}
+  .sh .st{margin-left:auto; font-size:11.6px; color:var(--muted)}
+  .io{padding:10px 16px 4px; font-size:12.6px}
+  .io .row{display:flex; gap:8px; margin:3px 0}
+  .io .k{flex:0 0 62px; color:#a8a29a}
+  .io .v{color:#3d3832}
+  .io .v b{color:var(--ink)}
+
+  /* 判定链 */
+  .chain{padding:6px 16px 0}
+  .row{display:grid; grid-template-columns:1fr 86px 1.05fr; gap:0; align-items:stretch; margin-bottom:6px}
+  .g{border:1.5px solid #c9c2b6; border-radius:9px; padding:8px 11px; font-size:12.8px; background:#fff; position:relative}
+  .g .gid{font-family:ui-monospace,Consolas,monospace; font-size:11px; color:#a8a29a; margin-right:6px}
+  .g .qz{font-weight:600}
+  .g .crit{display:block; font-size:11.6px; color:var(--muted); margin-top:2px}
+  .y{display:grid; place-items:center; color:var(--yes); font-size:11.6px; font-weight:600; position:relative}
+  .y::after{content:""; position:absolute; left:50%; bottom:0; width:2px; height:100%; background:linear-gradient(#cfe6d5,#cfe6d5); transform:translateX(-50%); z-index:0}
+  .y span{position:relative; z-index:1; background:var(--card); padding:0 4px; white-space:nowrap}
+  .n{border:1px dashed #e2a7a7; border-radius:9px; padding:7px 10px; font-size:12.2px; background:#fdf5f5; color:#7f2626}
+  .n b{color:var(--no)}
+  .n .code{font-family:ui-monospace,Consolas,monospace; font-size:11px; color:#8a3a3a; background:#fbe9e9; padding:0 4px; border-radius:3px; margin-right:4px}
+  .stop{border-color:#1b1a17; border-style:solid; background:#1b1a17; color:#fff}
+  .stop .crit{color:#c9c2b6}
+  .stop .gid{color:#8d867c}
+  .out{grid-column:2 / 4; display:flex; align-items:center; gap:8px; font-size:12.4px; padding:2px 0 2px 4px}
+  .out .ar{color:#b8b2a8}
+  .out .box{border:1px solid #cfe6d5; background:#f2faf5; border-radius:8px; padding:5px 10px; color:#14532d}
+
+  /* 总览 */
+  .ov{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin:10px 0 4px}
+  .ovc{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:12.4px}
+  .ovc b{display:block; font-size:13px; margin-bottom:3px}
+  .ovc .m{color:var(--muted); font-size:11.8px}
+  .ovc .b{color:var(--no); font-size:11.8px}
+
+  table{width:100%; border-collapse:collapse; font-size:12.6px; margin:10px 0 4px; background:var(--card)}
+  th,td{border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top}
+  th{background:#f6f3ee; font-weight:600; font-size:12.2px; white-space:nowrap}
+  td.id{font-family:ui-monospace,Consolas,monospace; font-size:11.5px; white-space:nowrap; color:var(--no)}
+  blockquote{margin:12px 0; padding:10px 14px; background:#fdf7ec; border-left:3px solid var(--warn); font-size:13px; color:#5b4a2f}
+  blockquote b{color:#7c4a03}
+  .note{font-size:12.4px; color:var(--muted); margin-top:8px}
+  @media (max-width:760px){
+    .row{grid-template-columns:1fr; gap:4px}
+    .y{justify-items:start; padding-left:6px}
+    .y::after{display:none}
+    .out{grid-column:1}
+  }
+  @media print{ .stage,blockquote,table{break-inside:avoid} body{background:#fff} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>L0 判定流程图：每个环节的输入 → 是 / 否 → 输出</h1>
+<p class="lede">这张图不是「顺利的时候怎么走」，而是「每道门怎么判、判不过的时候谁接住」。七个环节、33 道门，每道门三件事：判据、否了之后用户看到什么、数据上留下什么。任何一道门没有「否」的出口，都算设计没做完。</p>
+
+<div class="legend">
+  <span><i class="lg" style="background:#fff;border:1.5px solid #c9c2b6"></i><b>门</b>：判定点，必须二元</span>
+  <span><i class="lg" style="background:var(--yes)"></i><b>是</b>：继续往下</span>
+  <span><i class="lg" style="background:#fdf5f5;border:1px dashed #e2a7a7"></i><b>否</b>：必须有人接住</span>
+  <span><i class="lg" style="background:var(--ink)"></i><b>终点</b>：本环节结束（成功或失败）</span>
+</div>
+<blockquote>读法：从上往下是「是」的主链；右边每一格是这道门「否」了以后的走向。<b>先看右列，再看主链</b>——右列空着的门，等于没写。</blockquote>
+
+<h2><span class="no">0</span>总览：33 道门，11 个出口</h2>
+<div class="ov">
+  <div class="ovc"><b>E1 提单</b><div class="m">5 门 · 2 否</div><div class="b">空主题 / 超长 / 自带角度分叉</div></div>
+  <div class="ovc"><b>E2 出候选</b><div class="m">9 门 · 5 否（再拆 5 子门）</div><div class="b">配置 / 网络 / 超时 / 鉴权 / 格式 / 条数</div></div>
+  <div class="ovc"><b>E3 选题</b><div class="m">4 门 · 1 否</div><div class="b">覆盖确认取消</div></div>
+  <div class="ovc"><b>E4 出稿</b><div class="m">6 门 · 2 否</div><div class="b">失败 / 空段</div></div>
+  <div class="ovc"><b>E5 封面</b><div class="m">4 门 · 1 否</div><div class="b">渲染失败</div></div>
+  <div class="ovc"><b>E6 交付</b><div class="m">3 门 · 2 否</div><div class="b">剪贴板 / 下载被拦</div></div>
+  <div class="ovc"><b>E7 失败与恢复</b><div class="m">4 门 · 1 否</div><div class="b">无旧包可留 / 连败 3 次收口</div></div>
+</div>
+
+<!-- E1 -->
+<div class="stage">
+  <div class="sh"><div class="sn">E1</div><h3>提单：把一句话变成合法的一单</h3><span class="st">对应 FR-01 · L0-02</span></div>
+  <div class="io">
+    <div class="row"><div class="k">输入</div><div class="v">用户输入的原始字符串 + 平台下拉 + 简报（可为空）</div></div>
+    <div class="row"><div class="k">输出</div><div class="v"><b>Topic{theme, platform, brief}</b>，或「什么都没发生」</div></div>
+  </div>
+  <div class="chain">
+    <div class="row">
+      <div class="g"><span class="gid">G1-0</span><span class="qz">走默认流程（系统给 5 条候选）？</span><span class="crit">界面开关「我自己有角度」<b>未开</b></span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><b>否 →</b> 跳过整个 E2，直接进 E4：原型标「<b>自定义</b>」，角度 / 收益由用户填（可空）；仍写 1 条日志（kind=copy，source=user-angle）。<b>这是捷径不是例外，不动验收路径</b></div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">G1-1</span><span class="qz">去空格后非空？</span><span class="crit">判据：<code>theme.trim().length &gt; 0</code></span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><b>否 →</b> 输入框下红字「请先填写主题，再出候选。」<br><b>不做</b>请求、<b>不记</b>日志、不弹窗。焦点回到输入框</div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">G1-2</span><span class="qz">长度 ≤ 60 字？</span><span class="crit">判据：去空格后字符数</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><b>否 →</b> 提示「一句话就够，太长反而出不来好角度。」<br>不截断、不继续。保留原文让人自己删</div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">G1-3</span><span class="qz">平台已选？</span><span class="crit">默认小红书，正常不会否</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><b>否 →</b> 落默认值「小红书」，<b>静默继续</b>（这不是错误，不该弹提示打断）</div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">G1-4</span><span class="qz">简报已填？</span><span class="crit">四项任一非空即算</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><b>否 →</b> 继续，但请求里带「未填写」标记；候选「理由」会变套话<b>且允许</b>（L0 是选填，L1 才必填）</div>
+    </div>
+    <div class="out"><span class="ar">→</span><span class="box">输出：合法 Topic，进入 E2</span></div>
+  </div>
+</div>
+
+<!-- E2 -->
+<div class="stage">
+  <div class="sh"><div class="sn">E2</div><h3>出候选：9 道门里，5 道是「否」的坟场</h3><span class="st">对应 FR-02 · L0-01 / L0-03</span></div>
+  <div class="io">
+    <div class="row"><div class="k">输入</div><div class="v">Topic{theme, platform, brief} + 当前适配器配置 + 五种原型清单（系统指定）</div></div>
+    <div class="row"><div class="k">策略</div><div class="v"><b>一次调用出 5 条</b>：prompt 内逐原型给定义，并明令「不许改写原型」。返回不足才补齐——<b>不逐条调用</b>，逐条会把等待拉到两分半</div></div>
+    <div class="row"><div class="k">输出</div><div class="v"><b>Candidate[5]</b>（或 3–4 条 + 补齐态），或失败态</div></div>
+    <div class="row"><div class="k">副作用</div><div class="v">写 1 条 CallLog（kind=candidates）；<b>5 条全部入候选池</b>（标 selected=false）；状态「空 → 有候选」；<b>不写草稿</b>（草稿只在出包时产生）</div></div>
+  </div>
+  <div class="chain">
+    <div class="row">
+      <div class="g"><span class="gid">G2-1</span><span class="qz">适配器已配置？</span><span class="crit">非演示模式时：地址 + Key 均非空</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><span class="code">SKILL_CONFIG</span><b>否 →</b> 提示「还没填接口地址或 Key」，按钮跳设置。不记日志（没发出请求）</div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">G2-2</span><span class="qz">请求发出去了？</span><span class="crit">fetch 是否 reject（DNS / CORS / 断网）</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><span class="code">SKILL_NETWORK</span><b>否 →</b> 「连不上…多半是跨域被拦」+ 重试。记失败日志</div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">G2-3</span><span class="qz">60 秒内回来了？</span><span class="crit">主动 AbortController，不靠用户等</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><span class="code">SKILL_TIMEOUT</span><b>否 →</b> 主动中断，「超过 60 秒没回话」+ 重试。记失败日志（含 ms=60000）</div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">G2-4</span><span class="qz">HTTP 2xx？</span><span class="crit">401/403 单独分流，其余归 HTTP</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><span class="code">SKILL_AUTH</span> 401/403 →「Key 不对或没权限」<br><span class="code">SKILL_HTTP</span> 其它 → 显示状态码与响应前 120 字</div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">G2-5</span><span class="qz">响应体是 JSON？</span><span class="crit">解析成功且是对象/数组</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><span class="code">SKILL_JSON</span><b>否 →</b> 「回来的不是约定的格式」+ 原文前 120 字。原文进日志（截断 500 字）</div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">G2-6</span><span class="qz">有 candidates 数组？</span><span class="crit">数组且长度 &gt; 0</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><span class="code">SKILL_SHAPE</span><b>否 →</b> 「返回里缺了 candidates」，整体失败</div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">G2-7</span><span class="qz">条数 ≥ 5？</span><span class="crit">先截前 5 条，再判</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><b>否 →</b> 分两支：<br>· <b>3–4 条</b>：可用，顶部「本次只出 N 条，还差一个角度」+ 「补齐」按钮<br>· <b>≤2 条</b>：<span class="code">SKILL_COUNT</span> 判失败</div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">G2-8</span><span class="qz">每条五字段齐？</span><span class="crit">title / archetype / take / angle / reason 全非空</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><b>否 →</b> 逐条过滤；剩下 ≥3 条就展示并提示「M 条不合格已丢弃」；&lt;3 条判失败</div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">G2-9</span><span class="qz">五种原型齐？</span><span class="crit">archetype 去重后数量 = 5</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><b>否 →</b> 不阻断：缺的原型用系统兜底补，重复的卡片标「角度重复」，日志标 <code>fallback=true</code></div>
+    </div>
+    <div class="out"><span class="ar">→</span><span class="box">输出：Candidate[]，进入 E3</span></div>
+  </div>
+</div>
+
+<!-- E2 展开 -->
+<div class="stage" style="border-color:#c7d7ef">
+  <div class="sh" style="background:#f4f8fd"><div class="sn">E2+</div><h3>E2 再拆一层：适配器的五个子门（G2-1..9 其实是这五段的投影）</h3><span class="st">对应 §8 接口契约</span></div>
+  <div class="io">
+    <div class="row"><div class="k">为什么拆</div><div class="v">E2 有 9 道门、5 个否出口，是整个系统最脆的地方。不拆到「请求 / 超时 / 解析 / 校验 / 降级」这一层，开发会把九道门写成一个大 try-catch，出错时永远只看到一句「出错了」</div></div>
+  </div>
+  <div class="chain">
+    <div class="row">
+      <div class="g"><span class="gid">S2-1</span><span class="qz">请求体构造完整？</span><span class="crit">{theme, platform, brief, archetypes[5]} 齐；系统注入 promptVersion / temperature / model；<b>本地完成，不出网</b></span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><b>否 →</b> 本地异常（配置缺 → CONFIG；字段缺 → 编程 bug，直接 SHAPE）。日志标记 <code>network=none</code>，<b>不产生费用</b></div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">S2-2</span><span class="qz">发出并在 60s 内结束？</span><span class="crit">fetch resolve + AbortController 未触发；<b>只允许手动重试</b></span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><span class="code">SKILL_TIMEOUT</span><span class="code">SKILL_NETWORK</span><b>否 →</b> 不自动重试（第一次可能已成功，自动重试就是买两份）。只给手动「重试」</div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">S2-3</span><span class="qz">响应能解析？</span><span class="crit">JSON.parse 成功，且顶层有 <code>candidates</code> 或 <code>choices[0].message.content</code></span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><span class="code">SKILL_JSON</span><b>否 →</b> 原文前 500 字进日志（截断标记 <code>truncated:true</code>）。界面只显示前 120 字</div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">S2-4</span><span class="qz">逐条校验通过？</span><span class="crit">五字段非空（逐条）+ 条数（整体）</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><b>否 →</b> 分两层：<b>逐条</b>过滤掉不合格的（不整体失败）；<b>整体</b>剩 &lt;3 条才失败（COUNT）</div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">S2-5</span><span class="qz">降级呈现</span><span class="crit">3–4 条 → 补齐态；原型缺 → 兜底；原型重复 → 标记</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><b>这道门没有「否」</b>——只要还剩下 ≥3 条，就一定呈现得出来。会抛错的门必须是「真的没法继续」，否则错误码会烂掉</div>
+    </div>
+    <div class="out"><span class="ar">→</span><span class="box">输出：Candidate[] + 降级标记（degraded / fallback / duplicated）</span></div>
+  </div>
+
+  <h3 style="padding:0 16px">幂等：同一件事会不会被做两遍</h3>
+  <div style="padding:0 16px">
+  <table>
+    <tr><th style="width:26%">场景</th><th style="width:84px">重复计费</th><th style="width:96px">重复写日志</th><th style="width:110px">重复写草稿</th><th>对策</th></tr>
+    <tr><td>用户连点「出候选」</td><td>会</td><td>会（两条一样的）</td><td>不会</td><td>请求中禁用按钮 + 内存里加 <code>inFlight</code> 锁</td></tr>
+    <tr><td>超时后<b>自动</b>重试</td><td><b>会（最贵的一种）</b></td><td>会</td><td>不会</td><td><b>禁止自动重试</b>。一次超时可能已经扣费，重发就是买两次</td></tr>
+    <tr><td>用户手动重试同一输入</td><td>会（正常计费）</td><td>会（<b>这是对的</b>）</td><td>不会</td><td>日志标「第 N 次尝试」，<b>不覆盖</b>上次记录</td></tr>
+    <tr><td>刷新页面</td><td>不会</td><td>不会</td><td>不会</td><td>状态从本地恢复，<b>不发请求</b>（AC-06-2）</td></tr>
+    <tr><td>点「补齐」</td><td>会（只补缺的）</td><td>会</td><td>不会</td><td>请求带 <code>missingArchetypes</code>，返回后<b>合并</b>，不替换已有</td></tr>
+    <tr><td>对同一候选重出文案</td><td>会</td><td>会</td><td><b>不会</b></td><td>新 Post 新 id，旧草稿保留（40 条上限兜住）</td></tr>
+  </table>
+  <p class="note">这张表里唯一「会重复写草稿」的风险，来自把「重出」实现成覆盖同一个 Post——那样一失败就把上一版写没了。</p>
+  </div>
+</div>
+
+<!-- E3 -->
+<div class="stage">
+  <div class="sh"><div class="sn">E3</div><h3>选题：唯一的「人做决定」的门</h3><span class="st">对应 FR-03 · L0-03</span></div>
+  <div class="io">
+    <div class="row"><div class="k">输入</div><div class="v">Candidate[] + 用户点击</div></div>
+    <div class="row"><div class="k">输出</div><div class="v"><b>Candidate</b>（唯一选中），或「停在选择态」</div></div>
+  </div>
+  <div class="chain">
+    <div class="row">
+      <div class="g"><span class="gid">G3-1</span><span class="qz">用户点了「选它出包」？</span><span class="crit">没有就不动，不是错误</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><b>否 →</b> 停在 S2。不做任何事、不弹提示（<b>沉默是正确行为</b>，别把「没点」当异常）</div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">G3-2</span><span class="qz">当前已有包？</span><span class="crit"><code>S.pkg !== null</code></span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><b>否 →</b> 直接进入 E4。选了新候选就是要换包，不该拦</div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">G3-3</span><span class="qz">用户确认覆盖？</span><span class="crit">弹框「草稿里另存一份」，确认才继续</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><b>否 →</b> 取消：什么都不变，旧包保留，卡片按钮回到可点</div>
+    </div>
+    <div class="out"><span class="ar">→</span><span class="box">输出：选中候选，进入 E4</span></div>
+  </div>
+</div>
+
+<!-- E4 -->
+<div class="stage">
+  <div class="sh"><div class="sn">E4</div><h3>出稿：五段齐全才算成，缺一段就是残缺</h3><span class="st">对应 FR-04 · L0-04</span></div>
+  <div class="io">
+    <div class="row"><div class="k">输入</div><div class="v">选中候选 + Topic + 简报</div></div>
+    <div class="row"><div class="k">输出</div><div class="v"><b>Post</b>（五段非空）或失败态</div></div>
+    <div class="row"><div class="k">副作用</div><div class="v">写 1 条 CallLog（kind=copy）；成功后存草稿；失败时<b>不动</b>旧包与草稿</div></div>
+  </div>
+  <div class="chain">
+    <div class="row">
+      <div class="g"><span class="gid">G4-1</span><span class="qz">60 秒内回来且 2xx 且是 JSON？</span><span class="crit">与 E2 的 G2-3/4/5 同构，复用同一处理</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><b>否 →</b> 走同一套错误码；旧包置 <code>stale=true</code> 并显示「这次没成功，下面是上一次的结果」</div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">G4-2</span><span class="qz">五段都有值？</span><span class="crit">title/hook/body/cta/tags 去空格后全非空</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><span class="code">SKILL_SHAPE</span><b>否 →</b> 指出缺哪段「返回里缺了 body」。不半成品交付，旧包保留</div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">G4-3</span><span class="qz">正文 ≥ 100 字？</span><span class="crit">短不是错，是提示</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><b>否 →</b> 不阻断，段上方加一行灰字「这段偏短，可能撑不住一篇」。允许人改，也允许不管</div>
+    </div>
+    <div class="out"><span class="ar">→</span><span class="box">输出：Post + 草稿，进入 E5</span></div>
+  </div>
+</div>
+
+<!-- E5 -->
+<div class="stage">
+  <div class="sh"><div class="sn">E5</div><h3>封面：本地渲染，不走网络，所以「否」很少</h3><span class="st">对应 FR-06 · L0-05</span></div>
+  <div class="io">
+    <div class="row"><div class="k">输入</div><div class="v">Post.title + Post.take（<b>可编辑</b>，改了即重绘）+ Brief.accountName + 模板序号</div></div>
+    <div class="row"><div class="k">输出</div><div class="v"><b>canvas 位图</b>（可导出 PNG），或「按钮禁用」</div></div>
+  </div>
+  <div class="chain">
+    <div class="row">
+      <div class="g"><span class="gid">G5-1</span><span class="qz">标题非空？</span><span class="crit">来自 Post.title</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><b>否 →</b> 用「未命名选题」占位继续渲染（不能因为没标题就不出图）</div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">G5-2</span><span class="qz">标题折行 ≤ 4 行？</span><span class="crit">按画布宽度实测，不按字数估算</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><b>否 →</b> 截到 4 行，末尾加「…」。<b>不缩字号</b>（缩了就不一致，多张封面放一起会露）</div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">G5-3</span><span class="qz">账号名已填？</span><span class="crit">Brief.accountName 非空</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><b>否 →</b> 底部留白，<b>不写任何替代文案</b>（尤其不写「由 XX 生成」）</div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">G5-4</span><span class="qz">渲染完成且画布非空？</span><span class="crit">绘制无异常 + 尺寸 = 1080×1440</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><b>否 →</b> 下载按钮禁用 + 灰字「封面还没画出来，稍等」。<b>不给</b>可点的下载按钮</div>
+    </div>
+    <div class="out"><span class="ar">→</span><span class="box">输出：可下载的封面，进入 E6</span></div>
+  </div>
+</div>
+
+<!-- E6 -->
+<div class="stage">
+  <div class="sh"><div class="sn">E6</div><h3>交付：复制、下载、留痕，三件事都得成</h3><span class="st">对应 FR-05 / FR-07 / FR-08</span></div>
+  <div class="io">
+    <div class="row"><div class="k">输入</div><div class="v">Post 五段 + canvas</div></div>
+    <div class="row"><div class="k">输出</div><div class="v">剪贴板里一段纯文本；本地一个 PNG 文件；日志里一条记录</div></div>
+  </div>
+  <div class="chain">
+    <div class="row">
+      <div class="g"><span class="gid">G6-1</span><span class="qz">剪贴板 API 可用？</span><span class="crit">file:// 下常不可用，必须降级</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><b>否 →</b> 降级 <code>execCommand('copy')</code>；仍失败 →「浏览器不让复制，手动选中一下吧」</div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">G6-2</span><span class="qz">下载被浏览器放行？</span><span class="crit"><code>&lt;a download&gt;</code> 触发后是否真落盘</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><b>否 →</b> 提示「被浏览器拦了，允许下载后再点一次」。<b>不重复弹</b>下载框</div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">G6-3</span><span class="qz">调用记录写进去了？</span><span class="crit">localStorage 写入成功</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><b>否 →</b>（配额满/隐私模式）顶部黄条「记录没存上，这次的证据只在本页」。<b>不静默</b>——没有记录就等于没发生</div>
+    </div>
+    <div class="out"><span class="ar">→</span><span class="box">输出：发布包已交付（文案 + 图 + 证据）</span></div>
+  </div>
+</div>
+
+<!-- E7 -->
+<div class="stage">
+  <div class="sh"><div class="sn">E7</div><h3>失败与恢复：决定「失败一次损失多少」</h3><span class="st">对应 FR-10 · 本轮新定</span></div>
+  <div class="io">
+    <div class="row"><div class="k">输入</div><div class="v">任意失败事件 + 当前内存状态 + 草稿箱</div></div>
+    <div class="row"><div class="k">输出</div><div class="v">可继续的界面状态（旧包在、草稿在、输入在）</div></div>
+  </div>
+  <div class="chain">
+    <div class="row">
+      <div class="g"><span class="gid">G7-1</span><span class="qz">已有旧包？</span><span class="crit"><code>S.pkg !== null</code></span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><b>否 →</b> 显示空态 + 重试按钮；<b>不</b>编一份假包出来填坑</div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">G7-2</span><span class="qz">草稿箱里有这份？</span><span class="crit">按 post.id 查</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><b>否 →</b> 提示「这次的改动没进草稿」，并给「立即存草稿」</div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">G7-3</span><span class="qz">重试用同一输入？</span><span class="crit">对比上次请求的 theme + title</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><b>否 →</b> 视为新任务（新 topicId），旧记录不覆盖；<b>重发一律新写一条日志</b></div>
+    </div>
+    <div class="row">
+      <div class="g"><span class="gid">G7-4</span><span class="qz">这个输入已经连败 3 次？</span><span class="crit">按 theme + kind 计数（不含补齐与文案重试）</span></div>
+      <div class="y"><span>是 ↓</span></div>
+      <div class="n"><b>否 →</b> 继续给「重试」<br><b>是 →</b> 按钮从「重试」变「<b>换个说法</b>」，并显示失败汇总「3 次里 2 次格式错」。<b>无脑重试要收口</b></div>
+    </div>
+    <div class="out"><span class="ar">→</span><span class="box">输出：可继续的状态（旧包 stale 标记 / 草稿可用 / 输入未丢）</span></div>
+  </div>
+</div>
+
+<h2><span class="no">1</span>红线：这五道门的「否」，写错就直接扣分</h2>
+<table>
+  <tr><th style="width:70px">门</th><th style="width:30%">写错的典型样子</th><th>后果</th></tr>
+  <tr><td class="id">G1-1</td><td>先发请求，拿到结果才发现主题是空的</td><td>AC-02-1 挂：空主题居然产生了一条调用记录</td></tr>
+  <tr><td class="id">G2-7</td><td>只回 2 条也照常渲染，凑一张卡重复两次</td><td>L0-03 挂：「三条不同角度」当场被戳穿</td></tr>
+  <tr><td class="id">G4-2</td><td>缺 cta 就当空字符串交出去</td><td>L0-04 挂：五段不全，复制出来是半篇</td></tr>
+  <tr><td class="id">G5-3</td><td>没账号名就写「文案由 AI 生成」顶上</td><td>L0-05 观感差，且暴露「这是作业不是产品」</td></tr>
+  <tr><td class="id">G7-1</td><td>失败时把旧包清掉，显示空白</td><td>AC-07-1 挂，且用户白丢一份改好的稿</td></tr>
+</table>
+
+<h2><span class="no">2</span>三个「沉默门」：不许报警的门</h2>
+<table>
+  <tr><th style="width:70px">门</th><th style="width:34%">判定</th><th>正确行为</th></tr>
+  <tr><td class="id">G1-3</td><td>平台没选</td><td>静默落默认值。用户没做错任何事，弹提示是骚扰</td></tr>
+  <tr><td class="id">G3-1</td><td>用户还没选候选</td><td>什么都不做。「没点」不是异常，别弹「请先选择」</td></tr>
+  <tr><td class="id">G2-9</td><td>原型重复</td><td>提示但不阻断。宁可让人看到五条像的，也不让人看到三条</td></tr>
+</table>
+<blockquote>这三道门的共同点：<b>「否」不等于「错」</b>。把中性状态当错误处理，是新手最容易犯、也最容易被现场抓的一个毛病——一进门就被人看见三个红框。</blockquote>
+
+<h2><span class="no">3</span>门的判据怎么落到代码（开发看这段就够）</h2>
+<table>
+  <tr><th style="width:70px">门</th><th style="width:38%">判据表达式</th><th>返回 false 时抛的码</th></tr>
+  <tr><td class="id">G2-1</td><td><code>adapter !== 'mock' &amp;&amp; (!ep || !key)</code></td><td>SKILL_CONFIG</td></tr>
+  <tr><td class="id">G2-3</td><td><code>AbortController + setTimeout(60_000)</code></td><td>SKILL_TIMEOUT</td></tr>
+  <tr><td class="id">G2-4</td><td><code>res.status === 401 || 403</code> → AUTH；<code>!res.ok</code> → HTTP</td><td>SKILL_AUTH / SKILL_HTTP</td></tr>
+  <tr><td class="id">G2-5</td><td><code>try { JSON.parse(text) } catch</code></td><td>SKILL_JSON</td></tr>
+  <tr><td class="id">G2-7</td><td><code>arr.length &gt;= 5</code>；<code>&gt;= 3</code> 走降级分支</td><td>SKILL_COUNT</td></tr>
+  <tr><td class="id">G2-8</td><td><code>['title','archetype','take','angle','reason'].every(k =&gt; c[k]?.trim())</code></td><td>SKILL_SHAPE</td></tr>
+  <tr><td class="id">G4-2</td><td><code>['title','hook','body','cta','tags'].every(k =&gt; t[k]?.trim())</code></td><td>SKILL_SHAPE</td></tr>
+  <tr><td class="id">G5-2</td><td><code>measureText</code> 逐字累加，超宽换行，行数 &gt; 4 截断</td><td>—（不抛错）</td></tr>
+</table>
+<p class="note">注意 G5-2 没有错误码：封面永远能画出来，只是可能与设想不同。会抛错的门必须是「真的没法继续」，否则错误码会烂掉。</p>
+
+<h2><span class="no">4</span>出口分级：先问「用户能不能自己修」</h2>
+<p>11 个出口不是平级的。按「这个人此刻能不能靠自己解决」分四类，界面动作完全不同。分错类，就会出现两种荒唐提示：<b>Key 填错了却让人干等</b>，<b>超时了却催人去改设置</b>。</p>
+<table>
+  <tr><th style="width:96px">类</th><th style="width:30%">出口</th><th style="width:110px">用户能自解吗</th><th>界面必须给</th><th>不许给</th></tr>
+  <tr><td><b>甲 · 自己能修</b></td><td>SKILL_CONFIG（地址/Key 空）<br>SKILL_AUTH（401/403）<br>条数不足（3–4 条 / ≤2 条）</td><td>能，改个配置或换个说法</td><td><b>直达入口</b>：一个「去设置」按钮 / 一个「换个说法」提示 / 一个「补齐」按钮</td><td>「请稍后重试」——重试一百次也不会好</td></tr>
+  <tr><td><b>乙 · 只能等</b></td><td>SKILL_TIMEOUT<br>SKILL_NETWORK</td><td>不能，只能等或重试</td><td>「等 30 秒再试一次」+ 重试按钮 + 一个说明「不是你操作的问题」</td><td>任何让他「检查参数」的暗示——他改参数只会更糟</td></tr>
+  <tr><td><b>丙 · 他修不了</b></td><td>SKILL_JSON<br>SKILL_SHAPE<br>SKILL_HTTP 5xx</td><td>不能，是对方或模型的问题</td><td>「重试」+「换个模型试试」+「已记进调用记录，可把这条发我」</td><td>把状态码当主文案（<code>500</code> 不是给人看的）</td></tr>
+  <tr><td><b>丁 · 根本不算失败</b></td><td>空主题未提交<br>覆盖确认被取消<br>只在选候选、还没点</td><td>—</td><td>沉默，或一行轻提示</td><td>红框、弹窗、错误音——这三处一报警就掉分</td></tr>
+</table>
+<blockquote>判据一句话：<b>「我能做的」和「我只能等的」必须分开。</b>把这两类混在一起，界面就会同时得罪两种人：修得了的人被耽误，修不了的人被指责。</blockquote>
+
+<h2><span class="no">5</span>E3→E4 接缝：选题交棒给文案时，会丢什么</h2>
+<p>整条链路最容易被忽略的一段。<b>候选卡上有五个字段，但真正喂给文案模型的往往只有 title</b>——一丢，卡片上写的角度和成稿就不是一回事，用户在卡上选的是「方法型」，拿到的是故事。</p>
+
+<h3>新增三道门</h3>
+<div class="chain" style="padding:0">
+  <div class="row">
+    <div class="g"><span class="gid">G3-4</span><span class="qz">交接物完备？</span><span class="crit">候选五字段 + 简报 + 平台 + promptVersion 全部带上，缺一不写</span></div>
+    <div class="y"><span>是 ↓</span></div>
+    <div class="n"><b>否 →</b> 简报缺：允许，标 <code>briefMissing=true</code>；<b>角度/收益缺</b>：不允许，退回 E3 让人重选（缺了这两样，文案必然跑偏）</div>
+  </div>
+  <div class="row">
+    <div class="g"><span class="gid">G4-4</span><span class="qz">原型一致？</span><span class="crit">按原型做结构检查（规则版，见下表）</span></div>
+    <div class="y"><span>是 ↓</span></div>
+    <div class="n"><b>否 →</b> 不阻断：段上方标「这条像是跑成了 XX 型」，给「按原角度重写」。<b>规则是启发式，会误判，所以只提示</b></div>
+  </div>
+  <div class="row">
+    <div class="g"><span class="gid">G4-5</span><span class="qz">标题继承了候选？</span><span class="crit">比对 Post.title 与 Candidate.title</span></div>
+    <div class="y"><span>是 ↓</span></div>
+    <div class="n"><b>否 →</b> 允许（模型常把标题改得更适合发布），但界面显示「原标题：…」+ 一个「用回原标题」。不静默替换</div>
+  </div>
+  <div class="out"><span class="ar">→</span><span class="box">输出：Post 五段 + genInput 快照 + 漂移/改写标记</span></div>
+</div>
+
+<h3>原型一致怎么查（规则版，不花第二次调用）</h3>
+<table>
+  <tr><th style="width:86px">原型</th><th style="width:150px">查什么</th><th>判据（正则/计数，命中即通过）</th></tr>
+  <tr><td>方法型</td><td>有没有步骤</td><td>「第一步 / 第二步 / 1. / 首先 / 先…再」等序列词 ≥2 次</td></tr>
+  <tr><td>共鸣型</td><td>有没有第一人称处境</td><td>「我」≥3 次，且出现情绪或处境词（累 / 不敢 / 撑不住 / 一个人）</td></tr>
+  <tr><td>新认知型</td><td>有没有转折</td><td>「其实 / 不是…而是 / 真相 / 以前以为 / 反过来」≥1 处</td></tr>
+  <tr><td>清单型</td><td>有没有编号</td><td>「1. 2. 3.」或「·」≥4 条</td></tr>
+  <tr><td>故事型</td><td>有没有人物与转折</td><td>「她 / 他 / 那年 / 后来 / 直到」≥2 次</td></tr>
+</table>
+<p class="note">为什么不用模型判断：「这条文案是不是方法型」再花一次调用，成本翻倍、还引入第二次不稳定。规则版会误判约一成——所以它<b>只提示、不阻断</b>。误判的代价是用户多点一次「忽略」，漏判的代价是交付一条跑偏的稿。</p>
+
+<h3>七个岔路口（我的判断 + 代价）</h3>
+<table>
+  <tr><th style="width:34px">#</th><th style="width:24%">问题</th><th style="width:32%">我的判断</th><th>代价 / 你要拍的板</th></tr>
+  <tr><td>1</td><td>Post 要不要存「生成时的输入快照」？</td><td><b>存</b>（<code>genInput</code>：候选五字段 + 简报 + 平台 + promptVersion）</td><td>几乎零成本。不存，事后永远说不清「这条文案为什么长这样」，也没法复现</td></tr>
+  <tr><td>2</td><td>角度漂移要不要拦？</td><td><b>规则检查 + 只提示</b></td><td>约一成误报。拦死会误杀好稿；不查会交付跑偏稿</td></tr>
+  <tr><td>3</td><td>文案标题能不能和候选标题不一样？</td><td><b>能，但显示原标题 + 一键用回</b></td><td>不显示，用户会觉得「我选的不是这个」</td></tr>
+  <tr><td>4</td><td>两次调用要等 20–30 秒，怎么熬？</td><td><b>分块渲染</b>：标题先到、正文流式到，段级占位</td><td>+0.5 天。<span style="color:#b91c1c">这条要你拍：不做就只能给一个转圈 + 预计时间</span></td></tr>
+  <tr><td>5</td><td>开头承诺 vs 正文交付，管不管？</td><td><b>L0 不管</b>，L4 批量时必管</td><td>「标题党」是内容质量的第二大杀手，但检查成本高（要么人工，要么再调一次模型）</td></tr>
+  <tr><td>6</td><td>五个平台的写作规范，现在建表吗？</td><td><b>只建小红书 + 公众号两套</b>，其余沿用小红书</td><td>要你拍：全建 = +0.5 天，且你没写过公众号的话，规范是编的</td></tr>
+  <tr><td>7</td><td>同一候选重出文案：新稿还是覆盖？</td><td><b>新 Post 新 id</b>，旧稿留在草稿箱</td><td>不覆盖才能对比；代价是草稿箱会攒得快（40 条上限兜住）</td></tr>
+</table>
+<blockquote><b>这一段真正的病根只有一句话：选题时你以为系统记住了你的选择，其实它只记住了标题。</b>五字段交接、genInput 快照、原型一致检查，三件事都是为了让「你选的那个角度」活着走到成稿。</blockquote>
+
+<p class="note">还有一件我没写进 L0：<b>「文案为什么要这么写」</b>。候选有「理由」，成稿没有。验收不问，但产品感全在这里——留给 L2 的「引用与依据」一起做，那时候理由才有出处。</p>
+
+<h2><span class="no">6</span>决策台账：26 条，冲突时以这张表为准</h2>
+<p class="note">这张表是这次拷问的全部产出。判定图上的门是它的实现，需求文档里的字段与验收是它的投影。三份文件对不上时，<b>以本表为准</b>。</p>
+<table>
+  <tr><th style="width:34px">#</th><th style="width:42%">决定</th><th>为什么这么定</th><th style="width:64px">状态</th></tr>
+  <tr><td>1</td><td><b>定位</b>：内容生产工作台；商业级放到 L5；本轮只报 L0</td><td>段位逐级累加，L0 不稳，L3 全废</td><td>已定</td></tr>
+  <tr><td>2</td><td>交付证据：GitHub 仓库 + 3 分钟录屏，两个都留</td><td>仓库应付「可审阅」，录屏应付「现场崩了」</td><td>暂定</td></tr>
+  <tr><td>3</td><td><b>Skill</b>：作业版接 Dify B1；接口必须可插拔</td><td>B1 是团队作业，可当作业内核，不能当商业产品内核</td><td>已定</td></tr>
+  <tr><td>4</td><td><b>候选固定 5 条</b>，五种原型各一</td><td>验收要 ≥3，5 条才有得挑；3 条等于没得选</td><td>已定</td></tr>
+  <tr><td>5</td><td>原型由<b>系统指定</b>，模型不许改写</td><td>让模型自由发挥，五条一定都变成「方法型 + 三步」</td><td>已定</td></tr>
+  <tr><td>6</td><td><b>一次调用出 5 条</b>（prompt 内逐原型约束），不足再补齐；不逐条调用</td><td>逐条调用 = 五倍等待，两下出包就废了</td><td>已定</td></tr>
+  <tr><td>7</td><td>返回 3–4 条：可用 + 提示 + 补齐；≤2 条判失败</td><td>一条不合格不该废掉五条，但两条凑不出角度</td><td>已定</td></tr>
+  <tr><td>8</td><td><b>平台只做小红书</b>（推翻早先「5 个平台」）</td><td>少而实。代价是「支持多平台」这句话永远不能说了</td><td>已定</td></tr>
+  <tr><td>9</td><td>候选「理由」<b>必须引用简报里的一个具体词</b>，否则标「理由空泛」</td><td>不引用就是正确的废话，放在哪条候选上都成立</td><td>已定</td></tr>
+  <tr><td>10</td><td><b>候选池</b>：5 条全入池，标 selected</td><td>钱已经花了；第二天想找回「昨天那条挺好的」</td><td>已定</td></tr>
+  <tr><td>11</td><td>简报<b>单例</b>，但留 24 小时历史</td><td>多账号不是 L0 的事；但覆盖了要能说清</td><td>已定</td></tr>
+  <tr><td>12</td><td>草稿淘汰：先「已导出 &gt;7 天」→ 再「已导出」→ 未导出只提示不删</td><td>最旧的那条可能正是唯一的初稿</td><td>已定</td></tr>
+  <tr><td>13</td><td><b>可复现 = 过程可复现</b>：查得出模型 / 版本 / 温度 / 原始返回</td><td>温度 0.85 下输出本就不同；可复现的是责任链，不是文本</td><td>已定</td></tr>
+  <tr><td>14</td><td>封面<b>删自述句</b>，底部放账号名，没填就留白</td><td>那是给读者看的图，不是给自己看的凭证</td><td>已定</td></tr>
+  <tr><td>15</td><td>失败时<b>保留旧包</b>并标 <code>stale</code></td><td>清掉等于让人白丢一份改好的稿</td><td>已定</td></tr>
+  <tr><td>16</td><td>记录必含 <code>model / modelVersion / promptVersion / temperature</code></td><td>这是「可复现」唯一能拿出手的证据</td><td>已定</td></tr>
+  <tr><td>17</td><td>封面上的「收益」（take）<b>可编辑</b>，改了即重绘</td><td>只读字段会在封面上留一句改不掉的话</td><td>已定</td></tr>
+  <tr><td>18</td><td>加<b>「我自己有角度」</b>入口；原型标「自定义」，不参与五原型检查</td><td>用户带来的角度和系统想到的角度，本就该分开记</td><td>已定</td></tr>
+  <tr><td>19</td><td>同一输入连败 3 次：按钮变「<b>换个说法</b>」+ 失败汇总</td><td>无脑重试是在浪费用户的时间和你的钱</td><td>已定</td></tr>
+  <tr><td>20</td><td><b>禁止自动重试</b>，只给手动</td><td>一次超时可能已经扣费，重发就是买两份</td><td>已定</td></tr>
+  <tr><td>21</td><td>出口按「能不能自己修」分四级</td><td>分错类就会出现「Key 填错却让人等」</td><td>已定</td></tr>
+  <tr><td>22</td><td>分块渲染：标题先到、正文流式到</td><td>两次调用要等 20–30 秒，转圈会让人以为卡死</td><td>暂定 +0.5d</td></tr>
+  <tr><td>23</td><td>数据导出 JSON（Post + CallLog 全量）</td><td>换机演示、出事备份，一个按钮的事</td><td>暂定</td></tr>
+  <tr><td>24</td><td><b>两次点击是硬指标</b>；自带角度是捷径，不算破坏</td><td>软指标最后一定变成四次</td><td>已定</td></tr>
+  <tr><td>25</td><td><b>段级重写</b>：点哪段只重写那段，上下文带「标题 + 上一段」</td><td>整篇重写等于把人改好的部分再丢一次；带全篇又贵又慢</td><td>已定</td></tr>
+  <tr><td>26</td><td><b>改字量 = 编辑距离</b>（逐字对比），前端自算</td><td>按字数差算不准：改了一句话，字数可能一模一样</td><td>已定</td></tr>
+</table>
+<blockquote>这张表里最值钱的不是「已定」，是那两条「暂定」——<b>暂定的意思是：现在不做，但设计时不能把它堵死。</b>分块渲染要求文案接口返回能流式读，JSON 导出要求实体字段不埋在界面状态里。这两条堵死了，将来补起来就是改架构。</blockquote>
+
+<p style="margin-top:36px; color:#a8a29a; font-size:12px; text-align:center">
+  33 道门 · 11 个出口 · 5 条红线 · 3 个沉默门 · 4 级出口 · 26 条决策<br>
+  配套：需求文档（字段与验收）· 开发任务卡（排期）
+</p>
+</div>
+</body>
+</html>

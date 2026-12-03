@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>选题智脑 · AI 自媒体选题管理 SaaS 完整开发文档 V1.0</title>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --panel: #ffffff;
+    --ink: #1a2233;
+    --muted: #6b7280;
+    --line: #e6e8ef;
+    --brand: #4f46e5;
+    --brand-deep: #3730a3;
+    --brand-soft: #eef2ff;
+    --accent: #0ea5e9;
+    --accent-soft: #e0f2fe;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --rose: #e11d48;
+    --rose-soft: #fff1f2;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(16,24,40,.05), 0 8px 24px rgba(16,24,40,.06);
+    --sidebar-w: 300px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    color: var(--ink); background: var(--bg); line-height: 1.75; font-size: 15px;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w);
+    background: linear-gradient(180deg, #1e1b4b 0%, #312e81 60%, #3730a3 100%);
+    color: #e0e7ff; overflow-y: auto; padding: 26px 18px 40px; z-index: 10;
+  }
+  .brand { padding-bottom: 18px; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,.14); }
+  .brand .logo { font-size: 19px; font-weight: 700; letter-spacing: .5px; color: #fff; }
+  .brand .logo span { color: #a5b4fc; }
+  .brand .en { font-size: 11.5px; color: #a5b4fc; letter-spacing: 1.2px; text-transform: uppercase; margin-top: 3px; }
+  .nav-group { font-size: 11px; text-transform: uppercase; letter-spacing: 1.4px; color: #818cf8; margin: 16px 0 7px; font-weight: 600; }
+  .nav a {
+    display: block; color: #c7d2fe; text-decoration: none; padding: 6px 12px;
+    border-radius: 8px; font-size: 13px; transition: all .15s ease;
+  }
+  .nav a:hover { background: rgba(255,255,255,.10); color: #fff; }
+  .nav a.active { background: rgba(255,255,255,.16); color: #fff; font-weight: 600; }
+  .nav a.sub { padding-left: 24px; font-size: 12.5px; color: #a5b4fc; }
+
+  /* Main */
+  .main { margin-left: var(--sidebar-w); padding: 40px 48px 90px; max-width: 1120px; }
+
+  .hero {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #0ea5e9 100%);
+    color: #fff; border-radius: 20px; padding: 40px 44px;
+    box-shadow: 0 12px 40px rgba(79,70,229,.28); margin-bottom: 34px;
+  }
+  .hero .tag {
+    display: inline-block; font-size: 12px; letter-spacing: 1px;
+    background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.28);
+    padding: 3px 12px; border-radius: 999px; margin-bottom: 18px;
+  }
+  .hero h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: 1px; }
+  .hero .en { font-size: 14.5px; opacity: .92; letter-spacing: 1.5px; font-weight: 500; }
+  .hero .meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .hero .meta .pill {
+    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22);
+    padding: 5px 14px; border-radius: 999px; font-size: 13px;
+  }
+
+  h2 {
+    font-size: 23px; margin: 50px 0 6px; padding-top: 8px;
+    display: flex; align-items: center; gap: 12px; scroll-margin-top: 24px;
+  }
+  h2 .num {
+    width: 36px; height: 36px; flex: 0 0 auto; background: var(--brand); color: #fff;
+    border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700;
+  }
+  .section-desc { color: var(--muted); margin: 0 0 20px; font-size: 14.5px; }
+  h3 {
+    font-size: 18px; margin: 28px 0 12px; padding-left: 12px;
+    border-left: 4px solid var(--brand); scroll-margin-top: 24px;
+  }
+  h4 { font-size: 15.5px; margin: 22px 0 8px; color: #374151; scroll-margin-top: 24px; }
+  h5 { font-size: 14px; margin: 16px 0 6px; color: #4b5563; }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 22px 24px; box-shadow: var(--shadow); margin-bottom: 16px;
+  }
+  ul, ol { padding-left: 22px; margin: 10px 0; }
+  li { margin: 5px 0; }
+
+  .grid { display: grid; gap: 16px; }
+  .grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 920px) { .grid.cols-2, .grid.cols-3 { grid-template-columns: 1fr; } }
+
+  .value-card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px 18px; box-shadow: var(--shadow);
+  }
+  .value-card .idx {
+    display: inline-flex; width: 26px; height: 26px; align-items: center; justify-content: center;
+    background: var(--brand-soft); color: var(--brand-deep); border-radius: 7px;
+    font-weight: 700; font-size: 13px; margin-right: 8px;
+  }
+  .value-card b { display: inline-block; font-size: 15px; }
+  .value-card p { margin: 6px 0 0; color: var(--muted); font-size: 13.5px; }
+
+  .feature-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip {
+    background: #f1f3f9; color: #374151; border: 1px solid var(--line);
+    border-radius: 999px; padding: 4px 13px; font-size: 13px;
+  }
+  .keyword-badge {
+    display: inline-block; background: #fff; border: 1px solid var(--line);
+    border-radius: 8px; padding: 4px 10px; font-size: 12.5px; color: #475569; margin: 2px;
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; padding: 3px 11px; border-radius: 999px; font-weight: 600;
+  }
+  .badge.blue { background: var(--accent-soft); color: #0369a1; }
+  .badge.green { background: var(--green-soft); color: var(--green); }
+  .badge.amber { background: var(--amber-soft); color: var(--amber); }
+  .badge.rose { background: var(--rose-soft); color: var(--rose); }
+  .badge.purple { background: var(--brand-soft); color: var(--brand-deep); }
+  .badge.gray { background: #f1f3f9; color: #475569; }
+
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 4px; }
+  .flow .step {
+    background: var(--brand-soft); color: var(--brand-deep); border: 1px solid #c7d2fe;
+    padding: 7px 13px; border-radius: 10px; font-weight: 600; font-size: 13px; white-space: nowrap;
+  }
+  .flow .step.end { background: var(--green-soft); color: var(--green); border-color: #a7f3d0; }
+  .flow .arrow { color: #9ca3af; font-weight: 700; }
+
+  .table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--line); background: #fff; box-shadow: var(--shadow); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th {
+    background: #f8fafc; color: #475569; text-align: left; font-weight: 600;
+    padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 13px; letter-spacing: .3px;
+  }
+  td { padding: 11px 16px; border-bottom: 1px solid #eef0f6; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #fafbff; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td code, li code, p code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 13px; background: #f1f3f9; padding: 1px 6px; border-radius: 5px; color: #4338ca; }
+
+  .callout {
+    border-left: 4px solid var(--amber); background: var(--amber-soft);
+    padding: 12px 16px; border-radius: 8px; font-size: 14px; color: #7c5a0f; margin: 14px 0;
+  }
+  .callout.blue { border-left-color: var(--accent); background: var(--accent-soft); color: #075985; }
+  .callout.green { border-left-color: var(--green); background: var(--green-soft); color: #065f46; }
+  .callout.purple { border-left-color: var(--brand); background: var(--brand-soft); color: #3730a3; }
+  .callout.rose { border-left-color: var(--rose); background: var(--rose-soft); color: #9f1239; }
+
+  pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 12px; padding: 18px 20px;
+    overflow-x: auto; font-size: 13px; line-height: 1.6; font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    box-shadow: var(--shadow);
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+  .stage {
+    display: flex; gap: 14px; margin-bottom: 14px;
+  }
+  .stage .dot {
+    flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--brand); color: #fff; font-weight: 700; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; margin-top: 2px;
+  }
+  .stage .body { flex: 1; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 20px; box-shadow: var(--shadow); }
+  .stage .body h5 { margin-top: 0; }
+  .stage .body .verify { color: var(--green); font-weight: 600; }
+
+  .scenario {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 12px;
+  }
+  .scenario .title { font-weight: 700; color: var(--brand-deep); margin-bottom: 6px; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 920px) { .two-col { grid-template-columns: 1fr; } }
+
+  .footer { margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; text-align: center; }
+  .footer strong { color: var(--brand-deep); }
+
+  .divider { border: none; border-top: 1px dashed var(--line); margin: 40px 0; }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="logo">选题智脑<span> · 开发文档</span></div>
+    <div class="en">AI 自媒体选题管理 SaaS</div>
+  </div>
+
+  <div class="nav">
+    <div class="nav-group">项目概述</div>
+    <a href="#ch1">第一章 项目概述</a>
+    <a href="#ch2">第二章 用户角色与使用场景</a>
+
+    <div class="nav-group">产品设计</div>
+    <a href="#ch3">第三章 产品功能架构</a>
+    <a href="#ch4">第四章 详细功能需求</a>
+    <a href="#ch5">第五章 选题发现配置中心</a>
+
+    <div class="nav-group">系统设计</div>
+    <a href="#ch6">第六章 AI 系统设计</a>
+    <a href="#ch7">第七章 数据采集设计</a>
+    <a href="#ch8">第八章 页面与交互设计</a>
+    <a href="#ch9">第九章 数据库设计</a>
+    <a href="#ch10">第十章 后端 API 设计</a>
+    <a href="#ch11">第十一章 技术架构</a>
+    <a href="#ch12">第十二章 安全与权限</a>
+
+    <div class="nav-group">开发规划</div>
+    <a href="#ch13">第十三章 开发阶段规划</a>
+    <a href="#ch14">第十四章 测试与验收标准</a>
+    <a href="#ch15">第十五章 开发约束</a>
+    <a href="#ch16">第十六章 交付清单</a>
+
+    <div class="nav-group">附录</div>
+    <a href="#appendix-a">附录 A · Codex 执行要求</a>
+    <a href="#appendix-b">附录 B · 产品边界</a>
+  </div>
+</aside>
+
+<main class="main">
+
+  <header class="hero">
+    <span class="tag">完整开发文档 · V1.0</span>
+    <h1>AI 自媒体选题管理 SaaS</h1>
+    <div class="en">选题智脑（暂定）· 第一阶段 MVP</div>
+    <div class="meta">
+      <span class="pill">📄 文档版本：V1.0</span>
+      <span class="pill">🚀 开发阶段：第一阶段 MVP</span>
+      <span class="pill">👥 适用对象：产品经理、UI/UX 设计师、前后端开发人员、AI 工程师、测试人员及 Codex</span>
+    </div>
+  </header>
+
+  <!-- ===================== 第一章 ===================== -->
+  <section id="ch1">
+    <h2><span class="num">一</span>项目概述</h2>
+
+    <h3>1.1 项目背景</h3>
+    <div class="card">
+      <p style="margin-top:0">目前自媒体运营人员在寻找选题时，通常需要人工浏览抖音、小红书、视频号等平台，查看热点、分析竞品、搜索行业信息、阅读用户评论，再人工整理成选题。</p>
+      <p style="margin-bottom:8px">这一过程存在以下问题：</p>
+      <ol style="margin:0">
+        <li>选题来源分散，查找效率低。</li>
+        <li>热点发现不及时，容易错过内容机会。</li>
+        <li>竞品内容需要人工逐条分析。</li>
+        <li>用户真实需求难以系统整理。</li>
+        <li>热门内容与自身业务的关联性难以判断。</li>
+        <li>选题分散在表格、聊天记录和个人文档中。</li>
+        <li>团队缺少统一的选题审核和管理机制。</li>
+      </ol>
+      <p style="margin:14px 0 0">因此，本项目计划开发一个 AI 自媒体选题管理平台，通过自动发现、智能分析、价值评分和选题管理，帮助个人创作者和内容团队提高选题效率。</p>
+    </div>
+
+    <h3>1.2 产品定位</h3>
+    <div class="card">
+      <p style="margin-top:0"><b>打造一个能够持续发现优质内容机会的 AI 选题管理 SaaS。</b></p>
+      <p style="margin:12px 0 8px">核心价值：</p>
+      <div class="grid cols-2">
+        <div class="value-card"><span class="idx">1</span><b>自动发现</b><p>AI 持续发现多平台热点、行业趋势、竞品内容和用户需求。</p></div>
+        <div class="value-card"><span class="idx">2</span><b>智能分析</b><p>AI 分析内容背后的选题机会。</p></div>
+        <div class="value-card"><span class="idx">3</span><b>价值评分</b><p>对选题进行多维度评分和排序。</p></div>
+        <div class="value-card"><span class="idx">4</span><b>统一管理</b><p>形成企业自己的选题数据库。</p></div>
+        <div class="value-card"><span class="idx">5</span><b>团队协作</b><p>支持选题审核、分配、分类和状态管理。</p></div>
+      </div>
+    </div>
+
+    <h3>1.3 第一阶段建设目标</h3>
+    <div class="card">
+      <p style="margin-top:0">第一阶段只解决一个核心问题：</p>
+      <p style="margin:6px 0 12px"><b>帮助用户持续找到值得做的选题，并且能够有效管理这些选题。</b></p>
+      <p style="margin-bottom:8px">本阶段包含：</p>
+      <ol style="margin:0">
+        <li>用户及企业管理。</li>
+        <li>品牌及选题发现配置。</li>
+        <li>多来源内容发现。</li>
+        <li>AI 内容分析。</li>
+        <li>AI 选题挖掘。</li>
+        <li>AI 选题评分。</li>
+        <li>选题审核管理。</li>
+        <li>选题数据库。</li>
+        <li>首页数据驾驶舱。</li>
+      </ol>
+    </div>
+
+    <h3>1.4 第一阶段明确不开发的功能</h3>
+    <p class="section-desc">以下功能不进入本次开发范围：</p>
+    <div class="table-wrap" style="max-width: 640px;">
+      <table>
+        <thead><tr><th style="width:180px">功能</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>AI 文案生成</td><td>不开发</td></tr>
+          <tr><td>视频脚本生成</td><td>不开发</td></tr>
+          <tr><td>图片生成</td><td>不开发</td></tr>
+          <tr><td>封面生成</td><td>不开发</td></tr>
+          <tr><td>多平台内容改写</td><td>不开发</td></tr>
+          <tr><td>内容生产管理</td><td>不开发</td></tr>
+          <tr><td>自动发布</td><td>不开发</td></tr>
+          <tr><td>发布计划</td><td>不开发</td></tr>
+          <tr><td>发布效果复盘</td><td>不开发</td></tr>
+          <tr><td>播放量预测</td><td>不开发</td></tr>
+          <tr><td>投流管理</td><td>不开发</td></tr>
+          <tr><td>财务结算</td><td>不开发</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">注意：未来可以扩展，但第一阶段不提前建设这些业务功能。</div>
+  </section>
+
+  <!-- ===================== 第二章 ===================== -->
+  <section id="ch2">
+    <h2><span class="num">二</span>用户角色与使用场景</h2>
+
+    <h3>2.1 目标用户</h3>
+    <div class="card">
+      <p style="margin-top:0">第一阶段主要面向以下用户：</p>
+      <ol style="margin:8px 0">
+        <li>个人自媒体创作者。</li>
+        <li>自媒体运营团队。</li>
+        <li>MCN 机构。</li>
+        <li>企业品牌内容团队。</li>
+        <li>电商运营团队。</li>
+      </ol>
+      <p style="margin:10px 0 0">平台不限定某一个行业。用户可以配置不同的行业、产品、目标人群和内容方向，AI 根据配置进行选题发现。</p>
+    </div>
+
+    <h3>2.2 用户角色</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:180px">角色</th><th>权限</th></tr></thead>
+        <tbody>
+          <tr><td><b>SaaS 超级管理员</b></td><td>管理平台所有租户及系统配置</td></tr>
+          <tr><td><b>企业管理员</b></td><td>管理企业、成员、品牌及权限</td></tr>
+          <tr><td><b>运营负责人</b></td><td>管理选题发现配置、审核选题</td></tr>
+          <tr><td><b>选题策划</b></td><td>查看、创建、编辑和管理选题</td></tr>
+          <tr><td><b>普通成员</b></td><td>按授权查看和使用选题</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout blue" style="margin-top:14px">第一阶段采用 RBAC 权限控制。</div>
+
+    <h3>2.3 核心使用场景</h3>
+    <div class="scenario"><div class="title">场景一：新用户首次使用</div>
+      用户注册 → 创建企业 → 创建品牌或业务 → 设置行业和目标人群 → 选择目标平台 → 启用 AI 选题发现。
+    </div>
+    <div class="scenario"><div class="title">场景二：AI 自动发现选题</div>
+      系统获取授权或合规来源的数据 → 识别内容 → 去重 → 分析 → 挖掘选题 → 评分 → 进入推荐池。
+    </div>
+    <div class="scenario"><div class="title">场景三：运营人员审核选题</div>
+      运营人员进入选题推荐列表 → 查看 AI 分析结果 → 选择通过、驳回或待观察 → 通过后进入正式选题库。
+    </div>
+    <div class="scenario"><div class="title">场景四：团队管理选题</div>
+      运营负责人查看选题库 → 搜索和筛选 → 分配负责人 → 修改状态 → 查看选题详情。
+    </div>
+  </section>
+
+  <!-- ===================== 第三章 ===================== -->
+  <section id="ch3">
+    <h2><span class="num">三</span>产品功能架构</h2>
+
+    <h3>3.1 系统一级菜单</h3>
+    <p class="section-desc">第一阶段采用左侧导航布局。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:180px">一级菜单</th><th>二级功能</th></tr></thead>
+        <tbody>
+          <tr><td><b>首页驾驶舱</b></td><td>数据概览、最新选题、待审核选题</td></tr>
+          <tr><td><b>AI 内容雷达</b></td><td>热点发现、竞品发现、行业趋势、用户需求</td></tr>
+          <tr><td><b>AI 选题中心</b></td><td>智能推荐、待审核选题、选题分析</td></tr>
+          <tr><td><b>选题管理库</b></td><td>全部选题、我的选题、选题分类、选题看板</td></tr>
+          <tr><td><b>发现配置</b></td><td>行业配置、品牌配置、目标人群、平台配置、关键词、竞品账号</td></tr>
+          <tr><td><b>系统设置</b></td><td>企业信息、成员管理、角色权限、账号设置</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout blue" style="margin-top:14px">说明：发现配置可以作为独立菜单，也可以放在系统设置下。建议在产品中保留独立入口，便于用户快速调整 AI 发现条件。</div>
+
+    <h3>3.2 模块之间的关系</h3>
+    <div class="card">
+      <p style="margin-top:0">系统的主要数据流：</p>
+      <div class="flow">
+        <span class="step">发现配置</span><span class="arrow">→</span>
+        <span class="step">内容采集</span><span class="arrow">→</span>
+        <span class="step">内容识别</span><span class="arrow">→</span>
+        <span class="step">AI 分析</span><span class="arrow">→</span>
+        <span class="step">选题挖掘</span><span class="arrow">→</span>
+        <span class="step">选题评分</span><span class="arrow">→</span>
+        <span class="step">人工审核</span><span class="arrow">→</span>
+        <span class="step end">选题库</span>
+      </div>
+      <p style="margin:12px 0 0">首页驾驶舱展示上述流程产生的统计信息。</p>
+    </div>
+  </section>
+
+  <!-- ===================== 第四章 ===================== -->
+  <section id="ch4">
+    <h2><span class="num">四</span>详细功能需求</h2>
+
+    <!-- 4.1 -->
+    <h3>4.1 首页驾驶舱</h3>
+    <h4>4.1.1 页面目标</h4>
+    <div class="card"><p style="margin:0">让用户进入系统后，快速了解当前选题发现和管理情况。</p></div>
+
+    <h4>4.1.2 页面数据</h4>
+    <div class="card">
+      <p style="margin-top:0"><b>顶部统计卡片：</b></p>
+      <ul>
+        <li>今日新增选题。</li>
+        <li>累计选题数量。</li>
+        <li>待审核选题数量。</li>
+        <li>优质推荐选题数量。</li>
+        <li>正在监控的来源数量。</li>
+      </ul>
+      <p><b>中部数据区域：</b></p>
+      <ul>
+        <li>不同平台的选题数量。</li>
+        <li>不同来源的选题数量。</li>
+        <li>最近 7 天选题发现趋势。</li>
+        <li>选题状态分布。</li>
+      </ul>
+      <p><b>底部内容区域：</b></p>
+      <ul>
+        <li>最新发现选题。</li>
+        <li>AI 推荐优质选题。</li>
+        <li>待处理审核任务。</li>
+        <li>最近操作记录。</li>
+      </ul>
+    </div>
+
+    <h4>4.1.3 操作要求</h4>
+    <div class="card">
+      <ul style="margin:0">
+        <li>点击统计卡片，可以跳转到对应选题列表，并自动带入筛选条件。</li>
+        <li>首页数据必须来自真实数据库，不得使用固定模拟数字冒充实际业务数据。</li>
+      </ul>
+    </div>
+
+    <!-- 4.2 -->
+    <h3>4.2 AI 内容雷达</h3>
+    <h4>4.2.1 页面目标</h4>
+    <div class="card"><p style="margin:0">统一展示系统发现的潜在内容机会及其来源。</p></div>
+
+    <h4>4.2.2 四大内容发现方向</h4>
+    <div class="card">
+      <h5 style="margin-top:0">A. 全网热点发现</h5>
+      <p style="margin:0 0 6px">功能：</p>
+      <ul>
+        <li>发现平台热点。</li>
+        <li>发现热门话题。</li>
+        <li>发现热门内容。</li>
+        <li>追踪话题热度变化。</li>
+        <li>识别正在上升的趋势。</li>
+      </ul>
+      <p style="margin:12px 0 6px">展示字段：</p>
+      <div class="feature-list" style="margin-top:0">
+        <span class="keyword-badge">内容标题</span>
+        <span class="keyword-badge">来源平台</span>
+        <span class="keyword-badge">原始作者</span>
+        <span class="keyword-badge">发布时间</span>
+        <span class="keyword-badge">原始链接</span>
+        <span class="keyword-badge">点赞数</span>
+        <span class="keyword-badge">评论数</span>
+        <span class="keyword-badge">收藏数（来源支持时）</span>
+        <span class="keyword-badge">分享数（来源支持时）</span>
+        <span class="keyword-badge">采集时间</span>
+        <span class="keyword-badge">热度变化（有连续数据时）</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h5 style="margin-top:0">B. 竞品内容发现</h5>
+      <p style="margin:0 0 6px">功能：</p>
+      <ul>
+        <li>添加竞品账号。</li>
+        <li>管理竞品账号。</li>
+        <li>查看竞品最新内容。</li>
+        <li>识别竞品高互动内容。</li>
+        <li>发现竞品内容主题。</li>
+        <li>分析竞品内容方向。</li>
+      </ul>
+      <p style="margin:12px 0 6px">竞品账号字段：</p>
+      <div class="feature-list" style="margin-top:0">
+        <span class="keyword-badge">账号名称</span>
+        <span class="keyword-badge">所属平台</span>
+        <span class="keyword-badge">账号主页链接</span>
+        <span class="keyword-badge">所属行业</span>
+        <span class="keyword-badge">监控状态</span>
+        <span class="keyword-badge">添加时间</span>
+        <span class="keyword-badge">最近采集时间</span>
+      </div>
+      <div class="callout" style="margin-bottom:0">注意：不能假设所有平台都支持自动获取账号内容。具体采集能力必须根据平台接口、授权和合规数据服务确定。</div>
+    </div>
+
+    <div class="card">
+      <h5 style="margin-top:0">C. 行业趋势发现</h5>
+      <p style="margin:0 0 6px">功能：</p>
+      <ul>
+        <li>监控行业关键词。</li>
+        <li>发现行业热门话题。</li>
+        <li>发现新兴内容方向。</li>
+        <li>识别关键词热度变化。</li>
+        <li>发现行业相关事件。</li>
+      </ul>
+      <p style="margin:12px 0 6px">关键词字段：</p>
+      <div class="feature-list" style="margin-top:0">
+        <span class="keyword-badge">关键词</span>
+        <span class="keyword-badge">所属行业</span>
+        <span class="keyword-badge">关联品牌</span>
+        <span class="keyword-badge">监控平台</span>
+        <span class="keyword-badge">监控状态</span>
+        <span class="keyword-badge">创建时间</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h5 style="margin-top:0">D. 用户需求发现</h5>
+      <p style="margin:0 0 6px">功能：</p>
+      <ul>
+        <li>识别用户常见问题。</li>
+        <li>分析评论中的需求。</li>
+        <li>识别用户痛点。</li>
+        <li>识别用户购买顾虑。</li>
+        <li>识别用户关注话题。</li>
+        <li>将需求聚合为选题方向。</li>
+      </ul>
+      <p style="margin:12px 0 6px">例如：</p>
+      <div class="card" style="background:#fafbff; box-shadow:none">
+        <p style="margin:0 0 6px"><b>用户原始讨论：</b></p>
+        <p style="margin:0 0 12px">“每天坐办公室，肩膀总是特别僵硬，有什么简单的方法？”</p>
+        <p style="margin:0 0 6px"><b>AI 识别：</b></p>
+        <ul style="margin:0">
+          <li>用户需求：缓解久坐肩颈不适。</li>
+          <li>用户群体：办公室上班族。</li>
+          <li>内容方向：日常放松方法。</li>
+          <li>潜在选题：办公室久坐人群，如何利用碎片时间放松肩颈？</li>
+        </ul>
+      </div>
+    </div>
+
+    <h4>4.2.3 内容雷达列表</h4>
+    <div class="card">
+      <p style="margin-top:0">统一采用表格列表形式。</p>
+      <p style="margin-bottom:6px">字段：</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:140px">字段</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>内容标题</td><td>原始内容标题</td></tr>
+            <tr><td>平台</td><td>抖音、小红书等</td></tr>
+            <tr><td>发现类型</td><td>热点、竞品、行业、需求</td></tr>
+            <tr><td>作者</td><td>原始作者</td></tr>
+            <tr><td>发布时间</td><td>原始发布时间</td></tr>
+            <tr><td>互动数据</td><td>来源提供的数据</td></tr>
+            <tr><td>相关度</td><td>AI 与用户业务的匹配度</td></tr>
+            <tr><td>处理状态</td><td>未分析、已分析、已转选题</td></tr>
+            <tr><td>操作</td><td>查看、分析、转选题、忽略</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <h4>4.2.4 操作流程</h4>
+    <div class="card">
+      <p style="margin-top:0">用户可以：</p>
+      <ol style="margin:8px 0">
+        <li>查看原始内容。</li>
+        <li>打开原始链接。</li>
+        <li>点击 AI 分析。</li>
+        <li>查看 AI 分析结果。</li>
+        <li>将内容转化为选题。</li>
+        <li>忽略不相关内容。</li>
+      </ol>
+      <div class="callout" style="margin-bottom:0">注意：内容雷达中的原始内容不等于正式选题。必须经过 AI 挖掘或人工确认后，才能进入选题管理流程。</div>
+    </div>
+
+    <!-- 4.3 -->
+    <h3>4.3 AI 选题中心</h3>
+    <p class="section-desc">这是整个产品最核心的模块。</p>
+
+    <h4>4.3.1 页面目标</h4>
+    <div class="card"><p style="margin:0">将不同来源的内容机会转化为具有明确方向、适合目标用户的选题。</p></div>
+
+    <h4>4.3.2 AI 选题发现逻辑</h4>
+    <div class="card">
+      <p style="margin-top:0">AI 根据以下条件综合发现：</p>
+      <ol style="margin:8px 0">
+        <li>行业热点。</li>
+        <li>竞品热门内容。</li>
+        <li>行业关键词。</li>
+        <li>用户需求。</li>
+        <li>目标人群。</li>
+        <li>产品或业务。</li>
+        <li>用户设置的内容方向。</li>
+        <li>不同平台的内容特征。</li>
+      </ol>
+      <div class="callout" style="margin-bottom:0">不允许只依赖单一关键词搜索。</div>
+    </div>
+
+    <h4>4.3.3 AI 选题输出格式</h4>
+    <div class="card">
+      <p style="margin-top:0">每条 AI 选题至少需要包含：</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:140px">字段</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>选题标题</td><td>推荐的选题名称</td></tr>
+            <tr><td>选题描述</td><td>选题主要内容和切入角度</td></tr>
+            <tr><td>所属行业</td><td>选题对应行业</td></tr>
+            <tr><td>目标人群</td><td>适合的人群</td></tr>
+            <tr><td>推荐平台</td><td>适合发布的平台</td></tr>
+            <tr><td>内容方向</td><td>科普、测评、经验等</td></tr>
+            <tr><td>选题来源</td><td>热点、竞品、行业、用户需求</td></tr>
+            <tr><td>选题依据</td><td>为什么推荐这个选题</td></tr>
+            <tr><td>原始素材</td><td>关联内容和链接</td></tr>
+            <tr><td>AI 评分</td><td>综合评分</td></tr>
+            <tr><td>推荐理由</td><td>推荐原因</td></tr>
+            <tr><td>风险提示</td><td>需要注意的内容问题</td></tr>
+            <tr><td>创建时间</td><td>生成时间</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <h4>4.3.4 AI 选题生成要求</h4>
+    <div class="card">
+      <p style="margin-top:0">AI 不应该简单改写原始内容标题。</p>
+      <p style="margin:12px 0 6px">例如原始内容：</p>
+      <p style="margin:0 0 12px">“为什么很多人每天早上起床后感觉腰背僵硬？”</p>
+      <p style="margin:0 0 6px">AI 可以进一步挖掘：</p>
+      <ul>
+        <li>选题一：早上起床腰背僵硬，可能与这几个生活习惯有关。</li>
+        <li>选题二：久坐上班族，如何改善日常腰背紧绷感？</li>
+        <li>选题三：早晨身体僵硬，哪些日常动作需要注意？</li>
+      </ul>
+      <p style="margin:12px 0 0">每个选题应具有不同的内容角度，避免重复。</p>
+    </div>
+
+    <h4>4.3.5 批量发现</h4>
+    <div class="card">
+      <p style="margin-top:0">支持：</p>
+      <div class="feature-list" style="margin-top:0">
+        <span class="chip">自动定时发现</span>
+        <span class="chip">手动立即发现</span>
+        <span class="chip">按平台发现</span>
+        <span class="chip">按行业发现</span>
+        <span class="chip">按关键词发现</span>
+        <span class="chip">按竞品发现</span>
+        <span class="chip">批量生成候选选题</span>
+      </div>
+      <p style="margin:12px 0 0">自动发现频率由用户配置及平台数据接入能力决定。</p>
+    </div>
+
+    <!-- 4.4 -->
+    <h3>4.4 AI 选题分析与评分</h3>
+    <h4>4.4.1 评分目标</h4>
+    <div class="card"><p style="margin:0">帮助用户判断哪些选题值得优先关注。</p></div>
+
+    <h4>4.4.2 初始评分维度</h4>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>评分维度</th><th class="num">权重</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>热度趋势</td><td class="num">20%</td><td>当前热度及变化趋势</td></tr>
+            <tr><td>用户需求</td><td class="num">20%</td><td>是否解决真实需求</td></tr>
+            <tr><td>目标人群匹配</td><td class="num">20%</td><td>与用户目标受众是否匹配</td></tr>
+            <tr><td>创新程度</td><td class="num">15%</td><td>是否有新的内容切入角度</td></tr>
+            <tr><td>业务关联度</td><td class="num">15%</td><td>是否与品牌、产品或业务相关</td></tr>
+            <tr><td>商业价值</td><td class="num">10%</td><td>是否具有商业转化潜力</td></tr>
+            <tr><td><b>合计</b></td><td class="num"><b>100%</b></td><td>综合评分</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin:14px 0 6px"><b>综合评分：</b></p>
+      <p style="margin:0 0 6px">综合得分 = 各维度得分 × 对应权重后求和。每个维度采用 0—100 分。</p>
+      <p style="margin:0 0 6px">示例：</p>
+      <div class="table-wrap" style="max-width: 360px;">
+        <table>
+          <thead><tr><th>维度</th><th class="num">分数</th></tr></thead>
+          <tbody>
+            <tr><td>热度趋势</td><td class="num">85</td></tr>
+            <tr><td>用户需求</td><td class="num">90</td></tr>
+            <tr><td>人群匹配</td><td class="num">95</td></tr>
+            <tr><td>创新程度</td><td class="num">80</td></tr>
+            <tr><td>业务关联</td><td class="num">90</td></tr>
+            <tr><td>商业价值</td><td class="num">85</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin:12px 0 0">综合得分为 <b>88.25 分</b>。</p>
+    </div>
+
+    <h4>4.4.3 评分等级</h4>
+    <div class="card">
+      <ul style="margin:0">
+        <li><b>90—100：</b>优先推荐。</li>
+        <li><b>80—89：</b>值得关注。</li>
+        <li><b>70—79：</b>可以考虑。</li>
+        <li><b>60—69：</b>观察。</li>
+        <li><b>60 以下：</b>低优先级。</li>
+      </ul>
+      <p style="margin:12px 0 0">以上为初始规则，应允许管理员调整权重和阈值。</p>
+    </div>
+
+    <h4>4.4.4 评分结果展示</h4>
+    <div class="card">
+      <p style="margin-top:0">必须展示：</p>
+      <div class="feature-list" style="margin-top:0">
+        <span class="keyword-badge">综合评分</span>
+        <span class="keyword-badge">各维度分数</span>
+        <span class="keyword-badge">评分理由</span>
+        <span class="keyword-badge">评分依据</span>
+        <span class="keyword-badge">数据来源</span>
+        <span class="keyword-badge">数据更新时间</span>
+        <span class="keyword-badge">评分可信度</span>
+        <span class="keyword-badge">数据缺失提示</span>
+      </div>
+      <div class="callout rose" style="margin-bottom:0"><b>重要要求：</b>不能因为缺少数据就随意给出高分。缺失数据应明确标记，区分真实数据、AI 推断和用户提供的数据。</div>
+    </div>
+
+    <!-- 4.5 -->
+    <h3>4.5 选题审核管理</h3>
+    <h4>4.5.1 选题状态</h4>
+    <div class="card">
+      <p style="margin-top:0">统一使用以下状态：</p>
+      <div class="feature-list" style="margin-top:0">
+        <span class="badge amber">待审核</span>
+        <span class="badge green">已通过</span>
+        <span class="badge blue">待观察</span>
+        <span class="badge rose">已驳回</span>
+        <span class="badge gray">已归档</span>
+      </div>
+    </div>
+
+    <h4>4.5.2 审核操作</h4>
+    <div class="card">
+      <p style="margin-top:0">用户可以：</p>
+      <div class="feature-list" style="margin-top:0">
+        <span class="chip">通过选题</span>
+        <span class="chip">驳回选题</span>
+        <span class="chip">加入待观察</span>
+        <span class="chip">编辑选题</span>
+        <span class="chip">修改分类</span>
+        <span class="chip">添加标签</span>
+        <span class="chip">分配负责人</span>
+        <span class="chip">添加备注</span>
+        <span class="chip">归档选题</span>
+      </div>
+    </div>
+
+    <h4>4.5.3 审核规则</h4>
+    <div class="card">
+      <ul style="margin:0">
+        <li>AI 生成的选题默认进入待审核状态。</li>
+        <li>只有经过人工审核通过的选题，才能进入正式选题库。</li>
+        <li>驳回的选题保留历史记录，不能直接物理删除。</li>
+      </ul>
+    </div>
+
+    <h4>4.5.4 团队协作</h4>
+    <div class="card">
+      <p style="margin-top:0">支持：</p>
+      <div class="feature-list" style="margin-top:0">
+        <span class="keyword-badge">选题负责人</span>
+        <span class="keyword-badge">审核人</span>
+        <span class="keyword-badge">创建人</span>
+        <span class="keyword-badge">最后修改人</span>
+        <span class="keyword-badge">修改时间</span>
+        <span class="keyword-badge">操作记录</span>
+      </div>
+    </div>
+
+    <!-- 4.6 -->
+    <h3>4.6 选题管理库</h3>
+    <h4>4.6.1 页面目标</h4>
+    <div class="card"><p style="margin:0">形成企业长期使用的选题资产库。</p></div>
+
+    <h4>4.6.2 列表字段</h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:140px">字段</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>选题标题</td><td>选题名称</td></tr>
+          <tr><td>所属行业</td><td>行业分类</td></tr>
+          <tr><td>所属品牌</td><td>对应品牌</td></tr>
+          <tr><td>目标平台</td><td>推荐平台</td></tr>
+          <tr><td>内容方向</td><td>选题类型</td></tr>
+          <tr><td>目标人群</td><td>对应用户群体</td></tr>
+          <tr><td>来源</td><td>选题发现来源</td></tr>
+          <tr><td>AI 评分</td><td>综合得分</td></tr>
+          <tr><td>状态</td><td>当前选题状态</td></tr>
+          <tr><td>负责人</td><td>负责人员</td></tr>
+          <tr><td>创建时间</td><td>创建时间</td></tr>
+          <tr><td>操作</td><td>查看、编辑、归档</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>4.6.3 搜索和筛选</h4>
+    <div class="card">
+      <p style="margin-top:0">支持：</p>
+      <div class="feature-list" style="margin-top:0">
+        <span class="chip">按标题搜索</span>
+        <span class="chip">按行业筛选</span>
+        <span class="chip">按品牌筛选</span>
+        <span class="chip">按平台筛选</span>
+        <span class="chip">按来源筛选</span>
+        <span class="chip">按评分筛选</span>
+        <span class="chip">按状态筛选</span>
+        <span class="chip">按负责人筛选</span>
+        <span class="chip">按创建时间筛选</span>
+        <span class="chip">按标签筛选</span>
+      </div>
+    </div>
+
+    <h4>4.6.4 选题展示形式</h4>
+    <div class="card">
+      <p style="margin-top:0">第一阶段支持两种展示形式：</p>
+      <ul>
+        <li><b>A. 表格列表：</b>用于大量选题的搜索、筛选和批量操作。</li>
+        <li><b>B. 看板视图：</b>按状态分组，方便团队查看选题审核进度。</li>
+      </ul>
+    </div>
+
+    <h4>4.6.5 选题详情页</h4>
+    <div class="card">
+      <p style="margin-top:0">点击选题后进入详情页，分为以下区域：</p>
+      <ol style="margin:8px 0 0">
+        <li>基础信息。</li>
+        <li>选题描述。</li>
+        <li>AI 推荐理由。</li>
+        <li>AI 评分明细。</li>
+        <li>选题来源。</li>
+        <li>原始素材链接。</li>
+        <li>目标平台和人群。</li>
+        <li>标签和分类。</li>
+        <li>负责人及审核人。</li>
+        <li>操作记录。</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================== 第五章 ===================== -->
+  <section id="ch5">
+    <h2><span class="num">五</span>选题发现配置中心</h2>
+
+    <h3>5.1 模块目标</h3>
+    <div class="card">
+      <p style="margin:0">让用户告诉 AI 自己是谁、做什么业务、希望发现什么类型的选题。系统根据配置形成选题发现画像。</p>
+    </div>
+
+    <h3>5.2 配置字段</h3>
+    <div class="card">
+      <h5 style="margin-top:0">A. 基础业务信息</h5>
+      <div class="feature-list" style="margin-top:0">
+        <span class="keyword-badge">企业名称</span>
+        <span class="keyword-badge">品牌名称</span>
+        <span class="keyword-badge">行业领域</span>
+        <span class="keyword-badge">产品或业务名称</span>
+        <span class="keyword-badge">产品介绍</span>
+        <span class="keyword-badge">主要业务方向</span>
+      </div>
+    </div>
+    <div class="card">
+      <h5 style="margin-top:0">B. 目标人群</h5>
+      <div class="feature-list" style="margin-top:0">
+        <span class="keyword-badge">人群名称</span>
+        <span class="keyword-badge">年龄范围</span>
+        <span class="keyword-badge">性别（可选）</span>
+        <span class="keyword-badge">消费需求</span>
+        <span class="keyword-badge">用户痛点</span>
+        <span class="keyword-badge">关注的问题</span>
+      </div>
+    </div>
+    <div class="card">
+      <h5 style="margin-top:0">C. 平台配置</h5>
+      <p style="margin:0 0 8px">支持：</p>
+      <div class="feature-list" style="margin-top:0">
+        <span class="badge blue">抖音</span>
+        <span class="badge rose">小红书</span>
+        <span class="badge green">视频号</span>
+        <span class="badge gray">其他平台</span>
+      </div>
+      <p style="margin:12px 0 6px">每个平台需要记录：</p>
+      <div class="feature-list" style="margin-top:0">
+        <span class="keyword-badge">平台名称</span>
+        <span class="keyword-badge">账号名称（可选）</span>
+        <span class="keyword-badge">主页链接（可选）</span>
+        <span class="keyword-badge">授权状态</span>
+        <span class="keyword-badge">数据接入能力</span>
+        <span class="keyword-badge">监控状态</span>
+      </div>
+    </div>
+    <div class="card">
+      <h5 style="margin-top:0">D. 内容方向</h5>
+      <p style="margin:0 0 6px">例如：</p>
+      <div class="feature-list" style="margin-top:0">
+        <span class="chip">知识科普</span>
+        <span class="chip">产品测评</span>
+        <span class="chip">用户经验</span>
+        <span class="chip">行业资讯</span>
+        <span class="chip">热点解读</span>
+        <span class="chip">生活技巧</span>
+        <span class="chip">问题解决</span>
+        <span class="chip">产品应用</span>
+      </div>
+    </div>
+    <div class="card">
+      <h5 style="margin-top:0">E. 关键词配置</h5>
+      <p style="margin:0 0 6px">字段：</p>
+      <div class="feature-list" style="margin-top:0">
+        <span class="keyword-badge">关键词名称</span>
+        <span class="keyword-badge">关键词类型</span>
+        <span class="keyword-badge">所属品牌</span>
+        <span class="keyword-badge">所属行业</span>
+        <span class="keyword-badge">优先级</span>
+        <span class="keyword-badge">监控状态</span>
+      </div>
+      <p style="margin:12px 0 6px">关键词类型：</p>
+      <div class="feature-list" style="margin-top:0">
+        <span class="chip">核心关键词</span>
+        <span class="chip">长尾关键词</span>
+        <span class="chip">产品关键词</span>
+        <span class="chip">用户痛点关键词</span>
+        <span class="chip">竞品关键词</span>
+      </div>
+    </div>
+    <div class="card">
+      <h5 style="margin-top:0">F. 竞品账号配置</h5>
+      <p style="margin:0 0 6px">字段：</p>
+      <div class="feature-list" style="margin-top:0">
+        <span class="keyword-badge">账号名称</span>
+        <span class="keyword-badge">所属平台</span>
+        <span class="keyword-badge">账号主页</span>
+        <span class="keyword-badge">所属行业</span>
+        <span class="keyword-badge">账号备注</span>
+        <span class="keyword-badge">监控状态</span>
+      </div>
+    </div>
+
+    <h3>5.3 配置使用规则</h3>
+    <div class="card">
+      <ul style="margin:0">
+        <li>AI 发现选题时，需要综合使用以上配置。</li>
+        <li>如果用户只配置行业，没有配置产品或竞品账号，系统也应该能够进行基础行业选题发现。</li>
+        <li>不能因为某个配置项为空，就阻断整个系统。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== 第六章 ===================== -->
+  <section id="ch6">
+    <h2><span class="num">六</span>AI 系统设计</h2>
+
+    <h3>6.1 AI 模块划分</h3>
+    <p class="section-desc">第一阶段将 AI 能力拆分为以下模块：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:200px">AI 模块</th><th>主要职责</th></tr></thead>
+        <tbody>
+          <tr><td>内容识别 Agent</td><td>理解采集到的内容</td></tr>
+          <tr><td>热点分析 Agent</td><td>分析热点及趋势</td></tr>
+          <tr><td>竞品分析 Agent</td><td>分析竞品内容方向</td></tr>
+          <tr><td>用户需求 Agent</td><td>提取用户需求和痛点</td></tr>
+          <tr><td>选题挖掘 Agent</td><td>将素材转化为候选选题</td></tr>
+          <tr><td>选题评分 Agent</td><td>对选题进行多维评分</td></tr>
+          <tr><td>去重 Agent</td><td>识别重复和相似选题</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout blue" style="margin-top:14px">初期可以在一个后端服务中实现这些模块，不需要立即建设复杂的多 Agent 分布式系统。</div>
+
+    <h3>6.2 AI 处理流程</h3>
+    <div class="card">
+      <ol style="margin:0">
+        <li><b>第一步：</b>获取内容。</li>
+        <li><b>第二步：</b>清洗数据。</li>
+        <li><b>第三步：</b>内容分类。</li>
+        <li><b>第四步：</b>提取主题、关键词和用户需求。</li>
+        <li><b>第五步：</b>与企业配置进行匹配。</li>
+        <li><b>第六步：</b>生成候选选题。</li>
+        <li><b>第七步：</b>重复检测。</li>
+        <li><b>第八步：</b>选题评分。</li>
+        <li><b>第九步：</b>写入数据库。</li>
+        <li><b>第十步：</b>等待人工审核。</li>
+      </ol>
+    </div>
+
+    <h3>6.3 AI 提示词管理</h3>
+    <div class="card">
+      <p style="margin-top:0">所有 AI 提示词应统一管理，不要直接散落在业务代码中。</p>
+      <p style="margin:12px 0 6px">建议设置：</p>
+      <div class="feature-list" style="margin-top:0">
+        <span class="chip">内容识别提示词</span>
+        <span class="chip">热点分析提示词</span>
+        <span class="chip">竞品分析提示词</span>
+        <span class="chip">用户需求提取提示词</span>
+        <span class="chip">选题挖掘提示词</span>
+        <span class="chip">选题评分提示词</span>
+      </div>
+      <p style="margin:12px 0 6px">每个提示词需要记录：</p>
+      <div class="feature-list" style="margin-top:0">
+        <span class="keyword-badge">提示词名称</span>
+        <span class="keyword-badge">版本号</span>
+        <span class="keyword-badge">适用模型</span>
+        <span class="keyword-badge">提示词内容</span>
+        <span class="keyword-badge">创建时间</span>
+        <span class="keyword-badge">启用状态</span>
+      </div>
+      <div class="callout blue" style="margin-bottom:0">AI 返回内容优先采用结构化 JSON，并通过后端 Schema 校验。JSON 不符合格式时允许有限次数重试；失败任务需要记录错误原因，不能静默丢弃。</div>
+    </div>
+
+    <h3>6.4 AI 模型接入</h3>
+    <div class="card">
+      <p style="margin-top:0">设计统一 AI Provider 接口。</p>
+      <p style="margin:12px 0 6px">支持后续替换：</p>
+      <ul>
+        <li>OpenAI。</li>
+        <li>其他兼容模型接口。</li>
+        <li>企业内部部署模型。</li>
+      </ul>
+      <p style="margin:12px 0 0">业务代码不应该直接绑定某一个模型厂商。</p>
+    </div>
+
+    <h3>6.5 AI 任务管理</h3>
+    <div class="card">
+      <p style="margin-top:0">每个 AI 任务需要记录：</p>
+      <div class="feature-list" style="margin-top:0">
+        <span class="keyword-badge">任务 ID</span>
+        <span class="keyword-badge">租户 ID</span>
+        <span class="keyword-badge">用户 ID</span>
+        <span class="keyword-badge">任务类型</span>
+        <span class="keyword-badge">输入数据</span>
+        <span class="keyword-badge">输出结果</span>
+        <span class="keyword-badge">模型名称</span>
+        <span class="keyword-badge">提示词版本</span>
+        <span class="keyword-badge">执行状态</span>
+        <span class="keyword-badge">消耗 Token</span>
+        <span class="keyword-badge">开始时间</span>
+        <span class="keyword-badge">完成时间</span>
+        <span class="keyword-badge">错误信息</span>
+      </div>
+      <p style="margin:12px 0 6px">任务状态：</p>
+      <div class="feature-list" style="margin-top:0">
+        <span class="badge gray">等待执行</span>
+        <span class="badge blue">执行中</span>
+        <span class="badge green">已完成</span>
+        <span class="badge rose">执行失败</span>
+        <span class="badge gray">已取消</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 第七章 ===================== -->
+  <section id="ch7">
+    <h2><span class="num">七</span>数据采集与数据来源设计</h2>
+
+    <h3>7.1 设计原则</h3>
+    <div class="card">
+      <ul style="margin:0">
+        <li>内容发现是整个产品的基础。</li>
+        <li>必须将数据采集层与 AI 分析层分离。</li>
+        <li>采集层负责获取真实内容，AI 层负责理解、分析和生成选题。</li>
+        <li>AI 不得伪造平台互动数据，也不得将预测值标记为真实数据。</li>
+      </ul>
+    </div>
+
+    <h3>7.2 数据来源优先级</h3>
+    <div class="card">
+      <p style="margin-top:0">优先使用：</p>
+      <ol style="margin:8px 0">
+        <li>平台官方开放接口。</li>
+        <li>用户授权的数据接口。</li>
+        <li>合规第三方数据服务。</li>
+        <li>用户手动导入内容链接。</li>
+        <li>用户上传的 CSV、Excel 等文件。</li>
+      </ol>
+      <div class="callout rose" style="margin-bottom:0">未经授权，不得通过绕过登录、验证码、访问限制或平台风控的方式采集数据。</div>
+    </div>
+
+    <h3>7.3 数据来源适配器</h3>
+    <div class="card">
+      <p style="margin-top:0">每个平台独立设计数据适配器。</p>
+      <p style="margin:12px 0 6px">统一接口建议：</p>
+      <ul>
+        <li>获取内容列表。</li>
+        <li>获取内容详情。</li>
+        <li>获取账号信息。</li>
+        <li>获取互动数据。</li>
+        <li>获取来源状态。</li>
+        <li>获取错误信息。</li>
+      </ul>
+      <p style="margin:12px 0 0">不同平台的接口差异由适配器负责处理，不能将平台特殊逻辑写入选题业务模块。</p>
+    </div>
+
+    <h3>7.4 原始内容数据结构</h3>
+    <div class="card">
+      <p style="margin-top:0">每条原始内容至少保存：</p>
+      <div class="feature-list" style="margin-top:0">
+        <span class="keyword-badge">平台</span>
+        <span class="keyword-badge">内容 ID（如来源提供）</span>
+        <span class="keyword-badge">内容标题</span>
+        <span class="keyword-badge">内容文本</span>
+        <span class="keyword-badge">作者名称</span>
+        <span class="keyword-badge">作者主页</span>
+        <span class="keyword-badge">原始链接</span>
+        <span class="keyword-badge">发布时间</span>
+        <span class="keyword-badge">点赞数量</span>
+        <span class="keyword-badge">评论数量</span>
+        <span class="keyword-badge">收藏数量</span>
+        <span class="keyword-badge">分享数量</span>
+        <span class="keyword-badge">采集时间</span>
+        <span class="keyword-badge">数据来源类型</span>
+        <span class="keyword-badge">数据可信度</span>
+        <span class="keyword-badge">原始数据摘要</span>
+      </div>
+      <p style="margin:12px 0 0">每个互动指标需要记录来源及获取时间。</p>
+    </div>
+
+    <h3>7.5 数据采集异常</h3>
+    <div class="card">
+      <p style="margin-top:0">需要处理：</p>
+      <div class="feature-list" style="margin-top:0">
+        <span class="chip">接口超时</span>
+        <span class="chip">接口限流</span>
+        <span class="chip">数据格式变化</span>
+        <span class="chip">授权失效</span>
+        <span class="chip">账号不可访问</span>
+        <span class="chip">数据缺失</span>
+        <span class="chip">重复采集</span>
+      </div>
+      <p style="margin:12px 0 0">失败任务采用有限重试机制，并记录错误日志。无法获取数据时，不得生成虚假的采集成功记录。</p>
+    </div>
+  </section>
+
+  <!-- ===================== 第八章 ===================== -->
+  <section id="ch8">
+    <h2><span class="num">八</span>页面与交互设计要求</h2>
+
+    <h3>8.1 整体布局</h3>
+    <div class="card">
+      <p style="margin-top:0">建议使用标准 SaaS 后台布局：</p>
+      <ul>
+        <li>左侧：一级导航。</li>
+        <li>顶部：企业切换、品牌切换、通知、个人中心。</li>
+        <li>中间：主要业务区域。</li>
+        <li>页面顶部：标题、说明和主要操作按钮。</li>
+        <li>页面主体：卡片、表格、筛选器、详情区域。</li>
+      </ul>
+      <p style="margin:12px 0 6px">设计风格：</p>
+      <div class="feature-list" style="margin-top:0">
+        <span class="chip">简洁</span>
+        <span class="chip">专业</span>
+        <span class="chip">信息密度适中</span>
+        <span class="chip">适合长时间办公使用</span>
+        <span class="chip">以白色、浅灰色为主</span>
+        <span class="chip">重点数据和关键操作使用统一强调色</span>
+      </div>
+    </div>
+
+    <h3>8.2 第一阶段必须完成的页面</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>页面编号</th><th>页面名称</th><th>优先级</th></tr></thead>
+        <tbody>
+          <tr><td>P01</td><td>登录注册</td><td><span class="badge rose">P0</span></td></tr>
+          <tr><td>P02</td><td>首页驾驶舱</td><td><span class="badge rose">P0</span></td></tr>
+          <tr><td>P03</td><td>AI 内容雷达</td><td><span class="badge rose">P0</span></td></tr>
+          <tr><td>P04</td><td>内容详情与 AI 分析</td><td><span class="badge rose">P0</span></td></tr>
+          <tr><td>P05</td><td>发现配置中心</td><td><span class="badge rose">P0</span></td></tr>
+          <tr><td>P06</td><td>AI 选题推荐列表</td><td><span class="badge rose">P0</span></td></tr>
+          <tr><td>P07</td><td>AI 选题分析详情</td><td><span class="badge rose">P0</span></td></tr>
+          <tr><td>P08</td><td>选题管理列表</td><td><span class="badge rose">P0</span></td></tr>
+          <tr><td>P09</td><td>选题详情</td><td><span class="badge rose">P0</span></td></tr>
+          <tr><td>P10</td><td>选题看板</td><td><span class="badge amber">P1</span></td></tr>
+          <tr><td>P11</td><td>企业成员管理</td><td><span class="badge amber">P1</span></td></tr>
+          <tr><td>P12</td><td>角色权限管理</td><td><span class="badge amber">P1</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>8.3 关键交互要求</h3>
+    <div class="card">
+      <ul style="margin:0">
+        <li>所有按钮必须有真实功能。</li>
+        <li>所有表格必须支持分页。</li>
+        <li>所有筛选条件必须能影响实际查询结果。</li>
+        <li>所有数据必须来自后端接口。</li>
+        <li>所有 AI 任务必须展示运行状态。</li>
+        <li>所有空页面需要提供合理的空状态提示。</li>
+        <li>所有错误需要有明确的错误提示。</li>
+        <li>所有需要等待的 AI 操作需要有加载状态。</li>
+        <li>禁止只做视觉演示而没有实际业务逻辑。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== 第九章 ===================== -->
+  <section id="ch9">
+    <h2><span class="num">九</span>数据库设计</h2>
+
+    <h3>9.1 数据库选型</h3>
+    <div class="card">
+      <p style="margin-top:0">推荐：</p>
+      <ul>
+        <li><b>PostgreSQL：</b>核心关系型数据库。</li>
+        <li><b>pgvector：</b>后续支持语义检索和相似选题检测。</li>
+        <li><b>Redis：</b>缓存和异步任务队列。</li>
+      </ul>
+      <p style="margin:12px 0 0">第一阶段采用 PostgreSQL 即可。向量检索可以先不启用复杂能力，但数据模型应预留扩展空间。</p>
+    </div>
+
+    <h3>9.2 多租户设计</h3>
+    <div class="card">
+      <p style="margin-top:0">本系统属于 SaaS 产品，必须从第一天支持多租户。</p>
+      <p style="margin:12px 0 6px">核心业务表统一包含：</p>
+      <div class="feature-list" style="margin-top:0">
+        <span class="keyword-badge">id</span>
+        <span class="keyword-badge">tenant_id</span>
+        <span class="keyword-badge">created_at</span>
+        <span class="keyword-badge">updated_at</span>
+        <span class="keyword-badge">created_by</span>
+        <span class="keyword-badge">updated_by</span>
+        <span class="keyword-badge">deleted_at（适用时）</span>
+      </div>
+      <ul style="margin:12px 0 0">
+        <li>企业 A 不能访问企业 B 的业务数据。</li>
+        <li>所有后端查询都必须校验当前用户所属租户。</li>
+        <li>重要数据表建议使用 PostgreSQL Row Level Security 作为额外隔离措施。</li>
+      </ul>
+    </div>
+
+    <h3>9.3 核心数据表</h3>
+    <div class="card">
+      <h5 style="margin-top:0">用户及企业</h5>
+      <ol style="margin:4px 0">
+        <li><code>tenants</code>：企业租户表。</li>
+        <li><code>users</code>：用户表。</li>
+        <li><code>tenant_members</code>：企业成员表。</li>
+        <li><code>roles</code>：角色表。</li>
+        <li><code>permissions</code>：权限表。</li>
+        <li><code>role_permissions</code>：角色权限关联表。</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h5 style="margin-top:0">品牌及发现配置</h5>
+      <ol start="7" style="margin:4px 0">
+        <li><code>brands</code>：品牌表。</li>
+        <li><code>brand_products</code>：产品或业务信息表。</li>
+        <li><code>target_audiences</code>：目标人群表。</li>
+        <li><code>discovery_configs</code>：选题发现配置表。</li>
+        <li><code>keywords</code>：关键词表。</li>
+        <li><code>monitored_accounts</code>：竞品账号表。</li>
+        <li><code>social_accounts</code>：用户授权的平台账号表。</li>
+        <li><code>platform_connections</code>：平台数据连接配置表。</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h5 style="margin-top:0">内容雷达</h5>
+      <ol start="15" style="margin:4px 0">
+        <li><code>sources</code>：数据来源表。</li>
+        <li><code>content_items</code>：原始内容表。</li>
+        <li><code>content_metrics_snapshots</code>：内容互动数据快照表。</li>
+        <li><code>content_tags</code>：内容标签表。</li>
+        <li><code>content_analysis</code>：AI 内容分析表。</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h5 style="margin-top:0">选题管理</h5>
+      <ol start="20" style="margin:4px 0">
+        <li><code>topics</code>：选题主表。</li>
+        <li><code>topic_scores</code>：选题评分表。</li>
+        <li><code>topic_sources</code>：选题与原始素材关联表。</li>
+        <li><code>topic_tags</code>：选题标签表。</li>
+        <li><code>topic_categories</code>：选题分类表。</li>
+        <li><code>topic_assignments</code>：选题负责人及分配记录表。</li>
+        <li><code>topic_reviews</code>：选题审核记录表。</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h5 style="margin-top:0">AI 任务及系统管理</h5>
+      <ol start="27" style="margin:4px 0">
+        <li><code>ai_jobs</code>：AI 任务表。</li>
+        <li><code>ai_prompt_templates</code>：AI 提示词模板表。</li>
+        <li><code>collection_jobs</code>：数据采集任务表。</li>
+        <li><code>audit_logs</code>：系统操作审计表。</li>
+        <li><code>notifications</code>：通知表。</li>
+      </ol>
+    </div>
+    <div class="callout">以上是逻辑数据表清单。开发时可以根据具体业务合并部分简单关联表，但不能牺牲租户隔离、来源追溯和审核记录。</div>
+
+    <h3>9.4 重点数据关系</h3>
+    <div class="card">
+      <ul style="margin:0">
+        <li>一个企业可以拥有多个品牌。</li>
+        <li>一个品牌可以拥有多个产品或业务。</li>
+        <li>一个品牌可以配置多个目标人群。</li>
+        <li>一个企业可以配置多个关键词。</li>
+        <li>一个企业可以监控多个竞品账号。</li>
+        <li>一个原始内容可以关联多个候选选题。</li>
+        <li>一个选题可以关联多个原始内容。</li>
+        <li>一个选题可以有多条评分记录。</li>
+        <li>一个选题可以有多条审核记录。</li>
+        <li>一个企业可以有多个 AI 任务。</li>
+      </ul>
+      <p style="margin:12px 0 0">建议使用 <b>UUID</b> 作为主键。</p>
+    </div>
+
+    <h3>9.5 选题表关键字段示例</h3>
+    <p class="section-desc"><code>topics</code>：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:180px">字段</th><th style="width:120px">类型</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>UUID</td><td>主键</td></tr>
+          <tr><td><code>tenant_id</code></td><td>UUID</td><td>租户 ID</td></tr>
+          <tr><td><code>brand_id</code></td><td>UUID</td><td>品牌 ID</td></tr>
+          <tr><td><code>title</code></td><td>VARCHAR</td><td>选题标题</td></tr>
+          <tr><td><code>description</code></td><td>TEXT</td><td>选题描述</td></tr>
+          <tr><td><code>industry</code></td><td>VARCHAR</td><td>行业</td></tr>
+          <tr><td><code>target_audience</code></td><td>JSONB</td><td>目标人群</td></tr>
+          <tr><td><code>platforms</code></td><td>JSONB</td><td>推荐平台</td></tr>
+          <tr><td><code>content_direction</code></td><td>VARCHAR</td><td>内容方向</td></tr>
+          <tr><td><code>source_type</code></td><td>VARCHAR</td><td>选题来源</td></tr>
+          <tr><td><code>status</code></td><td>VARCHAR</td><td>选题状态</td></tr>
+          <tr><td><code>priority_score</code></td><td>NUMERIC</td><td>综合评分</td></tr>
+          <tr><td><code>ai_reason</code></td><td>TEXT</td><td>AI 推荐理由</td></tr>
+          <tr><td><code>risk_note</code></td><td>TEXT</td><td>风险提示</td></tr>
+          <tr><td><code>created_by</code></td><td>UUID</td><td>创建人</td></tr>
+          <tr><td><code>created_at</code></td><td>TIMESTAMP</td><td>创建时间</td></tr>
+          <tr><td><code>updated_at</code></td><td>TIMESTAMP</td><td>更新时间</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout" style="margin-top:14px">注意：实际生产数据库还需要约束、索引、外键、字段校验和迁移脚本。</div>
+  </section>
+
+  <!-- ===================== 第十章 ===================== -->
+  <section id="ch10">
+    <h2><span class="num">十</span>后端 API 设计</h2>
+    <div class="card" style="margin-bottom:16px">
+      <p style="margin:0">API 统一采用 <b>RESTful</b> 风格。基础路径：<code>/api/v1</code></p>
+      <p style="margin:12px 0 0">统一返回结构：</p>
+      <div class="feature-list" style="margin-top:0">
+        <span class="keyword-badge"><code>code</code>：状态码</span>
+        <span class="keyword-badge"><code>message</code>：提示信息</span>
+        <span class="keyword-badge"><code>data</code>：业务数据</span>
+        <span class="keyword-badge"><code>request_id</code>：请求追踪 ID</span>
+      </div>
+    </div>
+
+    <h3>10.1 用户及企业接口</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>方法</th><th>路径</th><th>功能</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge green">POST</span></td><td><code>/auth/register</code></td><td>注册</td></tr>
+          <tr><td><span class="badge green">POST</span></td><td><code>/auth/login</code></td><td>登录</td></tr>
+          <tr><td><span class="badge green">POST</span></td><td><code>/auth/logout</code></td><td>退出</td></tr>
+          <tr><td><span class="badge blue">GET</span></td><td><code>/users/me</code></td><td>当前用户</td></tr>
+          <tr><td><span class="badge blue">GET</span></td><td><code>/tenants/current</code></td><td>当前企业</td></tr>
+          <tr><td><span class="badge green">POST</span></td><td><code>/tenants</code></td><td>创建企业</td></tr>
+          <tr><td><span class="badge blue">GET</span></td><td><code>/tenants/members</code></td><td>企业成员</td></tr>
+          <tr><td><span class="badge green">POST</span></td><td><code>/tenants/members</code></td><td>邀请成员</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>10.2 发现配置接口</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>方法</th><th>路径</th><th>功能</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge blue">GET</span></td><td><code>/discovery/config</code></td><td>获取发现配置</td></tr>
+          <tr><td><span class="badge amber">PUT</span></td><td><code>/discovery/config</code></td><td>更新发现配置</td></tr>
+          <tr><td><span class="badge blue">GET</span></td><td><code>/keywords</code></td><td>关键词列表</td></tr>
+          <tr><td><span class="badge green">POST</span></td><td><code>/keywords</code></td><td>添加关键词</td></tr>
+          <tr><td><span class="badge amber">PUT</span></td><td><code>/keywords/{id}</code></td><td>修改关键词</td></tr>
+          <tr><td><span class="badge rose">DELETE</span></td><td><code>/keywords/{id}</code></td><td>删除关键词</td></tr>
+          <tr><td><span class="badge blue">GET</span></td><td><code>/competitors</code></td><td>竞品账号列表</td></tr>
+          <tr><td><span class="badge green">POST</span></td><td><code>/competitors</code></td><td>添加竞品</td></tr>
+          <tr><td><span class="badge rose">DELETE</span></td><td><code>/competitors/{id}</code></td><td>删除竞品</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>10.3 内容雷达接口</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>方法</th><th>路径</th><th>功能</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge blue">GET</span></td><td><code>/content-items</code></td><td>内容列表</td></tr>
+          <tr><td><span class="badge blue">GET</span></td><td><code>/content-items/{id}</code></td><td>内容详情</td></tr>
+          <tr><td><span class="badge green">POST</span></td><td><code>/content-items/import</code></td><td>导入内容</td></tr>
+          <tr><td><span class="badge green">POST</span></td><td><code>/content-items/{id}/analyze</code></td><td>AI 分析</td></tr>
+          <tr><td><span class="badge green">POST</span></td><td><code>/content-items/{id}/to-topic</code></td><td>转为选题</td></tr>
+          <tr><td><span class="badge blue">GET</span></td><td><code>/content-items/statistics</code></td><td>内容统计</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>10.4 AI 选题接口</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>方法</th><th>路径</th><th>功能</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge blue">GET</span></td><td><code>/topics/recommendations</code></td><td>推荐选题</td></tr>
+          <tr><td><span class="badge green">POST</span></td><td><code>/topics/discover</code></td><td>手动触发选题发现</td></tr>
+          <tr><td><span class="badge blue">GET</span></td><td><code>/topics</code></td><td>选题列表</td></tr>
+          <tr><td><span class="badge green">POST</span></td><td><code>/topics</code></td><td>创建选题</td></tr>
+          <tr><td><span class="badge blue">GET</span></td><td><code>/topics/{id}</code></td><td>选题详情</td></tr>
+          <tr><td><span class="badge amber">PUT</span></td><td><code>/topics/{id}</code></td><td>修改选题</td></tr>
+          <tr><td><span class="badge green">POST</span></td><td><code>/topics/{id}/score</code></td><td>重新评分</td></tr>
+          <tr><td><span class="badge green">POST</span></td><td><code>/topics/{id}/approve</code></td><td>通过审核</td></tr>
+          <tr><td><span class="badge green">POST</span></td><td><code>/topics/{id}/reject</code></td><td>驳回</td></tr>
+          <tr><td><span class="badge green">POST</span></td><td><code>/topics/{id}/observe</code></td><td>加入待观察</td></tr>
+          <tr><td><span class="badge green">POST</span></td><td><code>/topics/{id}/archive</code></td><td>归档</td></tr>
+          <tr><td><span class="badge blue">GET</span></td><td><code>/topics/{id}/history</code></td><td>操作记录</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>10.5 首页接口</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>方法</th><th>路径</th><th>功能</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge blue">GET</span></td><td><code>/dashboard/overview</code></td><td>首页统计</td></tr>
+          <tr><td><span class="badge blue">GET</span></td><td><code>/dashboard/trends</code></td><td>选题发现趋势</td></tr>
+          <tr><td><span class="badge blue">GET</span></td><td><code>/dashboard/recent-topics</code></td><td>最新选题</td></tr>
+          <tr><td><span class="badge blue">GET</span></td><td><code>/dashboard/pending-reviews</code></td><td>待审核选题</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>10.6 AI 任务接口</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>方法</th><th>路径</th><th>功能</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge blue">GET</span></td><td><code>/ai-jobs</code></td><td>AI 任务列表</td></tr>
+          <tr><td><span class="badge blue">GET</span></td><td><code>/ai-jobs/{id}</code></td><td>AI 任务详情</td></tr>
+          <tr><td><span class="badge green">POST</span></td><td><code>/ai-jobs/{id}/retry</code></td><td>重试任务</td></tr>
+          <tr><td><span class="badge green">POST</span></td><td><code>/ai-jobs/{id}/cancel</code></td><td>取消任务</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout blue" style="margin-top:14px">对于耗时任务，接口应返回任务 ID，前端通过轮询或 SSE 获取执行状态，不应长期占用普通 HTTP 请求。</div>
+  </section>
+
+  <!-- ===================== 第十一章 ===================== -->
+  <section id="ch11">
+    <h2><span class="num">十一</span>技术架构</h2>
+
+    <h3>11.1 技术选型</h3>
+    <div class="two-col">
+      <div class="card" style="margin-bottom:0">
+        <h5 style="margin-top:0">前端</h5>
+        <ul style="margin:0">
+          <li>Next.js。</li>
+          <li>TypeScript。</li>
+          <li>Tailwind CSS。</li>
+          <li>shadcn/ui。</li>
+          <li>TanStack Query。</li>
+          <li>Zustand（按需使用）。</li>
+        </ul>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <h5 style="margin-top:0">后端</h5>
+        <ul style="margin:0">
+          <li>Python。</li>
+          <li>FastAPI。</li>
+          <li>SQLAlchemy。</li>
+          <li>Pydantic。</li>
+          <li>Alembic。</li>
+        </ul>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <h5 style="margin-top:0">数据库与任务</h5>
+        <ul style="margin:0">
+          <li>PostgreSQL。</li>
+          <li>Redis。</li>
+          <li>Celery。</li>
+        </ul>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <h5 style="margin-top:0">AI</h5>
+        <ul style="margin:0">
+          <li>统一模型 Provider。</li>
+          <li>统一 Prompt 管理。</li>
+          <li>JSON Schema 输出校验。</li>
+          <li>AI 任务记录。</li>
+        </ul>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <h5 style="margin-top:0">部署</h5>
+        <ul style="margin:0">
+          <li>Docker。</li>
+          <li>Docker Compose。</li>
+          <li>Nginx。</li>
+          <li>S3 兼容对象存储（需要存储上传文件时启用）。</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>11.2 系统架构</h3>
+    <div class="card">
+      <p style="margin-top:0">系统采用<b>模块化单体架构</b>。</p>
+      <p style="margin:12px 0 6px">主要组成：</p>
+      <ol style="margin:8px 0">
+        <li>Web 前端。</li>
+        <li>API 后端。</li>
+        <li>PostgreSQL 数据库。</li>
+        <li>Redis 缓存。</li>
+        <li>Celery Worker。</li>
+        <li>内容采集适配器。</li>
+        <li>AI 服务层。</li>
+        <li>文件存储。</li>
+      </ol>
+      <p style="margin:12px 0 0">第一阶段不建议使用微服务架构。</p>
+    </div>
+
+    <h3>11.3 项目目录建议</h3>
+    <pre><code>topic-intelligence/
+├── frontend/
+│   ├── app/
+│   ├── components/
+│   ├── features/
+│   │   ├── dashboard/
+│   │   ├── content-radar/
+│   │   ├── topics/
+│   │   ├── discovery-config/
+│   │   └── settings/
+│   ├── hooks/
+│   ├── lib/
+│   └── types/
+│
+├── backend/
+│   ├── app/
+│   │   ├── api/
+│   │   ├── core/
+│   │   ├── models/
+│   │   ├── schemas/
+│   │   ├── services/
+│   │   ├── repositories/
+│   │   ├── agents/
+│   │   ├── collectors/
+│   │   ├── tasks/
+│   │   └── utils/
+│   ├── migrations/
+│   └── tests/
+│
+├── deploy/
+│   ├── docker/
+│   └── nginx/
+│
+├── docs/
+│   ├── PRD.md
+│   ├── API.md
+│   ├── DATABASE.md
+│   └── DEVELOPMENT.md
+│
+└── README.md</code></pre>
+  </section>
+
+  <!-- ===================== 第十二章 ===================== -->
+  <section id="ch12">
+    <h2><span class="num">十二</span>安全与权限</h2>
+
+    <h3>12.1 多租户隔离</h3>
+    <div class="card">
+      <p style="margin-top:0">必须保证：</p>
+      <ul style="margin:8px 0 0">
+        <li>用户只能访问所属企业的数据。</li>
+        <li>不同企业的品牌数据互相隔离。</li>
+        <li>不同企业的原始内容和选题数据互相隔离。</li>
+        <li>AI 任务输入和输出按租户隔离。</li>
+        <li>后台任务执行时必须携带租户 ID。</li>
+        <li>不能只依赖前端隐藏菜单实现权限。</li>
+      </ul>
+    </div>
+
+    <h3>12.2 用户认证</h3>
+    <div class="card">
+      <ul style="margin:0">
+        <li>使用安全的登录认证机制。</li>
+        <li>密码使用安全哈希算法保存。</li>
+        <li>API 需要身份认证。</li>
+        <li>对登录和敏感操作进行频率限制。</li>
+        <li>会话和 Token 设置有效期及撤销机制。</li>
+      </ul>
+    </div>
+
+    <h3>12.3 数据安全</h3>
+    <div class="card">
+      <ul style="margin:0">
+        <li>外部平台授权凭证加密保存。</li>
+        <li>AI API Key 不允许写入前端代码。</li>
+        <li>系统日志不得泄露密码和密钥。</li>
+        <li>重要操作记录审计日志。</li>
+        <li>支持数据导出和用户数据删除请求。</li>
+        <li>为数据库建立备份机制。</li>
+      </ul>
+    </div>
+
+    <h3>12.4 AI 数据安全</h3>
+    <div class="card">
+      <ul style="margin:0">
+        <li>不向 AI 传递不必要的个人敏感信息。</li>
+        <li>对外部内容进行提示词注入防护。</li>
+        <li>将外部采集文本作为不可信数据处理。</li>
+        <li>AI 输出必须经过格式校验。</li>
+        <li>AI 不能直接执行未经授权的系统操作。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== 第十三章 ===================== -->
+  <section id="ch13">
+    <h2><span class="num">十三</span>开发阶段规划</h2>
+    <p class="section-desc">建议按照模块逐步开发，不要一次性让 AI 编程工具生成整个系统。</p>
+
+    <div class="stage">
+      <div class="dot">1</div>
+      <div class="body">
+        <h5>第一阶段：项目基础建设</h5>
+        <p style="margin:0 0 6px; color:var(--muted)">任务：</p>
+        <ul style="margin:0 0 10px">
+          <li>初始化前端项目。</li>
+          <li>初始化后端项目。</li>
+          <li>配置 PostgreSQL。</li>
+          <li>配置 Redis。</li>
+          <li>建立项目目录。</li>
+          <li>建立统一 API 结构。</li>
+          <li>建立登录认证。</li>
+          <li>建立多租户基础。</li>
+          <li>建立企业成员和角色权限。</li>
+        </ul>
+        <p class="verify" style="margin:0">验收：用户能够注册、登录、创建企业，并且不同企业的数据互相隔离。</p>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="dot">2</div>
+      <div class="body">
+        <h5>第二阶段：页面基础建设</h5>
+        <p style="margin:0 0 6px; color:var(--muted)">任务：</p>
+        <ul style="margin:0 0 10px">
+          <li>建立 SaaS 后台布局。</li>
+          <li>建立左侧菜单。</li>
+          <li>建立顶部导航。</li>
+          <li>建立首页驾驶舱。</li>
+          <li>建立内容雷达页面。</li>
+          <li>建立选题列表页面。</li>
+          <li>建立选题详情页面。</li>
+          <li>建立发现配置页面。</li>
+        </ul>
+        <p class="verify" style="margin:0">验收：页面可以正常访问，布局完整，数据通过真实 API 获取。</p>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="dot">3</div>
+      <div class="body">
+        <h5>第三阶段：发现配置中心</h5>
+        <p style="margin:0 0 6px; color:var(--muted)">任务：</p>
+        <ul style="margin:0 0 10px">
+          <li>创建品牌。</li>
+          <li>设置行业。</li>
+          <li>设置产品或业务。</li>
+          <li>设置目标人群。</li>
+          <li>设置平台。</li>
+          <li>设置关键词。</li>
+          <li>添加竞品账号。</li>
+          <li>设置发现规则。</li>
+        </ul>
+        <p class="verify" style="margin:0">验收：用户可以完成配置，后端能够正确保存并供 AI 服务读取。</p>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="dot">4</div>
+      <div class="body">
+        <h5>第四阶段：内容雷达</h5>
+        <p style="margin:0 0 6px; color:var(--muted)">任务：</p>
+        <ul style="margin:0 0 10px">
+          <li>建立数据来源适配器。</li>
+          <li>建立内容采集任务。</li>
+          <li>支持用户导入链接和文件。</li>
+          <li>保存原始内容。</li>
+          <li>建立内容列表。</li>
+          <li>建立内容详情。</li>
+          <li>建立数据去重。</li>
+        </ul>
+        <p class="verify" style="margin:0">验收：能够展示真实获取或用户导入的内容，并且能够追溯来源。</p>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="dot">5</div>
+      <div class="body">
+        <h5>第五阶段：AI 分析和选题发现</h5>
+        <p style="margin:0 0 6px; color:var(--muted)">任务：</p>
+        <ul style="margin:0 0 10px">
+          <li>建立统一 AI Provider。</li>
+          <li>建立内容识别模块。</li>
+          <li>建立热点分析模块。</li>
+          <li>建立竞品分析模块。</li>
+          <li>建立用户需求分析模块。</li>
+          <li>建立选题挖掘模块。</li>
+          <li>建立选题去重。</li>
+          <li>建立选题评分。</li>
+          <li>建立 AI 任务管理。</li>
+        </ul>
+        <p class="verify" style="margin:0">验收：能够将原始内容转化为结构化候选选题，并输出评分和理由。</p>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="dot">6</div>
+      <div class="body">
+        <h5>第六阶段：选题管理</h5>
+        <p style="margin:0 0 6px; color:var(--muted)">任务：</p>
+        <ul style="margin:0 0 10px">
+          <li>建立选题列表。</li>
+          <li>建立选题详情。</li>
+          <li>建立选题审核。</li>
+          <li>建立负责人分配。</li>
+          <li>建立分类标签。</li>
+          <li>建立选题看板。</li>
+          <li>建立操作记录。</li>
+        </ul>
+        <p class="verify" style="margin:0">验收：用户可以完成从 AI 推荐到人工审核，再到选题入库的完整流程。</p>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="dot">7</div>
+      <div class="body">
+        <h5>第七阶段：系统测试和部署</h5>
+        <p style="margin:0 0 6px; color:var(--muted)">任务：</p>
+        <ul style="margin:0 0 10px">
+          <li>功能测试。</li>
+          <li>权限测试。</li>
+          <li>多租户隔离测试。</li>
+          <li>AI 输出测试。</li>
+          <li>数据采集异常测试。</li>
+          <li>性能测试。</li>
+          <li>安全检查。</li>
+          <li>Docker 部署。</li>
+          <li>数据备份。</li>
+        </ul>
+        <p class="verify" style="margin:0">验收：核心业务链路可以稳定运行，错误可追踪，数据可恢复。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 第十四章 ===================== -->
+  <section id="ch14">
+    <h2><span class="num">十四</span>测试与验收标准</h2>
+
+    <div class="grid cols-2">
+      <div class="card" style="margin-bottom:0">
+        <h5 style="margin-top:0">14.1 用户系统</h5>
+        <ul style="margin:0">
+          <li>用户可以注册和登录。</li>
+          <li>用户可以创建企业。</li>
+          <li>用户可以邀请成员。</li>
+          <li>不同企业的数据严格隔离。</li>
+          <li>不同角色具有对应权限。</li>
+        </ul>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <h5 style="margin-top:0">14.2 发现配置</h5>
+        <ul style="margin:0">
+          <li>用户可以设置行业。</li>
+          <li>用户可以设置产品。</li>
+          <li>用户可以设置目标人群。</li>
+          <li>用户可以选择平台。</li>
+          <li>用户可以添加关键词。</li>
+          <li>用户可以添加竞品账号。</li>
+          <li>配置修改后 AI 可以读取最新配置。</li>
+        </ul>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <h5 style="margin-top:0">14.3 内容雷达</h5>
+        <ul style="margin:0">
+          <li>可以展示来源内容。</li>
+          <li>可以查看原始链接。</li>
+          <li>可以查看采集时间。</li>
+          <li>可以查看真实互动数据。</li>
+          <li>可以识别重复内容。</li>
+          <li>可以对内容进行 AI 分析。</li>
+          <li>可以将内容转为选题。</li>
+        </ul>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <h5 style="margin-top:0">14.4 AI 选题</h5>
+        <ul style="margin:0">
+          <li>可以触发 AI 选题发现。</li>
+          <li>可以输出结构化选题。</li>
+          <li>可以识别相似选题。</li>
+          <li>可以输出多维评分。</li>
+          <li>可以展示评分理由。</li>
+          <li>可以展示数据缺失。</li>
+          <li>可以追溯原始素材。</li>
+          <li>AI 任务失败可以查看错误信息。</li>
+        </ul>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <h5 style="margin-top:0">14.5 选题管理</h5>
+        <ul style="margin:0">
+          <li>可以查看全部选题。</li>
+          <li>可以搜索选题。</li>
+          <li>可以筛选选题。</li>
+          <li>可以修改选题。</li>
+          <li>可以审核选题。</li>
+          <li>可以驳回选题。</li>
+          <li>可以分配负责人。</li>
+          <li>可以归档选题。</li>
+          <li>可以查看操作记录。</li>
+        </ul>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <h5 style="margin-top:0">14.6 首页驾驶舱</h5>
+        <ul style="margin:0">
+          <li>统计数据来自真实数据库。</li>
+          <li>数据筛选条件正确。</li>
+          <li>不同租户看到自己的数据。</li>
+          <li>页面数据变化后可以正确更新。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 第十五章 ===================== -->
+  <section id="ch15">
+    <h2><span class="num">十五</span>开发约束与注意事项</h2>
+    <p class="section-desc">以下内容是整个项目的强制开发原则。</p>
+    <div class="card">
+      <ol style="margin:0">
+        <li>先实现完整业务流程，再增加高级功能。</li>
+        <li>第一阶段不开发内容生成和发布功能。</li>
+        <li>第一阶段不开发效果复盘。</li>
+        <li>不允许使用固定假数据冒充真实数据。</li>
+        <li>每个选题必须能够追溯来源。</li>
+        <li>AI 评分必须展示具体理由。</li>
+        <li>AI 输出必须结构化并通过校验。</li>
+        <li>多租户隔离必须从数据库和后端同时保证。</li>
+        <li>所有重要操作必须保留记录。</li>
+        <li>数据采集与 AI 分析必须分离。</li>
+        <li>不允许将某个平台的接口逻辑写死在业务代码中。</li>
+        <li>AI 模型必须可以替换。</li>
+        <li>后端 API 必须统一规范。</li>
+        <li>数据库必须使用迁移脚本管理。</li>
+        <li>每个模块完成后必须测试，通过后再开发下一个模块。</li>
+        <li>未经确认，不要擅自扩大开发范围。</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================== 第十六章 ===================== -->
+  <section id="ch16">
+    <h2><span class="num">十六</span>第一阶段最终交付清单</h2>
+    <p class="section-desc">开发完成后，需要交付：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:180px">交付内容</th><th>要求</th></tr></thead>
+        <tbody>
+          <tr><td>前端源代码</td><td>完整可运行</td></tr>
+          <tr><td>后端源代码</td><td>完整可运行</td></tr>
+          <tr><td>数据库结构</td><td>完整迁移文件</td></tr>
+          <tr><td>API 文档</td><td>接口说明及参数</td></tr>
+          <tr><td>AI 提示词</td><td>版本化管理</td></tr>
+          <tr><td>Docker 配置</td><td>可部署</td></tr>
+          <tr><td>环境变量模板</td><td>不包含真实密钥</td></tr>
+          <tr><td>测试用例</td><td>核心流程覆盖</td></tr>
+          <tr><td>部署文档</td><td>从零部署说明</td></tr>
+          <tr><td>用户操作说明</td><td>基本使用说明</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>最终验收目标</h3>
+    <div class="card">
+      <p style="margin-top:0">一个新用户能够完成：</p>
+      <ol style="margin:8px 0">
+        <li>注册登录。</li>
+        <li>创建企业。</li>
+        <li>创建品牌。</li>
+        <li>设置行业和产品。</li>
+        <li>设置目标人群。</li>
+        <li>选择目标平台。</li>
+        <li>配置关键词和竞品。</li>
+        <li>启动 AI 自动发现。</li>
+        <li>查看内容雷达。</li>
+        <li>查看 AI 分析结果。</li>
+        <li>获得 AI 推荐选题。</li>
+        <li>查看选题评分。</li>
+        <li>审核选题。</li>
+        <li>将选题加入选题库。</li>
+        <li>搜索、筛选、分类和管理选题。</li>
+      </ol>
+      <div class="callout green" style="margin-bottom:0"><b>当以上 15 个步骤能够完整运行，第一阶段 MVP 即达到核心交付目标。</b></div>
+    </div>
+  </section>
+
+  <!-- ===================== 附录 A ===================== -->
+  <section id="appendix-a">
+    <h2><span class="num">附</span>附录 A：给 Codex 的开发执行要求</h2>
+    <div class="card">
+      <p style="margin-top:0">你是一名资深全栈工程师，请根据本开发文档开发「选题智脑」AI 自媒体选题管理 SaaS。</p>
+      <p style="margin:12px 0 6px">执行要求：</p>
+      <ol style="margin:0">
+        <li>严格按照本开发文档执行。</li>
+        <li>不擅自增加本阶段未定义的业务功能。</li>
+        <li>采用模块化单体架构。</li>
+        <li>前后端分离。</li>
+        <li>使用 PostgreSQL。</li>
+        <li>从第一天实现多租户隔离。</li>
+        <li>所有业务数据必须来自数据库。</li>
+        <li>所有 AI 任务必须有状态和日志。</li>
+        <li>所有 AI 结果必须经过结构化校验。</li>
+        <li>数据来源必须可追溯。</li>
+        <li>不允许使用模拟数据伪装真实采集结果。</li>
+        <li>不允许将 API Key 暴露在前端。</li>
+        <li>关键业务代码必须有测试。</li>
+        <li>每完成一个模块，先自测并修复问题，再进入下一个模块。</li>
+      </ol>
+    </div>
+    <div class="card">
+      <p style="margin-top:0">开发流程：</p>
+      <ol style="margin:8px 0">
+        <li><b>第一步：</b>阅读开发文档，梳理需求。</li>
+        <li><b>第二步：</b>输出技术架构和数据库设计。</li>
+        <li><b>第三步：</b>输出详细开发任务清单。</li>
+        <li><b>第四步：</b>初始化项目。</li>
+        <li><b>第五步：</b>按阶段逐个开发。</li>
+      </ol>
+      <p style="margin:12px 0 6px"><b>第六步：</b>每个阶段完成后报告：</p>
+      <div class="feature-list" style="margin-top:0">
+        <span class="keyword-badge">已完成内容</span>
+        <span class="keyword-badge">修改文件</span>
+        <span class="keyword-badge">数据库变化</span>
+        <span class="keyword-badge">新增 API</span>
+        <span class="keyword-badge">测试结果</span>
+        <span class="keyword-badge">当前问题</span>
+        <span class="keyword-badge">下一阶段计划</span>
+      </div>
+      <p style="margin:12px 0 0">未经用户确认，不要直接跳过验收进入下一个阶段。</p>
+      <div class="callout purple" style="margin-bottom:0"><b>特别强调：本项目第一阶段的核心是 AI 自动发现选题、分析选题和管理选题，不是 AI 内容创作工具。</b></div>
+    </div>
+  </section>
+
+  <!-- ===================== 附录 B ===================== -->
+  <section id="appendix-b">
+    <h2><span class="num">附</span>附录 B：第一阶段产品边界</h2>
+    <div class="card">
+      <p style="margin-top:0">本阶段产品只围绕一条主链路：</p>
+      <div class="flow">
+        <span class="step">综合自动发现</span><span class="arrow">→</span>
+        <span class="step">内容分析</span><span class="arrow">→</span>
+        <span class="step">选题挖掘</span><span class="arrow">→</span>
+        <span class="step">智能评分</span><span class="arrow">→</span>
+        <span class="step">人工审核</span><span class="arrow">→</span>
+        <span class="step end">选题库管理</span>
+      </div>
+      <p style="margin:12px 0 0">所有页面、数据库、接口、AI 模块和开发任务，都必须围绕这条主链路展开。</p>
+      <p style="margin:8px 0 0">凡是不直接服务于这条主链路的功能，原则上不进入第一阶段。</p>
+      <div class="callout" style="margin:14px 0 0"><b>文档结束。</b></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p style="margin-bottom:6px; font-size:15px"><strong>选题智脑（暂定）</strong> · AI 自媒体选题管理 SaaS · 完整开发文档 V1.0</p>
+    <p style="margin:0">第一阶段 MVP · 核心目标：AI 自动发现选题、分析选题和管理选题</p>
+  </footer>
+
+</main>
+
+<script>
+  const links = Array.from(document.querySelectorAll('.nav a'));
+  const sections = links.map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = '#' + entry.target.id;
+        links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === id));
+      }
+    });
+  }, { rootMargin: '-15% 0px -72% 0px', threshold: 0 });
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

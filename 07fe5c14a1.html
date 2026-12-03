@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>接口字段规范 V2（校对后定稿建议）</title>
+<style>
+  :root{
+    --bg:#fdf6f0; --ink:#5d4e6d; --mute:#9a8caf;
+    --card:#fff; --line:#f0e4f0; --head:#fbf5fb;
+    --coral:#ff9aa2; --mint:#b5ead7; --sky:#a0d2ff; --cream:#ffdac1;
+    --green:#6ec49b; --red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:15px;line-height:1.8;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1040px;margin:0 auto;padding:34px 26px 64px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);
+    border-radius:20px;padding:26px 32px 22px;box-shadow:var(--shadow);margin-bottom:22px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:8px}
+  h1{font-size:26px;margin:0 0 6px;color:#4b3d5c}
+  .sub{font-size:14px;color:#6b5b7b;margin:0}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .pill{font-size:12.5px;padding:4px 12px;border-radius:999px;background:#fff;color:#6b5b7b}
+  .pill.hot{background:var(--coral);color:#fff}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px 10px;margin:0 0 26px;padding:14px 18px;background:#fff;border-radius:14px;box-shadow:var(--shadow);font-size:13px}
+  .toc a{color:#6b5b7b;text-decoration:none;padding:3px 9px;border-radius:8px;background:#fbf5fb;border:1px solid var(--line)}
+
+  h2{font-size:20px;margin:36px 0 12px;padding-left:13px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  h3{font-size:16px;margin:20px 0 8px;color:#5d4e6d}
+  p{margin:9px 0}
+  strong{color:#4b3d5c}
+  ul,ol{margin:9px 0;padding-left:22px}
+  li{margin:4px 0}
+
+  .card{background:var(--card);border-radius:14px;padding:18px 22px;box-shadow:var(--shadow);margin:14px 0}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .ok{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .tip{background:#f3f6ff;border-left:4px solid var(--sky);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+
+  table{width:100%;border-collapse:collapse;margin:13px 0 6px;font-size:13.5px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+
+  code{font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace;font-size:.86em;background:#f4eef6;color:#5d4e6d;border-radius:5px;padding:.1em .4em}
+  pre{background:#2e2a35;color:#e9e3f2;border-radius:12px;padding:15px 17px;overflow:auto;
+    font-family:ui-monospace,"SF Mono","Cascadia Mono",Consolas,Menlo,monospace;font-size:12.7px;line-height:1.62}
+
+  .check{list-style:none;margin:12px 0;padding:0}
+  .check li{border-top:1px solid var(--line);padding:8px 2px;font-size:14px}
+  .check li:last-child{border-bottom:1px solid var(--line)}
+  .check input{width:15px;height:15px;margin-right:9px;vertical-align:-2px;accent-color:#ff9aa2}
+
+  .foot{margin-top:42px;padding-top:16px;border-top:1px dashed #e3d5e3;font-size:12.5px;color:var(--mute);line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">V2 · 校对后定稿建议 · 可直接交付</div>
+    <h1>接口字段规范 V2</h1>
+    <p class="sub">在 V1 基础上修掉 5 处会串数据的命名问题，定了 2 处默认值。字段、枚举、结构一次对齐。</p>
+    <div class="pills">
+      <span class="pill hot">改 5 处 + 定 2 处</span>
+      <span class="pill">9 接口</span>
+      <span class="pill">输入变量名 = 硬契约</span>
+    </div>
+  </div>
+
+  <nav class="toc">
+    <a href="#c1">1 变更摘要</a>
+    <a href="#c2">2 通用约定</a>
+    <a href="#c3">3 九个接口</a>
+    <a href="#c4">4 JSON 内部结构</a>
+    <a href="#c5">5 传参规则</a>
+    <a href="#c6">6 中文对照</a>
+    <a href="#c7">7 落地检查</a>
+  </nav>
+
+  <h2 id="c1">1 · 变更摘要（相对 V1）</h2>
+  <table>
+    <tr><th>#</th><th>改了什么</th><th>为什么</th></tr>
+    <tr><td class="k">1</td><td>分析类输出的 <code>content</code> → <code>analysis</code>（B2/B3/B4）</td><td>原来「线索正文 / 选题正文 / 分析正文」三种东西都叫 content，必串</td></tr>
+    <tr><td class="k">2</td><td>输出容器统一：A 组 <code>items</code> → <code>results</code>；B1 保留 <code>candidates</code>；B2～B4 用 <code>results</code></td><td>原来三套并存；现在按语义分两套：产出候选用 candidates，产出分析用 results</td></tr>
+    <tr><td class="k">3</td><td>A1～A3 输出增加 <code>type</code> 字段</td><td>原来靠后端事后标记类型，漏标就污染线索库</td></tr>
+    <tr><td class="k">4</td><td><code>background</code> 未选时传<strong>空字符串</strong>，不再传 <code>"null"</code></td><td>字符串 null 容易被模型当字面文字或忽略</td></tr>
+    <tr><td class="k">5</td><td>明确 B1→B2 的传参：取 <code>candidates</code> <strong>数组</strong>，不是整个返回对象</td><td>否则 B2 收到的结构多包一层，分析会对不上候选</td></tr>
+    <tr><td class="k">6</td><td>明确 <strong>B1 不接收 <code>profile</code></strong></td><td>账号定位只在 B4 使用，避免 B1 拿定位当生成依据</td></tr>
+    <tr><td class="k">7</td><td>ID 统一三位补零：<code>candidate_001</code> / <code>lead_001</code></td><td>V1 与 PRD 位数不一致，拼接与校验会错</td></tr>
+  </table>
+  <div class="tip">
+    <strong>第 6、7 条是默认取值</strong>：若团队另有约定，只改这两处，其余不动。
+  </div>
+
+  <h2 id="c2">2 · 通用约定</h2>
+  <div class="card">
+    <h3>2.1 两种变量类型</h3>
+    <ul>
+      <li><strong>普通文本</strong>：直接传字符串</li>
+      <li><strong>JSON 文本</strong>：Dify 变量类型仍是<strong>文本/段落</strong>，只是内容是序列化后的 JSON 字符串</li>
+    </ul>
+    <h3>2.2 序列化规则</h3>
+    <ul>
+      <li><code>contentInput</code> 本身已是 JSON 文本——<strong>不要重复序列化</strong></li>
+      <li>其他对象 / 数组：发给文本变量前<strong>序列化一次</strong></li>
+      <li>输出方向：Dify 输出为文本，后端取得后自行解析</li>
+    </ul>
+    <h3>2.3 空值规则（统一）</h3>
+    <table>
+      <tr><th>情况</th><th>传什么</th></tr>
+      <tr><td>文本字段未填</td><td>空字符串 <code>""</code></td></tr>
+      <tr><td>数组为空</td><td><code>[]</code></td></tr>
+      <tr><td>背景资料未选</td><td>空字符串 <code>""</code>（<strong>不再传 "null"</strong>）</td></tr>
+      <tr><td>线索剖析为空（人工补充未填）</td><td>空字符串，<strong>但字段必须存在</strong></td></tr>
+    </table>
+    <h3>2.4 枚举</h3>
+    <table>
+      <tr><th>字段</th><th>取值</th></tr>
+      <tr><td><code>type</code></td><td><code>viewpoint</code> / <code>question</code> / <code>quote</code></td></tr>
+      <tr><td><code>status</code></td><td><code>completed</code> / <code>not_applicable</code></td></tr>
+      <tr><td><code>sourceType</code></td><td><code>comment</code> / <code>custom</code></td></tr>
+      <tr><td><code>sourceKind</code></td><td><code>news</code> / <code>inspiration</code> / <code>other</code></td></tr>
+    </table>
+    <h3>2.5 失败规则</h3>
+    <p>任一接口调用失败 → 本次整体失败，停止后续，不自动重试；全部接口成功后的单条缺项，按条禁止入库。此规则由软件端执行。</p>
+  </div>
+
+  <h2 id="c3">3 · 九个接口</h2>
+
+  <h3>A1 / A2 / A3：观点 / 问题 / 金句抽取</h3>
+  <table>
+    <tr><th>输入</th><th>类型</th><th>内容</th></tr>
+    <tr><td class="k"><code>contentInput</code></td><td>文本：JSON 对象字符串</td><td>完整素材（评论或自定义），结构见 4.1</td></tr>
+  </table>
+  <p><strong>输出</strong>（三个接口结构相同，<code>type</code> 由接口决定）：</p>
+<pre>{
+  "results": [
+    { "type": "viewpoint",
+      "content": "提炼出的观点正文",
+      "analysis": "该观点的依据及线索剖析" }
+  ]
+}</pre>
+  <p>允许 <code>{"results":[]}</code>。三个接口接收<strong>同一份</strong>原始输入，后一个不接收前一个的结果。</p>
+
+  <h3>B1：候选选题生成</h3>
+  <table>
+    <tr><th>输入</th><th>类型</th><th>内容</th></tr>
+    <tr><td class="k"><code>goal</code></td><td>普通文本</td><td>选题目标，未填传空字符串</td></tr>
+    <tr><td class="k"><code>supplement</code></td><td>普通文本</td><td>补充内容；与背景资料正文至少一项有效</td></tr>
+    <tr><td class="k"><code>leads</code></td><td>文本：JSON 数组字符串</td><td>本次所选正式线索（id / type / content / analysis）</td></tr>
+    <tr><td class="k"><code>background</code></td><td>文本：JSON 对象字符串 或 空字符串</td><td>未选时传 <code>""</code></td></tr>
+  </table>
+  <p><strong>不接收 <code>profile</code></strong>（账号定位只在 B4 使用）。</p>
+  <p><strong>输出</strong>：</p>
+<pre>{
+  "candidates": [
+    { "id": "candidate_001",
+      "content": "候选选题正文",
+      "leadIds": ["lead_001", "lead_002"] }
+  ]
+}</pre>
+  <p>0～10 条；零结果 <code>{"candidates":[]}</code>。<code>leadIds</code> 至少 1 个，且必须来自本次输入的真实线索，不得编造。</p>
+
+  <h3>B2：选题目标分析</h3>
+  <table>
+    <tr><th>输入</th><th>类型</th><th>内容</th></tr>
+    <tr><td class="k"><code>goal</code></td><td>普通文本</td><td>同 B1，可为空</td></tr>
+    <tr><td class="k"><code>candidates</code></td><td>文本：JSON 数组字符串</td><td>B1 返回的 <code>candidates</code> <strong>数组本身</strong>（含 id / content / leadIds）</td></tr>
+  </table>
+  <p><strong>输出</strong>（目标已填写）：</p>
+<pre>{
+  "results": [
+    { "candidateId": "candidate_001",
+      "status": "completed",
+      "analysis": "该选题如何支持本次目标，以及可能存在的偏差。" }
+  ]
+}</pre>
+  <p><strong>输出</strong>（目标未填写，仍调用）：</p>
+<pre>{
+  "results": [
+    { "candidateId": "candidate_001",
+      "status": "not_applicable",
+      "analysis": "用户未填写本次选题目标，目标分析不适用。" }
+  ]
+}</pre>
+
+  <h3>B3-1 / B3-2 / B3-3：三类线索分析</h3>
+  <table>
+    <tr><th>输入</th><th>类型</th><th>内容</th></tr>
+    <tr><td class="k"><code>type</code></td><td>普通文本</td><td>固定：<code>viewpoint</code> / <code>question</code> / <code>quote</code></td></tr>
+    <tr><td class="k"><code>candidates</code></td><td>文本：JSON 数组字符串</td><td>实际关联本类型线索的候选；每条 <code>leadIds</code> 只保留本类型</td></tr>
+    <tr><td class="k"><code>leads</code></td><td>文本：JSON 数组字符串</td><td>这些候选实际关联的本类型线索，不混入其他类型</td></tr>
+  </table>
+  <p><strong>输出</strong>（三个接口结构相同）：</p>
+<pre>{
+  "results": [
+    { "candidateId": "candidate_001",
+      "type": "viewpoint",
+      "leadIds": ["lead_001"],
+      "status": "completed",
+      "analysis": "该选题如何使用这条线索，关联是否成立，存在哪些推断。" }
+  ]
+}</pre>
+  <p>本批没有关联该类型的候选时，<strong>不调用</strong>该接口。同类型多个候选合并一次请求。</p>
+
+  <h3>B4：选题与账号定位分析</h3>
+  <table>
+    <tr><th>输入</th><th>类型</th><th>内容</th></tr>
+    <tr><td class="k"><code>profile</code></td><td>文本：JSON 对象字符串</td><td>已保存的完整账号定位，结构见 4.5</td></tr>
+    <tr><td class="k"><code>candidates</code></td><td>文本：JSON 数组字符串</td><td>B1 的全部候选，保留 id / content / leadIds</td></tr>
+  </table>
+  <p><strong>输出</strong>：</p>
+<pre>{
+  "results": [
+    { "candidateId": "candidate_001",
+      "status": "completed",
+      "analysis": "该选题与账号身份、受众、表达风格和内容边界的匹配情况。" }
+  ]
+}</pre>
+
+  <h2 id="c4">4 · JSON 内部结构</h2>
+
+  <h3>4.1 contentInput：评论素材</h3>
+<pre>{
+  "sourceType": "comment",
+  "form": {
+    "parentComment": "父评论正文，必填",
+    "childComment": "",
+    "likes": null,
+    "replyCount": null,
+    "contentTopic": "",
+    "contentScript": ""
+  }
+}</pre>
+  <p>未填的文本字段传空字符串；<code>likes</code>、<code>replyCount</code> 未填传 <code>null</code>，填写时用非负整数。</p>
+
+  <h3>4.2 contentInput：自定义素材</h3>
+<pre>{
+  "sourceType": "custom",
+  "form": {
+    "content": "素材正文，必填",
+    "sourceDescription": "",
+    "sourceKind": "inspiration"
+  }
+}</pre>
+
+  <h3>4.3 leads：正式线索列表</h3>
+<pre>[
+  { "id": "lead_001",
+    "type": "viewpoint",
+    "content": "线索正文",
+    "analysis": "线索剖析（人工补充未填时为空字符串，字段仍存在）" }
+]</pre>
+  <p>线索 ID 与类型由后端从正式库取得，不由模型生成。</p>
+
+  <h3>4.4 candidates：候选列表</h3>
+<pre>[
+  { "id": "candidate_001",
+    "content": "候选选题正文",
+    "leadIds": ["lead_001", "lead_002"] }
+]</pre>
+  <p>送 B3-1 时 <code>leadIds</code> 只保留观点 ID；B3-2 只保留问题 ID；B3-3 只保留金句 ID。<code>id</code> 保持不变。</p>
+
+  <h3>4.5 background 与 profile</h3>
+<pre>/* background：未选时整个变量传空字符串 "" */
+{ "id": "background_001",
+  "title": "背景资料标题",
+  "content": "背景资料正文" }</pre>
+<pre>/* profile：未填字段传空字符串 */
+{ "accountName": "", "expressionStyle": "", "platform": "", "platformRules": "",
+  "whoIAm": "", "whatIProvide": "", "whatICannotDo": "", "oneLineBusiness": "",
+  "standFor": "", "standAgainst": "", "contentPromise": "", "contentRedLines": "",
+  "targetAudience": "", "excludedAudience": "" }</pre>
+
+  <h2 id="c5">5 · 传参规则（后端实现照这个）</h2>
+  <table>
+    <tr><th>#</th><th>规则</th></tr>
+    <tr><td class="k">1</td><td><code>contentInput</code> 已是 JSON 文本，<strong>不再序列化</strong>；其他对象/数组序列化一次</td></tr>
+    <tr><td class="k">2</td><td>B1 → B2：取 B1 返回的 <code>candidates</code> <strong>数组</strong>序列化后传入，不要传整个返回对象</td></tr>
+    <tr><td class="k">3</td><td>B2～B4 的 <code>candidateId</code> 必须原样对应 B1 的 <code>id</code></td></tr>
+    <tr><td class="k">4</td><td>B3 的 <code>leadIds</code> 只保留本类型线索 ID；<code>type</code> 与接口一致</td></tr>
+    <tr><td class="k">5</td><td>B3 未关联类型的「不适用」由后端形成，<strong>不能替代</strong>调用失败或结果缺失</td></tr>
+    <tr><td class="k">6</td><td><code>background</code> 未选传空字符串；B1 提示词需说明「为空表示本次未选背景」</td></tr>
+    <tr><td class="k">7</td><td>B1 不传 <code>profile</code>；<code>profile</code> 只进 B4</td></tr>
+  </table>
+
+  <h2 id="c6">6 · 中文 ↔ 英文对照（便于对 PRD）</h2>
+  <table>
+    <tr><th>PRD 业务字段（中文）</th><th>规范字段（英文）</th><th>备注</th></tr>
+    <tr><td>已选线索</td><td><code>leads</code></td><td>JSON 数组字符串</td></tr>
+    <tr><td>人工补充内容</td><td><code>supplement</code></td><td>普通文本</td></tr>
+    <tr><td>选题目标</td><td><code>goal</code></td><td>普通文本，可空</td></tr>
+    <tr><td>背景资料</td><td><code>background</code></td><td>JSON 对象字符串 / 空串</td></tr>
+    <tr><td>候选选题标识</td><td><code>id</code>（B1）/ <code>candidateId</code>（B2-B4）</td><td>同一个值</td></tr>
+    <tr><td>选题内容</td><td><code>content</code></td><td>B1 输出</td></tr>
+    <tr><td>关联线索标识列表</td><td><code>leadIds</code></td><td>≥1，来自本次输入</td></tr>
+    <tr><td>选题目标分析 / 线索分析 / 定位分析</td><td><code>analysis</code></td><td>B2/B3/B4 输出（原 content，已改）</td></tr>
+    <tr><td>分析状态</td><td><code>status</code></td><td>completed / not_applicable</td></tr>
+    <tr><td>线索内容 / 线索剖析</td><td><code>content</code> / <code>analysis</code></td><td>在 leads 数组内部</td></tr>
+    <tr><td>账号定位</td><td><code>profile</code></td><td>只进 B4</td></tr>
+  </table>
+
+  <h2 id="c7">7 · 落地检查</h2>
+  <ul class="check">
+    <li><input type="checkbox"> 9 个接口的输入变量名与本文一致（拼错一位就传不进值）</li>
+    <li><input type="checkbox"> <code>leads</code> / <code>candidates</code> / <code>background</code> / <code>profile</code> 在 Dify 里都是<strong>文本</strong>类型</li>
+    <li><input type="checkbox"> 输出里没有中文键，分析结果统一用 <code>analysis</code></li>
+    <li><input type="checkbox"> B2 收到的是数组，不是 B1 整个对象</li>
+    <li><input type="checkbox"> 枚举只出现本文列的取值</li>
+    <li><input type="checkbox"> <code>candidateId</code> 与 B1 的 <code>id</code> 一一对应，无漏无串</li>
+    <li><input type="checkbox"> <code>background</code> 未选时传空字符串（不再传 "null"）</li>
+    <li><input type="checkbox"> B1 输入里没有 <code>profile</code></li>
+  </ul>
+
+  <div class="foot">
+    <p><strong>性质</strong>：本文是对《接口字段规范》的修改版建议（V2），可直接作为交付稿使用；第 6、7 条为默认取值，团队另有约定时只改该两处。</p>
+    <p><strong>一句话</strong>：产出候选用 <code>candidates</code>，产出分析用 <code>results + analysis</code>；输入变量名是硬契约，输出变量名不是。</p>
+  </div>
+
+</div>
+</body>
+</html>

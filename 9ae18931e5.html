@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A3-金句抽取 · 蓝图</title>
+<style>
+  :root{--bg:#fdf6f0;--ink:#5d4e6d;--mute:#9a8caf;--card:#fff;--line:#f0e4f0;--head:#fbf5fb;
+    --coral:#ff9aa2;--mint:#b5ead7;--sky:#a0d2ff;--cream:#ffdac1;--green:#6ec49b;--red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:14.5px;line-height:1.75}
+  .wrap{max-width:1000px;margin:0 auto;padding:30px 24px 60px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);border-radius:20px;padding:22px 28px 18px;box-shadow:var(--shadow);margin-bottom:18px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:7px}
+  h1{font-size:24px;margin:0 0 5px;color:#4b3d5c}
+  .sub{font-size:13.5px;color:#6b5b7b;margin:0}
+  .nav{margin-top:12px;font-size:12.5px}
+  .nav a{color:#7a6b8a;text-decoration:none;margin-right:14px;border-bottom:1px dashed #d6cde0}
+  .nav a:hover{color:#4b3d5c}
+
+  h2{font-size:18px;margin:30px 0 9px;padding-left:11px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  h3{font-size:14px;margin:16px 0 5px;color:#5d4e6d}
+  p{margin:6px 0} strong{color:#4b3d5c}
+  ul,ol{margin:6px 0;padding-left:19px} li{margin:2px 0}
+  table{width:100%;border-collapse:collapse;margin:9px 0 4px;font-size:12.8px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+  code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.85em;background:#f4eef6;color:#5d4e6d;border-radius:4px;padding:.1em .35em}
+  pre{background:#2a2731;color:#e9e3f2;border-radius:9px;padding:12px 14px;overflow:auto;
+    font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace;font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+
+  .chain{display:flex;align-items:center;background:#fff;border-radius:12px;padding:14px 12px;box-shadow:var(--shadow);overflow-x:auto;margin:10px 0}
+  .cn{flex:none;text-align:center;border-radius:9px;padding:8px 11px;font-size:12px;border:1px solid #e8dff0;background:#fbfafc;color:#8c7d9c;min-width:64px}
+  .cn b{display:block;font-size:12px;color:#6b5b7b}
+  .cn.me{background:#e8f4ff;border-color:#a0d2ff;color:#2f5f86}
+  .cn.me b{color:#2f5f86}
+  .cl{flex:none;width:18px;height:2px;background:#d6cbdf}
+
+  /* 节点流程 */
+  .flow{margin:12px 0 4px}
+  .fnode{background:#fff;border-radius:12px;box-shadow:var(--shadow);border:1px solid #ece3f2;padding:12px 16px}
+  .fnode.start{border-left:5px solid var(--mint)}
+  .fnode.code{border-left:5px solid #b8c6f0}
+  .fnode.llm{border-left:5px solid var(--sky)}
+  .fnode.cond{border-left:5px solid #d9b8f5}
+  .fnode.out{border-left:5px solid var(--cream)}
+  .fh{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+  .no{font:600 11px/1 ui-monospace,Consolas,monospace;background:#f4eef6;color:#7a6b8a;border-radius:5px;padding:3px 7px}
+  .ft{font-weight:700;color:#4b3d5c;font-size:14px}
+  .fs{font-size:11.5px;color:var(--mute)}
+  .fd{font-size:12.8px;color:#6b5b7b;margin:5px 0 2px}
+  .fio{font:11.5px ui-monospace,Consolas,monospace;color:#8a7b9a;margin-top:4px}
+  .fbody{margin-top:8px}
+  .farrow{text-align:center;color:#c9bcd8;font-size:17px;line-height:1.15;margin:3px 0}
+  .fork{display:flex;gap:12px;align-items:flex-start}
+  .col{flex:1;min-width:0}
+  .tag{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:999px;margin-bottom:6px}
+  .tag.yes{background:#e9f7f0;color:#2f7d5b}
+  .tag.no{background:#fff1f3;color:#a83b52}
+  @media(max-width:760px){.fork{flex-direction:column}}
+
+  .chk{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 9px 9px 0;padding:9px 13px;margin:9px 0;font-size:13px}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 9px 9px 0;padding:9px 13px;margin:9px 0;font-size:13px}
+  .step{background:#fff;border-radius:11px;box-shadow:var(--shadow);padding:12px 16px;margin:9px 0;border-left:5px solid var(--sky)}
+  .step .t{font-weight:700;color:#4b3d5c;font-size:14px}
+  .step .d{font-size:12.8px;color:#6b5b7b;margin-top:2px}
+  .foot{margin-top:30px;padding-top:13px;border-top:1px dashed #e3d5e3;font-size:11.5px;color:var(--mute);line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="banner">
+<div class="eyebrow">蓝图 · 按流程拆节点，先自验证再搭</div>
+<h1>A3-金句抽取</h1>
+<p class="sub">三类里最容易翻车的一个：模型会为了「好听」改写原话。用例 U2 专门抓这个。</p>
+<div class="nav"><a href="蓝图-总览.html">← 回到九应用总览</a></div>
+</div>
+<h2>0 · 它在全链路里的位置</h2>
+<div class="chain"><div class="cn"><b>录入</b>素材表单</div><div class="cl"></div><div class="cn"><b>A1</b>观点抽取</div><div class="cl"></div><div class="cn"><b>A2</b>问题抽取</div><div class="cl"></div><div class="cn me"><b>A3</b>金句抽取<br><span style="font-size:10px">← 你在这</span></div><div class="cl"></div><div class="cn"><b>人工</b>逐条审核</div><div class="cl"></div><div class="cn"><b>M05</b>线索库</div></div>
+<table><tr><th>方向</th><th>内容</th><th>你要做什么</th></tr><tr><td class="k">软件端 → A3</td><td><code>contentInput</code>：<b>还是同一份</b></td><td>不接收 A1/A2 结果</td></tr><tr><td class="k">你 ⭐</td><td><code>results</code>：<code>[{type, content, analysis}]</code></td><td>抽「金句」，允许 0 条</td></tr><tr><td class="k">A3 → 人工审核</td><td>软件端汇总</td><td>归软件端</td></tr></table>
+<h2>1 · 建成配置：5 个节点</h2>
+<p>节点不是我拍脑袋定的，是照流程图拆的：<b>该解析 JSON 的地方放代码节点，该分叉的地方放条件分支，模型输出必须过一道校验再出门</b>。不同应用的节点数不一样，别套同一个模子。</p>
+<div class="flow"><div class="fnode start"><div class="fh"><span class="no">N1</span><span class="ft">开始</span><span class="fs">1 个变量</span></div><div class="fd">软件端把整张素材表单序列化成一段 JSON 文本传进来。</div><div class="fbody"><table><tr><th>变量名</th><th>类型</th><th>必填</th><th>说明</th></tr><tr><td class="k"><code>contentInput</code></td><td>段落</td><td>是</td><td>评论或自定义素材的 JSON 字符串</td></tr></table></div></div><div class="farrow">↓</div><div class="fnode code"><div class="fh"><span class="no">N2</span><span class="ft">解析素材</span><span class="fs">代码节点</span></div><div class="fd">把 JSON 拆成人能读的几行字；同时挡住「传空」「传坏」两种情况。</div><div class="fio">in: contentInput → out: material</div><div class="fbody"><pre>import json
+
+def main(contentInput: str) -&gt; dict:
+    raw = (contentInput or "").strip()
+    if not raw:
+        raise ValueError("contentInput 为空")
+    data = json.loads(raw)                      # 解析失败就直接抛错
+
+    form = data.get("form") or {}
+    st = data.get("sourceType") or ""
+    lines = [f"来源类型：{st}"]
+
+    if st == "comment":
+        lines.append(f"父评论：{form.get('parentComment') or '（空）'}")
+        if form.get("childComment"):
+            lines.append(f"子评论：{form['childComment']}")
+        if form.get("contentTopic"):
+            lines.append(f"所在内容选题：{form['contentTopic']}")
+    else:
+        lines.append(f"正文：{form.get('content') or '（空）'}")
+        if form.get("sourceKind"):
+            lines.append(f"线索源：{form['sourceKind']}")
+
+    return {"material": "\n".join(lines)}</pre></div></div><div class="farrow">↓</div><div class="fnode llm"><div class="fh"><span class="no">N3</span><span class="ft">LLM 抽取金句</span><span class="fs">温度 0.2</span></div><div class="fd">V0.3 说「识别」和「校验」可以是两个节点、也可以是一个节点的两个步骤，<b>不锁定内部设计</b>。这里合成一个，校验规则写进同一份提示词，先跑通；模型不稳再拆成两个 LLM。</div><div class="fio">in: material → out: text</div><div class="fbody"><p style="margin:9px 0 3px;font-size:12.5px;color:#7a6b8a"><b>SYSTEM</b></p><pre>你是自媒体选题助手，负责「金句抽取」。
+
+【输入说明】
+你会收到一段素材（JSON 文本），可能是读者评论（sourceType=comment），也可能是作者自己的灵感或资讯摘录（sourceType=custom）。
+
+【任务】
+抽取「金句」：对观点、经验或情绪的凝练表达，便于理解、记忆或传播。
+
+【规则】
+1. 金句不等于「好听的句子」——它必须承载一个真实的判断或经验，空有修辞的不算。
+2. 不得改变原意，不得为了漂亮而夸张、押韵或捏造事实。
+3. 只从原文里提炼，尽量保留原文措辞；不要把普通陈述句改写成一个「金句」——改写着写着就失真了。
+4. 同一句只出现一次。
+5. type 固定为 quote。
+6. content 不超过 40 字。
+7. analysis 一到两句：这句话的依据是什么 + 它凝练了哪一层意思。
+8. 允许 0 条：没有合格的就返回 {"results": []}。
+9. 严格只输出 JSON，不要多余文字、不要 markdown 代码块标记。
+
+【输出格式】
+{"results":[{"type":"quote","content":"……","analysis":"……"}]}</pre><p style="margin:9px 0 3px;font-size:12.5px;color:#7a6b8a"><b>USER</b></p><pre>素材如下：
+
+{{contentInput}}</pre></div></div><div class="farrow">↓</div><div class="fnode code"><div class="fh"><span class="no">N4</span><span class="ft">解析并校验输出</span><span class="fs">代码节点</span></div><div class="fd">剥掉模型可能加的代码围栏，逐条核对 type / content；不合格就抛错，让整次调用算失败——不要放脏数据过去。</div><div class="fio">in: llm.text → out: results</div><div class="fbody"><pre>import json
+
+TYPE = "quote"          # 本应用固定类型
+
+def main(llm_text: str) -&gt; dict:
+    raw = (llm_text or "").strip()
+    if raw.startswith("```"):
+        raw = raw.split("```")[1] if raw.count("```") &gt;= 2 else raw.strip("`")
+        if raw.lstrip().lower().startswith("json"):
+            raw = raw.lstrip()[4:]
+
+    data = json.loads(raw)                      # 解析失败 = 本次调用失败
+    items = data.get("results")
+    if not isinstance(items, list):
+        raise ValueError("缺少 results 数组")
+
+    out = []
+    for i, it in enumerate(items):
+        if it.get("type") != TYPE:
+            raise ValueError(f"results[{i}].type 应为 {TYPE}")
+        content = (it.get("content") or "").strip()
+        if not content:
+            raise ValueError(f"results[{i}].content 为空")
+        out.append({
+            "type": TYPE,
+            "content": content,
+            "analysis": (it.get("analysis") or "").strip(),
+        })
+
+    return {"results": json.dumps(out, ensure_ascii=False)}</pre></div></div><div class="farrow">↓</div><div class="fnode out"><div class="fh"><span class="no">N5</span><span class="ft">输出</span><span class="fs">results</span></div><div class="fd">指向 <b>N4</b> 的 results，不要直接指 LLM 的 text。</div><div class="fbody"><table><tr><th>项</th><th>配置</th></tr><tr><td class="k">输出变量</td><td>results</td></tr><tr><td class="k">指向</td><td>N4.results</td></tr><tr><td class="k">结构化输出</td><td>关闭</td></tr></table></div></div></div>
+<div class="warn">金句最怕「模型自己创作」。提示词里那句「尽量保留原文措辞」是关键，别删。</div>
+<h2>2 · 这些步骤不在应用里，归软件端</h2>
+<p>流程图里同一个业务操作下，有些节点属于软件端编排，不要建进 Dify：</p>
+<ul><li>和 A1/A2 同一份 <code>contentInput</code></li><li>A1 或 A2 失败时不会走到 A3</li><li>三类结果汇总与人工审核</li></ul>
+<h2>3 · 你自己怎么验证（3 个用例）</h2>
+<p>发布后点「运行」，填变量，逐个跑。每条都给了<b>机械判据</b>——数得出来、搜得到，不用问人。</p>
+<h3>U1 有判断的素材</h3>
+<p>填 <b>contentInput</b>：</p>
+<p><b>contentInput</b></p>
+<pre>{"sourceType":"custom","form":{"content":"很多人以为买贵的材料就不会被坑。其实最容易超支的是那些没写进合同的增项。","sourceDescription":"个人记录","sourceKind":"inspiration"}}</pre>
+<div class="chk"><b>怎么判</b><br>① 搜 <code>"type"</code>：每一个都是 <code>quote</code><br>② content 要和原文高度重合——把 content 拿去原文里搜，应该能搜到关键短语<br>③ 长度不超过 40 字<br><b>反例</b>：输出「贵的不是材料，是你不懂的门道」这种原文没有的句子</div>
+<h3>U2 改写检查（最该盯的一条）</h3>
+<p>用 U1 的输入，逐条把 content 拿去原文里比对：</p>
+<p><b>contentInput</b></p>
+<pre>{"sourceType":"custom","form":{"content":"很多人以为买贵的材料就不会被坑。其实最容易超支的是那些没写进合同的增项。","sourceDescription":"个人记录","sourceKind":"inspiration"}}</pre>
+<div class="chk"><b>怎么判</b><br>① 每条 content 都必须能在原文找到对应表述<br>② 找不到的，就是模型自己写的，删掉或改提示词<br>③ 重点搜这几个词：<code>一定</code>、<code>绝对</code>、<code>所有</code>、<code>永远</code> —— 出现即视为夸张<br><b>反例</b>：为了朗朗上口把「很多」改成「所有」</div>
+<h3>U3 无可提炼时（空结果）</h3>
+<p>换成纯事实陈述：</p>
+<p><b>contentInput</b></p>
+<pre>{"sourceType":"comment","form":{"parentComment":"我家 90 平，水电走了 12 天。","childComment":"","likes":2}}</pre>
+<div class="chk"><b>怎么判</b><br>① 结果应为空数组<br>② 出现了任何「有哲理」的句子都算不合格<br><b>反例</b>：把「水电走了 12 天」升华成「时间是最好的验收标准」</div>
+<h3>结果记录表（自己填）</h3>
+<table><tr><th>用例</th><th>实际条数</th><th>现象（只写事实）</th><th>过 / 不过</th></tr><tr><td class="k">U1 有判断的素材</td><td></td><td></td><td></td></tr><tr><td class="k">U2 改写检查（最该盯的一条）</td><td></td><td></td><td></td></tr><tr><td class="k">U3 无可提炼时（空结果）</td><td></td><td></td><td></td></tr></table>
+<div class="warn"><b>全部用例过才算建成。</b>有一个不过就改提示词，改完重新发布再跑——不要带着不过的用例去接上下游。</div>
+<h2>4 · 搭建顺序（5 步）</h2>
+<div class="step"><div class="t">① 复制 A2</div><div class="d">改名 <code>A3-金句抽取</code></div></div><div class="step"><div class="t">② 改 N3 的 SYSTEM</div><div class="d">整段换成 N3 里的那份（type 改成 quote）</div></div><div class="step"><div class="t">③ 改 N4 的常量</div><div class="d"><code>TYPE = "quote"</code></div></div><div class="step"><div class="t">④ 温度再压低</div><div class="d"><b>0.1~0.2</b>。金句最容易自由发挥，温度越高越容易改写原话</div></div><div class="step"><div class="t">⑤ 发布 + 跑用例</div><div class="d">U2 必须过</div></div>
+<h2>5 · 全过之后交付四样</h2>
+<table><tr><th>#</th><th>交付物</th></tr><tr><td class="k">1</td><td>应用名 + 分享链接</td></tr><tr><td class="k">2</td><td>变量名：<code>contentInput</code></td></tr><tr><td class="k">3</td><td>U1、U3 的完整输出 JSON</td></tr><tr><td class="k">4</td><td>模型 + 温度</td></tr></table>
+<div class="foot"><p><strong>依据</strong>：依据《产品需求文档 V1.7》M03、《Dify 接口补充说明 V0.3》3.2 节、《接口字段规范 V2》A3。</p></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 自媒体选题决策系统 · Dify 搭建指南</title>
+<style>
+  :root{
+    --bg:#fdf6f0; --ink:#5d4e6d; --ink2:#7a6b8a; --mute:#9a8caf; --mute2:#b4a7c4;
+    --card:#ffffff; --line:#f0e4f0; --head:#fbf5fb;
+    --coral:#ff9aa2; --mint:#b5ead7; --peach:#ffb7b2; --cream:#ffdac1;
+    --lilac:#c7ceea; --sky:#a0d2ff; --green:#6ec49b; --red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px;margin:0 auto;padding:36px 26px 72px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);
+    border-radius:20px;padding:28px 32px 24px;box-shadow:var(--shadow);margin-bottom:26px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:10px}
+  h1{font-size:28px;line-height:1.3;margin:0 0 8px;color:#4b3d5c}
+  .sub{font-size:14px;color:#6b5b7b;margin:0}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .pill{font-size:12.5px;padding:4px 12px;border-radius:999px;background:#fff;color:#6b5b7b;box-shadow:0 2px 8px rgba(180,160,200,.14)}
+  .pill.hot{background:var(--coral);color:#fff}
+  .pill.rec{background:var(--mint);color:#3f6b5b}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px 10px;margin:0 0 30px;padding:14px 18px;background:#fff;border-radius:14px;box-shadow:var(--shadow);font-size:13px}
+  .toc a{color:#6b5b7b;text-decoration:none;padding:3px 9px;border-radius:8px;background:#fbf5fb;border:1px solid var(--line)}
+  .toc a:hover{background:#ffe0ec}
+
+  h2{font-size:20px;margin:42px 0 14px;padding-left:13px;border-left:5px solid #ffb5c5;color:#4b3d5c;line-height:1.4}
+  h3{font-size:16px;margin:22px 0 10px;color:#5d4e6d}
+  p{margin:10px 0}
+  strong{color:#4b3d5c}
+  ul,ol{margin:10px 0;padding-left:22px}
+  li{margin:5px 0}
+
+  .card{background:var(--card);border-radius:14px;padding:18px 22px;box-shadow:var(--shadow);margin:16px 0}
+  .ok{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 12px 12px 0;padding:14px 18px;margin:16px 0}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 12px 12px 0;padding:14px 18px;margin:16px 0}
+  .quote{border-left:3px solid var(--lilac);padding:6px 0 6px 16px;color:#6b5b7b;margin:16px 0}
+
+  table{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:13.5px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  .tag{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:6px;white-space:nowrap}
+  .tag.mvp{background:var(--mint);color:#3f6b5b}
+  .tag.full{background:#efeaee;color:#8c7d9c}
+  .tag.w{background:var(--cream);color:#8a6320}
+
+  /* 流程图 */
+  .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin:18px 0}
+  .node{flex:1 1 120px;background:#fff;border-radius:12px;padding:12px 12px;box-shadow:var(--shadow);
+    border-top:4px solid var(--lilac);position:relative;font-size:13px;min-width:110px}
+  .node .t{font-weight:600;color:#4b3d5c;font-size:13px}
+  .node .d{color:var(--mute);font-size:12px;margin-top:2px}
+  .arrow{align-self:center;color:var(--mute2);font-size:18px;padding:0 4px;flex:none}
+  .node.core{border-top-color:var(--coral)}
+  .node.ai{border-top-color:var(--sky)}
+  .node.human{border-top-color:var(--mint)}
+
+  code{font-family:ui-monospace,"SF Mono","Cascadia Mono",Consolas,Menlo,monospace;
+    font-size:.86em;background:#f4eef6;color:#5d4e6d;border-radius:5px;padding:.1em .4em}
+  pre{background:#2e2a35;color:#e9e3f2;border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:ui-monospace,"SF Mono","Cascadia Mono",Consolas,Menlo,monospace;font-size:12.8px;line-height:1.6}
+  pre .k{color:#ff9aa2}
+
+  .check{list-style:none;margin:14px 0;padding:0}
+  .check li{border-top:1px solid var(--line);padding:9px 2px;font-size:14px}
+  .check li:last-child{border-bottom:1px solid var(--line)}
+  .check input{width:16px;height:16px;margin-right:10px;vertical-align:-2px;accent-color:#ff9aa2}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr}.flow{flex-direction:column}.arrow{transform:rotate(90deg)}h1{font-size:23px}.wrap{padding:22px 14px 56px}}
+
+  .foot{margin-top:48px;padding-top:18px;border-top:1px dashed #e3d5e3;font-size:12.5px;color:var(--mute);line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">DIFY 搭建指南 · 下午实操用</div>
+    <h1>AI 自媒体选题决策系统</h1>
+    <p class="sub">把两份 PRD 的核心逻辑，压成你能照着搭的流程。先搭 MVP，别一次搭 9 个接口。</p>
+    <div class="pills">
+      <span class="pill rec">下午先搭：MVP（2 个应用、2 个 LLM 节点）</span>
+      <span class="pill">完整版：9 接口，作为升级参考</span>
+    </div>
+  </div>
+
+  <nav class="toc">
+    <a href="#c1">01 先看结论</a>
+    <a href="#c2">02 整体逻辑</a>
+    <a href="#c3">03 工作流A·线索抽取</a>
+    <a href="#c4">04 工作流B·选题生成与分析</a>
+    <a href="#c5">05 字段契约</a>
+    <a href="#c6">06 失败与边界</a>
+    <a href="#c7">07 下午搭建顺序</a>
+    <a href="#c8">08 完整版对照（升级用）</a>
+  </nav>
+
+  <h2 id="c1">01 · 先看结论</h2>
+  <div class="card">
+    <p>完整 PRD 是给「能持续开发的产品」用的；你下午要做的，是<strong>验证 AI 到底能不能抽出有用的线索、生成有用的选题</strong>。</p>
+    <p>所以下午别碰那 9 个接口。先搭<strong>两个 Dify 应用、各一个 LLM 节点</strong>，跑通「抽取」和「生成+分析」两件事。跑通了，再决定要不要按完整版拆接口。</p>
+  </div>
+
+  <table>
+    <tr><th></th><th>完整版（PRD V1.7）</th><th>MVP（下午搭这个）</th></tr>
+    <tr><td>线索抽取</td><td>观点/问题/金句 三个接口，串行 3 次调用</td><td><span class="tag mvp">1 个节点</span> 一次抽三类，输出 JSON</td></tr>
+    <tr><td>候选生成</td><td>B1 一个接口</td><td><span class="tag mvp">1 个节点</span> 同左</td></tr>
+    <tr><td>分析</td><td>B2 + B3-1/2/3 + B4，最多 5 次调用</td><td><span class="tag mvp">1 个节点</span> 一次出三个维度</td></tr>
+    <tr><td>调用次数</td><td class="num">最多 9 次</td><td class="num"><strong>3 次</strong></td></tr>
+    <tr><td>目的</td><td>可交付的产品</td><td>先证明「AI 干得动这活」</td></tr>
+  </table>
+
+  <div class="ok">
+    <strong>判断标准只有一条</strong>：抽出来的线索，有没有让你觉得「这个我自己也能想出来」？如果抽出来的是空泛套话，说明提示词要改——而不是去加接口、加流程。先把这一步调到满意，再谈别的。
+  </div>
+
+  <h2 id="c2">02 · 整体逻辑（一张图）</h2>
+  <div class="flow">
+    <div class="node core"><div class="t">① 配置账号定位</div><div class="d">人工，一次性</div></div>
+    <span class="arrow">→</span>
+    <div class="node human"><div class="t">② 录入原始素材</div><div class="d">评论 / 灵感 / 资讯</div></div>
+    <span class="arrow">→</span>
+    <div class="node ai"><div class="t">③ 线索抽取</div><div class="d">工作流 A</div></div>
+    <span class="arrow">→</span>
+    <div class="node human"><div class="t">④ 人工确认入库</div><div class="d">观点/问题/金句</div></div>
+    <span class="arrow">→</span>
+    <div class="node ai"><div class="t">⑤ 生成候选+分析</div><div class="d">工作流 B</div></div>
+    <span class="arrow">→</span>
+    <div class="node human"><div class="t">⑥ 人工确认选题</div><div class="d">逐条入库</div></div>
+  </div>
+
+  <p>整条链里，<strong>AI 只干两件事</strong>：③ 抽取、⑤ 生成+分析。其余都是你手动（MVP 阶段可以用 Obsidian 当「线索库」和「选题库」）。</p>
+
+  <h2 id="c3">03 · 工作流 A：线索抽取</h2>
+
+  <h3>MVP 版（1 个 LLM 节点）</h3>
+  <table>
+    <tr><th>项</th><th>内容</th></tr>
+    <tr><td>输入</td><td>一个变量：<code>内容输入</code>（文本 JSON 字符串，<strong>结构固定不能改</strong>，见下方字段表）</td></tr>
+    <tr><td>节点</td><td>LLM 节点（选 DeepSeek / 你顺手的模型）</td></tr>
+    <tr><td>输出</td><td>JSON：<code>{观点:[], 问题:[], 金句:[]}</code></td></tr>
+  </table>
+
+  <h3>提示词要点（写进系统提示词）</h3>
+  <ul>
+    <li>从输入里同时找三类：<strong>观点</strong>（判断/主张）、<strong>问题</strong>（人群的疑问/困难）、<strong>金句</strong>（凝练、好记、好传播）</li>
+    <li>每一类可以 0 条、1 条或多条，<strong>没有就返回空列表，不许硬凑</strong></li>
+    <li>每条要带一句「<code>线索剖析</code>」：为什么这条值得留、它的依据是什么</li>
+    <li>只从原文提炼，<strong>不许编造原文没有的事实、数据、经历</strong></li>
+    <li>金句不许为了煽情而扭曲原意</li>
+  </ul>
+
+  <h3>输入示例（软件端序列化后的 JSON 字符串 · 结构固定）</h3>
+  <table>
+    <tr><th>来源</th><th>固定字段</th></tr>
+    <tr>
+      <td>评论线索</td>
+      <td><code>来源类型</code> <code>父评论</code> <code>子评论</code> <code>评论点赞数</code> <code>评论盖楼数</code> <code>内容选题</code> <code>内容脚本</code></td>
+    </tr>
+    <tr>
+      <td>自定义线索</td>
+      <td><code>来源类型</code> <code>线索源</code> <code>内容</code> <code>内容来源</code></td>
+    </tr>
+  </table>
+  <p><strong>评论线索（完整示例，字段一个不能少）</strong></p>
+<pre>{
+  "来源类型": "评论线索",
+  "父评论": "装修公司报价15万，为什么最后花了20万？",
+  "子评论": "是不是有增项？",
+  "评论点赞数": 126,
+  "评论盖楼数": 18,
+  "内容选题": "装修预算",
+  "内容脚本": "与这条评论相关的内容脚本（如有）"
+}</pre>
+  <p><strong>自定义线索（完整示例）</strong></p>
+<pre>{
+  "来源类型": "自定义线索",
+  "线索源": "个人灵感",
+  "内容": "用户自己总结的一段观察或想法",
+  "内容来源": "个人记录"
+}</pre>
+  <div class="warn">
+    <strong>这条不能动</strong>：输入结构是软件端序列化后定死的契约，<strong>Dify 侧只读、不许改字段名、不许增删字段</strong>。在提示词里要明确写上：「输入是一个 JSON 字符串，字段固定，按字段含义理解，不要改写结构、不要编造缺失字段」。
+  </div>
+
+  <h3>期望输出示例</h3>
+<pre>{
+  "观点": [
+    {"线索内容": "低首报不等于低总价，要同时看项目完整性", "线索剖析": "从报价与最终成本的关系提示审查方向"}
+  ],
+  "问题": [
+    {"线索内容": "首次装修的人怎样判断报价是否会超支？", "线索剖析": "反映报价透明度和增项风险的疑问"}
+  ],
+  "金句": []
+}</pre>
+
+  <div class="warn">
+    <strong>完整版为什么拆成 3 个接口</strong>：为了每个接口单独调提示词、单独失败处理。MVP 阶段先合成 1 个节点，<strong>省 2 次调用</strong>。等确认三类抽取都满意了，再拆。
+  </div>
+
+  <h2 id="c4">04 · 工作流 B：选题生成 + 分析</h2>
+
+  <h3>MVP 版（2 个 LLM 节点，或 1 个节点分两步）</h3>
+  <table>
+    <tr><th>节点</th><th>输入</th><th>输出</th></tr>
+    <tr><td>节点 1 · 生成候选</td><td>已选线索列表 + 补充内容 + 选题目标(可选) + 背景资料(可选)</td><td>0～10 条候选选题，每条带「选题内容 + 关联的线索」</td></tr>
+    <tr><td>节点 2 · 三维分析</td><td>上一步的全部候选 + 账号定位</td><td>每条候选的：目标分析 + 线索分析 + 定位分析</td></tr>
+  </table>
+
+  <h3>节点 1 提示词要点</h3>
+  <ul>
+    <li>结合线索 + 补充内容 + 背景资料，形成<strong>有具体切入点</strong>的选题，不是换词重复</li>
+    <li>每条选题要说明「它用到了哪几条线索」——<strong>这是后面分析的依据，不能丢</strong></li>
+    <li>只产出有依据的选题，<strong>允许 0 条</strong>，不凑数、不编行业数据</li>
+    <li>上限 10 条</li>
+  </ul>
+
+  <h3>节点 2 提示词要点</h3>
+  <ul>
+    <li><strong>目标分析</strong>：用户填了目标就逐条判关联度；没填就写「不适用」，<strong>不许自己编个目标</strong></li>
+    <li><strong>线索分析</strong>：这条选题和它关联的观点/问题/金句之间是什么关系，有没有用对</li>
+    <li><strong>定位分析</strong>：和账号的身份、受众、风格、红线合不合，<strong>缺信息就标「信息不足」</strong></li>
+    <li>三个维度分开写，不要合成一段</li>
+  </ul>
+
+  <h3>期望输出示例</h3>
+<pre>{
+  "候选选题": [
+    {
+      "候选标识": "candidate_01",
+      "选题内容": "首次装修时，怎样识别报价单里的潜在增项？",
+      "关联线索": ["lead_15"],
+      "目标分析": "不适用（用户未填写目标）",
+      "线索分析": "以项目完整性为切入点，回应 lead_15 对低报价与最终成本关系的判断",
+      "定位分析": "符合面向首次装修人群的知识解释定位"
+    }
+  ]
+}</pre>
+
+  <h2 id="c5">05 · 字段契约（软件 ↔ Dify 要对齐的）</h2>
+  <p>MVP 阶段不用死磕字段名，但<strong>这几个业务字段不能丢</strong>，否则后面没法溯源：</p>
+  <table>
+    <tr><th>字段</th><th>必须吗</th><th>说明</th></tr>
+    <tr><td>线索类型</td><td>是</td><td>观点 / 问题 / 金句</td></tr>
+    <tr><td>线索内容</td><td>是</td><td>提炼后的正文</td></tr>
+    <tr><td>线索剖析</td><td>是（可空）</td><td>人工新增时可空，AI 返回时要带</td></tr>
+    <tr><td>候选标识</td><td>是</td><td>本次唯一，供分析和溯源用</td></tr>
+    <tr><td>关联线索</td><td>是</td><td>每条候选至少要能对上一条真实线索</td></tr>
+  </table>
+
+  <div class="warn">
+    <strong>提醒</strong>：PRD 里要求「每条候选必须返回可核验的线索 ID 映射」，这个对生成式模型来说很难稳定做到。MVP 阶段如果模型老是对不上，<strong>先放宽成「人工看一眼对不对」，别让这条契约卡死你下午的搭建</strong>。这条我上一条也说过。
+  </div>
+
+  <h2 id="c6">06 · 失败与边界（下午记住三条就够）</h2>
+  <table>
+    <tr><th>情形</th><th>怎么处理</th></tr>
+    <tr><td>抽取/生成接口失败</td><td>本次整体失败，停止，<strong>不自动重试</strong>，保留输入让你手动重发</td></tr>
+    <tr><td>生成 0 条候选</td><td>正常，不是失败；提示「无候选」，不继续分析</td></tr>
+    <tr><td>某条候选缺分析 / 对不上线索</td><td>只禁这条入库，其他完整候选照常</td></tr>
+    <tr><td>账号定位没配</td><td>软件端拦着，不调用生成接口</td></tr>
+  </table>
+
+  <h2 id="c7">07 · 下午搭建顺序（照着勾）</h2>
+  <ul class="check">
+    <li><input type="checkbox"> 建应用 A「线索抽取」：1 个 LLM 节点，写提示词（观点/问题/金句 + 剖析）</li>
+    <li><input type="checkbox"> 拿 5 条真实评论/灵感，手动跑应用 A，看抽得准不准，改提示词</li>
+    <li><input type="checkbox"> 建应用 B「选题生成+分析」：节点1 生成候选，节点2 三维分析</li>
+    <li><input type="checkbox"> 先配好账号定位（写死一段当变量），拿 A 的线索跑 B，看选题有没有用</li>
+    <li><input type="checkbox"> 把跑得动的输入/输出 JSON 记下来，作为「契约」基线</li>
+    <li><input type="checkbox"> 跑通后，再决定要不要按 PRD 拆成 9 接口</li>
+  </ul>
+
+  <div class="ok">
+    <strong>下午的验收标准</strong>：不是「搭出 9 个接口」，是「用一条真实评论，抽出一条你真想用的线索，生成一条你真想做的选题」。做到这条，才算 MVP 通了。
+  </div>
+
+  <h2 id="c8">08 · 完整版 9 接口对照（升级时用，下午别搭）</h2>
+  <table>
+    <tr><th>#</th><th>接口</th><th>干什么</th><th>MVP 里</th></tr>
+    <tr><td>A1</td><td>观点抽取</td><td>从原始素材抽观点</td><td rowspan="3">合成 1 个节点</td></tr>
+    <tr><td>A2</td><td>问题抽取</td><td>从原始素材抽问题</td></tr>
+    <tr><td>A3</td><td>金句抽取</td><td>从原始素材抽金句</td></tr>
+    <tr><td>B1</td><td>生成候选选题</td><td>0～10 条候选</td><td>保留（节点1）</td></tr>
+    <tr><td>B2</td><td>选题目标分析</td><td>候选 vs 目标</td><td rowspan="5">合成 1 个节点</td></tr>
+    <tr><td>B3-1</td><td>观点线索分析</td><td>候选 vs 观点线索</td></tr>
+    <tr><td>B3-2</td><td>问题线索分析</td><td>候选 vs 问题线索</td></tr>
+    <tr><td>B3-3</td><td>金句线索分析</td><td>候选 vs 金句线索</td></tr>
+    <tr><td>B4</td><td>账号定位分析</td><td>候选 vs 定位</td></tr>
+  </table>
+
+  <div class="foot">
+    <p><strong>口径说明</strong>：本文档基于《AI 自媒体选题决策系统产品需求文档 V1.7》与《Dify 接口对接与调试补充说明 V0.3》整理，做的是「下午搭 Dify 的最小路径」，不是完整 PRD 的复述。字段名、JSON Schema 以实际联调为准。</p>
+    <p><strong>一句话记住</strong>：先验证 AI 抽得准不准、生成得有没有用，再谈拆接口、谈回滚规则。</p>
+  </div>
+
+</div>
+</body>
+</html>

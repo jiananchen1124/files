@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B2 开发清单</title>
+<style>
+  :root{--bg:#fdf6f0;--ink:#5d4e6d;--mute:#9a8caf;--card:#fff;--line:#f0e4f0;--head:#fbf5fb;
+    --coral:#ff9aa2;--sky:#a0d2ff;--green:#6ec49b;--red:#f28a97;--shadow:0 6px 24px rgba(180,160,200,.12)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:15px;line-height:1.8}
+  .wrap{max-width:900px;margin:0 auto;padding:34px 26px 60px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);border-radius:20px;padding:24px 30px 20px;box-shadow:var(--shadow);margin-bottom:20px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:8px}
+  h1{font-size:24px;margin:0 0 6px;color:#4b3d5c}
+  .sub{font-size:14px;color:#6b5b7b;margin:0}
+  h2{font-size:18px;margin:30px 0 10px;padding-left:12px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  p{margin:8px 0} strong{color:#4b3d5c}
+  ul,ol{margin:8px 0;padding-left:22px} li{margin:4px 0}
+  .card{background:var(--card);border-radius:14px;padding:16px 20px;box-shadow:var(--shadow);margin:12px 0}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 12px 12px 0;padding:12px 16px;margin:12px 0}
+  .ok{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 12px 12px 0;padding:12px 16px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;margin:12px 0 6px;font-size:13.5px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+  td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+  code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.86em;background:#f4eef6;color:#5d4e6d;border-radius:5px;padding:.1em .4em}
+  pre{background:#2e2a35;color:#e9e3f2;border-radius:12px;padding:14px 16px;overflow:auto;font-family:ui-monospace,Consolas,Menlo,monospace;font-size:12.6px;line-height:1.6}
+  .foot{margin-top:36px;padding-top:14px;border-top:1px dashed #e3d5e3;font-size:12.5px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">开发清单 · 只做 B2</div>
+    <h1>B2 选题目标分析</h1>
+    <p class="sub">你的范围只有 B2。B1、B3、B4 都不归你，不用等他们，也不用替他们改。</p>
+  </div>
+
+  <h2>一、你要做什么</h2>
+  <div class="card">
+    <p>做一个 B2 接口：给候选和目标，逐条输出目标分析。</p>
+  </div>
+
+  <h2>二、契约（V2.3 起已定，不再变）</h2>
+  <table>
+    <tr><th>方向</th><th>变量 / 字段</th><th>说明</th></tr>
+    <tr><td class="k">输入</td><td><code>goal</code></td><td>选题目标，可为空字符串</td></tr>
+    <tr><td class="k">输入</td><td><code>candidates</code></td><td>B1 输出的候选数组</td></tr>
+    <tr><td class="k">输出</td><td><code>results[]</code></td><td>每条含下列 4 个字段</td></tr>
+    <tr><td class="k">输出</td><td><code>candidateId</code></td><td>原样对应 B1 的 <code>id</code></td></tr>
+    <tr><td class="k">输出</td><td><code>status</code></td><td><code>completed</code> / <code>not_applicable</code></td></tr>
+    <tr><td class="k">输出</td><td><code>verdict</code></td><td><code>strong</code> / <code>weak</code> / <code>na</code></td></tr>
+    <tr><td class="k">输出</td><td><code>analysis</code></td><td>四段式文本</td></tr>
+  </table>
+
+  <h2>三、合法组合（必须自己保证）</h2>
+  <table>
+    <tr><th>status</th><th>verdict</th><th>合法</th></tr>
+    <tr><td><code>completed</code></td><td><code>strong</code> / <code>weak</code></td><td>✅</td></tr>
+    <tr><td><code>not_applicable</code></td><td><code>na</code></td><td>✅</td></tr>
+    <tr><td colspan="2">其余组合</td><td>❌</td></tr>
+  </table>
+
+  <h2>四、提示词必须包含</h2>
+  <table>
+    <tr><th>#</th><th>要求</th></tr>
+    <tr><td class="k">1</td><td>四段式：判断 / 依据 / 偏差 / 建议</td></tr>
+    <tr><td class="k">2</td><td>依据只引用<strong>目标和候选内容</strong>，<strong>不得做线索分析</strong>（那是 B3）</td></tr>
+    <tr><td class="k">3</td><td>偏差只分析<strong>对目标实现的影响</strong>，不做定位/渠道/商业/专业评审</td></tr>
+    <tr><td class="k">4</td><td>目标为空时：<code>not_applicable</code> + <code>na</code>，建议写「暂不判断，待补充选题目标」，不虚构目标</td></tr>
+    <tr><td class="k">5</td><td>候选里可能带 <code>linkBases</code> 数组 → <strong>忽略，不参与判断</strong>（看了就变越界做线索分析）</td></tr>
+    <tr><td class="k">6</td><td>严格只输出 JSON，不要多余文字</td></tr>
+  </table>
+
+  <h2>五、你不需要做的事</h2>
+  <table>
+    <tr><th>事项</th><th>归谁</th></tr>
+    <tr><td>B1 输出加 <code>linkBasis</code></td><td>B1 的开发者（已另发变更请求）</td></tr>
+    <tr><td>B3 输入 <code>priorVerdicts</code>、输出 <code>relationToPrior</code></td><td>B3 的开发者（已另发变更请求）</td></tr>
+    <tr><td>B4 定位分析</td><td>B4 的开发者</td></tr>
+    <tr><td>输入校验、调用顺序、缺失拦截</td><td>软件端</td></tr>
+  </table>
+
+  <h2>六、验收</h2>
+  <h3>6.1 功能用例</h3>
+  <table>
+    <tr><th>用例</th><th>输入</th><th>通过标准</th></tr>
+    <tr><td>U1</td><td>有目标 + 2 条候选</td><td>2 条结果，含 strong/weak，四段齐</td></tr>
+    <tr><td>U2</td><td>目标为空</td><td>全部 <code>not_applicable</code> + <code>na</code>，建议「暂不判断」</td></tr>
+    <tr><td>U3</td><td>候选里带 <code>linkBasis</code></td><td>输出不受影响，未出现线索分析内容</td></tr>
+    <tr><td>U4</td><td>3 条候选</td><td>输出 3 条，<code>candidateId</code> 一一对应，无串号</td></tr>
+  </table>
+
+  <h3>6.2 交付时要给</h3>
+  <ul>
+    <li>应用名（<code>B2-选题目标分析</code>）+ 链接/ID</li>
+    <li>变量名清单：<code>goal</code> / <code>candidates</code></li>
+    <li>两次实际输出样例（有目标 / 无目标）</li>
+    <li>用的模型和温度</li>
+  </ul>
+
+  <div class="ok">
+    <strong>可以现在就开工</strong>：B2 契约不依赖 B1/B3 的任何变更。B1 现在没加 <code>linkBasis</code> 也能跑；加了也只需忽略。<br>
+    V2.4 的联动方案（B2 结论传给 B3）要等 B3 回签才生效，<strong>但不影响你先做 B2</strong>。
+  </div>
+
+  <div class="foot">
+    <p><strong>依据</strong>：《B1/B2 业务标准 V2.3》《B2 接口变更清单 V2.3》。</p>
+    <p><strong>一句话</strong>：只做 B2，输出 verdict，忽略一切不属于你的字段。</p>
+  </div>
+
+</div>
+</body>
+</html>

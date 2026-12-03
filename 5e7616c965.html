@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dify 搭建手册 V1｜9 个应用逐节点拆解</title>
+<style>
+  :root { --ink:#1f2328; --muted:#5b636e; --line:#e3e6ea; --bg:#fafbfc;
+           --accent:#2f6fed; --code-bg:#f6f8fa; --warn:#fff8e8; --warn-line:#e8b96a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#fff; color:var(--ink);
+          font:15px/1.75 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
+  .page { display:flex; align-items:flex-start; }
+  aside { position:sticky; top:0; width:230px; flex:0 0 230px; height:100vh; overflow:auto;
+           padding:26px 14px 40px 22px; border-right:1px solid var(--line); background:var(--bg);
+           font-size:13px; }
+  aside b { display:block; margin:0 0 10px; color:var(--muted); font-weight:600; letter-spacing:.5px; }
+  aside a { display:block; padding:3px 0; color:#39414c; text-decoration:none; line-height:1.5; }
+  aside a:hover { color:var(--accent); }
+  aside a.h3 { padding-left:14px; color:#5b636e; }
+  main { flex:1; min-width:0; padding:34px 46px 90px; max-width:980px; }
+  h1 { font-size:26px; margin:0 0 14px; }
+  h2 { font-size:20px; margin:38px 0 10px; padding-top:6px; border-top:1px solid var(--line); }
+  h3 { font-size:16px; margin:26px 0 8px; }
+  h4 { font-size:15px; margin:18px 0 6px; color:#39414c; }
+  p { margin:10px 0; }
+  hr { border:0; border-top:1px solid var(--line); margin:30px 0; }
+  ul,ol { margin:10px 0; padding-left:24px; }
+  li { margin:4px 0; }
+  code { background:#eef1f4; padding:1px 5px; border-radius:4px;
+          font-family:ui-monospace,Consolas,"Cascadia Mono",monospace; font-size:12.8px; }
+  pre.code { background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+              padding:14px 16px; overflow:auto; margin:12px 0; position:relative; }
+  pre.code code { background:none; padding:0; font-size:12.8px; line-height:1.62; white-space:pre; }
+  pre.code::before { content:attr(data-lang); position:absolute; top:6px; right:10px;
+                      font-size:11px; color:#9aa3ad; text-transform:uppercase; }
+  .table-wrap { overflow:auto; margin:14px 0; }
+  table { border-collapse:collapse; width:100%; font-size:13.6px; }
+  th,td { border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--bg); font-weight:600; white-space:nowrap; }
+  tbody tr:nth-child(even) { background:#fcfcfd; }
+  .note { background:var(--warn); border:1px solid var(--warn-line); border-left-width:4px;
+           border-radius:6px; padding:10px 14px; margin:14px 0; font-size:14px; }
+  strong { color:#111; }
+</style>
+</head>
+<body>
+<div class="page">
+<aside>
+  <b>目录</b>
+  <a class="h2" href="#sec-1">0. 开工前 10 分钟</a>
+<a class="h3" href="#sec-2">0.1 你要做出来的东西</a>
+<a class="h3" href="#sec-3">0.2 三条约定，先记住能省一半返工</a>
+<a class="h3" href="#sec-4">0.3 每个应用都是同一个骨架</a>
+<a class="h3" href="#sec-5">0.4 变量名照抄，别自己改</a>
+<a class="h2" href="#sec-6">1. 先把骨架跑通（30 分钟，以 A1 为例）</a>
+<a class="h3" href="#sec-7">1.1 建应用</a>
+<a class="h3" href="#sec-8">1.2 开始节点：定义变量</a>
+<a class="h3" href="#sec-9">1.3 代码节点 prep：把入参变成提示词</a>
+<a class="h3" href="#sec-10">1.4 LLM 节点：三个开关</a>
+<a class="h3" href="#sec-11">1.5 代码节点 check：把不听话的输出挡在门外</a>
+<a class="h3" href="#sec-12">1.6 结束节点</a>
+<a class="h3" href="#sec-13">1.7 自测</a>
+<a class="h2" href="#sec-14">2. A1 观点抽取（完整版）</a>
+<a class="h3" href="#sec-15">2.1 输入输出</a>
+<a class="h3" href="#sec-16">2.2 prep 代码</a>
+<a class="h3" href="#sec-17">2.3 SYSTEM 提示词（骨架，待调试）</a>
+<a class="h3" href="#sec-18">2.4 USER 提示词</a>
+<a class="h3" href="#sec-19">2.5 check 代码</a>
+<a class="h3" href="#sec-20">2.6 测试用例（先在 Dify 里跑这三个）</a>
+<a class="h2" href="#sec-21">3. A2 / A3：复制 A1 改三处</a>
+<a class="h2" href="#sec-22">4. B1 生成候选选题（输入最复杂）</a>
+<a class="h3" href="#sec-23">4.1 输入输出</a>
+<a class="h3" href="#sec-24">4.2 prep 代码</a>
+<a class="h3" href="#sec-25">4.3 SYSTEM 提示词（骨架，待调试）</a>
+<a class="h3" href="#sec-26">4.4 USER 提示词</a>
+<a class="h3" href="#sec-27">4.5 check 代码</a>
+<a class="h3" href="#sec-28">4.6 测试用例</a>
+<a class="h2" href="#sec-29">5. B2 选题目标分析</a>
+<a class="h3" href="#sec-30">5.1 输入输出</a>
+<a class="h3" href="#sec-31">5.2 目标为空怎么处理（别让模型去编）</a>
+<a class="h3" href="#sec-32">5.3 目标非空时的 SYSTEM</a>
+<a class="h3" href="#sec-33">5.4 check 代码（B2/B4 通用）</a>
+<a class="h2" href="#sec-34">6. B3-1 / B3-2 / B3-3（路由在软件端，不在 Dify）</a>
+<a class="h3" href="#sec-35">6.1 先搞清楚一件事</a>
+<a class="h3" href="#sec-36">6.2 输入</a>
+<a class="h3" href="#sec-37">6.3 prep 代码（三个应用通用）</a>
+<a class="h3" href="#sec-38">6.4 SYSTEM 提示词（以观点为例）</a>
+<a class="h3" href="#sec-39">6.5 check 代码</a>
+<a class="h3" href="#sec-40">6.6 B3 的三个「不要」</a>
+<a class="h2" href="#sec-41">7. B4 选题与账号定位分析</a>
+<a class="h3" href="#sec-42">7.1 输入输出</a>
+<a class="h3" href="#sec-43">7.2 prep 要点</a>
+<a class="h3" href="#sec-44">7.3 SYSTEM 提示词</a>
+<a class="h3" href="#sec-45">7.4 check 代码</a>
+<a class="h2" href="#sec-46">8. 软件端怎么把它们串起来（不进 Dify，但必须写）</a>
+<a class="h3" href="#sec-47">8.1 调用顺序</a>
+<a class="h3" href="#sec-48">8.2 失败判定（这条决定成败）</a>
+<a class="h3" href="#sec-49">8.3 B3 分组（软件端干这个）</a>
+<a class="h3" href="#sec-50">8.4 逐条准入校验（对应流程图 C02）</a>
+<a class="h2" href="#sec-51">9. 验收清单（建完照着打勾）</a>
+<a class="h2" href="#sec-52">10. 常见坑（Dify 实操）</a>
+<a class="h2" href="#sec-53">11. 下一步（按顺序）</a>
+</aside>
+<main>
+<h1>Dify 搭建手册 V1｜9 个应用逐节点拆解</h1>
+<div class="note">配套：流程图见 <code>流程图-交付\总览.html</code>；字段名以 <code>接口字段规范-V2.md</code> 为准（本文全部用 ASCII 变量名，不再用中文键）。<br>状态：<strong>节点结构可直接照做；提示词是骨架，标注「待调试」</strong>——V0.3 原文也说了提示词要联调后才定稿。<br>自测：本文 8 段代码节点 + 1 个分组函数已在本地跑过 21 个用例（正常 / 空输入 / 超 10 条 / 编造 id / 漏候选 / 类型错），可以直接复制。</div>
+<hr>
+<h2 id="sec-1">0. 开工前 10 分钟</h2>
+<h3 id="sec-2">0.1 你要做出来的东西</h3>
+<p>9 个<strong>工作流（Workflow）</strong>应用，不是 9 个聊天助手：</p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>应用名</th><th>输入变量</th><th>输出</th></tr></thead><tbody><tr><td>A1</td><td>观点抽取</td><td><code>contentInput</code></td><td><code>results</code>（type=viewpoint）</td></tr><tr><td>A2</td><td>问题抽取</td><td><code>contentInput</code></td><td><code>results</code>（type=question）</td></tr><tr><td>A3</td><td>金句抽取</td><td><code>contentInput</code></td><td><code>results</code>（type=quote）</td></tr><tr><td>B1</td><td>生成候选选题</td><td><code>goal</code> <code>supplement</code> <code>leads</code> <code>background</code></td><td><code>candidates</code></td></tr><tr><td>B2</td><td>选题目标分析</td><td><code>goal</code> <code>candidates</code></td><td><code>results</code></td></tr><tr><td>B3-1</td><td>观点线索分析</td><td><code>type</code> <code>candidates</code> <code>leads</code></td><td><code>results</code></td></tr><tr><td>B3-2</td><td>问题线索分析</td><td><code>type</code> <code>candidates</code> <code>leads</code></td><td><code>results</code></td></tr><tr><td>B3-3</td><td>金句线索分析</td><td><code>type</code> <code>candidates</code> <code>leads</code></td><td><code>results</code></td></tr><tr><td>B4</td><td>账号定位分析</td><td><code>profile</code> <code>candidates</code></td><td><code>results</code></td></tr></tbody></table></div>
+<h3 id="sec-3">0.2 三条约定，先记住能省一半返工</h3>
+<ol><li><strong>全部建「工作流」</strong>。不用 Chatflow——你不需要多轮对话，每次都是一进一出。</li><li><strong>所有输入变量都设成「文本」</strong>。JSON 也是文本：软件端把对象/数组序列化成字符串再传，Dify 里自己 <code>json.loads</code>。</li><li><strong>LLM 前后各夹一个代码节点</strong>：前面的负责把入参拼成人话，后面的负责把模型输出挡在门外。模型永远不可信。</li></ol>
+<h3 id="sec-4">0.3 每个应用都是同一个骨架</h3>
+<pre class="code" data-lang="text"><code>Start ──► 代码节点 prep ──► LLM 节点 ──► 代码节点 check ──► End
+（定义变量）  （拼提示词）    （只输出JSON）  （解析+校验+兜底）  （输出文本）</code></pre>
+<div class="table-wrap"><table><thead><tr><th>节点</th><th>干什么</th><th>出错会怎样</th></tr></thead><tbody><tr><td>Start</td><td>定义输入变量、类型</td><td>—</td></tr><tr><td>prep</td><td>解析 JSON、兜底空值、拼成清单文本</td><td>抛错 → 本次调用失败</td></tr><tr><td>LLM</td><td>按提示词产出 JSON 文本</td><td>可能胡编 → 靠 check 兜</td></tr><tr><td>check</td><td>剥掉 json 代码围栏、<code>json.loads</code>、字段/数量/ID 校验</td><td><strong>抛错 → 本次调用失败</strong></td></tr><tr><td>End</td><td>输出 <code>results</code> / <code>candidates</code> 文本</td><td>—</td></tr></tbody></table></div>
+<p><strong>关键设计</strong>：check 里 <code>raise ValueError(...)</code> 会让节点失败、整个工作流失败。这正是我们要的——对软件端来说就是「接口失败」，按流程图 <code>COMMON-C01</code> 走整体失败，而不是把脏数据当成功结果入库。</p>
+<h3 id="sec-5">0.4 变量名照抄，别自己改</h3>
+<div class="table-wrap"><table><thead><tr><th>变量</th><th>类型</th><th>内容</th></tr></thead><tbody><tr><td><code>contentInput</code></td><td>文本</td><td>整张素材表单的 JSON 字符串</td></tr><tr><td><code>goal</code></td><td>文本</td><td>选题目标，没填写 <code>&quot;&quot;</code></td></tr><tr><td><code>supplement</code></td><td>文本</td><td>人工补充内容，没填写 <code>&quot;&quot;</code></td></tr><tr><td><code>leads</code></td><td>文本</td><td>线索数组的 JSON 字符串</td></tr><tr><td><code>background</code></td><td>文本</td><td>背景资料 JSON 字符串；未选传 <code>&quot;&quot;</code></td></tr><tr><td><code>candidates</code></td><td>文本</td><td>候选数组的 JSON 字符串</td></tr><tr><td><code>profile</code></td><td>文本</td><td>账号定位 JSON 字符串</td></tr><tr><td><code>type</code></td><td>文本</td><td><code>viewpoint</code> / <code>question</code> / <code>quote</code></td></tr></tbody></table></div>
+<p>枚举只有这几个值，别造新词：<code>viewpoint</code> <code>question</code> <code>quote</code>；<code>completed</code> <code>not_applicable</code>；<code>comment</code> <code>custom</code>；<code>news</code> <code>inspiration</code> <code>other</code>。</p>
+<hr>
+<h2 id="sec-6">1. 先把骨架跑通（30 分钟，以 A1 为例）</h2>
+<h3 id="sec-7">1.1 建应用</h3>
+<p>工作室 → 创建应用 → <strong>工作流</strong> → 命名 <code>A1-观点抽取</code> → 创建。进去后默认只有「开始」和「结束」两个节点。</p>
+<h3 id="sec-8">1.2 开始节点：定义变量</h3>
+<p>点「开始」→ 添加变量：</p>
+<ul><li>变量名 <code>contentInput</code>，类型<strong>文本</strong>，最大长度给大一点（比如 5000）</li></ul>
+<div class="note">变量名必须和软件端传的 key 一模一样，大小写敏感。</div>
+<h3 id="sec-9">1.3 代码节点 prep：把入参变成提示词</h3>
+<p>在「开始」后面加一个<strong>代码</strong>节点，命名 <code>prep</code>，语言 Python3，输入参数引用 <code>开始.contentInput</code>：</p>
+<pre class="code" data-lang="python"><code>import json
+
+def main(contentInput: str) -&gt; dict:
+    raw = (contentInput or &quot;&quot;).strip()
+    if not raw:
+        raise ValueError(&quot;contentInput 为空&quot;)
+
+    try:
+        data = json.loads(raw)
+    except Exception as e:
+        raise ValueError(f&quot;contentInput 不是合法 JSON：{e}&quot;)
+
+    source_type = data.get(&quot;sourceType&quot;) or &quot;&quot;
+    form = data.get(&quot;form&quot;) or {}
+
+    lines = [f&quot;【来源类型】{source_type}&quot;]
+
+    if source_type == &quot;comment&quot;:
+        lines.append(f&quot;【父评论】{form.get(&#x27;parentComment&#x27;) or &#x27;（空）&#x27;}&quot;)
+        if form.get(&quot;childComment&quot;):
+            lines.append(f&quot;【子评论】{form[&#x27;childComment&#x27;]}&quot;)
+        if form.get(&quot;contentTopic&quot;):
+            lines.append(f&quot;【所在内容选题】{form[&#x27;contentTopic&#x27;]}&quot;)
+        if form.get(&quot;contentScript&quot;):
+            lines.append(f&quot;【所在内容脚本】{form[&#x27;contentScript&#x27;]}&quot;)
+        if form.get(&quot;likes&quot;) is not None:
+            lines.append(f&quot;【点赞数】{form[&#x27;likes&#x27;]}&quot;)
+        if form.get(&quot;replyCount&quot;) is not None:
+            lines.append(f&quot;【回复数】{form[&#x27;replyCount&#x27;]}&quot;)
+    else:
+        lines.append(f&quot;【正文】{form.get(&#x27;content&#x27;) or &#x27;（空）&#x27;}&quot;)
+        if form.get(&quot;sourceDescription&quot;):
+            lines.append(f&quot;【来源说明】{form[&#x27;sourceDescription&#x27;]}&quot;)
+        if form.get(&quot;sourceKind&quot;):
+            lines.append(f&quot;【线索源】{form[&#x27;sourceKind&#x27;]}&quot;)
+
+    return {&quot;material&quot;: &quot;\n&quot;.join(lines)}</code></pre>
+<p>输出变量 <code>material</code>，类型<strong>文本</strong>。</p>
+<h3 id="sec-10">1.4 LLM 节点：三个开关</h3>
+<p>连在 prep 后面，模型随便选一个中文能力强的（先用你手上能用的最便宜的跑通，再换好的）。</p>
+<p>需要设的：</p>
+<ul><li><strong>SYSTEM</strong>：放角色与输出契约（见 2.3）</li><li><strong>USER</strong>：放素材，用变量插入 <code>{{#prep.material#}}</code></li><li><strong>Temperature</strong>：抽取类给 <code>0.2</code>，生成类给 <code>0.6</code></li><li>最大 token：A 组 1500 够，B1 给 4000</li></ul>
+<h3 id="sec-11">1.5 代码节点 check：把不听话的输出挡在门外</h3>
+<p>接在 LLM 后面，命名 <code>check</code>，输入参数引用 <code>LLM.text</code>（不同版本叫 <code>text</code> / <code>output</code>，选那个字符串输出）。</p>
+<pre class="code" data-lang="python"><code>import json
+
+def main(llm_text: str) -&gt; dict:
+    raw = (llm_text or &quot;&quot;).strip()
+
+    # 模型爱套 ```json ```，先剥掉
+    if raw.startswith(&quot;```&quot;):
+        raw = raw.split(&quot;```&quot;)[1] if raw.count(&quot;```&quot;) &gt;= 2 else raw.strip(&quot;`&quot;)
+        if raw.lstrip().lower().startswith(&quot;json&quot;):
+            raw = raw.lstrip()[4:]
+
+    try:
+        data = json.loads(raw)
+    except Exception as e:
+        raise ValueError(f&quot;LLM 输出不是合法 JSON：{e}&quot;)
+
+    items = data.get(&quot;results&quot;)
+    if not isinstance(items, list):
+        raise ValueError(&quot;缺少 results 数组&quot;)
+
+    out = []
+    for i, it in enumerate(items):
+        if not isinstance(it, dict):
+            raise ValueError(f&quot;results[{i}] 不是对象&quot;)
+        if it.get(&quot;type&quot;) != &quot;viewpoint&quot;:
+            raise ValueError(f&quot;results[{i}].type 应为 viewpoint，实际 {it.get(&#x27;type&#x27;)!r}&quot;)
+        content = (it.get(&quot;content&quot;) or &quot;&quot;).strip()
+        analysis = (it.get(&quot;analysis&quot;) or &quot;&quot;).strip()
+        if not content:
+            raise ValueError(f&quot;results[{i}].content 为空&quot;)
+        if not analysis:
+            raise ValueError(f&quot;results[{i}].analysis 为空（线索剖析必须有）&quot;)
+        out.append({&quot;type&quot;: &quot;viewpoint&quot;, &quot;content&quot;: content, &quot;analysis&quot;: analysis})
+
+    return {&quot;results&quot;: json.dumps(out, ensure_ascii=False)}</code></pre>
+<div class="note">如果实测发现模型经常漏 <code>analysis</code>，把上面那条 <code>raise</code> 改成允许空串并在页面提示「未填写」，别在这里硬卡——这里卡住会让整个抽取失败。</div>
+<h3 id="sec-12">1.6 结束节点</h3>
+<p>输出变量 = <code>check.results</code>（文本）。<strong>不要</strong>在 Dify 里再包 <code>{&quot;code&quot;:0,&quot;message&quot;:&quot;ok&quot;}</code>，那是软件端的事。</p>
+<h3 id="sec-13">1.7 自测</h3>
+<p>点右上角「运行」，<code>contentInput</code> 贴这段：</p>
+<pre class="code" data-lang="json"><code>{&quot;sourceType&quot;:&quot;comment&quot;,&quot;form&quot;:{&quot;parentComment&quot;:&quot;装修公司报价15万，为什么最后花了20万？&quot;,&quot;childComment&quot;:&quot;是不是有增项？&quot;,&quot;likes&quot;:126,&quot;replyCount&quot;:18,&quot;contentTopic&quot;:&quot;装修预算&quot;,&quot;contentScript&quot;:&quot;&quot;}}</code></pre>
+<p>期望：<code>results</code> 是一个 JSON 字符串，里面是 <code>[]</code> 或若干条 <code>viewpoint</code>。</p>
+<hr>
+<h2 id="sec-14">2. A1 观点抽取（完整版）</h2>
+<h3 id="sec-15">2.1 输入输出</h3>
+<div class="table-wrap"><table><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td>输入</td><td><code>contentInput</code>：文本，JSON 对象字符串</td></tr><tr><td>输出</td><td><code>results</code>：文本，<code>[{&quot;type&quot;:&quot;viewpoint&quot;,&quot;content&quot;:&quot;...&quot;,&quot;analysis&quot;:&quot;...&quot;}]</code></td></tr><tr><td>允许 0 条</td><td><code>{&quot;results&quot;:[]}</code> 是<strong>正常结果</strong>，不是失败</td></tr></tbody></table></div>
+<h3 id="sec-16">2.2 prep 代码</h3>
+<p>见 1.3，不用改。</p>
+<h3 id="sec-17">2.3 SYSTEM 提示词（骨架，待调试）</h3>
+<pre class="code" data-lang="text"><code>你是「观点抽取器」。输入是一段自媒体素材——可能是读者评论，也可能是作者自己的灵感或资讯摘录。
+
+任务：只抽取「观点」，即针对某个现象、问题或行为形成的明确判断、立场或主张。
+
+硬性要求：
+1. 只抽观点。提问式的属于「问题」，口号式的属于「金句」，都不要放进结果。
+2. 每条观点必须能在原文找到依据，不能凭空推断。找不到依据就不要产出。
+3. 允许 0 条。没有观点就返回 {&quot;results&quot;: []}，不要凑数，不要返回「无内容」之类的占位条目。
+4. 同一条观点只出现一次；同一个意思换种说法不算新观点。
+5. 只输出 JSON 本体，不要解释，不要 markdown 代码块，不要前后缀。
+
+输出格式（严格遵守，字段名不许改）：
+{&quot;results&quot;:[{&quot;type&quot;:&quot;viewpoint&quot;,&quot;content&quot;:&quot;观点正文&quot;,&quot;analysis&quot;:&quot;线索剖析&quot;}]}
+
+字段要求：
+- content：提炼后的观点，独立可读，不超过 60 字，不要「作者认为」「这段话说」这种转述壳子。
+- analysis：1~2 句，说明①原文哪句话支撑这个观点②这个观点为什么值得拿来讲。不要空泛套话。</code></pre>
+<h3 id="sec-18">2.4 USER 提示词</h3>
+<pre class="code" data-lang="text"><code>素材如下：
+
+{{#prep.material#}}</code></pre>
+<h3 id="sec-19">2.5 check 代码</h3>
+<p>见 1.5。</p>
+<h3 id="sec-20">2.6 测试用例（先在 Dify 里跑这三个）</h3>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>输入要点</th><th>期望</th></tr></thead><tbody><tr><td>1</td><td>正常评论（上面那段装修报价）</td><td>1~2 条 viewpoint，analysis 能指回原文</td></tr><tr><td>2</td><td>纯提问：「第一次装修怎么避免被坑？」</td><td><code>results</code> 为空数组（<strong>不能</strong>硬抽出一个观点）</td></tr><tr><td>3</td><td>纯情绪：「太坑了！！！」</td><td>空数组，或 0 条；不允许编造</td></tr></tbody></table></div>
+<hr>
+<h2 id="sec-21">3. A2 / A3：复制 A1 改三处</h2>
+<p>复制 A1 应用，重命名 <code>A2-问题抽取</code> / <code>A3-金句抽取</code>，只改：</p>
+<div class="table-wrap"><table><thead><tr><th>位置</th><th>A2 改成</th><th>A3 改成</th></tr></thead><tbody><tr><td>check 里的 <code>&quot;viewpoint&quot;</code></td><td><code>&quot;question&quot;</code></td><td><code>&quot;quote&quot;</code></td></tr><tr><td>SYSTEM 角色与任务段</td><td>见下</td><td>见下</td></tr><tr><td>测试用例</td><td>同上表换素材</td><td>同上</td></tr></tbody></table></div>
+<p><strong>A2 SYSTEM 的角色段</strong>：</p>
+<pre class="code" data-lang="text"><code>你是「问题抽取器」。任务是抽取「问题」：某类人群在具体情境下的疑问、困难、需求或目标差距。
+既包括显性提问（句子里有问号），也包括原文里没直接问、但明显在困扰的点。
+校验要求：主体是谁、在什么场景下、卡在哪里，这三样要说得清；说不清就丢掉。</code></pre>
+<p><strong>A3 SYSTEM 的角色段</strong>：</p>
+<pre class="code" data-lang="text"><code>你是「金句抽取器」。任务是抽取「金句」：对观点、经验或情绪的凝练表达，便于理解、记忆或传播。
+它不等于「好听的句子」——必须承载一个真实的判断或经验。
+校验要求：不能改变原意，不能为了漂亮而夸张或捏造事实。</code></pre>
+<hr>
+<h2 id="sec-22">4. B1 生成候选选题（输入最复杂）</h2>
+<h3 id="sec-23">4.1 输入输出</h3>
+<div class="table-wrap"><table><thead><tr><th>变量</th><th>内容</th></tr></thead><tbody><tr><td><code>goal</code></td><td>选题目标，可为 <code>&quot;&quot;</code></td></tr><tr><td><code>supplement</code></td><td>人工补充内容，可为 <code>&quot;&quot;</code>（但与背景至少一项非空，由软件端保证）</td></tr><tr><td><code>leads</code></td><td>线索数组 JSON：<code>[{&quot;id&quot;:&quot;lead_001&quot;,&quot;type&quot;:&quot;viewpoint&quot;,&quot;content&quot;:&quot;...&quot;,&quot;analysis&quot;:&quot;...&quot;}]</code></td></tr><tr><td><code>background</code></td><td><code>{&quot;id&quot;:&quot;...&quot;,&quot;title&quot;:&quot;...&quot;,&quot;content&quot;:&quot;...&quot;}</code> 或 <code>&quot;&quot;</code></td></tr><tr><td>输出 <code>candidates</code></td><td><code>[{&quot;id&quot;:&quot;candidate_001&quot;,&quot;content&quot;:&quot;...&quot;,&quot;leadIds&quot;:[&quot;lead_001&quot;]}]</code></td></tr></tbody></table></div>
+<h3 id="sec-24">4.2 prep 代码</h3>
+<pre class="code" data-lang="python"><code>import json
+
+def main(goal: str, supplement: str, leads: str, background: str) -&gt; dict:
+    lead_list = json.loads(leads) if leads else []
+    if not isinstance(lead_list, list) or not lead_list:
+        raise ValueError(&quot;leads 至少要有 1 条&quot;)
+
+    allowed = []
+    for i, x in enumerate(lead_list):
+        if not x.get(&quot;id&quot;):
+            raise ValueError(f&quot;leads[{i}] 缺 id&quot;)
+        if x.get(&quot;type&quot;) not in (&quot;viewpoint&quot;, &quot;question&quot;, &quot;quote&quot;):
+            raise ValueError(f&quot;leads[{i}].type 非法：{x.get(&#x27;type&#x27;)!r}&quot;)
+        allowed.append(x[&quot;id&quot;])
+
+    TYPE_CN = {&quot;viewpoint&quot;: &quot;观点&quot;, &quot;question&quot;: &quot;问题&quot;, &quot;quote&quot;: &quot;金句&quot;}
+    lead_lines = []
+    for x in lead_list:
+        lead_lines.append(
+            f&quot;- [{x[&#x27;id&#x27;]}]（{TYPE_CN[x[&#x27;type&#x27;]]}）{x[&#x27;content&#x27;]}&quot;
+            + (f&quot;\n  剖析：{x[&#x27;analysis&#x27;]}&quot; if x.get(&quot;analysis&quot;) else &quot;\n  剖析：（未填写）&quot;)
+        )
+
+    bg_text = &quot;（本次未选背景资料）&quot;
+    if background and background.strip():
+        try:
+            d = json.loads(background)
+            bg_text = f&quot;《{d.get(&#x27;title&#x27;) or &#x27;未命名&#x27;}》\n{d.get(&#x27;content&#x27;) or &#x27;&#x27;}&quot;
+        except Exception:
+            raise ValueError(&quot;background 不是合法 JSON&quot;)
+
+    return {
+        &quot;goal&quot;: (goal or &quot;&quot;).strip() or &quot;（未填写）&quot;,
+        &quot;supplement&quot;: (supplement or &quot;&quot;).strip() or &quot;（未填写）&quot;,
+        &quot;lead_lines&quot;: &quot;\n&quot;.join(lead_lines),
+        &quot;lead_ids&quot;: &quot;、&quot;.join(allowed),
+        &quot;bg_text&quot;: bg_text,
+    }</code></pre>
+<h3 id="sec-25">4.3 SYSTEM 提示词（骨架，待调试）</h3>
+<pre class="code" data-lang="text"><code>你是自媒体选题策划。根据给定的「线索」「补充说明」「背景资料」「选题目标」，产出候选选题。
+
+硬性要求：
+1. 产出 0～10 条。宁少不滥：只有真正有依据、切入点互不重复的才输出。0 条是合法结果。
+2. 每条选题必须关联至少 1 条输入里给出的线索 id，只能从这些 id 里选：
+   《{{#prep.lead_ids#}}》
+   不许编造 id，不许引用没给出的线索。
+3. 每条选题要是「选题」不是「标题」：说清讲什么、从哪个角度切，不是一句吸引眼球的话。
+4. 区分「线索直接支持的事实」和「你的推断」，不许编造行业数据、案例、用户经历。
+5. 候选 id 从 candidate_001 开始连续编号，不重复。
+6. 只输出 JSON 本体，不要解释，不要 markdown 代码块。
+
+输出格式（严格遵守）：
+{&quot;candidates&quot;:[{&quot;id&quot;:&quot;candidate_001&quot;,&quot;content&quot;:&quot;选题正文&quot;,&quot;leadIds&quot;:[&quot;lead_001&quot;]}]}</code></pre>
+<h3 id="sec-26">4.4 USER 提示词</h3>
+<pre class="code" data-lang="text"><code>【选题目标】
+{{#prep.goal#}}
+
+【人工补充内容】
+{{#prep.supplement#}}
+
+【可用线索】
+{{#prep.lead_lines#}}
+
+【背景资料】
+{{#prep.bg_text#}}</code></pre>
+<h3 id="sec-27">4.5 check 代码</h3>
+<pre class="code" data-lang="python"><code>import json
+
+def main(llm_text: str, leads: str) -&gt; dict:
+    raw = (llm_text or &quot;&quot;).strip()
+    if raw.startswith(&quot;```&quot;):
+        raw = raw.split(&quot;```&quot;)[1] if raw.count(&quot;```&quot;) &gt;= 2 else raw.strip(&quot;`&quot;)
+        if raw.lstrip().lower().startswith(&quot;json&quot;):
+            raw = raw.lstrip()[4:]
+
+    lead_list = json.loads(leads)
+    allowed = {x[&quot;id&quot;] for x in lead_list}
+
+    try:
+        data = json.loads(raw)
+    except Exception as e:
+        raise ValueError(f&quot;LLM 输出不是合法 JSON：{e}&quot;)
+
+    cands = data.get(&quot;candidates&quot;)
+    if not isinstance(cands, list):
+        raise ValueError(&quot;缺少 candidates 数组&quot;)
+    if len(cands) &gt; 10:
+        raise ValueError(f&quot;候选超过 10 条（实际 {len(cands)} 条）&quot;)
+
+    seen, out = set(), []
+    for i, c in enumerate(cands):
+        if not isinstance(c, dict):
+            raise ValueError(f&quot;candidates[{i}] 不是对象&quot;)
+        cid = (c.get(&quot;id&quot;) or &quot;&quot;).strip()
+        content = (c.get(&quot;content&quot;) or &quot;&quot;).strip()
+        lead_ids = c.get(&quot;leadIds&quot;)
+
+        if not cid:
+            raise ValueError(f&quot;candidates[{i}].id 为空&quot;)
+        if cid in seen:
+            raise ValueError(f&quot;候选 id 重复：{cid}&quot;)
+        if not content:
+            raise ValueError(f&quot;{cid}.content 为空&quot;)
+        if not isinstance(lead_ids, list) or not lead_ids:
+            raise ValueError(f&quot;{cid}.leadIds 至少 1 个&quot;)
+        bad = [x for x in lead_ids if x not in allowed]
+        if bad:
+            raise ValueError(f&quot;{cid}.leadIds 含未选线索：{bad}&quot;)
+
+        seen.add(cid)
+        out.append({&quot;id&quot;: cid, &quot;content&quot;: content, &quot;leadIds&quot;: lead_ids})
+
+    return {&quot;candidates&quot;: json.dumps(out, ensure_ascii=False)}</code></pre>
+<div class="note">注意：<strong>超过 10 条直接抛错</strong>，不要 <code>[:10]</code> 截断。截断会让「剩下那些候选」凭空消失，而用户看到的是「这次只生成了 10 条」，属于静默篡改结果。</div>
+<h3 id="sec-28">4.6 测试用例</h3>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>输入要点</th><th>期望</th></tr></thead><tbody><tr><td>1</td><td>3 条线索 + 补充内容</td><td>2~5 条候选，leadIds 全部来自输入</td></tr><tr><td>2</td><td>线索全是「问题」类</td><td>能产出选题，不是只复述问题</td></tr><tr><td>3</td><td>补充内容空洞（「随便聊聊」）</td><td>仍能产出，或明确 0 条；不许编数据</td></tr><tr><td>4</td><td>故意让模型编 id</td><td>check 报错（拿不到 id 时就该失败）</td></tr></tbody></table></div>
+<hr>
+<h2 id="sec-29">5. B2 选题目标分析</h2>
+<h3 id="sec-30">5.1 输入输出</h3>
+<div class="table-wrap"><table><thead><tr><th>变量</th><th>内容</th></tr></thead><tbody><tr><td><code>goal</code></td><td>文本，可为 <code>&quot;&quot;</code></td></tr><tr><td><code>candidates</code></td><td>B1 的 <code>candidates</code> <strong>数组本身</strong>（不是整个返回对象）</td></tr><tr><td>输出 <code>results</code></td><td><code>[{&quot;candidateId&quot;:&quot;candidate_001&quot;,&quot;status&quot;:&quot;completed&quot;,&quot;analysis&quot;:&quot;...&quot;}]</code></td></tr></tbody></table></div>
+<h3 id="sec-31">5.2 目标为空怎么处理（别让模型去编）</h3>
+<p><strong>别指望模型「诚实地返回不适用」</strong>——它多半会顺着编一段。用<strong>条件分支</strong>更稳：</p>
+<pre class="code" data-lang="text"><code>Start ─► 条件分支(goal 去空格后是否为空)
+          ├─ 是 ─► 代码节点 not_applicable ─► End
+          └─ 否 ─► 代码节点 prep ─► LLM ─► 代码节点 check ─► End</code></pre>
+<p><code>not_applicable</code> 那个代码节点：</p>
+<pre class="code" data-lang="python"><code>import json
+
+def main(candidates: str) -&gt; dict:
+    cands = json.loads(candidates)
+    out = [
+        {
+            &quot;candidateId&quot;: c[&quot;id&quot;],
+            &quot;status&quot;: &quot;not_applicable&quot;,
+            &quot;analysis&quot;: &quot;用户未填写本次选题目标，目标分析不适用。&quot;,
+        }
+        for c in cands
+    ]
+    return {&quot;results&quot;: json.dumps(out, ensure_ascii=False)}</code></pre>
+<p><strong>这样做的好处</strong>：<code>status</code> 一定是 <code>not_applicable</code>，不会出现「模型装作分析过」；而且省一次 token。</p>
+<h3 id="sec-32">5.3 目标非空时的 SYSTEM</h3>
+<pre class="code" data-lang="text"><code>你是选题评审。给定本次「选题目标」和若干「候选选题」，逐条判断这个候选与目标的关系。
+
+要求：
+1. 每个输入候选必须返回且只返回一条结果，candidateId 原样照抄。
+2. 说清三件事：支持点是什么、可能的偏差是什么、判断依据是什么。
+3. 不许替用户发明目标，也不许评价候选本身的好坏——只谈「与目标的匹配」。
+4. 只输出 JSON，不要解释。
+
+输出格式：
+{&quot;results&quot;:[{&quot;candidateId&quot;:&quot;candidate_001&quot;,&quot;status&quot;:&quot;completed&quot;,&quot;analysis&quot;:&quot;...&quot;}]}</code></pre>
+<h3 id="sec-33">5.4 check 代码（B2/B4 通用）</h3>
+<pre class="code" data-lang="python"><code>import json
+
+def main(llm_text: str, candidates: str) -&gt; dict:
+    raw = (llm_text or &quot;&quot;).strip()
+    if raw.startswith(&quot;```&quot;):
+        raw = raw.split(&quot;```&quot;)[1] if raw.count(&quot;```&quot;) &gt;= 2 else raw.strip(&quot;`&quot;)
+        if raw.lstrip().lower().startswith(&quot;json&quot;):
+            raw = raw.lstrip()[4:]
+
+    cands = json.loads(candidates)
+    expect = [c[&quot;id&quot;] for c in cands]
+
+    data = json.loads(raw)
+    results = data.get(&quot;results&quot;)
+    if not isinstance(results, list):
+        raise ValueError(&quot;缺少 results 数组&quot;)
+
+    got = {}
+    for i, r in enumerate(results):
+        cid = (r.get(&quot;candidateId&quot;) or &quot;&quot;).strip()
+        if not cid:
+            raise ValueError(f&quot;results[{i}].candidateId 为空&quot;)
+        if cid not in expect:
+            raise ValueError(f&quot;返回了未输入的候选：{cid}&quot;)
+        if cid in got:
+            raise ValueError(f&quot;候选重复返回：{cid}&quot;)
+        if a := (r.get(&quot;analysis&quot;) or &quot;&quot;).strip():
+            pass
+        else:
+            raise ValueError(f&quot;{cid}.analysis 为空&quot;)
+        got[cid] = {
+            &quot;candidateId&quot;: cid,
+            &quot;status&quot;: r.get(&quot;status&quot;) or &quot;completed&quot;,
+            &quot;analysis&quot;: a,
+        }
+
+    missing = [c for c in expect if c not in got]
+    if missing:
+        raise ValueError(f&quot;漏了候选：{missing}&quot;)
+
+    return {&quot;results&quot;: json.dumps([got[c] for c in expect], ensure_ascii=False)}</code></pre>
+<div class="note">输出顺序按输入候选顺序重排，软件端就不用再排一次。</div>
+<hr>
+<h2 id="sec-34">6. B3-1 / B3-2 / B3-3（路由在软件端，不在 Dify）</h2>
+<h3 id="sec-35">6.1 先搞清楚一件事</h3>
+<p><strong>Dify 不负责判断「哪个候选该走哪个类型」。</strong> 软件端先分组，再分别调用。三个应用长得几乎一样，只是 <code>type</code> 和提示词不同。</p>
+<h3 id="sec-36">6.2 输入</h3>
+<div class="table-wrap"><table><thead><tr><th>变量</th><th>内容</th></tr></thead><tbody><tr><td><code>type</code></td><td><code>viewpoint</code> / <code>question</code> / <code>quote</code>（建议直接在每个应用里写死常量，少一个出错点）</td></tr><tr><td><code>candidates</code></td><td><strong>只含关联本类型线索的候选</strong>，每条的 <code>leadIds</code> 只保留本类型</td></tr><tr><td><code>leads</code></td><td>这些候选关联的本类型线索，<strong>不混入其他类型</strong></td></tr></tbody></table></div>
+<h3 id="sec-37">6.3 prep 代码（三个应用通用）</h3>
+<pre class="code" data-lang="python"><code>import json
+
+TYPE_CN = {&quot;viewpoint&quot;: &quot;观点&quot;, &quot;question&quot;: &quot;问题&quot;, &quot;quote&quot;: &quot;金句&quot;}
+
+def main(type_value: str, candidates: str, leads: str) -&gt; dict:
+    if type_value not in TYPE_CN:
+        raise ValueError(f&quot;type 非法：{type_value!r}&quot;)
+
+    cands = json.loads(candidates)
+    lead_list = json.loads(leads)
+    if not cands:
+        raise ValueError(&quot;candidates 为空，不该调用本应用&quot;)
+    if not lead_list:
+        raise ValueError(&quot;leads 为空，不该调用本应用&quot;)
+
+    lead_map = {x[&quot;id&quot;]: x for x in lead_list}
+    for x in lead_list:
+        if x.get(&quot;type&quot;) != type_value:
+            raise ValueError(f&quot;leads 里混入了 {x.get(&#x27;type&#x27;)} 类型的 {x.get(&#x27;id&#x27;)}&quot;)
+
+    blocks = []
+    for c in cands:
+        sub = [lead_map[i] for i in c[&quot;leadIds&quot;] if i in lead_map]
+        if not sub:
+            raise ValueError(f&quot;{c[&#x27;id&#x27;]} 没有本类型线索&quot;)
+        lines = [f&quot;### 候选 {c[&#x27;id&#x27;]}&quot;, f&quot;选题：{c[&#x27;content&#x27;]}&quot;, &quot;关联线索：&quot;]
+        for x in sub:
+            lines.append(f&quot;- [{x[&#x27;id&#x27;]}] {x[&#x27;content&#x27;]}&quot;)
+            lines.append(f&quot;  剖析：{x.get(&#x27;analysis&#x27;) or &#x27;（未填写）&#x27;}&quot;)
+        blocks.append(&quot;\n&quot;.join(lines))
+
+    return {
+        &quot;type_cn&quot;: TYPE_CN[type_value],
+        &quot;type_value&quot;: type_value,
+        &quot;candidate_blocks&quot;: &quot;\n\n&quot;.join(blocks),
+        &quot;candidate_ids&quot;: &quot;、&quot;.join(c[&quot;id&quot;] for c in cands),
+    }</code></pre>
+<h3 id="sec-38">6.4 SYSTEM 提示词（以观点为例）</h3>
+<pre class="code" data-lang="text"><code>你是选题与线索的关系分析员。本次只分析「观点」类线索。
+
+对每个候选选题，说明它如何使用所关联的观点线索：
+1. 这个选题是否成立地使用了该观点？有没有把观点说重、说歪、说成事实？
+2. 选题的切入点和观点的支撑关系是什么？
+3. 有没有超出观点的推断？
+
+要求：
+- 每个输入候选必须返回且只返回一条，candidateId 原样照抄。
+- type 固定为 viewpoint。
+- leadIds 原样照抄该候选输入里给的 id，不许增删。
+- 不要把线索剖析直接复述成分析结论。
+- 只输出 JSON。
+
+输出格式：
+{&quot;results&quot;:[{&quot;candidateId&quot;:&quot;candidate_001&quot;,&quot;type&quot;:&quot;viewpoint&quot;,&quot;leadIds&quot;:[&quot;lead_001&quot;],&quot;status&quot;:&quot;completed&quot;,&quot;analysis&quot;:&quot;...&quot;}]}</code></pre>
+<p>问题版把「观点」换成「问题」，任务改成「选题是否真的回应了所关联的疑问/困难/需求」；<br>金句版改成「选题与这句凝练表达背后的含义是否有真实依据」。</p>
+<h3 id="sec-39">6.5 check 代码</h3>
+<pre class="code" data-lang="python"><code>import json
+
+def main(llm_text: str, candidates: str, leads: str, type_value: str) -&gt; dict:
+    raw = (llm_text or &quot;&quot;).strip()
+    if raw.startswith(&quot;```&quot;):
+        raw = raw.split(&quot;```&quot;)[1] if raw.count(&quot;```&quot;) &gt;= 2 else raw.strip(&quot;`&quot;)
+        if raw.lstrip().lower().startswith(&quot;json&quot;):
+            raw = raw.lstrip()[4:]
+
+    cands = json.loads(candidates)
+    expect = {c[&quot;id&quot;]: list(c[&quot;leadIds&quot;]) for c in cands}
+
+    data = json.loads(raw)
+    results = data.get(&quot;results&quot;)
+    if not isinstance(results, list):
+        raise ValueError(&quot;缺少 results 数组&quot;)
+
+    got = {}
+    for r in results:
+        cid = (r.get(&quot;candidateId&quot;) or &quot;&quot;).strip()
+        if cid not in expect:
+            raise ValueError(f&quot;返回了未输入的候选：{cid}&quot;)
+        if cid in got:
+            raise ValueError(f&quot;候选重复返回：{cid}&quot;)
+        if r.get(&quot;type&quot;) != type_value:
+            raise ValueError(f&quot;{cid}.type 应为 {type_value}，实际 {r.get(&#x27;type&#x27;)!r}&quot;)
+        if set(r.get(&quot;leadIds&quot;) or []) != set(expect[cid]):
+            raise ValueError(f&quot;{cid}.leadIds 与输入不一致&quot;)
+        analysis = (r.get(&quot;analysis&quot;) or &quot;&quot;).strip()
+        if not analysis:
+            raise ValueError(f&quot;{cid}.analysis 为空&quot;)
+        got[cid] = {
+            &quot;candidateId&quot;: cid,
+            &quot;type&quot;: type_value,
+            &quot;leadIds&quot;: expect[cid],
+            &quot;status&quot;: r.get(&quot;status&quot;) or &quot;completed&quot;,
+            &quot;analysis&quot;: analysis,
+        }
+
+    missing = [c for c in expect if c not in got]
+    if missing:
+        raise ValueError(f&quot;漏了候选：{missing}&quot;)
+
+    return {&quot;results&quot;: json.dumps([got[c] for c in expect], ensure_ascii=False)}</code></pre>
+<h3 id="sec-40">6.6 B3 的三个「不要」</h3>
+<ol><li><strong>不要</strong>在 Dify 里做类型路由（软件端分组）；</li><li><strong>不要</strong>把没关联本类型的候选塞进来「凑齐数量」；</li><li><strong>不要</strong>为每条候选调一次接口——一批同类候选一次传完，接口按 <code>candidateId</code> 分别返回。</li></ol>
+<hr>
+<h2 id="sec-41">7. B4 选题与账号定位分析</h2>
+<h3 id="sec-42">7.1 输入输出</h3>
+<div class="table-wrap"><table><thead><tr><th>变量</th><th>内容</th></tr></thead><tbody><tr><td><code>profile</code></td><td>账号定位 JSON（14 个字段，见下）</td></tr><tr><td><code>candidates</code></td><td>B1 全部候选</td></tr><tr><td>输出 <code>results</code></td><td><code>[{&quot;candidateId&quot;:&quot;...&quot;,&quot;status&quot;:&quot;completed&quot;,&quot;analysis&quot;:&quot;...&quot;}]</code></td></tr></tbody></table></div>
+<p><code>profile</code> 的 14 个字段：<code>accountName</code> <code>expressionStyle</code> <code>platform</code> <code>platformRules</code> <code>whoIAm</code> <code>whatIProvide</code> <code>whatICannotDo</code> <code>oneLineBusiness</code> <code>standFor</code> <code>standAgainst</code> <code>contentPromise</code> <code>contentRedLines</code> <code>targetAudience</code> <code>excludedAudience</code>。</p>
+<h3 id="sec-43">7.2 prep 要点</h3>
+<p>把 <code>profile</code> 里非空的字段拼成「字段名：值」清单；<strong>空字段要显式写「（未填写）」</strong>，这样模型知道是信息不足，而不是不存在。这一点直接决定它会不会编。</p>
+<h3 id="sec-44">7.3 SYSTEM 提示词</h3>
+<pre class="code" data-lang="text"><code>你是账号定位审核员。判断每个候选选题是否适合这个账号。
+
+要求：
+1. 结合账号身份、能力边界、表达风格、价值观、内容承诺、内容红线、目标读者来判断。
+2. 明确写出「有依据的匹配点」和「不匹配点」，各至少一条；确实没有就写没有。
+3. 某项定位信息标注为「（未填写）」时，直接说「该项信息不足，无法判断」，不要推测补全。
+4. 不做「这个热点值不值得蹭」的判断，那不是本环节的任务。
+5. 每个候选一条，candidateId 原样照抄。只输出 JSON。
+
+输出格式：
+{&quot;results&quot;:[{&quot;candidateId&quot;:&quot;candidate_001&quot;,&quot;status&quot;:&quot;completed&quot;,&quot;analysis&quot;:&quot;...&quot;}]}</code></pre>
+<h3 id="sec-45">7.4 check 代码</h3>
+<p>直接用 §5.4 的 B2/B4 通用版本，换一下输入变量即可。</p>
+<hr>
+<h2 id="sec-46">8. 软件端怎么把它们串起来（不进 Dify，但必须写）</h2>
+<h3 id="sec-47">8.1 调用顺序</h3>
+<pre class="code" data-lang="text"><code>A 组：A1 → A2 → A3（固定三次，同一份 contentInput）
+B 组：B1 → B2 → B3-1?→ B3-2?→ B3-3? → B4（最多六次）</code></pre>
+<h3 id="sec-48">8.2 失败判定（这条决定成败）</h3>
+<div class="table-wrap"><table><thead><tr><th>情况</th><th>判定</th><th>后果</th></tr></thead><tbody><tr><td>HTTP 非 2xx / 超时 / 响应不能解析</td><td>接口失败</td><td><strong>本次整体失败</strong>，停止后续，全部禁入库，保留表单</td></tr><tr><td>返回能解析，但某条候选缺类型分析 / 标失败 / ID 错配</td><td>单条异常</td><td><strong>只禁该条</strong>，其他候选照常审核</td></tr></tbody></table></div>
+<p>别把第二种当第一种，也别把第一种当第二种——图上 <code>COMMON-C01</code> 那张就是讲这个。</p>
+<h3 id="sec-49">8.3 B3 分组（软件端干这个）</h3>
+<pre class="code" data-lang="python"><code>def group_by_type(candidates, leads_by_id):
+    &quot;&quot;&quot;candidates: [{id, content, leadIds}]，leadIds 已校验来自本次所选&quot;&quot;&quot;
+    groups = {&quot;viewpoint&quot;: [], &quot;question&quot;: [], &quot;quote&quot;: []}
+    for c in candidates:
+        for t in groups:
+            sub = [lid for lid in c[&quot;leadIds&quot;] if leads_by_id[lid][&quot;type&quot;] == t]
+            if sub:
+                groups[t].append({&quot;id&quot;: c[&quot;id&quot;], &quot;content&quot;: c[&quot;content&quot;], &quot;leadIds&quot;: sub})
+    return groups   # 空数组 = 本批没有该类型，跳过不调用</code></pre>
+<h3 id="sec-50">8.4 逐条准入校验（对应流程图 C02）</h3>
+<p>一条候选要能点「确认入库」，必须同时满足：</p>
+<ol><li>本次所有实际调用的接口都成功；</li><li><code>id</code> 唯一、<code>content</code> 非空；</li><li><code>leadIds</code> ≥1，且每个都在本次所选线索里；</li><li>B2 有结果（<code>not_applicable</code> 也算有效）；</li><li>B4 有结果；</li><li><strong>该候选实际关联的每种类型</strong>，都有对应的 B3 结果，且 <code>type</code>/<code>leadIds</code> 对得上。</li></ol>
+<p>少一条就禁该条，其余候选不受影响。</p>
+<hr>
+<h2 id="sec-51">9. 验收清单（建完照着打勾）</h2>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>用例</th><th>怎么测</th><th>期望</th></tr></thead><tbody><tr><td>1</td><td>A1 正常输入</td><td>贴 1.7 的样例</td><td>有结果，字段齐</td></tr><tr><td>2</td><td>A1 纯提问</td><td>改成「怎么避免被坑？」</td><td><code>results</code> 为空数组</td></tr><tr><td>3</td><td>A1 模型胡编</td><td>把 temperature 拉到 1.5</td><td>check 报错，不是脏数据</td></tr><tr><td>4</td><td>B1 线索为空</td><td><code>leads</code> 传 <code>[]</code></td><td>prep 直接报错</td></tr><tr><td>5</td><td>B1 编造 id</td><td>提示词里故意留漏洞</td><td>check 报「含未选线索」</td></tr><tr><td>6</td><td>B2 目标为空</td><td><code>goal</code> 传 <code>&quot;&quot;</code></td><td>全 <code>not_applicable</code>，且不调 LLM</td></tr><tr><td>7</td><td>B3 只关联观点</td><td>只调 B3-1</td><td>不调 B3-2/B3-3，前端显示「不适用」</td></tr><tr><td>8</td><td>B3 混合类型</td><td>一条候选关联观点+问题</td><td>B3-1、B3-2 都返回它</td></tr><tr><td>9</td><td>B3 漏一条</td><td>模型跳过某候选</td><td>check 报「漏了候选」</td></tr><tr><td>10</td><td>整个链路</td><td>3 条候选</td><td>顺序 B1→B2→B3-1→B3-2→B4，结果按 id 对上</td></tr></tbody></table></div>
+<hr>
+<h2 id="sec-52">10. 常见坑（Dify 实操）</h2>
+<div class="table-wrap"><table><thead><tr><th>坑</th><th>现象</th><th>解法</th></tr></thead><tbody><tr><td>模型套 json 代码围栏</td><td>check 解析失败</td><td>代码里先剥围栏（本文已写）</td></tr><tr><td>变量引用为空</td><td>提示词里是空的</td><td>检查 <code>{{#节点名.变量名#}}</code> 的节点名，别用中文节点名</td></tr><tr><td>代码节点超时</td><td>大数组解析慢</td><td>别在代码里循环调外部接口；单次候选 ≤10 条</td></tr><tr><td>中文变量名</td><td>报「变量不存在」</td><td>全用 ASCII，本文表里的名字照着抄</td></tr><tr><td>0 条返回空字符串</td><td>软件端 json 解析失败</td><td>必须返回 <code>{&quot;results&quot;:[]}</code> / <code>{&quot;candidates&quot;:[]}</code></td></tr><tr><td>一次传太多线索</td><td>输出被截断</td><td>单次 <code>leads</code> ≤ 20 条，超了分两次生成</td></tr><tr><td>温度太高</td><td>编数据、编 id</td><td>抽取 0.2、生成 0.6，别超过 0.8</td></tr></tbody></table></div>
+<hr>
+<h2 id="sec-53">11. 下一步（按顺序）</h2>
+<ol><li>先建 <strong>A1</strong>，跑通 3 个测试用例 → 再复制成 A2/A3。</li><li>建 <strong>B1</strong>，重点测「0 条」「编 id」这两种坏情况。</li><li>建 <strong>B2</strong>（带条件分支那版），再复制成 B4。</li><li>建 <strong>B3-1</strong>，再复制成 B3-2/B3-3（只改 <code>type</code> 和提示词）。</li><li>最后在软件端写编排，用 <code>8.3</code> 的分组 + <code>8.4</code> 的校验。</li><li>每调一次提示词，把「改了什么 / 为什么 / 结果」记一行，攒成《提示词调试记录》——V0.3 第 7 节要的就是这份东西。</li></ol>
+</main>
+</div>
+</body>
+</html>

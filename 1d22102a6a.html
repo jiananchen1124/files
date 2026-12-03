@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>代码节点：转 JSON + 核对数量</title>
+<style>
+  :root{--bg:#fdf6f0;--ink:#5d4e6d;--mute:#9a8caf;--line:#f0e4f0;
+    --coral:#ff9aa2;--mint:#b5ead7;--sky:#a0d2ff;--cream:#ffdac1;--green:#6ec49b;--red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:14px;line-height:1.7}
+  .wrap{max-width:1000px;margin:0 auto;padding:28px 20px 56px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);border-radius:18px;padding:20px 26px 16px;box-shadow:var(--shadow);margin-bottom:14px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:6px}
+  h1{font-size:22px;margin:0 0 4px;color:#4b3d5c}
+  .sub{font-size:13px;color:#6b5b7b;margin:0}
+  h2{font-size:17px;margin:26px 0 6px;padding-left:11px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  h3{font-size:13.5px;margin:14px 0 4px;color:#5d4e6d}
+  p{margin:6px 0} strong{color:#4b3d5c}
+  ul,ol{margin:6px 0;padding-left:19px} li{margin:2px 0}
+  code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.85em;background:#f4eef6;color:#5d4e6d;border-radius:4px;padding:.1em .35em}
+  pre{background:#2a2731;color:#e9e3f2;border-radius:9px;padding:12px 14px;overflow:auto;
+    font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace;font-size:12.1px;line-height:1.55;white-space:pre-wrap}
+  table{width:100%;border-collapse:collapse;margin:9px 0 4px;font-size:12.6px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:#fbf5fb;color:#6b5b7b;font-weight:600;text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+  td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+  .note{background:#f3f6ff;border-left:4px solid var(--sky);border-radius:0 9px 9px 0;padding:8px 12px;margin:9px 0;font-size:12.8px}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 9px 9px 0;padding:8px 12px;margin:9px 0;font-size:12.8px}
+  .ok{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 9px 9px 0;padding:8px 12px;margin:9px 0;font-size:12.8px}
+  .canvas{background:#f7f4fb;background-image:radial-gradient(#ded4ea 1px,transparent 1px);background-size:15px 15px;
+    border-radius:10px;padding:14px 12px;overflow-x:auto;margin:9px 0}
+  .line{display:flex;align-items:center;min-width:max-content}
+  .n{flex:none;width:112px;background:#fff;border-radius:9px;padding:7px 8px;text-align:center;
+    border:1.5px solid #e4dbee;box-shadow:0 2px 7px rgba(170,150,190,.15);font-size:11px;color:#8c7d9c}
+  .n b{display:block;font-size:11.5px;color:#4b3d5c}
+  .n.start{border-color:#b5ead7}.n.code{border-color:#b8c6f0}.n.llm{border-color:#a0d2ff}
+  .n.dec{border-color:#ffb5c5}.n.out{border-color:#ffdac1}
+  .a{flex:none;width:24px;height:2px;background:#c9bede;position:relative}
+  .a::after{content:"";position:absolute;right:-1px;top:-4px;border-left:6px solid #c9bede;border-top:4px solid transparent;border-bottom:4px solid transparent}
+  .foot{margin-top:24px;padding-top:12px;border-top:1px dashed #e3d5e3;font-size:11.5px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">代码节点 · 转 JSON + 核数量</div>
+    <h1>在输入之后加一个「代码执行」节点</h1>
+    <p class="sub">你截图里代码节点已经在开始之后、LLM 之前——位置是对的。下面是把占位代码换成能用的。</p>
+  </div>
+
+  <h2>先说清楚：你想校验的是「输入」还是「模型输出」？</h2>
+  <table>
+    <tr><th>位置</th><th>校验什么</th><th>什么时候用</th></tr>
+    <tr><td class="k">A · 开始 → <b>代码</b> → LLM</td><td>用户传进来的 <code>candidates</code> 是不是合法 JSON、条数对不对</td><td><b>你现在这个位置</b>，先拦住脏输入</td></tr>
+    <tr><td class="k">B · LLM → <b>代码</b> → 输出</td><td>模型吐出来的 results 条数是否等于候选数</td><td>再加第二个校验点，防模型漏条</td></tr>
+  </table>
+  <div class="ok"><b>建议两个都加</b>：入口拦脏数据，出口拦模型漏条。代码基本一样，改个字段名。</div>
+
+  <h2>一、位置 A 的画布与节点设置</h2>
+
+  <div class="canvas"><div class="line">
+    <div class="n start"><b>开始</b>goal · candidates</div><div class="a"></div>
+    <div class="n code"><b>代码执行</b>解析 + 数条数</div><div class="a"></div>
+    <div class="n dec"><b>条件分支</b>ok 是 true？</div><div class="a"></div>
+    <div class="n llm"><b>LLM</b>正常分析</div><div class="a"></div>
+    <div class="n out"><b>输出</b>results</div>
+  </div></div>
+
+  <h3>1. 代码节点的「输入变量」（右上角面板里配）</h3>
+  <table>
+    <tr><th>变量名</th><th>值来源</th><th>说明</th></tr>
+    <tr><td class="k"><code>raw</code></td><td>开始节点·<code>candidates</code></td><td>要解析的字符串</td></tr>
+    <tr><td class="k"><code>min_count</code></td><td>固定值 <code>1</code>（可写在代码里）</td><td>最少几条</td></tr>
+    <tr><td class="k"><code>max_count</code></td><td>固定值 <code>10</code></td><td>最多几条（B1 上限 10）</td></tr>
+  </table>
+  <div class="note">懒人做法：<code>min/max</code> 直接写死在代码里，只留一个输入变量 <code>raw</code>，面板更干净。</div>
+
+  <h3>2. 代码（Python3，整段替换你截图里那段 <code>arg1+arg2</code>）</h3>
+<pre>import json
+import re
+
+
+def main(raw: str) -> dict:
+    text = (raw or "").strip()
+
+    # 1) 剥掉 markdown 代码块包裹
+    text = re.sub(r"^```[a-zA-Z]*\s*", "", text)
+    text = re.sub(r"\s*```$", "", text).strip()
+
+    # 2) 解析 JSON
+    try:
+        obj = json.loads(text)
+    except Exception as e:
+        return {"ok": False, "count": 0, "data": "",
+                "message": "JSON 解析失败：" + str(e)[:100]}
+
+    # 3) 取出候选数组（兼容直接是数组、或包在 candidates/results/items 里）
+    if isinstance(obj, list):
+        arr = obj
+    elif isinstance(obj, dict):
+        arr = None
+        for k in ("candidates", "results", "items"):
+            if isinstance(obj.get(k), list):
+                arr = obj[k]
+                break
+        if arr is None:
+            return {"ok": False, "count": 0, "data": "",
+                    "message": "找不到候选数组（candidates/results/items）"}
+    else:
+        return {"ok": False, "count": 0, "data": "",
+                "message": "顶层不是对象或数组"}
+
+    n = len(arr)
+
+    # 4) 条数区间校验
+    if n < 1:
+        return {"ok": False, "count": 0, "data": "", "message": "候选为空"}
+    if n > 10:
+        return {"ok": False, "count": n, "data": "",
+                "message": f"候选 {n} 条，超过上限 10"}
+
+    # 5) 每条必须有 id 和 content，且 id 不重复
+    seen = set()
+    for i, it in enumerate(arr, start=1):
+        if not isinstance(it, dict):
+            return {"ok": False, "count": n, "data": "",
+                    "message": f"第 {i} 条不是对象"}
+        cid = str(it.get("id", "")).strip()
+        if not cid:
+            return {"ok": False, "count": n, "data": "",
+                    "message": f"第 {i} 条缺少 id"}
+        if cid in seen:
+            return {"ok": False, "count": n, "data": "",
+                    "message": f"id 重复：{cid}"}
+        seen.add(cid)
+        if not str(it.get("content", "")).strip():
+            return {"ok": False, "count": n, "data": "",
+                    "message": f"第 {i} 条缺少 content"}
+
+    # 6) 通过：把规范化后的 JSON 字符串交给下游
+    return {"ok": True, "count": n, "data": json.dumps(obj, ensure_ascii=False),
+            "message": "ok"}
+</pre>
+
+  <h3>3. 代码节点的「输出变量」（必须手动加，不加取不到）</h3>
+  <table>
+    <tr><th>变量名</th><th>类型</th><th>用途</th></tr>
+    <tr><td class="k"><code>ok</code></td><td>Boolean</td><td>给条件分支判断</td></tr>
+    <tr><td class="k"><code>count</code></td><td>Number</td><td>条数，可展示或做二次判断</td></tr>
+    <tr><td class="k"><code>data</code></td><td>String</td><td>规范化后的 JSON，喂给 LLM</td></tr>
+    <tr><td class="k"><code>message</code></td><td>String</td><td>失败原因，给用户看</td></tr>
+  </table>
+  <div class="warn"><b>三个名字必须和代码返回的 key 一致</b>：<code>ok</code> / <code>count</code> / <code>data</code> / <code>message</code>。多一个少一个都会取不到值。</div>
+
+  <h3>4. 条件分支怎么配</h3>
+  <table>
+    <tr><th>项</th><th>填什么</th></tr>
+    <tr><td class="k">条件</td><td><code>{{代码执行.ok}}</code> <b>是</b> <code>true</code></td></tr>
+    <tr><td class="k">IF 分支（true）</td><td>连到 LLM 节点，正常往下走</td></tr>
+    <tr><td class="k">ELSE 分支（false）</td><td>连到一个「输出」节点，返回 <code>{{代码执行.message}}</code></td></tr>
+  </table>
+  <div class="ok">
+    <b>这就是你要的"数量不对就返回"</b>：不走 LLM，直接把错误信息返回去。比让节点报错（抛异常）友好得多——用户能看到具体原因，而不是一个红色报错框。
+  </div>
+
+  <h3>5. LLM 的输入改成读代码节点的 <code>data</code></h3>
+  <p>LLM 的用户消息里，<code>candidates</code> 那个变量要换成 <code>{{代码执行.data}}</code>，这样喂给模型的永远是校验过的干净 JSON。</p>
+
+  <h2>二、位置 B：校验模型输出（同样套路）</h2>
+  <table>
+    <tr><th>改哪里</th><th>怎么改</th></tr>
+    <tr><td class="k">输入变量</td><td><code>raw</code> 的值改成 <b>LLM 的 text</b></td></tr>
+    <tr><td class="k">条数校验</td><td>把「1~10」换成「<b>必须等于输入候选数</b>」：再加一个输入变量 <code>expected</code>，值指向 <code>开始.candidates</code> 解析后的条数（或直接用代码节点 A 输出的 <code>count</code>）</td></tr>
+    <tr><td class="k">校验内容</td><td>每条要有 <code>candidateId</code>、<code>status</code>、<code>verdict</code>，且组合合法</td></tr>
+  </table>
+  <p><b>位置 B 的条数校验代码片段</b>（替换位置 A 的第 4 步）：</p>
+<pre>    # 期望条数由上游传入
+    try:
+        exp = int(expected)
+    except Exception:
+        exp = -1
+    if exp >= 0 and n != exp:
+        return {"ok": False, "count": n, "data": "",
+                "message": f"条数不符：输入 {exp} 条，输出 {n} 条"}
+
+    # 组合合法性
+    LEGAL = {("completed", "strong"), ("completed", "weak"), ("not_applicable", "na")}
+    for it in arr:
+        pair = (str(it.get("status", "")), str(it.get("verdict", "")))
+        if pair not in LEGAL:
+            return {"ok": False, "count": n, "data": "",
+                    "message": f"组合非法：{pair[0]} + {pair[1]}（candidateId={it.get('candidateId')}）"}
+</pre>
+
+  <h2>三、你现在这段占位代码的问题</h2>
+  <table>
+    <tr><td class="k">现在</td><td><code>def main(arg1: str, arg2: str): return {"result": arg1 + arg2}</code></td></tr>
+    <tr><td class="k">问题 1</td><td>只做了字符串拼接，没有解析 JSON</td></tr>
+    <tr><td class="k">问题 2</td><td>输入变量叫 <code>arg1/arg2</code>，但没接值（面板里显示「设置变量值」是空的）</td></tr>
+    <tr><td class="k">问题 3</td><td>返回 <code>result</code>，但输出变量没定义，下游取不到</td></tr>
+    <tr><td class="k">问题 4</td><td>没有条件分支，数量不对也没法拦</td></tr>
+  </table>
+
+  <h2>四、几个一定会踩的坑</h2>
+  <table>
+    <tr><th>坑</th><th>说明</th></tr>
+    <tr><td>代码节点返回必须是 dict</td><td>直接 <code>return "字符串"</code> 会报错，必须 <code>return {"key": value}</code></td></tr>
+    <tr><td>输出变量要手动加</td><td>代码里 return 了，但「输出变量」区没定义，下游就是空的</td></tr>
+    <tr><td>Boolean 不要写成字符串 <code>"true"</code></td><td>条件分支比较 <code>是 true</code> 时，字符串 <code>"true"</code> 判不出来，会一直走 false</td></tr>
+    <tr><td>不能 import 第三方库</td><td>只能用标准库：<code>json</code>、<code>re</code>、<code>math</code>、<code>datetime</code> 等</td></tr>
+    <tr><td>模型输出常带 ```` ```json ````</td><td>所以第 1 步必须剥包裹，不然 <code>json.loads</code> 必失败</td></tr>
+    <tr><td>失败时返回 <code>ok: False</code>，不要 raise</td><td>raise 会让整个工作流报错，用户只看到红框，看不到你写的原因</td></tr>
+  </table>
+
+  <div class="foot">
+    <p><strong>一句话</strong>：代码节点做三件事——剥包裹、解析 JSON、验数量；通过就往下走，不通过就带着 <code>message</code> 走错误分支。</p>
+  </div>
+
+</div>
+</body>
+</html>

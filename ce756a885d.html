@@ -1,0 +1,1497 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>采购执行与供应商看板</title>
+    
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+body { background: #f5f7fa; padding: 20px; }
+.dashboard-title { font-size: 24px; font-weight: bold; text-align: center; margin-bottom: 24px; color: #1e293b; }
+.kpi-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.kpi-card { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); padding: 20px; text-align: center; }
+.kpi-label { font-size: 14px; color: #64748b; margin-bottom: 8px; }
+.kpi-value { font-size: 28px; font-weight: bold; color: #1e293b; }
+.chart-container { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); padding: 20px; margin-bottom: 24px; }
+.chart-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; color: #334155; }
+.chart { width: 100%; height: 350px; }
+.table-container { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); padding: 20px; }
+.table-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; color: #334155; display: flex; justify-content: space-between; align-items: center; }
+.export-btn { background: #16a34a; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+.export-btn:hover { background: #15803d; }
+.table-scroll { max-height: 500px; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: #f1f5f9; padding: 12px 8px; text-align: left; font-weight: 600; color: #475569; position: sticky; top: 0; }
+td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; }
+tr:hover { background: #f8fafc; }
+.tag { padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+.tag-red { background: #fef2f2; color: #dc2626; }
+.tag-orange { background: #fff7ed; color: #ea580c; }
+.tag-yellow { background: #fefce8; color: #ca8a04; }
+.tag-green { background: #f0fdf4; color: #16a34a; }
+.tag-gray { background: #f1f5f9; color: #64748b; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+
+</head>
+<body>
+    <h1 class="dashboard-title">📦 采购执行与供应商看板</h1>
+    
+    <div class="kpi-container">
+        <div class="kpi-card">
+            <div class="kpi-label">采购总单数</div>
+            <div class="kpi-value">1908单</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">采购总金额</div>
+            <div class="kpi-value">1978.97万</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">在途未入库单数</div>
+            <div class="kpi-value" style="color:#ea580c">91单</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">平均交付天数</div>
+            <div class="kpi-value">28.2天</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">采购取消率</div>
+            <div class="kpi-value" style="color:#dc2626">8.9%</div>
+        </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-bottom:24px;">
+        <div class="chart-container">
+            <div class="chart-title">采购单状态分布</div>
+            <div id="po_chart1" class="chart"></div>
+        </div>
+        <div class="chart-container">
+            <div class="chart-title">近6个月采购金额趋势（万元）</div>
+            <div id="po_chart2" class="chart"></div>
+        </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-bottom:24px;">
+        <div class="chart-container">
+            <div class="chart-title">供应商平均交付天数排行（采购≥5次，天）</div>
+            <div id="po_chart3" class="chart"></div>
+        </div>
+        <div class="chart-container">
+            <div class="chart-title">供应商采购金额TOP10（万元）</div>
+            <div id="po_chart4" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <div class="table-title">
+            <span>在途/未入库订单明细表（共124条）</span>
+            <button class="export-btn" onclick="window.open('采购执行_在途订单明细表_v3.csv')">导出CSV</button>
+        </div>
+        <div class="table-scroll">
+            <table>
+                <thead><tr><th>采购单号</th><th>供应商名称</th><th>采购时间</th><th>预计到货时间</th><th>采购数量</th><th>采购金额(万)</th><th>采购状态</th><th>采购员</th></tr></thead>
+                <tbody>
+    <tr>
+        <td>CG2608130002</td>
+        <td>蜜图科技（深圳）有限公司</td>
+        <td>2026-08-13</td>
+        <td>未设置</td>
+        <td>5</td>
+        <td>0.08</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608130003</td>
+        <td>江门市迈达医疗科技有限公</td>
+        <td>2026-08-13</td>
+        <td>2026-01-08</td>
+        <td>5</td>
+        <td>1.4</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608130001</td>
+        <td>盛大</td>
+        <td>2026-08-13</td>
+        <td>未设置</td>
+        <td>10</td>
+        <td>0.04</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608120105</td>
+        <td>龙门县冠承竹木制品有限公</td>
+        <td>2026-08-12</td>
+        <td>未设置</td>
+        <td>5</td>
+        <td>0.0</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608120103</td>
+        <td>上海美地凯医疗器械有限公</td>
+        <td>2026-08-12</td>
+        <td>未设置</td>
+        <td>40</td>
+        <td>0.04</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>马本学</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608120104</td>
+        <td>海阳市力奔力健身器材有限</td>
+        <td>2026-08-12</td>
+        <td>未设置</td>
+        <td>500</td>
+        <td>0.33</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>李心爽</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608120601</td>
+        <td>上海述梦科技有限公司</td>
+        <td>2026-08-12</td>
+        <td>未设置</td>
+        <td>60</td>
+        <td>0.11</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608120502</td>
+        <td>盛大</td>
+        <td>2026-08-12</td>
+        <td>未设置</td>
+        <td>5</td>
+        <td>0.04</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608120201</td>
+        <td>张家港市振兴科学仪器有限</td>
+        <td>2026-08-12</td>
+        <td>未设置</td>
+        <td>5</td>
+        <td>0.38</td>
+        <td><span class="tag tag-orange">待审核</span></td>
+        <td>牛勇强</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608120301</td>
+        <td>宁波优鉴科技有限公司</td>
+        <td>2026-08-12</td>
+        <td>未设置</td>
+        <td>30</td>
+        <td>0.28</td>
+        <td><span class="tag tag-orange">待审核</span></td>
+        <td>马本学</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608120302</td>
+        <td>永康市炫尔体育用具厂</td>
+        <td>2026-08-12</td>
+        <td>未设置</td>
+        <td>10</td>
+        <td>0.06</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>马本学</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608120303</td>
+        <td>深圳市丰之健电子科技有限</td>
+        <td>2026-08-12</td>
+        <td>未设置</td>
+        <td>50</td>
+        <td>0.45</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608110501</td>
+        <td>宁波优鉴科技有限公司</td>
+        <td>2026-08-11</td>
+        <td>未设置</td>
+        <td>20</td>
+        <td>0.2</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608110401</td>
+        <td>温州康翼电子科技有限公司</td>
+        <td>2026-08-11</td>
+        <td>未设置</td>
+        <td>10</td>
+        <td>0.11</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608110101</td>
+        <td>义乌市德钰体育用品有限公</td>
+        <td>2026-08-11</td>
+        <td>未设置</td>
+        <td>50</td>
+        <td>0.46</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608100001</td>
+        <td>江苏双博运动科技有限公司</td>
+        <td>2026-08-10</td>
+        <td>未设置</td>
+        <td>300</td>
+        <td>0.92</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>李心爽</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608100002</td>
+        <td>深圳皇泰实业有限公司</td>
+        <td>2026-08-10</td>
+        <td>未设置</td>
+        <td>5</td>
+        <td>0.21</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>马本学</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608100003</td>
+        <td>东莞市迪彩电子科技有限公</td>
+        <td>2026-08-10</td>
+        <td>未设置</td>
+        <td>50</td>
+        <td>0.08</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>李心爽</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608100201</td>
+        <td>佛山市瑞胜科技有限公司</td>
+        <td>2026-08-10</td>
+        <td>未设置</td>
+        <td>10</td>
+        <td>1.2</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>马本学</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608100206</td>
+        <td>武义炫鑫电器有限公司</td>
+        <td>2026-08-10</td>
+        <td>未设置</td>
+        <td>50</td>
+        <td>0.78</td>
+        <td><span class="tag tag-orange">待审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608100603</td>
+        <td>东莞市绿彩硅胶制品有限公</td>
+        <td>2026-08-10</td>
+        <td>未设置</td>
+        <td>200</td>
+        <td>0.06</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608080001</td>
+        <td>邺都医疗器械旗舰店</td>
+        <td>2026-08-08</td>
+        <td>未设置</td>
+        <td>20</td>
+        <td>0.36</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>牛勇强</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608080004</td>
+        <td>上海述梦科技有限公司</td>
+        <td>2026-08-08</td>
+        <td>未设置</td>
+        <td>10</td>
+        <td>0.02</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>马本学</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608080014</td>
+        <td>义乌市游檀贸易有限公司</td>
+        <td>2026-08-08</td>
+        <td>未设置</td>
+        <td>100</td>
+        <td>0.02</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608080101</td>
+        <td>深圳市怡康科技有限公司</td>
+        <td>2026-08-08</td>
+        <td>未设置</td>
+        <td>20</td>
+        <td>0.0</td>
+        <td><span class="tag tag-orange">待审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608080103</td>
+        <td>义乌市正高电子商务有限公</td>
+        <td>2026-08-08</td>
+        <td>未设置</td>
+        <td>50</td>
+        <td>0.0</td>
+        <td><span class="tag tag-orange">待审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608080104</td>
+        <td>德清瑞达纺织品有限公司</td>
+        <td>2026-08-08</td>
+        <td>未设置</td>
+        <td>100</td>
+        <td>0.16</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>马本学</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608080203</td>
+        <td>上海述梦科技有限公司</td>
+        <td>2026-08-08</td>
+        <td>未设置</td>
+        <td>20</td>
+        <td>0.15</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608080401</td>
+        <td>义乌市灵光体育用品有限公</td>
+        <td>2026-08-08</td>
+        <td>未设置</td>
+        <td>5</td>
+        <td>0.0</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608080405</td>
+        <td>张家港市泉涛塑业有限公司</td>
+        <td>2026-08-08</td>
+        <td>未设置</td>
+        <td>20</td>
+        <td>0.03</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608080406</td>
+        <td>深圳市康骏宏科技有限公司</td>
+        <td>2026-08-08</td>
+        <td>未设置</td>
+        <td>500</td>
+        <td>0.28</td>
+        <td><span class="tag tag-orange">待审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608080503</td>
+        <td>宁波拓丰文体用品有限公司</td>
+        <td>2026-08-08</td>
+        <td>未设置</td>
+        <td>20</td>
+        <td>0.04</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608080505</td>
+        <td>海阳市力奔力健身器材有限</td>
+        <td>2026-08-08</td>
+        <td>未设置</td>
+        <td>500</td>
+        <td>0.81</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608070201</td>
+        <td>仪征市天辰实木制品厂</td>
+        <td>2026-08-07</td>
+        <td>未设置</td>
+        <td>50</td>
+        <td>0.49</td>
+        <td><span class="tag tag-orange">待审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608070003</td>
+        <td>江门市迈达医疗科技有限公</td>
+        <td>2026-08-07</td>
+        <td>未设置</td>
+        <td>5</td>
+        <td>1.21</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608070002</td>
+        <td>东莞市乐酷芯科技有限公司</td>
+        <td>2026-08-07</td>
+        <td>未设置</td>
+        <td>50</td>
+        <td>0.45</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608070202</td>
+        <td>保定白沟新城鑫彤箱包制品</td>
+        <td>2026-08-07</td>
+        <td>未设置</td>
+        <td>200</td>
+        <td>0.45</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>马本学</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608060302</td>
+        <td>东莞市虎门沃康源运动用品</td>
+        <td>2026-08-06</td>
+        <td>未设置</td>
+        <td>50</td>
+        <td>0.03</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608060202</td>
+        <td>浙江永康科浦医疗器械有限</td>
+        <td>2026-08-06</td>
+        <td>未设置</td>
+        <td>10</td>
+        <td>0.05</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608060002</td>
+        <td>义乌市泳乐户外用品有限公</td>
+        <td>2026-08-06</td>
+        <td>未设置</td>
+        <td>500</td>
+        <td>0.1</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608060402</td>
+        <td>义乌聚邦玩具有限公司</td>
+        <td>2026-08-06</td>
+        <td>未设置</td>
+        <td>500</td>
+        <td>1.56</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608050001</td>
+        <td>佛山市星途家具有限公司</td>
+        <td>2026-08-05</td>
+        <td>未设置</td>
+        <td>20</td>
+        <td>0.39</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608050502</td>
+        <td>南通金宸腾健身用品有限公</td>
+        <td>2026-08-05</td>
+        <td>未设置</td>
+        <td>500</td>
+        <td>0.13</td>
+        <td><span class="tag tag-orange">待审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608050501</td>
+        <td>阳江市新特体育科技用品有</td>
+        <td>2026-08-05</td>
+        <td>未设置</td>
+        <td>2000</td>
+        <td>2.57</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608050401</td>
+        <td>须水河带子缝制</td>
+        <td>2026-08-05</td>
+        <td>未设置</td>
+        <td>2</td>
+        <td>0.01</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608050303</td>
+        <td>淮安曼达箱包制造有限公司</td>
+        <td>2026-08-05</td>
+        <td>未设置</td>
+        <td>300</td>
+        <td>1.06</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>李心爽</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608050202</td>
+        <td>江苏双博运动科技有限公司</td>
+        <td>2026-08-05</td>
+        <td>未设置</td>
+        <td>300</td>
+        <td>0.69</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608050003</td>
+        <td>长胜工厂店</td>
+        <td>2026-08-05</td>
+        <td>未设置</td>
+        <td>200</td>
+        <td>0.03</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>牛勇强</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608040103</td>
+        <td>张家港市泉涛塑业有限公司</td>
+        <td>2026-08-04</td>
+        <td>未设置</td>
+        <td>5</td>
+        <td>0.01</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608040102</td>
+        <td>泰州市鑫垚金属制品有限公</td>
+        <td>2026-08-04</td>
+        <td>未设置</td>
+        <td>50</td>
+        <td>0.09</td>
+        <td><span class="tag tag-orange">待审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608040101</td>
+        <td>东莞市鑫汇箱包有限公司</td>
+        <td>2026-08-04</td>
+        <td>未设置</td>
+        <td>500</td>
+        <td>0.32</td>
+        <td><span class="tag tag-orange">待审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608040006</td>
+        <td>广州富尔乐健康科技股份有</td>
+        <td>2026-08-04</td>
+        <td>未设置</td>
+        <td>1</td>
+        <td>0.31</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608040301</td>
+        <td>定州卡戎运动用品有限公司</td>
+        <td>2026-08-04</td>
+        <td>未设置</td>
+        <td>50</td>
+        <td>0.09</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608030001</td>
+        <td>湖州龙萍木刻工艺品有限公</td>
+        <td>2026-08-03</td>
+        <td>未设置</td>
+        <td>20</td>
+        <td>0.2</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608030405</td>
+        <td>广州贝美美容设备有限公司</td>
+        <td>2026-08-03</td>
+        <td>未设置</td>
+        <td>50</td>
+        <td>0.77</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608030103</td>
+        <td>丹阳市永生胶业有限公司</td>
+        <td>2026-08-03</td>
+        <td>2026-01-14</td>
+        <td>500</td>
+        <td>0.08</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608030006</td>
+        <td>江门市迈达医疗科技有限公</td>
+        <td>2026-08-03</td>
+        <td>未设置</td>
+        <td>5</td>
+        <td>1.21</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2608030003</td>
+        <td>广东斐瑞智能技术有限公司</td>
+        <td>2026-08-03</td>
+        <td>未设置</td>
+        <td>200</td>
+        <td>3.94</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607290407</td>
+        <td>泰州市鑫垚金属制品有限公</td>
+        <td>2026-07-29</td>
+        <td>未设置</td>
+        <td>150</td>
+        <td>0.3</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607290303</td>
+        <td>菏泽自来青电子商务有限公</td>
+        <td>2026-07-29</td>
+        <td>未设置</td>
+        <td>100</td>
+        <td>0.21</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607280401</td>
+        <td>阳江市新特体育科技用品有</td>
+        <td>2026-07-28</td>
+        <td>2026-01-05</td>
+        <td>2000</td>
+        <td>0.54</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607280202</td>
+        <td>海阳市力奔力健身器材有限</td>
+        <td>2026-07-28</td>
+        <td>未设置</td>
+        <td>500</td>
+        <td>0.89</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607280301</td>
+        <td>江苏双博运动科技有限公司</td>
+        <td>2026-07-28</td>
+        <td>未设置</td>
+        <td>100</td>
+        <td>0.21</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>李心爽</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607280008</td>
+        <td>合肥佰斯塔橡胶制品有限公</td>
+        <td>2026-07-28</td>
+        <td>未设置</td>
+        <td>200</td>
+        <td>0.33</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607250401</td>
+        <td>衡水冠运医疗器械有限公司</td>
+        <td>2026-07-25</td>
+        <td>未设置</td>
+        <td>100</td>
+        <td>8.47</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607241101</td>
+        <td>深圳市丰之健电子科技有限</td>
+        <td>2026-07-24</td>
+        <td>未设置</td>
+        <td>80</td>
+        <td>0.67</td>
+        <td><span class="tag tag-orange">待审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607240902</td>
+        <td>惠州七双橡塑科技有限公司</td>
+        <td>2026-07-24</td>
+        <td>未设置</td>
+        <td>200</td>
+        <td>0.16</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607240802</td>
+        <td>江苏宏祺体育用品有限公司</td>
+        <td>2026-07-24</td>
+        <td>未设置</td>
+        <td>1000</td>
+        <td>0.2</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607230001</td>
+        <td>蜜图科技（深圳）有限公司</td>
+        <td>2026-07-23</td>
+        <td>未设置</td>
+        <td>1</td>
+        <td>0.01</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607220503</td>
+        <td>久久包装健衡医疗</td>
+        <td>2026-07-22</td>
+        <td>未设置</td>
+        <td>200</td>
+        <td>0.18</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>牛勇强</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607220502</td>
+        <td>东莞市东城金鑫硅胶制品厂</td>
+        <td>2026-07-22</td>
+        <td>未设置</td>
+        <td>500</td>
+        <td>0.17</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607220305</td>
+        <td>东莞聚茂高分子材料有限公</td>
+        <td>2026-07-22</td>
+        <td>未设置</td>
+        <td>1000</td>
+        <td>0.4</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607220201</td>
+        <td>东莞市西芹电器有限公司</td>
+        <td>2026-07-22</td>
+        <td>未设置</td>
+        <td>100</td>
+        <td>2.58</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>李心爽</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607220103</td>
+        <td>浙江烁康机电科技有限公司</td>
+        <td>2026-07-22</td>
+        <td>未设置</td>
+        <td>200</td>
+        <td>5.5</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>李心爽</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607210001</td>
+        <td>江苏宏祺体育用品有限公司</td>
+        <td>2026-07-21</td>
+        <td>未设置</td>
+        <td>1000</td>
+        <td>0.14</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>李心爽</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607200104</td>
+        <td>深圳市戴迪实业有限公司</td>
+        <td>2026-07-20</td>
+        <td>未设置</td>
+        <td>100</td>
+        <td>1.26</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>李心爽</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607200105</td>
+        <td>海阳市力奔力健身器材有限</td>
+        <td>2026-07-20</td>
+        <td>未设置</td>
+        <td>200</td>
+        <td>0.25</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607200204</td>
+        <td>深圳韦尔泰科科技有限公司</td>
+        <td>2026-07-20</td>
+        <td>未设置</td>
+        <td>50</td>
+        <td>3.96</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>李心爽</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607200207</td>
+        <td>江苏达康健身器材有限公司</td>
+        <td>2026-07-20</td>
+        <td>未设置</td>
+        <td>200</td>
+        <td>0.64</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>李心爽</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607200215</td>
+        <td>海阳市力奔力健身器材有限</td>
+        <td>2026-07-20</td>
+        <td>未设置</td>
+        <td>500</td>
+        <td>0.62</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607200303</td>
+        <td>江苏双博运动科技有限公司</td>
+        <td>2026-07-20</td>
+        <td>未设置</td>
+        <td>300</td>
+        <td>0.54</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>李心爽</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607160402</td>
+        <td>广州富尔乐健康科技股份有</td>
+        <td>2026-07-16</td>
+        <td>未设置</td>
+        <td>1</td>
+        <td>0.35</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607160102</td>
+        <td>深圳市伊琦健身用品有限公</td>
+        <td>2026-07-16</td>
+        <td>未设置</td>
+        <td>10</td>
+        <td>0.02</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607140202</td>
+        <td>宏展橡塑制品厂</td>
+        <td>2026-07-14</td>
+        <td>未设置</td>
+        <td>400</td>
+        <td>0.01</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607090501</td>
+        <td>浙江飞宇竹木制品有限公司</td>
+        <td>2026-07-09</td>
+        <td>未设置</td>
+        <td>100</td>
+        <td>0.1</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607090102</td>
+        <td>东莞市聚源泡棉制品有限公</td>
+        <td>2026-07-09</td>
+        <td>未设置</td>
+        <td>1000</td>
+        <td>0.57</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607060004</td>
+        <td>欧诺运动</td>
+        <td>2026-07-06</td>
+        <td>未设置</td>
+        <td>10</td>
+        <td>0.96</td>
+        <td><span class="tag tag-orange">待审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607030402</td>
+        <td>江苏宏祺体育用品有限公司</td>
+        <td>2026-07-03</td>
+        <td>未设置</td>
+        <td>1000</td>
+        <td>0.29</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607030301</td>
+        <td>泰州市鑫垚金属制品有限公</td>
+        <td>2026-07-03</td>
+        <td>未设置</td>
+        <td>9</td>
+        <td>0.03</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2606300304</td>
+        <td>仪征市天辰实木制品厂</td>
+        <td>2026-06-30</td>
+        <td>未设置</td>
+        <td>100</td>
+        <td>1.06</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2606290004</td>
+        <td>厦门海斯派森电子有限公司</td>
+        <td>2026-06-29</td>
+        <td>未设置</td>
+        <td>300</td>
+        <td>12.43</td>
+        <td><span class="tag tag-orange">待审核</span></td>
+        <td>李心爽</td>
+    </tr>
+    
+    <tr>
+        <td>CG2606240603</td>
+        <td>江苏双博运动科技有限公司</td>
+        <td>2026-06-24</td>
+        <td>未设置</td>
+        <td>1000</td>
+        <td>0.62</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2606270201</td>
+        <td>江门市迈达医疗科技有限公</td>
+        <td>2026-06-22</td>
+        <td>未设置</td>
+        <td>2</td>
+        <td>0.64</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2606150002</td>
+        <td>江苏双博运动科技有限公司</td>
+        <td>2026-06-15</td>
+        <td>未设置</td>
+        <td>100</td>
+        <td>0.7</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>李心爽</td>
+    </tr>
+    
+    <tr>
+        <td>CG2606150103</td>
+        <td>逸驰体育用品企业店</td>
+        <td>2026-06-15</td>
+        <td>未设置</td>
+        <td>5</td>
+        <td>0.19</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>马本学</td>
+    </tr>
+    
+    <tr>
+        <td>CG2606100201</td>
+        <td>盛大</td>
+        <td>2026-06-10</td>
+        <td>未设置</td>
+        <td>5</td>
+        <td>0.02</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>马本学</td>
+    </tr>
+    
+    <tr>
+        <td>CG2606060402</td>
+        <td>江苏双博运动科技有限公司</td>
+        <td>2026-06-06</td>
+        <td>未设置</td>
+        <td>100</td>
+        <td>0.21</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2605270501</td>
+        <td>江苏双博运动科技有限公司</td>
+        <td>2026-05-27</td>
+        <td>未设置</td>
+        <td>300</td>
+        <td>0.6</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2605230201</td>
+        <td>江苏双博运动科技有限公司</td>
+        <td>2026-05-23</td>
+        <td>未设置</td>
+        <td>50</td>
+        <td>0.92</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2605220103</td>
+        <td>源春科技（深圳）有限公司</td>
+        <td>2026-05-22</td>
+        <td>未设置</td>
+        <td>2</td>
+        <td>0.06</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2605140402</td>
+        <td>迈奇矫正鞋</td>
+        <td>2026-05-14</td>
+        <td>未设置</td>
+        <td>4</td>
+        <td>0.07</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>心爽</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607060106</td>
+        <td>深圳市丰之健电子科技有限</td>
+        <td>2026-05-11</td>
+        <td>未设置</td>
+        <td>80</td>
+        <td>0.72</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>郑可可</td>
+    </tr>
+    
+    <tr>
+        <td>CG2604270102</td>
+        <td>高登</td>
+        <td>2026-04-23</td>
+        <td>未设置</td>
+        <td>100</td>
+        <td>5.5</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>心爽</td>
+    </tr>
+    
+    <tr>
+        <td>CG2604140601</td>
+        <td>江苏双博运动科技有限公司</td>
+        <td>2026-04-14</td>
+        <td>未设置</td>
+        <td>200</td>
+        <td>3.32</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>心爽</td>
+    </tr>
+    
+    <tr>
+        <td>CG2605190301</td>
+        <td>江苏双博运动科技有限公司</td>
+        <td>2026-04-02</td>
+        <td>未设置</td>
+        <td>300</td>
+        <td>0.92</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>心爽</td>
+    </tr>
+    
+    <tr>
+        <td>CG2603300302</td>
+        <td>泰州市鑫垚金属制品有限公</td>
+        <td>2026-03-30</td>
+        <td>未设置</td>
+        <td>50</td>
+        <td>0.09</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>心爽</td>
+    </tr>
+    
+    <tr>
+        <td>CG2603180403</td>
+        <td>厦门海斯派森电子有限公司</td>
+        <td>2026-03-18</td>
+        <td>未设置</td>
+        <td>1000</td>
+        <td>31.75</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>心爽</td>
+    </tr>
+    
+    <tr>
+        <td>CG2603100001</td>
+        <td>济南路悦体育用品有限公司</td>
+        <td>2026-03-10</td>
+        <td>未设置</td>
+        <td>200</td>
+        <td>1.15</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>心爽</td>
+    </tr>
+    
+    <tr>
+        <td>CG2603070001</td>
+        <td>空气波、腰椎按摩仪、膝关</td>
+        <td>2026-03-07</td>
+        <td>未设置</td>
+        <td>16</td>
+        <td>0.17</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>马本学</td>
+    </tr>
+    
+    <tr>
+        <td>CG2603030001</td>
+        <td>丹阳市永生胶业有限公司</td>
+        <td>2026-03-03</td>
+        <td>未设置</td>
+        <td>500</td>
+        <td>0.07</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>心爽</td>
+    </tr>
+    
+    <tr>
+        <td>CG2602240108</td>
+        <td>永康市馨海智能科技有限公</td>
+        <td>2026-02-24</td>
+        <td>未设置</td>
+        <td>5</td>
+        <td>0.01</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>韩甜</td>
+    </tr>
+    
+    <tr>
+        <td>CG2606060403</td>
+        <td>济南路悦体育用品有限公司</td>
+        <td>2026-02-11</td>
+        <td>未设置</td>
+        <td>200</td>
+        <td>1.15</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>马本学</td>
+    </tr>
+    
+    <tr>
+        <td>CG2602090301</td>
+        <td>厦门和智达电子科技有限公</td>
+        <td>2026-02-09</td>
+        <td>未设置</td>
+        <td>60</td>
+        <td>1.8</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>李心爽</td>
+    </tr>
+    
+    <tr>
+        <td>CG2604170401</td>
+        <td>东莞市美诗莱格科技有限公</td>
+        <td>2026-01-29</td>
+        <td>未设置</td>
+        <td>100</td>
+        <td>0.09</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>马本学</td>
+    </tr>
+    
+    <tr>
+        <td>CG2603260202</td>
+        <td>佛山市瑞胜科技有限公司</td>
+        <td>2026-01-27</td>
+        <td>2026-01-27</td>
+        <td>5</td>
+        <td>0.6</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>牛勇强</td>
+    </tr>
+    
+    <tr>
+        <td>CG2601130510</td>
+        <td>曹县木源工艺品有限公司</td>
+        <td>2026-01-13</td>
+        <td>2026-01-13</td>
+        <td>200</td>
+        <td>2.38</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>马本学</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607020408</td>
+        <td>山东抒林木制品有限公司</td>
+        <td>2026-01-07</td>
+        <td>2026-01-07</td>
+        <td>498</td>
+        <td>1.84</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2606240103</td>
+        <td>宁波浩创工艺品有限公司</td>
+        <td>2026-01-06</td>
+        <td>2026-01-06</td>
+        <td>500</td>
+        <td>0.24</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2602070101</td>
+        <td>深圳市美爱美科技有限公司</td>
+        <td>2026-01-06</td>
+        <td>2026-01-06</td>
+        <td>50</td>
+        <td>0.2</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>李心爽</td>
+    </tr>
+    
+    <tr>
+        <td>CG2602270301</td>
+        <td>深圳市世纪雅斐贸易有限公</td>
+        <td>2026-01-06</td>
+        <td>2026-01-06</td>
+        <td>50</td>
+        <td>0.24</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>李心爽</td>
+    </tr>
+    
+    <tr>
+        <td>CG2607060105</td>
+        <td>宏盛家居工厂自营店</td>
+        <td>2025-12-30</td>
+        <td>2025-12-30</td>
+        <td>100</td>
+        <td>0.27</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2606220203</td>
+        <td>宏盛家居工厂自营店</td>
+        <td>2025-12-30</td>
+        <td>2025-12-30</td>
+        <td>100</td>
+        <td>0.3</td>
+        <td><span class="tag tag-yellow">部分入库</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2606290201</td>
+        <td>佛山市赛优家具有限公司</td>
+        <td>2025-12-26</td>
+        <td>2025-12-26</td>
+        <td>10</td>
+        <td>2.66</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    
+    <tr>
+        <td>CG2606240306</td>
+        <td>厦门海斯派森电子有限公司</td>
+        <td>2025-12-26</td>
+        <td>2025-12-26</td>
+        <td>500</td>
+        <td>17.76</td>
+        <td><span class="tag tag-orange">已审核</span></td>
+        <td>贾鑫鑫</td>
+    </tr>
+    </tbody>
+            </table>
+            <div style="text-align:center; padding:10px; color:#64748b; font-size:12px;">仅显示前500条，导出CSV可查看全量124条数据</div>
+        </div>
+    </div>
+
+    <script>
+        var po1 = echarts.init(document.getElementById('po_chart1'));
+        po1.setOption({tooltip:{trigger:'item'}, series:[{type:'pie', radius:['40%','70%'], data:[{"value": 1614, "name": "已入库", "itemStyle": {"color": "#16a34a"}}, {"value": 170, "name": "已取消", "itemStyle": {"color": "#dc2626"}}, {"value": 78, "name": "已审核", "itemStyle": {"color": "#ea580c"}}, {"value": 33, "name": "部分入库", "itemStyle": {"color": "#ca8a04"}}, {"value": 13, "name": "待审核", "itemStyle": {"color": "#ea580c"}}], label:{formatter:'{b}: {c}单'}}]});
+
+        var po2 = echarts.init(document.getElementById('po_chart2'));
+        po2.setOption({
+            tooltip:{trigger:'axis'},
+            xAxis:{type:'category', data:["2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08"]},
+            yAxis:{type:'value', name:'万元'},
+            series:[{type:'line', data:[216.99, 93.27, 153.17, 128.35, 209.91, 56.12], smooth:true, areaStyle:{opacity:0.2}, itemStyle:{color:'#3b82f6'}, label:{show:true, position:'top'}}]
+        });
+
+        var po3 = echarts.init(document.getElementById('po_chart3'));
+        po3.setOption({
+            tooltip:{trigger:'axis'},
+            grid:{left:120},
+            xAxis:{type:'value'},
+            yAxis:{type:'category', data:[]},
+            series:[{type:'bar', data:[], itemStyle:{color:'#16a34a'}, label:{show:true, position:'right'}}]
+        });
+
+        var po4 = echarts.init(document.getElementById('po_chart4'));
+        po4.setOption({
+            tooltip:{trigger:'axis'},
+            grid:{left:120},
+            xAxis:{type:'value'},
+            yAxis:{type:'category', data:["广东斐瑞智能技术有限", "广州倍特电子科技有限", "深圳市丰之健电子科技", "海阳市力奔力健身器材", "欧诺运动", "佛山市新唯肌健康科技", "江苏双博运动科技有限", "泰州市鑫垚金属制品有", "厦门海斯派森电子有限", "衡水冠运医疗器械有限"]},
+            series:[{type:'bar', data:[32.35, 32.88, 33.14, 36.14, 50.01, 68.86, 97.97, 114.38, 297.08, 523.52], itemStyle:{color:'#8b5cf6'}, label:{show:true, position:'right'}}]
+        });
+
+        window.addEventListener('resize', function(){po1.resize();po2.resize();po3.resize();po4.resize();});
+    </script>
+</body>
+</html>

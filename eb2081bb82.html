@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B2 的四种实现形态与取舍</title>
+<style>
+  :root{--bg:#fdf6f0;--ink:#5d4e6d;--mute:#9a8caf;--line:#f0e4f0;
+    --coral:#ff9aa2;--mint:#b5ead7;--sky:#a0d2ff;--cream:#ffdac1;--green:#6ec49b;--red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:14px;line-height:1.7}
+  .wrap{max-width:1060px;margin:0 auto;padding:28px 20px 56px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);border-radius:18px;padding:20px 26px 16px;box-shadow:var(--shadow);margin-bottom:16px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:6px}
+  h1{font-size:23px;margin:0 0 4px;color:#4b3d5c}
+  .sub{font-size:13px;color:#6b5b7b;margin:0}
+
+  h2{font-size:18px;margin:28px 0 6px;padding-left:11px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  h3{font-size:14px;margin:14px 0 4px;color:#5d4e6d}
+  p{margin:6px 0} strong{color:#4b3d5c}
+  code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.85em;background:#f4eef6;color:#5d4e6d;border-radius:4px;padding:.1em .35em}
+  table{width:100%;border-collapse:collapse;margin:9px 0 4px;font-size:12.6px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:#fbf5fb;color:#6b5b7b;font-weight:600;text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+  td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+
+  .opt{background:#fff;border-radius:14px;box-shadow:var(--shadow);margin:14px 0;overflow:hidden}
+  .opt__h{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;padding:11px 16px;background:#fbfafc;border-bottom:1px solid var(--line)}
+  .opt__n{font-size:11.5px;font-weight:700;color:var(--coral)}
+  .opt__t{font-size:14.5px;font-weight:700;color:#4b3d5c}
+  .opt__m{font-size:11.5px;color:var(--mute)}
+  .opt__b{padding:12px 16px 14px}
+  .rec{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:4px;background:var(--green);color:#fff}
+
+  .canvas{background:#f7f4fb;background-image:radial-gradient(#ded4ea 1px,transparent 1px);background-size:15px 15px;
+    border-radius:10px;padding:14px 12px;overflow-x:auto;margin:8px 0}
+  .line{display:flex;align-items:center;min-width:max-content}
+  .n{flex:none;width:126px;background:#fff;border-radius:9px;padding:7px 9px;text-align:center;
+    border:1.5px solid #e4dbee;box-shadow:0 2px 7px rgba(170,150,190,.15)}
+  .n b{display:block;font-size:11.5px;color:#4b3d5c}
+  .n span{font-size:10px;color:var(--mute);display:block;line-height:1.3;margin-top:2px}
+  .n.start{border-color:#b5ead7}.n.llm{border-color:#a0d2ff}.n.code{border-color:#b8c6f0}
+  .n.dec{border-color:#ffb5c5}.n.out{border-color:#ffdac1}.n.agg{border-color:#c7ceea}
+  .a{flex:none;width:26px;height:2px;background:#c9bede;position:relative}
+  .a::after{content:"";position:absolute;right:-1px;top:-4px;border-left:7px solid #c9bede;border-top:5px solid transparent;border-bottom:5px solid transparent}
+
+  .note{background:#f3f6ff;border-left:4px solid var(--sky);border-radius:0 9px 9px 0;padding:8px 12px;margin:9px 0;font-size:12.8px}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 9px 9px 0;padding:8px 12px;margin:9px 0;font-size:12.8px}
+  .foot{margin-top:26px;padding-top:12px;border-top:1px dashed #e3d5e3;font-size:11.5px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">架构取舍 · 同样是 B2，有四种做法</div>
+    <h1>判断环节放在哪？</h1>
+    <p class="sub">同样是「给候选和目标，判匹配」，可以只用一个 LLM，也可以拆成几段。差别在：谁保证正确性、成本多高。</p>
+  </div>
+
+  <!-- 形态一 -->
+  <div class="opt">
+    <div class="opt__h"><span class="opt__n">形态 1</span><span class="opt__t">单 LLM，判断全在提示词里</span><span class="opt__m">现在的方案 · 3 节点</span></div>
+    <div class="opt__b">
+      <div class="canvas"><div class="line">
+        <div class="n start"><b>开始</b><span>goal · candidates</span></div><div class="a"></div>
+        <div class="n llm"><b>LLM</b><span>判断+成文<br>全在提示词</span></div><div class="a"></div>
+        <div class="n out"><b>输出</b><span>text</span></div>
+      </div></div>
+      <table>
+        <tr><td class="k">好处</td><td>最简单、一次调用、改提示词就改行为</td></tr>
+        <tr><td class="k">坏处</td><td><b>正确性全靠模型自觉</b>：可能漏条、可能编造、可能被 ```json 包住</td></tr>
+        <tr><td class="k">什么时候用</td><td>先验证思路、候选不多、能容忍偶发错误</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- 形态二 -->
+  <div class="opt">
+    <div class="opt__h"><span class="opt__n">形态 2</span><span class="opt__t">LLM 后面加一个「代码执行」做校验</span><span class="opt__m">4 节点 · 最划算的升级</span></div>
+    <div class="opt__b">
+      <div class="canvas"><div class="line">
+        <div class="n start"><b>开始</b><span>2 变量</span></div><div class="a"></div>
+        <div class="n llm"><b>LLM</b><span>判断+成文</span></div><div class="a"></div>
+        <div class="n code"><b>代码执行</b><span>解析 / 补条 / 校验<br>组合合法</span></div><div class="a"></div>
+        <div class="n out"><b>输出</b><span>干净的 JSON</span></div>
+      </div></div>
+      <h3>代码节点做三件事</h3>
+      <ul style="margin:4px 0 6px;padding-left:19px">
+        <li>剥掉 ```json 包裹、解析崩溃时给可读错误</li>
+        <li>按 candidateId 比对：缺哪条补一条 <code>not_applicable</code>？<b>不补，直接标记异常</b></li>
+        <li>校验 status×verdict 组合、四段齐不齐，不合格的条目标记出来</li>
+      </ul>
+      <table>
+        <tr><td class="k">好处</td><td><b>正确性从「靠模型」变成「靠代码」</b>；模型偶尔出格式问题不会污染下游</td></tr>
+        <tr><td class="k">坏处</td><td>多一个节点、要写十几行代码（Dify 代码节点支持 JS/Python）</td></tr>
+        <tr><td class="k">什么时候用</td><td><b>接正式联调之前，几乎都值得加</b></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- 形态三 -->
+  <div class="opt">
+    <div class="opt__h"><span class="opt__n">形态 3</span><span class="opt__t">拆成两个 LLM：先提取，再判定</span><span class="opt__m">4 节点 · 提升稳定性</span></div>
+    <div class="opt__b">
+      <div class="canvas"><div class="line">
+        <div class="n start"><b>开始</b><span>2 变量</span></div><div class="a"></div>
+        <div class="n llm"><b>LLM-1 提取</b><span>只抽事实：<br>目标要点 / 候选要点</span></div><div class="a"></div>
+        <div class="n llm"><b>LLM-2 判定</b><span>按要点判<br>strong / weak</span></div><div class="a"></div>
+        <div class="n out"><b>输出</b><span>text</span></div>
+      </div></div>
+      <table>
+        <tr><td class="k">为什么有用</td><td>一个提示词里同时「读、比、判、写四段」负担太重，容易漏；拆开后每步只做一件事，<b>漏条和串号会明显减少</b></td></tr>
+        <tr><td class="k">坏处</td><td>两次调用、慢一倍、贵一倍；两段提示词要一起维护</td></tr>
+        <tr><td class="k">什么时候用</td><td>候选经常 &gt;5 条，或发现「条数对不上」「分析混着写」</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- 形态四 -->
+  <div class="opt">
+    <div class="opt__h"><span class="opt__n">形态 4</span><span class="opt__t">前置条件分支：空目标走硬通道</span><span class="opt__m">6 节点 · 只为治一个病</span></div>
+    <div class="opt__b">
+      <div class="canvas"><div class="line">
+        <div class="n start"><b>开始</b><span>2 变量</span></div><div class="a"></div>
+        <div class="n dec"><b>条件分支</b><span>goal 为空？</span></div><div class="a"></div>
+        <div class="n llm"><b>LLM-A</b><span>空目标模板</span></div><div class="a"></div>
+        <div class="n agg"><b>变量聚合</b><span>两条路合一</span></div><div class="a"></div>
+        <div class="n out"><b>输出</b><span>text</span></div>
+      </div>
+      <div class="canvas" style="margin-top:6px"><div class="line">
+        <div class="n llm" style="margin-left:44px"><b>LLM-B</b><span>正常判定</span></div><div class="a"></div>
+        <div class="n agg"><b>→ 同一个聚合节点</b><span>否 分支</span></div>
+      </div></div>
+      <table>
+        <tr><td class="k">好处</td><td>空目标<b>绝对</b>不会判错（不走模型）</td></tr>
+        <tr><td class="k">坏处</td><td>两套提示词、聚合节点、维护翻倍；只解决「目标为空」这一个场景</td></tr>
+        <tr><td class="k">什么时候用</td><td>跑完用例发现「空目标」确实守不住，再上</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <h2>四种形态怎么选</h2>
+  <table>
+    <tr><th>你的情况</th><th>选哪个</th></tr>
+    <tr><td>第一次搭，只想验证思路</td><td>形态 1</td></tr>
+    <tr><td>要交给别人联调</td><td>形态 1 + <b>形态 2</b>（加代码校验）</td></tr>
+    <tr><td>候选经常超过 5 条，条数老对不上</td><td>形态 2 + <b>形态 3</b></td></tr>
+    <tr><td>空目标用例反复不过</td><td>再上<b>形态 4</b></td></tr>
+  </table>
+
+  <div class="note">
+    <b>判断顺序反了会白做</b>：不要一上来就上形态 4。先用形态 1 跑 4 个用例，<b>看哪个不过，就只针对那个加节点</b>。<br>
+    形态 4 的成本是两套提示词长期同步，为一个还没发生的错误付这个成本，不划算。
+  </div>
+
+  <h2>还有一种：迭代节点（逐条调用）</h2>
+  <table>
+    <tr><th>做法</th><td>用「迭代」节点，对每条候选单独调一次 LLM，再汇总</td></tr>
+    <tr><td class="k">好处</td><td>单条质量最高、绝不串号；单条失败只影响该条</td></tr>
+    <tr><td class="k">坏处</td><td>N 条候选 = N 次调用，成本和耗时线性上涨</td></tr>
+    <tr><td class="k">什么时候用</td><td>候选少（≤3）但要求极高，或后面要接人工逐条审核的界面</td></tr>
+  </table>
+
+  <div class="warn">
+    <b>我的建议</b>：<br>
+    你现在这个阶段，<b>先用形态 1 搭完跑用例</b>；4 个都过之后，<b>加一个代码校验节点（形态 2）</b>再交付。<br>
+    形态 3、4 先别做——等你真的踩到对应的问题，再针对性加。每多一个节点，联调时排查问题的地方就多一处。
+  </div>
+
+  <div class="foot">
+    <p><strong>一句话</strong>：判断放在提示词里最省事，放在代码节点里最可靠；先省事，再可靠，别一上来就堆节点。</p>
+  </div>
+
+</div>
+</body>
+</html>

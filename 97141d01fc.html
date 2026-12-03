@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B4 接口边界确认单</title>
+<style>
+  :root{
+    --bg:#fdf6f0; --ink:#5d4e6d; --mute:#9a8caf;
+    --card:#fff; --line:#f0e4f0; --head:#fbf5fb;
+    --coral:#ff9aa2; --mint:#b5ead7; --sky:#a0d2ff;
+    --green:#6ec49b;
+    --shadow:0 6px 24px rgba(180,160,200,.12);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:15px;line-height:1.8;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:960px;margin:0 auto;padding:34px 26px 64px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);
+    border-radius:20px;padding:26px 32px 22px;box-shadow:var(--shadow);margin-bottom:22px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:8px}
+  h1{font-size:25px;margin:0 0 6px;color:#4b3d5c}
+  .sub{font-size:14px;color:#6b5b7b;margin:0}
+
+  h2{font-size:18px;margin:32px 0 10px;padding-left:12px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  p{margin:9px 0}
+  strong{color:#4b3d5c}
+
+  .card{background:var(--card);border-radius:14px;padding:16px 20px;box-shadow:var(--shadow);margin:12px 0}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .ok{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+
+  .item{background:#fff;border-radius:14px;box-shadow:var(--shadow);margin:14px 0;overflow:hidden}
+  .item__h{display:flex;align-items:center;gap:10px;padding:12px 18px;background:var(--head);border-bottom:1px solid var(--line)}
+  .n{font-size:12px;font-weight:700;color:var(--coral)}
+  .t{font-weight:700;color:#4b3d5c;font-size:15px}
+  .item__b{padding:14px 18px 16px;font-size:14px}
+  .ask{background:#f7f4ff;border-left:3px solid #b9a6e6;padding:9px 14px;margin:8px 0;font-size:14px}
+  .opts{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:14px}
+  .opts label{display:flex;align-items:center;gap:6px;cursor:pointer}
+  input[type=checkbox]{width:15px;height:15px;accent-color:#ff9aa2}
+
+  table{width:100%;border-collapse:collapse;margin:12px 0 6px;font-size:13.5px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+  td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+
+  code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.86em;background:#f4eef6;color:#5d4e6d;border-radius:5px;padding:.1em .4em}
+  .foot{margin-top:36px;padding-top:16px;border-top:1px dashed #e3d5e3;font-size:12.5px;color:var(--mute);line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">一页确认 · B2 与 B4 的接口边界</div>
+    <h1>B4 接口边界确认单</h1>
+    <p class="sub">B2 已定：只做选题目标分析，不做账号定位评审。这张单子确认 5 件事，勾完即可开工。</p>
+  </div>
+
+  <div class="warn">
+    <strong>背景一句话</strong>：B2 的输出新增了 <code>verdict</code>（strong / weak / na），<code>status</code> 与 <code>verdict</code> 只有三种合法组合。<strong>B2 不做定位评审，所以 B4 拿到的候选是「未经定位筛选」的全量</strong>。
+  </div>
+
+  <h2>一、必须共决（影响字段与实现）</h2>
+
+  <div class="item">
+    <div class="item__h"><span class="n">第 1 条</span><span class="t">B4 要不要消费 B2 的结果？</span></div>
+    <div class="item__b">
+      <div class="ask">B4 的输入目前只有 <code>profile</code> 和 <code>candidates</code>。如果 B4 想「只挑 B2 判为 weak 的候选做深度定位评审」，那 B4 的输入要增加字段。</div>
+      <div class="opts">
+        <label><input type="checkbox"> 不要：B4 独立分析全部候选，不依赖 B2 结果</label>
+        <label><input type="checkbox"> 要：B4 输入增加 B2 的 verdict，按需筛选</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item__h"><span class="n">第 2 条</span><span class="t">B3 / B4 要不要也加 verdict？</span></div>
+    <div class="item__b">
+      <div class="ask">本轮只有 B2 加了 <code>verdict</code>。如果 B4 也自己加一个，两边枚举和用法必须一致，否则最后字段对不齐。</div>
+      <div class="opts">
+        <label><input type="checkbox"> 暂不加：B4 保持原契约，未来统一评议</label>
+        <label><input type="checkbox"> 一起加：B4 同步增加 verdict，枚举与 B2 相同</label>
+      </div>
+    </div>
+  </div>
+
+  <h2>二、只需告知（不影响你们实现）</h2>
+
+  <div class="item">
+    <div class="item__h"><span class="n">第 3 条</span><span class="t">B2 新增 verdict，是 B2 自己的事</span></div>
+    <div class="item__b">
+      <div class="ask">B2 输出从 <code>{candidateId, status, analysis}</code> 变为 <code>{candidateId, status, verdict, analysis}</code>。<strong>B4 不需要跟着改</strong>。</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item__h"><span class="n">第 4 条</span><span class="t">「分析缺失」的统一表达</span></div>
+    <div class="item__b">
+      <div class="ask">某条分析缺失时，<strong>该条不出现在结果里</strong>，或整次接口失败；<strong>不用状态字段表达</strong>。禁止 <code>completed + na</code> 这种组合。<br>这条约定 B4 也沿用，避免两边规则不一致。</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item__h"><span class="n">第 5 条</span><span class="t">B4 收到的是「未筛选」的候选</span></div>
+    <div class="item__b">
+      <div class="ask">因为 B2 不做定位评审，<strong>B4 的输入可能包含明显不适合本账号的选题</strong>。<br>建议 B4 的判据里明确：明显不匹配的可以直接给「不适用 + 说明原因」，不必逐条深评——否则 B4 的工作量会被无效候选吃掉。</div>
+    </div>
+  </div>
+
+  <h2>三、确认结果（填完发回）</h2>
+  <table>
+    <tr><th>#</th><th>事项</th><th>结论</th><th>确认人</th><th>日期</th></tr>
+    <tr><td>1</td><td>B4 是否消费 B2 的 verdict</td><td></td><td></td><td></td></tr>
+    <tr><td>2</td><td>B3 / B4 是否同步加 verdict</td><td></td><td></td><td></td></tr>
+    <tr><td>3</td><td>B2 新增 verdict 已知悉</td><td>☐ 已知悉</td><td></td><td></td></tr>
+    <tr><td>4</td><td>缺失表达约定已知悉</td><td>☐ 已知悉</td><td></td><td></td></tr>
+    <tr><td>5</td><td>接受「未筛选候选」输入</td><td></td><td></td><td></td></tr>
+  </table>
+
+  <div class="ok">
+    <strong>勾完这 5 条，B2 与 B4 的接口边界就冻结了</strong>，两边可以并行开工，不会做出重复或对不上的东西。
+  </div>
+
+  <div class="foot">
+    <p><strong>依据</strong>：《B1-B2 业务标准 V2.2》《B2 接口变更清单 V2.1》。</p>
+    <p><strong>一句话</strong>：B2 管目标，B4 管定位；B2 不筛，B4 要能扛住未筛选的输入。</p>
+  </div>
+
+</div>
+</body>
+</html>

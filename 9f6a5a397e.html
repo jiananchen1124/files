@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>按画布设计开始建 Dify —— 建法说明</title>
+<style>
+  :root{--bg:#fdf6f0;--ink:#5d4e6d;--mute:#9a8caf;--line:#f0e4f0;
+    --coral:#ff9aa2;--mint:#b5ead7;--sky:#a0d2ff;--cream:#ffdac1;--green:#6ec49b;--red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:14px;line-height:1.72}
+  .wrap{max-width:1020px;margin:0 auto;padding:28px 20px 56px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);border-radius:18px;padding:20px 26px 16px;box-shadow:var(--shadow);margin-bottom:16px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:6px}
+  h1{font-size:23px;margin:0 0 4px;color:#4b3d5c}
+  .sub{font-size:13px;color:#6b5b7b;margin:0}
+
+  h2{font-size:18px;margin:26px 0 6px;padding-left:11px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  h3{font-size:14px;margin:14px 0 4px;color:#5d4e6d}
+  p{margin:6px 0} strong{color:#4b3d5c}
+  ul,ol{margin:6px 0;padding-left:19px} li{margin:2px 0}
+  code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.85em;background:#f4eef6;color:#5d4e6d;border-radius:4px;padding:.1em .35em}
+  pre{background:#2a2731;color:#e9e3f2;border-radius:9px;padding:12px 14px;overflow:auto;
+    font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace;font-size:12px;line-height:1.55}
+  table{width:100%;border-collapse:collapse;margin:9px 0 4px;font-size:12.6px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:#fbf5fb;color:#6b5b7b;font-weight:600;text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+  td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+
+  .step{background:#fff;border-radius:13px;box-shadow:var(--shadow);margin:12px 0;overflow:hidden;border-top:4px solid var(--sky)}
+  .step__h{display:flex;align-items:baseline;gap:9px;padding:10px 16px;background:#fbfafc;border-bottom:1px solid var(--line)}
+  .num{font-size:11.5px;font-weight:700;color:var(--coral);letter-spacing:.05em}
+  .step__t{font-size:14.5px;font-weight:700;color:#4b3d5c}
+  .step__b{padding:11px 16px 13px}
+
+  .note{background:#f3f6ff;border-left:4px solid var(--sky);border-radius:0 9px 9px 0;padding:8px 12px;margin:9px 0;font-size:12.8px}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 9px 9px 0;padding:8px 12px;margin:9px 0;font-size:12.8px}
+  .ok{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 9px 9px 0;padding:8px 12px;margin:9px 0;font-size:12.8px}
+  .foot{margin-top:26px;padding-top:12px;border-top:1px dashed #e3d5e3;font-size:11.5px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">建法说明 · 对着画布设计填</div>
+    <h1>从零开始建这两个应用</h1>
+    <p class="sub">画布设计里的每个方块，对应下面的一次操作。两个应用建法完全一样，只是填的内容不同。</p>
+  </div>
+
+  <h2>建之前：先准备三样</h2>
+  <table>
+    <tr><th>项</th><th>做准备什么</th></tr>
+    <tr><td class="k">模型</td><td>确认模型下拉里有一个可用（DeepSeek 优先，没有就现有 chat 模型）</td></tr>
+    <tr><td class="k">命名表</td><td>把要用的变量名抄在纸上：B1 是 <code>goal</code> / <code>supplement</code> / <code>leads</code> / <code>background</code>；B2 是 <code>goal</code> / <code>candidates</code></td></tr>
+    <tr><td class="k">测试数据</td><td>把第 4 节的用例数据复制到记事本（建完立刻要跑）</td></tr>
+  </table>
+  <div class="warn"><b>变量名只能用英文、数字、下划线。</b>中文存不进去，会直接报错。</div>
+
+  <h2>通用五步（两个应用都是这五步）</h2>
+
+  <div class="step">
+    <div class="step__h"><span class="num">第 1 步</span><span class="step__t">建应用</span></div>
+    <div class="step__b">
+      <p>工作室 → <b>创建空白应用</b> → 类型选 <b>工作流 / Workflow</b> → 命名（<code>B1-生成候选选题</code> 或 <code>B2-选题目标分析</code>）。</p>
+      <p style="color:#7a6b8a;font-size:12.5px">画布上会自动出现一个「开始」节点。</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step__h"><span class="num">第 2 步</span><span class="step__t">配「开始」节点：加变量</span></div>
+    <div class="step__b">
+      <p>点开开始节点 → 逐个「添加字段」。每个变量填三样：<b>变量名</b>（英文）、<b>类型</b>选「段落」、<b>必填</b>按下面表格勾。</p>
+      <div class="warn"><b>默认会全部勾上必填。</b>表里写「否」的，一定要手动取消——否则空值场景根本测不了。</div>
+      <div class="ok"><b>怎么算对</b>：变量列表里名字、类型、必填标记都与表格一致，没有多余变量（自带的 <code>files</code> 不用管）。</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step__h"><span class="num">第 3 步</span><span class="step__t">加「LLM」节点：模型 + 提示词</span></div>
+    <div class="step__b">
+      <ol>
+        <li>开始节点右侧「+」→ 选 <b>LLM</b>（自动连线）</li>
+        <li>选模型，温度调到 <b>0.2~0.3</b></li>
+        <li><b>SYSTEM</b> 里整段粘贴提示词（第 3、4 节给了全文）</li>
+        <li>点「+ 添加消息」→ 选 <b>用户 / USER</b> → 写标签文字，再用右侧变量面板<b>点选</b>插入变量</li>
+      </ol>
+      <div class="warn">
+        <b>两个坑</b>：① 变量一定用面板点选，手打花括号经常错；② 如果 USER 消息点不进去（光标卡在 SYSTEM），把 USER 内容直接写进 SYSTEM 末尾，效果一样。
+      </div>
+      <div class="ok"><b>怎么算对</b>：看到蓝色变量块、不是纯文本；模型和温度已选。</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step__h"><span class="num">第 4 步</span><span class="step__t">加「输出」节点</span></div>
+    <div class="step__b">
+      <ol>
+        <li>LLM 右侧「+」→ 选 <b>输出</b>（旧版本叫「结束」）</li>
+        <li>点开输出节点 → <b>添加输出变量</b> → 值选 LLM 的 <code>text</code></li>
+      </ol>
+      <div class="warn"><b>不配输出变量会保存报错。</b>这是新手最常见的卡点。</div>
+      <div class="ok"><b>怎么算对</b>：节点链是 开始 → LLM → 输出，三段全连通，右上角「发布」可点。</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step__h"><span class="num">第 5 步</span><span class="step__t">发布 → 跑用例</span></div>
+    <div class="step__b">
+      <p>右上角 <b>发布</b> → <b>运行</b> → 按变量逐个填值 → 看输出。</p>
+    </div>
+  </div>
+
+  <h2>应用 A · B1 生成候选选题（按上面五步填这些）</h2>
+  <h3>第 2 步的变量表</h3>
+  <table>
+    <tr><th>变量名</th><th>类型</th><th>必填</th><th>含义</th></tr>
+    <tr><td class="k"><code>goal</code></td><td>段落</td><td>否</td><td>选题目标</td></tr>
+    <tr><td class="k"><code>supplement</code></td><td>段落</td><td>否</td><td>人工补充内容</td></tr>
+    <tr><td class="k"><code>leads</code></td><td>段落</td><td><b>是</b></td><td>线索数组（JSON 文本）</td></tr>
+    <tr><td class="k"><code>background</code></td><td>段落</td><td>否</td><td>背景资料，未选传空串</td></tr>
+  </table>
+
+  <h3>第 3 步的 SYSTEM</h3>
+<pre>你是自媒体选题助手，负责根据线索生成候选选题。
+
+【输入说明】
+你会收到：已选线索（含 id、type、content、analysis）、人工补充内容、选题目标（可能为空）、背景资料（可能为空）。
+线索标识由上游提供，不得编造。
+
+【任务】
+基于以上输入生成候选选题，数量 0～10 条。
+
+【规则】
+1. 每条选题必须通过三问：讲什么（一句判断或问句说清核心）、对谁讲（明确人群或场景，删掉限定词意思会变）、什么角度（案例/反常识/清单/对比/复盘/反问之一）
+2. 关联成立：每条候选必须能指向线索中的具体判断或信息；若把该线索换成同主题另一条，选题应发生实质变化（人群/场景/问题/观点/结论），仅换名称数字措辞不算
+3. 差异度：任意两条之间，人群/场景/问题/角度至少一项实质不同，否则只保留最具体的一条
+4. 只产出有依据的选题，不编造行业事实、数据或用户经历
+5. 没有足够依据就返回 0 条，不凑数；10 条是上限，不是目标
+
+【输出】严格只输出 JSON，不要多余文字、不要 markdown 代码块标记。
+{"candidates":[{"id":"candidate_001","content":"选题正文","leadIds":["lead_001"],"linkBases":[{"leadId":"lead_001","basis":"用到了线索中的哪句话或哪个判断"}]}]}
+linkBases 的 leadId 集合必须与 leadIds 完全一致；0 条时输出 {"candidates":[]}</pre>
+
+  <h3>第 3 步的 USER</h3>
+<pre>选题目标：
+{{goal}}
+
+补充内容：
+{{supplement}}
+
+线索：
+{{leads}}
+
+背景资料：
+{{background}}</pre>
+
+  <h2>应用 B · B2 选题目标分析（同五步，填这些）</h2>
+  <h3>第 2 步的变量表</h3>
+  <table>
+    <tr><th>变量名</th><th>类型</th><th>必填</th><th>含义</th></tr>
+    <tr><td class="k"><code>goal</code></td><td>段落</td><td>否</td><td>选题目标，可为空</td></tr>
+    <tr><td class="k"><code>candidates</code></td><td>段落</td><td><b>是</b></td><td>B1 输出的候选数组</td></tr>
+  </table>
+
+  <h3>第 3 步的 SYSTEM</h3>
+<pre>你是自媒体选题助手，负责「选题目标分析」。
+
+【输入说明】
+你会收到：选题目标（可能为空）、候选选题数组（每条含 id、content、leadIds、linkBases）。
+linkBases 是上游写的关联说明，本环节忽略它，不要据此分析线索。
+
+【任务】
+对每条候选，判断它与选题目标的匹配关系，逐条输出分析。
+
+【规则】
+1. 判断只能是：强匹配 / 弱匹配 / 不适用
+2. 依据只引用「选题目标」和「候选内容」里的具体信息，不得开展线索分析
+3. 偏差只分析对目标实现的影响（人群、场景、方向是否偏离目标），
+   不评价选题本身好坏，不做账号定位、渠道、商业价值、专业风险的评审
+4. 用户未填写目标时：判断写「不适用」，建议写「暂不判断，待补充选题目标」，
+   偏差写「缺少目标，无法评估目标实现影响」，不得虚构目标
+5. 输出条数必须等于输入候选条数，candidateId 原样返回
+6. 严格只输出 JSON，不要多余文字、不要 markdown 代码块标记
+
+【输出格式】
+{"results":[{"candidateId":"candidate_001","status":"completed","verdict":"strong","analysis":"【判断】……\n【依据】……\n【偏差】……\n【建议】……"}]}
+
+status 只能取 completed / not_applicable
+verdict 只能取 strong / weak / na
+合法组合只有三种：completed+strong、completed+weak、not_applicable+na</pre>
+
+  <h3>第 3 步的 USER</h3>
+<pre>选题目标：
+{{goal}}
+
+候选选题：
+{{candidates}}</pre>
+
+  <h2>建完立刻验：两套用例</h2>
+
+  <h3>B1 抽测 2 条</h3>
+  <table>
+    <tr><th>用例</th><th>怎么判</th></tr>
+    <tr><td class="k">正常</td><td>给 1 条线索 + 1 句补充，输出 1~3 条候选，每条 <code>linkBases</code> 的 leadId 与 <code>leadIds</code> 一致</td></tr>
+    <tr><td class="k">无依据</td><td>给一句「装修真麻烦」这种空话，应返回 <code>{"candidates":[]}</code>，不硬凑</td></tr>
+  </table>
+
+  <h3>B2 抽测 4 条</h3>
+  <table>
+    <tr><th>用例</th><th>怎么判</th></tr>
+    <tr><td class="k">正常</td><td>2 条候选 → 输出 2 条，<code>candidateId</code> 对应，四段齐</td></tr>
+    <tr><td class="k">空目标</td><td><code>goal</code> 留空 → 全 <code>not_applicable + na</code>，出现「暂不判断」</td></tr>
+    <tr><td class="k">越界检查</td><td>输出里不出现 <code>lead_</code>、「线索」、「支撑」三个词</td></tr>
+    <tr><td class="k">多候选</td><td>3 条候选 → 输出 3 条，不串号</td></tr>
+  </table>
+
+  <div class="ok">
+    <b>全过 = 可以交。</b>哪条不过就改提示词、重新发布再跑；不要带着不过的用例去接上下游。
+  </div>
+
+  <h2>建的过程卡住了，查这张</h2>
+  <table>
+    <tr><th>现象</th><th>先查</th></tr>
+    <tr><td>变量存不进去</td><td>是不是填了中文名</td></tr>
+    <tr><td>保存报「输出节点必须有输出变量」</td><td>第 4 步没配</td></tr>
+    <tr><td>找不到「结束」节点</td><td>这版叫「输出」</td></tr>
+    <tr><td>USER 消息点不进去</td><td>内容直接写进 SYSTEM 末尾</td></tr>
+    <tr><td>输出前面带「好的」</td><td>温度降到 0.2；检查「严格只输出 JSON」那段</td></tr>
+    <tr><td>输出被 ```json 包住</td><td>剥掉首尾三引号再解析</td></tr>
+    <tr><td>空目标还是给了 strong</td><td>规则第 4 条没生效，把「不适用」写进输出示例</td></tr>
+    <tr><td>输出条数比输入少</td><td>候选太多被截断，先减到 2 条试</td></tr>
+    <tr><td>改完没生效</td><td>重新「发布」再「运行」</td></tr>
+  </table>
+
+  <div class="foot">
+    <p><strong>对应</strong>：《画布与节点设计.html》里的 A、B 两张图，每个方块对应上面的一次操作。</p>
+    <p><strong>一句话</strong>：建应用 → 加变量 → 贴提示词 → 加输出 → 发布跑用例，两个应用都这五步。</p>
+  </div>
+
+</div>
+</body>
+</html>

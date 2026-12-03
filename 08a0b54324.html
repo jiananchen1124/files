@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>抖音 2027 打法框架 · 拷问版 20261121</title>
+<style>
+  :root{
+    --bg:#faf9f7; --ink:#1e1c1a; --muted:#6d6964; --line:#e3ddd6;
+    --card:#ffffff; --red:#d32f10; --head:#f2eeea;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.75 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:880px;margin:0 auto;padding:48px 24px 72px;}
+  header{border-bottom:1px solid var(--line);padding-bottom:24px;margin-bottom:32px;}
+  .kicker{font-size:13px;color:var(--muted);letter-spacing:.08em;margin-bottom:8px;}
+  h1{font-size:28px;line-height:1.35;margin:0 0 12px;font-weight:600;}
+  .meta{font-size:13px;color:var(--muted);}
+  h2{font-size:20px;margin:40px 0 16px;padding-left:10px;border-left:3px solid var(--red);font-weight:600;}
+  h3{font-size:16px;margin:24px 0 8px;font-weight:600;}
+  p{margin:0 0 12px;}
+  .lead{font-size:16px;background:var(--card);border:1px solid var(--line);
+    padding:16px 20px;margin:0 0 8px;}
+  table{width:100%;border-collapse:collapse;margin:8px 0 16px;font-size:14px;background:var(--card);}
+  th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;}
+  th{background:var(--head);font-weight:600;}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;}
+  .tag{display:inline-block;font-size:12px;padding:1px 6px;border:1px solid var(--line);
+    color:var(--muted);margin-left:6px;}
+  .tag.def{border-color:var(--red);color:var(--red);}
+  ul,ol{margin:0 0 12px;padding-left:20px;}
+  li{margin-bottom:6px;}
+  .note{font-size:13px;color:var(--muted);}
+  .hit{color:var(--red);font-weight:600;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .box{background:var(--card);border:1px solid var(--line);padding:16px 18px;}
+  .box h3{margin-top:0;}
+  footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);
+    font-size:12px;color:var(--muted);line-height:1.8;}
+  @media(max-width:680px){.grid{grid-template-columns:1fr;} .wrap{padding:32px 16px 56px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">抖音运营 · 2027 规划底稿 · v2</div>
+  <h1>抖音 2027 打法框架<br>今年的钱是谁赚的，明年就照着这个结构放大</h1>
+  <div class="meta">2026-11-21 ｜ 数据源：4–9 月订单级经营汇报、10 月运动店 3,635 单全量订单、9–10 月商品利润总表、1–8 月全平台分析 ｜ 口径未统一处已标注</div>
+</header>
+
+<div class="lead">
+  一句话：今年的抖音是「42 元的入口 + 984 元的利润」，两拨人、两条线。明年定 800 万（支付口径，等于今年官方 GMV 的 2 倍），但多卖 300 万只多赚 11 万——所以这 800 万是营销费用，不是生意利润。真正的瓶颈不是素材条数，是<b>能把千元品卖出去的号</b>，这样的号现在只有四个。
+</div>
+
+<h2>一、今年的基线</h2>
+
+<table>
+  <tr><th>指标</th><th>数</th><th>说明</th></tr>
+  <tr><td>抖音两店 1–10 月</td><td class="num">约 150 万</td><td>三套口径混合粗算，区间 140–165 万</td></tr>
+  <tr><td>客单价（1–8 月）</td><td class="num">75 元</td><td>自营 102 元，达人 62 元</td></tr>
+  <tr><td>自营占比（1–8 月）</td><td class="num">47%</td><td>1 月 33.5% → 8 月 47.2%</td></tr>
+  <tr><td>净利率</td><td class="num">9 月 28.2% → 10 月 12.1%</td><td>收入只掉 1.1 万，净利掉 4.3 万</td></tr>
+  <tr><td>气压类退款率</td><td class="num">66.1%</td><td>12 款 9–10 月，<b>86% 发生在发货前</b></td></tr>
+  <tr><td>10 月推广费比</td><td class="num">24%</td><td>6.06 万 ÷ 25.0 万净收入</td></tr>
+</table>
+
+<h3>品线结构（4–9 月，订单级）</h3>
+<table>
+  <tr><th>品线</th><th>单量</th><th>金额</th><th>客单</th><th>判断</th></tr>
+  <tr><td>气压（空气波／气靴）</td><td class="num">354</td><td class="num">34.8 万</td><td class="num">984</td><td>唯一利润来源</td></tr>
+  <tr><td>巫毒带</td><td class="num">4,230</td><td class="num">17.9 万</td><td class="num">42</td><td>唯一流量入口</td></tr>
+  <tr><td>泡沫轴</td><td class="num">682</td><td class="num">6.8 万</td><td class="num">100</td><td>陪跑</td></tr>
+  <tr><td>筋膜刀</td><td class="num">58</td><td class="num">0.66 万</td><td class="num">113</td><td>有货无内容</td></tr>
+  <tr><td>RRT／靶向</td><td class="num">4</td><td class="num">0.16 万</td><td class="num">407</td><td>等于零</td></tr>
+</table>
+
+<h2>二、为什么明年以视频为主是对的</h2>
+
+<p>10 月整月看，气压成交里商品卡 46%、短视频 40%——看着像商品卡占大头。但拆到周就清楚了：</p>
+
+<table>
+  <tr><th>周</th><th>单量</th><th>短视频</th><th>商品卡</th><th>达人占比</th></tr>
+  <tr><td>10/01–07</td><td class="num">67</td><td class="num">61%</td><td class="num">30%</td><td class="num">49%</td></tr>
+  <tr><td>10/08–14</td><td class="num">47</td><td class="num">60%</td><td class="num">30%</td><td class="num">53%</td></tr>
+  <tr><td>10/15–21</td><td class="num">67</td><td class="num">36%</td><td class="num">42%</td><td class="num">30%</td></tr>
+  <tr><td>10/22–28</td><td class="num">91</td><td class="num">15%</td><td class="num">68%</td><td class="num">16%</td></tr>
+  <tr><td>10/29–31</td><td class="num">10</td><td class="num">0%</td><td class="num">90%</td><td class="num">0%</td></tr>
+</table>
+
+<p>达人在的时候，短视频占六成；10 月下旬达人掉量，商品卡才顶上来。<b>整月平均掩盖了这个变化</b>——所以「商品卡占大头」是月末两周造成的假象，不能拿来当明年的判断依据。</p>
+
+<h2>三、谁在出单：这才是真正的瓶颈</h2>
+
+<table>
+  <tr><th>价位</th><th>10 月短视频单量</th><th>出单的号</th><th>集中度</th></tr>
+  <tr><td>气压（客单 1,283）</td><td class="num">130</td><td class="num">14 个</td><td>自营号 42、DZ体能 29、无达人 26、周老师 15、陈仑 6，其余 9 个号各 1–3 单</td></tr>
+  <tr><td>巫毒带（客单 42）</td><td class="num">584</td><td class="num">33 个</td><td><b>牛小酱 258 + DZ体能 244 = 86%</b></td></tr>
+</table>
+
+<p>223 个有成交的达人中，<b>既能出气压又能出巫毒带的只有 3 个</b>：自营号、DZ体能、国家队医周老师。剩下 220 个只在一个价位出过单。</p>
+
+<p>含义有三层：</p>
+<ol>
+  <li>千元品的视频，实际只有四个号在产。要放大五倍，不是加素材，是复制能带千元品的号。</li>
+  <li>42 元的货靠两个达人撑 86%，人一走就断。这个风险明年必须拆。</li>
+  <li>220 个「只出一单」的号里，有一批不是带不动，是没给对货。筛一遍成本最低。</li>
+</ol>
+
+<h2>四、三个假设的处置</h2>
+
+<table>
+  <tr><th>原假设</th><th>结论</th><th>后果</th></tr>
+  <tr><td>产品链能顺次升级（42 → 984）</td><td><b>作废</b>。同单交叉 0 单，但人群相同，不需要链子叙事</td><td>两条线各自找流量，预算分开算</td></tr>
+  <tr><td>达人是规模引擎</td><td><b>只对一半</b>。达人带得动 42 元，带不动千元品（气压 66% 靠自营）</td><td>高价品自己扛，不指望达人</td></tr>
+  <tr><td>商品卡占大头，所以视频不重要</td><td><b>不成立</b>，是月末达人掉量造成的</td><td>明年视频为主，这个判断已经过数据校验</td></tr>
+</table>
+
+<h2>五、800 万这笔账</h2>
+
+<p>800 万是<b>支付口径</b>（含后来退款的单），按今年官方 GMV 400 万算，正好是 2 倍。但换算到净额上，是今年的 2.1 倍。</p>
+
+<table>
+  <tr><th>项</th><th>500 万方案</th><th>800 万方案</th></tr>
+  <tr><td>千元品支付</td><td class="num">250 万（退款 61%）</td><td class="num">400 万（退款 75%）</td></tr>
+  <tr><td>千元品净收入</td><td class="num">98 万</td><td class="num">100 万</td></tr>
+  <tr><td>低价品净收入</td><td class="num">163 万</td><td class="num">260 万</td></tr>
+  <tr><td>总净收入</td><td class="num">261 万</td><td class="num">360 万</td></tr>
+  <tr><td>毛利（54%）</td><td class="num">141 万</td><td class="num">194 万</td></tr>
+  <tr><td>推广</td><td class="num">58 万</td><td class="num">81 万</td></tr>
+  <tr><td><strong>净利</strong></td><td class="num"><strong>约 35 万</strong></td><td class="num"><strong>约 46 万</strong></td></tr>
+</table>
+
+<p><span class="hit">多卖 300 万，多赚 11 万。</span>每多卖 1 块钱多赚 3 分 7。这 11 万不是利润，是买曝光的门票钱——用 30 万利润的代价换 400 万 GMV 的触达，指望它在天猫收回来。</p>
+
+<h3>按月拆（按今年上半年 37%／下半年 63% 的节奏）</h3>
+<table>
+  <tr><th>时段</th><th>支付 GMV</th><th>月均</th><th>净收入</th><th>相当于今年</th></tr>
+  <tr><td>上半年</td><td class="num">296 万</td><td class="num">49 万</td><td class="num">133 万</td><td>2.1 倍</td></tr>
+  <tr><td>下半年</td><td class="num">504 万</td><td class="num">84 万</td><td class="num">227 万</td><td>2.1 倍</td></tr>
+</table>
+<p class="note">上半年月均 49 万支付，等于今年 10 月大促月的水平——开年第一个月就要打出今年最好的那个月。</p>
+
+<h3>两把尺子：上半年看 GMV，下半年看利润</h3>
+<p>上半年是投入期（起号、铺素材、新品未上市），用净利衡量等于要求刚挖的地基先长庄稼。今年上半年净利只有 13 万，门槛定 20 万，自己就踩线了。</p>
+<ul>
+  <li><b>上半年</b>：看支付 GMV（月均 49 万），净 ROI 主池维持 4.5</li>
+  <li><b>下半年</b>：看 GMV 冲量（月均 84 万）＋净利不低于 30 万</li>
+</ul>
+
+<h2>六、八个决策点</h2>
+
+<table>
+  <tr><th>决策点</th><th>结论</th><th>状态</th></tr>
+  <tr><td>① 目标</td><td>800 万（支付口径），千元品占一半。上半年看 GMV、下半年看利润；抖音背获客成本，天猫做收割</td><td><span class="tag def">已定</span></td></tr>
+  <tr><td>② 定位</td><td>只做运动恢复，泛健康品退为辅助（月少 2.5 万）</td><td><span class="tag def">已定</span></td></tr>
+  <tr><td>③ 主战场</td><td>视频为主，已用周度数据校验过；商品卡是果不是因</td><td><span class="tag def">已定</span></td></tr>
+  <tr><td>④ 谁卖</td><td>按价位分工：300 以下铺号，300–800 自营＋少量达人，800 以上自营投流</td><td><span class="tag def">已定</span></td></tr>
+  <tr><td>⑤ 号的分层</td><td>223 个号按出单价位分三档，筛出「没给对货」的那批</td><td><span class="tag">在做</span></td></tr>
+  <tr><td>⑥ 退款治理</td><td>86% 是发货前退，产品与包装只覆盖 14%。三档归因待定：预期／发货慢／产品</td><td><span class="tag">未决</span></td></tr>
+  <tr><td>⑦ 起号模式</td><td>自营起号 10 个，素材工业化（600 条/月）。新号不花投放钱，靠自然流量筛，跑出来才给钱</td><td><span class="tag def">已定</span></td></tr>
+  <tr><td>⑧ 投放闸门</td><td>分层：千元品净额 ROI ≥ 3.5（放宽，接受高退款），其他品类 ≥ 4.5。成交口径会虚高 60%，不能用来判断</td><td><span class="tag def">已定</span></td></tr>
+</table>
+
+<h2>七、200–300 这个价位的选品标准</h2>
+
+<p>六条缺一条就别做：</p>
+<ol>
+  <li>15 秒能拍出体感，镜头里必须有「用完那一下」</li>
+  <li>跟巫毒带同一批人（运动后放松），认知连续</li>
+  <li>成本不超售价 40%（299 的品成本别过 120）</li>
+  <li>不靠承诺效果，靠体感卖</li>
+  <li>能寄样、能上镜、能放背包</li>
+  <li>供应链现有，或 3 个月内能出货</li>
+</ol>
+
+<table>
+  <tr><th>候选</th><th>成本</th><th>客单</th><th>体感可拍</th><th>认知连续</th><th>供应链</th><th>判断</th></tr>
+  <tr><td>便携单肢加压腿套</td><td class="num">110–140</td><td class="num">299–399</td><td>强</td><td>强</td><td>气泵复用，需开模</td><td><strong>最优</strong></td></tr>
+  <tr><td>红光热敷护膝</td><td class="num">60–90</td><td class="num">199–299</td><td>中</td><td>中</td><td>已有产线</td><td>次优，偏题</td></tr>
+  <tr><td>EMS 恢复贴</td><td class="num">150–200</td><td class="num">399–499</td><td>强</td><td>中</td><td>电刺激可复用</td><td>客单超了</td></tr>
+  <tr><td>电动泡沫轴</td><td class="num">90–130</td><td class="num">199–299</td><td>弱</td><td>强</td><td>现成</td><td>红海，体感拍不出</td></tr>
+  <tr><td>筋膜刀套装</td><td class="num">60–80</td><td class="num">299</td><td>弱</td><td>强</td><td>现成</td><td>好做，内容弱</td></tr>
+</table>
+<p class="note">成本为估算值，需采购核。推荐结论八成把握：便携加压腿套最匹配——它是「能装进背包的空气波」，一句话讲完、一条视频能拍、客群与巫毒带重叠。</p>
+
+<h2>八、素材与账号：明年怎么起</h2>
+
+<p>模型是自营起号、素材工业化、只控 ROI 不设预算上限。这套在钱上转得动，靠的是内容成本压得够低。</p>
+
+<table>
+  <tr><th>层</th><th>产量</th><th>单条成本</th><th>卖什么</th><th>挂在哪</th><th>年成本</th></tr>
+  <tr><td>走量层</td><td class="num">600 条/月</td><td class="num">≤50 元</td><td>42–300 元</td><td>矩阵号自然流量</td><td class="num">36 万</td></tr>
+  <tr><td>信任层</td><td class="num">20–30 条/月</td><td class="num">400–600 元</td><td>800 元以上</td><td>官方号＋专业人设</td><td class="num">12–18 万</td></tr>
+</table>
+
+<p>两层合计 48–54 万/年，约占 500 万盘子毛利（135 万）的三分之一，撑得住。</p>
+
+<h3>漏斗：七成筛、三成投，顺序不能反</h3>
+<p>600 条里七成走矩阵号自然分发，不花钱；每周从跑出来的内容里挑 8–10 条进千川测；测出来能放量的再加投。反过来先花钱测 600 条，等于花 9 万买一个本来能免费知道的答案。</p>
+
+<h3>闸门：净额 ROI 4.5</h3>
+<p>同一个 6.06 万投放，10 月成交口径算出来是 6.69，净额口径只有 4.13——差 60%，全是退款。8 月两个口径只差 7%，因为退款低。<b>退款一高，口径就分家</b>。所以闸门只能装在净额口径上，否则全年都显得达标。</p>
+
+<h3>千元品的内容不靠真人，但要找信任的替代来源</h3>
+<p>四种形式，今年已经开始用：场景实拍（康复室、健身房，不露脸）、细节实测（气泵、噪音、压力、充气时间用仪器测）、对比实验（一千和六千拆开对比）、用户案例（买家自己拍）。</p>
+<p>两条边界：AI 讲功能只能做「解释」，做不了「担保」，放走量层可以；热点内容不能卖千元品——今年 9/22–24、10/21–23 两波冲量，退款率 81%、65%，小款 100% 全退，热点拉来的是冲动人群。</p>
+
+<h2>九、下一步</h2>
+
+<table>
+  <tr><th>#</th><th>动作</th><th>回答什么</th><th>周期</th></tr>
+  <tr><td>1</td><td>223 个号按「出单数／出单价位／客单」分三档</td><td>谁真能带，谁是被给错了货</td><td>2 周</td></tr>
+  <tr><td>2</td><td>自营素材产能盘点：月产几条、能投几条、CTR 与成交成本</td><td>千元品能不能自己撑起来</td><td>1 周</td></tr>
+  <tr><td>3</td><td>退款单算「支付→退款」间隔分布（0–1 天／2–5 天／6 天以上）</td><td>86% 该归给预期、发货还是产品</td><td>3 天</td></tr>
+  <tr><td>4</td><td>天猫同款月度搜索词，每月看一眼</td><td>不验证溢出，但留个不花钱的后视镜</td><td>月度</td></tr>
+  <tr><td>5</td><td>12 月前定下 10 个矩阵号的定位与内容模板（谁拍、拍什么、几天一条）</td><td>600 条/月 有没有落地的组织</td><td>12 月前</td></tr>
+</table>
+
+<footer>
+  数据来源：《经营数据汇报-2026-09》（4–9 月订单级）、《运动全部订单.csv》（10 月 3,635 单，含流量体裁与达人字段）、《抖店数据.xlsx》（10 月店铺利润表）、《9-10月商品经营利润总表》（12 款气压类）、《全平台经营数据分析_1-8月_本地版》、《空气波9款-9至10月订单大促投放综合对比》。<br>
+  口径提醒：抖音月度存在成交额／发货收入／净额三套口径，8 月与 9 月的线不是同一套，横向比较前需统一。文中 20 万年净利为推算值，五成把握；选品推荐八成把握。<br>
+  男哥 · 2026-11-21
+</footer>
+
+</div>
+</body>
+</html>

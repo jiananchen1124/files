@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B2 代码节点升级：对接收数据做判断</title>
+<style>
+  :root{--bg:#fdf6f0;--ink:#5d4e6d;--mute:#9a8caf;--line:#f0e4f0;
+    --coral:#ff9aa2;--mint:#b5ead7;--sky:#a0d2ff;--cream:#ffdac1;--green:#6ec49b;--red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:14px;line-height:1.7}
+  .wrap{max-width:1020px;margin:0 auto;padding:28px 20px 56px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);border-radius:18px;padding:20px 26px 16px;box-shadow:var(--shadow);margin-bottom:14px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:6px}
+  h1{font-size:22px;margin:0 0 4px;color:#4b3d5c}
+  .sub{font-size:13px;color:#6b5b7b;margin:0}
+  h2{font-size:17px;margin:26px 0 6px;padding-left:11px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  h3{font-size:13.5px;margin:14px 0 4px;color:#5d4e6d}
+  p{margin:6px 0} strong{color:#4b3d5c}
+  ul,ol{margin:6px 0;padding-left:19px} li{margin:2px 0}
+  code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.85em;background:#f4eef6;color:#5d4e6d;border-radius:4px;padding:.1em .35em}
+  pre{background:#2a2731;color:#e9e3f2;border-radius:9px;padding:12px 14px;overflow:auto;
+    font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace;font-size:11.9px;line-height:1.55;white-space:pre-wrap}
+  table{width:100%;border-collapse:collapse;margin:9px 0 4px;font-size:12.6px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:#fbf5fb;color:#6b5b7b;font-weight:600;text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+  td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+  .note{background:#f3f6ff;border-left:4px solid var(--sky);border-radius:0 9px 9px 0;padding:8px 12px;margin:9px 0;font-size:12.8px}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 9px 9px 0;padding:8px 12px;margin:9px 0;font-size:12.8px}
+  .ok{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 9px 9px 0;padding:8px 12px;margin:9px 0;font-size:12.8px}
+  .board{background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:8px;overflow-x:auto}
+  svg{display:block;margin:0 auto;max-width:100%;height:auto}
+  .foot{margin-top:24px;padding-top:12px;border-top:1px dashed #e3d5e3;font-size:11.5px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">代码节点升级 · 对输入先判一次</div>
+    <h1>B2 入口代码：加 goal 判断 + 候选清洗</h1>
+    <p class="sub">空目标不再靠模型守规则，改由代码判定并分流；太短的候选直接剔除。</p>
+  </div>
+
+  <h2>一、加哪些判断（5 项）</h2>
+  <table>
+    <tr><th>#</th><th>判什么</th><th>为什么</th><th>结果</th></tr>
+    <tr><td class="k">1</td><td><strong>goal 是空还是非空</strong></td><td>空目标要靠模型"自觉"不虚构，实测会漏；交给代码判更稳</td><td>输出 <code>goal_state</code>，走不同分支</td></tr>
+    <tr><td class="k">2</td><td>candidates 是合法 JSON</td><td>上游拼错、带 ```json 包裹</td><td>不合法 → 直接返错</td></tr>
+    <tr><td class="k">3</td><td>候选条数 1～10</td><td>B1 约定上限 10；0 条不该进 B2</td><td>越界 → 返错</td></tr>
+    <tr><td class="k">4</td><td>每条有 id、content；id 不重复</td><td>否则输出会串号</td><td>不合格 → 返错</td></tr>
+    <tr><td class="k">5</td><td>content 长度 ≥ 4 字；候选数 &gt; 5 时给警告</td><td>空标题没法判；候选太多模型易漏条</td><td>太短剔除，过多只警告不阻断</td></tr>
+  </table>
+
+  <h2>二、画布前半段（后半段不变）</h2>
+  <div class="board">
+    <svg viewBox="0 0 900 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="B2 入口代码分流">
+      <defs>
+        <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#b9aac9"/>
+        </marker>
+        <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#e79aa5"/>
+        </marker>
+        <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#e8b96a"/>
+        </marker>
+      </defs>
+
+      <ellipse cx="330" cy="32" rx="60" ry="22" fill="#ffeef2" stroke="#ffb5c5" stroke-width="2"/>
+      <text x="330" y="37" text-anchor="middle" font-size="12.5" fill="#a94a55" font-weight="700">开始</text>
+      <line x1="330" y1="54" x2="330" y2="84" stroke="#b9aac9" stroke-width="2" marker-end="url(#a1)"/>
+
+      <rect x="180" y="86" width="300" height="48" rx="6" fill="#f4fbf8" stroke="#8fd3b8" stroke-width="2"/>
+      <text x="330" y="106" text-anchor="middle" font-size="12" fill="#3f6b5b" font-weight="700">接收输入</text>
+      <text x="330" y="123" text-anchor="middle" font-size="11" fill="#5d8a7a">goal · candidates</text>
+      <line x1="330" y1="134" x2="330" y2="164" stroke="#b9aac9" stroke-width="2" marker-end="url(#a1)"/>
+
+      <rect x="160" y="166" width="340" height="112" rx="6" fill="#eef2ff" stroke="#b8c6f0" stroke-width="2"/>
+      <text x="330" y="187" text-anchor="middle" font-size="12.5" fill="#4a5680" font-weight="700">代码执行（解析 + 判断）</text>
+      <text x="176" y="208" font-size="11" fill="#5d6788">① goal 空 / 非空 → goal_state</text>
+      <text x="176" y="226" font-size="11" fill="#5d6788">② 解析 JSON（剥 ```json）</text>
+      <text x="176" y="244" font-size="11" fill="#5d6788">③ 条数 1～10，id/content 齐，id 不重复</text>
+      <text x="176" y="262" font-size="11" fill="#5d6788">④ content 太短剔除；&gt;5 条给 warning</text>
+
+      <line x1="330" y1="278" x2="330" y2="306" stroke="#b9aac9" stroke-width="2" marker-end="url(#a1)"/>
+
+      <polygon points="330,308 452,348 330,388 208,348" fill="#fff0f3" stroke="#ff9aa2" stroke-width="2"/>
+      <text x="330" y="344" text-anchor="middle" font-size="12" fill="#a94a55" font-weight="700">数据可用？</text>
+      <text x="330" y="360" text-anchor="middle" font-size="10.4" fill="#b06a75">ok = true</text>
+
+      <line x1="452" y1="348" x2="608" y2="348" stroke="#e79aa5" stroke-width="2" marker-end="url(#a2)"/>
+      <rect x="622" y="322" width="200" height="52" rx="6" fill="#fff6f6" stroke="#f28a97" stroke-width="2"/>
+      <text x="722" y="342" text-anchor="middle" font-size="11.5" fill="#b04a58" font-weight="700">返回错误</text>
+      <text x="722" y="359" text-anchor="middle" font-size="10.4" fill="#b04a58">ok=false + message</text>
+
+      <text x="340" y="404" font-size="11" fill="#5d8a7a" font-weight="700">是</text>
+      <line x1="330" y1="388" x2="330" y2="418" stroke="#b9aac9" stroke-width="2" marker-end="url(#a1)"/>
+
+      <polygon points="330,420 462,458 330,496 198,458" fill="#fff0f3" stroke="#ff9aa2" stroke-width="2"/>
+      <text x="330" y="454" text-anchor="middle" font-size="12" fill="#a94a55" font-weight="700">goal_state = empty？</text>
+
+      <line x1="462" y1="458" x2="608" y2="458" stroke="#e8b96a" stroke-width="2" marker-end="url(#a3)"/>
+      <rect x="622" y="418" width="200" height="80" rx="6" fill="#fff6e8" stroke="#e8b96a" stroke-width="2"/>
+      <text x="722" y="438" text-anchor="middle" font-size="11.5" fill="#8a6320" font-weight="700">代码：套用「不适用」模板</text>
+      <text x="722" y="455" text-anchor="middle" font-size="10.2" fill="#8a6320">按 id 逐条生成 not_applicable</text>
+      <text x="722" y="471" text-anchor="middle" font-size="10.2" fill="#8a6320">+ na，不经 LLM</text>
+      <text x="722" y="487" text-anchor="middle" font-size="10.2" fill="#8a6320">→ 直接进输出</text>
+
+      <text x="180" y="512" font-size="11" fill="#5d8a7a" font-weight="700">否（非空）</text>
+      <line x1="330" y1="496" x2="330" y2="524" stroke="#b9aac9" stroke-width="2" marker-end="url(#a1)"/>
+      <rect x="230" y="526" width="200" height="28" rx="6" fill="#e8f4ff" stroke="#a0d2ff" stroke-width="2"/>
+      <text x="330" y="545" text-anchor="middle" font-size="11" fill="#2f5f86" font-weight="700">→ LLM 判匹配（原流程）</text>
+    </svg>
+  </div>
+  <div class="ok"><b>后面不变</b>：LLM 之后仍然是「输出合规校验 → 输出 results」。这次只把入口拆成两路。</div>
+
+  <h2>三、代码（整段替换）</h2>
+  <h3>输入变量</h3>
+  <table>
+    <tr><th>变量名</th><th>值来源</th></tr>
+    <tr><td class="k"><code>raw</code></td><td>开始节点 · <code>candidates</code></td></tr>
+    <tr><td class="k"><code>goal</code></td><td>开始节点 · <code>goal</code></td></tr>
+  </table>
+
+  <h3>代码</h3>
+<pre>import json
+import re
+
+MIN_COUNT, MAX_COUNT = 1, 10
+WARN_COUNT = 5
+MIN_CONTENT_LEN = 4
+
+
+def main(raw: str, goal: str) -> dict:
+    warnings = []
+
+    # ---------- ① 判断 goal ----------
+    g = (goal or "").strip()
+    goal_state = "empty" if g == "" else "present"
+
+    # ---------- ② 解析 candidates ----------
+    text = (raw or "").strip()
+    text = re.sub(r"^```[a-zA-Z]*\s*", "", text)
+    text = re.sub(r"\s*```$", "", text).strip()
+
+    try:
+        obj = json.loads(text)
+    except Exception as e:
+        return {"ok": False, "count": 0, "goal_state": goal_state,
+                "data": "", "warnings": "", "message": "JSON 解析失败：" + str(e)[:80]}
+
+    if isinstance(obj, list):
+        arr = obj
+    elif isinstance(obj, dict):
+        arr = None
+        for k in ("candidates", "results", "items"):
+            if isinstance(obj.get(k), list):
+                arr = obj[k]
+                break
+        if arr is None:
+            return {"ok": False, "count": 0, "goal_state": goal_state,
+                    "data": "", "warnings": "", "message": "找不到候选数组"}
+    else:
+        return {"ok": False, "count": 0, "goal_state": goal_state,
+                "data": "", "warnings": "", "message": "顶层不是对象或数组"}
+
+    # ---------- ③ 条数 ----------
+    n = len(arr)
+    if n &lt; MIN_COUNT:
+        return {"ok": False, "count": 0, "goal_state": goal_state,
+                "data": "", "warnings": "", "message": "候选为空（0 条不该进 B2）"}
+    if n &gt; MAX_COUNT:
+        return {"ok": False, "count": n, "goal_state": goal_state,
+                "data": "", "warnings": "", "message": f"候选 {n} 条，超过上限 {MAX_COUNT}"}
+
+    if n &gt; WARN_COUNT:
+        warnings.append(f"候选 {n} 条，超过 {WARN_COUNT} 条时模型易漏条/串号")
+
+    # ---------- ④ 逐条校验 + 剔除过短 ----------
+    valid, seen = [], set()
+    for i, it in enumerate(arr, start=1):
+        if not isinstance(it, dict):
+            return {"ok": False, "count": n, "goal_state": goal_state,
+                    "data": "", "warnings": "", "message": f"第 {i} 条不是对象"}
+        cid = str(it.get("id", "")).strip()
+        content = str(it.get("content", "")).strip()
+        if not cid:
+            return {"ok": False, "count": n, "goal_state": goal_state,
+                    "data": "", "warnings": "", "message": f"第 {i} 条缺少 id"}
+        if cid in seen:
+            return {"ok": False, "count": n, "goal_state": goal_state,
+                    "data": "", "warnings": "", "message": f"id 重复：{cid}"}
+        if not content:
+            return {"ok": False, "count": n, "goal_state": goal_state,
+                    "data": "", "warnings": "", "message": f"第 {i} 条缺少 content"}
+        if len(content) &lt; MIN_CONTENT_LEN:
+            warnings.append(f"第 {i} 条 content 过短（{len(content)} 字），已剔除")
+            continue
+        seen.add(cid)
+        valid.append(it)
+
+    if not valid:
+        return {"ok": False, "count": 0, "goal_state": goal_state,
+                "data": "", "warnings": "；".join(warnings),
+                "message": "剔除过短候选后已无有效候选"}
+
+    return {"ok": True,
+            "count": len(valid),
+            "goal_state": goal_state,
+            "data": json.dumps(valid, ensure_ascii=False),
+            "warnings": "；".join(warnings),
+            "message": "ok"}
+</pre>
+
+  <h3>输出变量（都要手动加）</h3>
+  <table>
+    <tr><th>变量名</th><th>类型</th><th>用途</th></tr>
+    <tr><td class="k"><code>ok</code></td><td>Boolean</td><td>第一道分支：数据能不能用</td></tr>
+    <tr><td class="k"><code>goal_state</code></td><td>String</td><td>第二道分支：<code>empty</code> / <code>present</code></td></tr>
+    <tr><td class="k"><code>count</code></td><td>Number</td><td>有效候选条数</td></tr>
+    <tr><td class="k"><code>data</code></td><td>String</td><td>清洗后的 candidates，喂给 LLM</td></tr>
+    <tr><td class="k"><code>warnings</code></td><td>String</td><td>非阻断提示，可展示或记日志</td></tr>
+    <tr><td class="k"><code>message</code></td><td>String</td><td>失败原因</td></tr>
+  </table>
+
+  <h2>四、两个条件分支怎么配</h2>
+  <table>
+    <tr><th>分支</th><th>条件</th><th>true 走哪</th><th>false 走哪</th></tr>
+    <tr><td class="k">分支 1</td><td><code>{{代码执行.ok}}</code> 是 <code>true</code></td><td>进分支 2</td><td>接「输出」节点，返回 <code>message</code></td></tr>
+    <tr><td class="k">分支 2</td><td><code>{{代码执行.goal_state}}</code> 等于 <code>empty</code></td><td>进「不适用」模板代码</td><td>进 LLM 判匹配</td></tr>
+  </table>
+
+  <h2>五、空目标分支的模板代码（不经 LLM）</h2>
+  <p>输入变量 <code>data</code> ← <code>代码执行.data</code>；输出 <code>results</code>。</p>
+<pre>import json
+
+
+def main(data: str) -> dict:
+    arr = json.loads(data or "[]")
+    out = []
+    for it in arr:
+        out.append({
+            "candidateId": it.get("id", ""),
+            "status": "not_applicable",
+            "verdict": "na",
+            "analysis": ("【判断】不适用。\n"
+                         "【依据】用户未填写本次选题目标，缺少判断依据。\n"
+                         "【偏差】缺少目标，无法评估目标实现影响。\n"
+                         "【建议】暂不判断，待补充选题目标。")
+        })
+    return {"results": json.dumps({"results": out}, ensure_ascii=False)}
+</pre>
+  <div class="note">
+    <b>这段的意义</b>：空目标场景完全不依赖模型——同样的 id、同样的四段文字，每次输出一模一样。之前靠提示词守，模型偶尔会漏一条或改成 weak，现在不会了。
+  </div>
+
+  <h2>六、为什么要做这个判断</h2>
+  <table>
+    <tr><td class="k">省一次调用</td><td>空目标根本不需要 LLM 判，直接给模板，快且不花钱</td></tr>
+    <tr><td class="k">结果可复现</td><td>模型对空目标的处理不稳定，代码处理 100% 一致</td></tr>
+    <tr><td class="k">错误更早暴露</td><td>脏数据在入口就被拦，不会跑到模型里变成难查的怪输出</td></tr>
+    <tr><td class="k">给人工留痕迹</td><td>warnings 里能记下"第 3 条太短被剔除"，后面排查有依据</td></tr>
+  </table>
+
+  <div class="foot">
+    <p><strong>一句话</strong>：入口代码做四件事——判 goal、解 JSON、验条数字段、剔短候选；ok 不过就返回，goal 空就套模板，其余才交给 LLM。</p>
+  </div>
+
+</div>
+</body>
+</html>

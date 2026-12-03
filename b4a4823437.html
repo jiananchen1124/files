@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>选题系统 · 每个板块的具体做法</title>
+<style>
+  :root{
+    --bg:#fdf6f0; --ink:#5d4e6d; --ink2:#7a6b8a; --mute:#9a8caf;
+    --card:#ffffff; --line:#f0e4f0; --head:#fbf5fb;
+    --coral:#ff9aa2; --mint:#b5ead7; --peach:#ffb7b2; --cream:#ffdac1;
+    --lilac:#c7ceea; --sky:#a0d2ff; --green:#6ec49b; --red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px;margin:0 auto;padding:34px 26px 64px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);
+    border-radius:20px;padding:26px 32px 22px;box-shadow:var(--shadow);margin-bottom:24px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:8px}
+  h1{font-size:27px;margin:0 0 6px;color:#4b3d5c}
+  .sub{font-size:14px;color:#6b5b7b;margin:0}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .pill{font-size:12.5px;padding:4px 12px;border-radius:999px;background:#fff;color:#6b5b7b}
+  .pill.hot{background:var(--coral);color:#fff}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px 10px;margin:0 0 28px;padding:14px 18px;background:#fff;border-radius:14px;box-shadow:var(--shadow);font-size:13px}
+  .toc a{color:#6b5b7b;text-decoration:none;padding:3px 9px;border-radius:8px;background:#fbf5fb;border:1px solid var(--line)}
+  .toc a:hover{background:#ffe0ec}
+
+  h2{font-size:20px;margin:40px 0 12px;padding-left:13px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  h3{font-size:16px;margin:20px 0 8px;color:#5d4e6d}
+  p{margin:9px 0}
+  strong{color:#4b3d5c}
+  ul,ol{margin:9px 0;padding-left:22px}
+  li{margin:4px 0}
+
+  .card{background:var(--card);border-radius:14px;padding:20px 22px;box-shadow:var(--shadow);margin:14px 0}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 12px 12px 0;padding:14px 18px;margin:14px 0}
+  .ok{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 12px 12px 0;padding:14px 18px;margin:14px 0}
+  .tip{background:#f3f6ff;border-left:4px solid var(--sky);border-radius:0 12px 12px 0;padding:14px 18px;margin:14px 0}
+
+  /* 步骤条 */
+  .steps{counter-reset:s;margin:14px 0}
+  .step{position:relative;background:#fff;border-radius:12px;padding:13px 18px 13px 52px;box-shadow:var(--shadow);margin:10px 0}
+  .step::before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:12px;
+    width:24px;height:24px;border-radius:50%;background:#ffe0ec;color:#c0566a;font-weight:700;
+    display:flex;align-items:center;justify-content:center;font-size:13px}
+  .step .t{font-weight:600;color:#4b3d5c}
+  .step .d{font-size:13.5px;color:#6b5b7b;margin-top:2px}
+
+  table{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:13.5px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+
+  pre{background:#2e2a35;color:#e9e3f2;border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:ui-monospace,"SF Mono","Cascadia Mono",Consolas,Menlo,monospace;font-size:12.8px;line-height:1.65}
+  pre .c{color:#8a84a0}
+  code{font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace;font-size:.86em;background:#f4eef6;color:#5d4e6d;border-radius:5px;padding:.1em .4em}
+  .copy{display:inline-block;margin:6px 0 2px;font-size:12px;color:var(--coral);cursor:pointer;user-select:none}
+
+  .foot{margin-top:44px;padding-top:16px;border-top:1px dashed #e3d5e3;font-size:12.5px;color:var(--mute);line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">下午搭建 · 每个板块的具体做法</div>
+    <h1>三个节点，照着一步步做</h1>
+    <p class="sub">每个节点：建应用 → 搭结构 → 配输入 → 配 LLM（提示词可直接复制）→ 配输出 → 测试。</p>
+    <div class="pills">
+      <span class="pill hot">提示词都已写好，复制即可</span>
+      <span class="pill">变量用 Dify 界面的「插入变量」选，别手打</span>
+    </div>
+  </div>
+
+  <nav class="toc">
+    <a href="#c0">0 通用准备</a>
+    <a href="#c1">1 节点A · 线索抽取</a>
+    <a href="#c2">2 节点B1 · 生成候选</a>
+    <a href="#c3">3 节点B2 · 三维分析</a>
+    <a href="#c4">4 串起来跑通</a>
+  </nav>
+
+  <h2 id="c0">0 · 通用准备（三个节点都要用，先看这节）</h2>
+  <div class="card">
+    <ol>
+      <li><strong>应用类型</strong>：三个节点，前两个各建一个「<strong>工作流（Workflow）</strong>」应用；第三个可以建在第二个应用里，作为第二个 LLM 节点。</li>
+      <li><strong>模型</strong>：统一选 DeepSeek（便宜、快、中文好）。温度建议调低一点（比如 0.3），因为我们要的是「稳定抽取/分析」，不是「有创意」。</li>
+      <li><strong>插变量</strong>：写提示词时，凡是引用输入，<strong>用 Dify 提示词输入框下面的「插入变量」选</strong>，别手打 <code>{{}}</code>，容易打错。</li>
+      <li><strong>JSON 输出</strong>：三个节点都要求输出 JSON。最省事的做法是<strong>在提示词里写死「只输出 JSON，不要任何多余文字」</strong>，然后把 LLM 的输出原样接到结束节点，交给后面的软件去解析。</li>
+    </ol>
+  </div>
+
+  <div class="warn">
+    <strong>测试数据要统一</strong>：三个节点都用同一条真实评论测，比如「装修公司报价15万，为什么最后花了20万？」，这样后面串起来才不打架。
+  </div>
+
+  <h2 id="c1">1 · 节点 A：线索抽取</h2>
+  <div class="steps">
+    <div class="step"><div class="t">建应用</div><div class="d">新建「工作流」应用，命名「选题-线索抽取」。</div></div>
+    <div class="step"><div class="t">搭结构</div><div class="d">画布上：开始节点 → LLM 节点 → 结束节点。</div></div>
+    <div class="step"><div class="t">配开始节点</div><div class="d">添加 1 个输入变量「内容输入」，类型「文本」。<strong>它的值是一个固定结构的 JSON 字符串，不是单段正文</strong>（结构见下方"输入契约"，不能改）。</div></div>
+    <div class="step"><div class="t">配 LLM 节点</div><div class="d">模型选 DeepSeek，系统提示词填下面那段，用户提示词里插入「内容输入」变量。</div></div>
+    <div class="step"><div class="t">配结束节点</div><div class="d">把 LLM 节点的「文本输出」接进来，作为结果输出。</div></div>
+    <div class="step"><div class="t">测试</div><div class="d">用装修那条评论测，看抽出来的观点/问题/金句有没有用、剖析是不是套话。</div></div>
+  </div>
+
+  <h3>输入契约（固定，不可改）</h3>
+  <p>「内容输入」是软件端序列化后的 JSON 字符串，字段固定。<strong>Dify 侧只读、不改字段名、不增删字段。</strong></p>
+  <table>
+    <tr><th>来源</th><th>固定字段</th></tr>
+    <tr><td>评论线索</td><td><code>来源类型</code> <code>父评论</code> <code>子评论</code> <code>评论点赞数</code> <code>评论盖楼数</code> <code>内容选题</code> <code>内容脚本</code></td></tr>
+    <tr><td>自定义线索</td><td><code>来源类型</code> <code>线索源</code> <code>内容</code> <code>内容来源</code></td></tr>
+  </table>
+<pre>{
+  "来源类型": "评论线索",
+  "父评论": "装修公司报价15万，为什么最后花了20万？",
+  "子评论": "是不是有增项？",
+  "评论点赞数": 126,
+  "评论盖楼数": 18,
+  "内容选题": "装修预算",
+  "内容脚本": "与这条评论相关的内容脚本（如有）"
+}</pre>
+
+  <h3>系统提示词（直接复制）</h3>
+<pre>你是自媒体选题助手，负责从原始素材里提炼选题线索。
+
+【输入说明】「内容输入」是一个 JSON 字符串，字段固定（来源类型、父评论、子评论、评论点赞数、评论盖楼数、内容选题、内容脚本）。
+按这些字段的含义理解原文，不要改写结构，不要编造缺失的字段。
+
+【任务】从「内容输入」里提炼三类线索：
+- 观点：针对一个现象、问题或行为形成的明确判断、立场或主张
+- 问题：某类人群在具体情境下的疑问、困难、需求或差距
+- 金句：对观点、经验或情绪的凝练表达，便于记忆和传播
+
+【规则】
+1. 只从输入里提炼，不编造输入里没有的事实、数据、经历
+2. 三类各自可以是 0 条、1 条或多条；没有就返回空列表，不硬凑
+3. 金句不得为了煽情而扭曲原意
+4. 每条线索都要带一句「线索剖析」，说明这条线索的依据或价值
+
+【输出】严格只输出一个 JSON 对象，不要任何 JSON 以外的文字、解释或 markdown 代码块标记。
+格式：
+{"观点":[{"线索内容":"…","线索剖析":"…"}],"问题":[{"线索内容":"…","线索剖析":"…"}],"金句":[{"线索内容":"…","线索剖析":"…"}]}</pre>
+
+  <h2 id="c2">2 · 节点 B1：生成候选选题</h2>
+  <div class="steps">
+    <div class="step"><div class="t">建应用</div><div class="d">新建「工作流」应用，命名「选题-生成与分析」。这个应用里放 B1、B2 两个 LLM 节点。</div></div>
+    <div class="step"><div class="t">搭结构</div><div class="d">开始节点 → LLM节点1（生成候选）→ LLM节点2（三维分析）→ 结束节点。</div></div>
+    <div class="step"><div class="t">配开始节点</div><div class="d">加 4 个输入变量：已选线索、补充内容、选题目标、背景资料（后三个可空）。</div></div>
+    <div class="step"><div class="t">配 LLM 节点1</div><div class="d">模型 DeepSeek，系统提示词填下面那段，用户提示词插入这 4 个变量。</div></div>
+    <div class="step"><div class="t">测试节点1</div><div class="d">先单独测生成，看候选有没有具体切入点、关联线索写得对不对。</div></div>
+  </div>
+
+  <h3>系统提示词（直接复制）</h3>
+<pre>你是自媒体选题助手，负责根据线索生成候选选题。
+
+【任务】结合「已选线索」「补充内容」「选题目标」「背景资料」，生成 0～10 条候选选题。
+
+【规则】
+1. 每条选题要有具体的切入点，不能只是换词重复
+2. 每条选题必须写明「关联线索」，即它用到了哪几条已选线索（线索标识要来自输入的已选线索）
+3. 只产出有依据的选题，不编造行业事实、数据或用户经历
+4. 没有足够依据就少产出，允许 0 条，不凑数
+
+【输出】严格只输出 JSON，不要任何多余文字。
+格式：
+{"候选选题":[{"候选标识":"candidate_01","选题内容":"…","关联线索":["lead_15"]}]}</pre>
+
+  <h2 id="c3">3 · 节点 B2：三维分析</h2>
+  <div class="steps">
+    <div class="step"><div class="t">接节点1的输出</div><div class="d">LLM 节点2 的输入，接 LLM节点1 的输出（候选选题 JSON），再加一个「账号定位」变量。</div></div>
+    <div class="step"><div class="t">配 LLM 节点2</div><div class="d">模型 DeepSeek，系统提示词填下面那段。</div></div>
+    <div class="step"><div class="t">配结束节点</div><div class="d">把 LLM 节点2 的输出接到结束节点。</div></div>
+    <div class="step"><div class="t">测试</div><div class="d">看每条候选的三项分析是否都对应上了、候选标识有没有原样保留。</div></div>
+  </div>
+
+  <h3>系统提示词（直接复制）</h3>
+<pre>你是自媒体选题助手，负责对候选选题做三维分析。
+
+【任务】对「候选选题」逐条分析三个维度：
+1. 目标分析：选题与用户目标的关系；用户没填目标就写「不适用」，不许自己编目标
+2. 线索分析：选题与它关联的观点/问题/金句之间是什么关系，有没有用对
+3. 定位分析：选题与账号身份、受众、风格、红线是否匹配；缺信息就标「信息不足」
+
+【规则】
+1. 三项分析分开写，不合成一段
+2. 每条候选的「候选标识」必须原样保留并返回，不许改动
+3. 严格只输出 JSON，不要任何多余文字
+
+【输出】格式：
+{"候选选题":[{"候选标识":"candidate_01","目标分析":"…","线索分析":"…","定位分析":"…"}]}</pre>
+
+  <h2 id="c4">4 · 把两个应用串起来跑通</h2>
+  <div class="steps">
+    <div class="step"><div class="t">先各测各的</div><div class="d">节点 A、B1、B2 分别用同一条评论测，各调到满意。</div></div>
+    <div class="step"><div class="t">手动串一次</div><div class="d">把 A 抽出的线索（挑 1～2 条）复制进 B 的输入，跑通 B1→B2。</div></div>
+    <div class="step"><div class="t">看整体效果</div><div class="d">最终能不能出一条「你真想做的选题 + 三项分析」。</div></div>
+  </div>
+
+  <div class="ok">
+    <strong>下午的完成标准</strong>：不是「三个节点都搭出来了」，而是「一条真实评论 → 一条真有用的线索 → 一条真想做选题 + 三项分析」这条链走通。走通它，MVP 就成立。
+  </div>
+
+  <div class="tip">
+    <strong>卡住时的第一反应</strong>：先看是不是 JSON 输出里混进了「好的」「以下是结果」这类多余文字。如果是，就把提示词里的「严格只输出 JSON，不要任何多余文字」加重，或把温度再调低。
+  </div>
+
+  <div class="foot">
+    <p><strong>口径</strong>：基于《PRD V1.7》《Dify 接口对接 V0.3》整理，为下午最小可验证路径。Dify 界面具体按钮名称以你当前版本为准，节点结构不变。</p>
+  </div>
+
+</div>
+</body>
+</html>

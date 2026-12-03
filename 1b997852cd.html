@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>内容生产工作台 · 整体流程图（L0–L5）</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --ink:#191c20; --muted:#6b7280; --line:#e3e6eb;
+    --l0:#2563eb; --l1:#0e7490; --l2:#047857; --l3:#b45309; --l4:#6d28d9; --l5:#b91c1c;
+    --gate:#d97706; --data:#0f766e;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:28px 20px 60px; background:var(--bg); color:var(--ink);
+    font:14px/1.65 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+  header.top{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:26px 28px; margin-bottom:18px;
+  }
+  header.top h1{margin:0 0 6px; font-size:24px; letter-spacing:.3px}
+  header.top .sub{color:var(--muted); margin:0 0 14px; font-size:13.5px}
+  .meta{display:flex; flex-wrap:wrap; gap:8px 10px; font-size:12px; color:var(--muted)}
+  .meta b{color:var(--ink); font-weight:600}
+  .legend{display:flex; flex-wrap:wrap; gap:14px; margin-top:16px; padding-top:14px; border-top:1px dashed var(--line); font-size:12px; color:var(--muted)}
+  .legend i{display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:5px; vertical-align:1px}
+
+  /* 阶段块 */
+  .stage{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:0 0 18px; margin-bottom:14px; overflow:hidden}
+  .shead{display:flex; align-items:center; gap:12px; padding:14px 22px; border-bottom:1px solid var(--line); background:#fbfcfd; flex-wrap:wrap}
+  .snum{width:30px;height:30px;flex:0 0 30px;border-radius:8px;background:#111318;color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+  .shead h2{margin:0; font-size:16px}
+  .shead .hint{color:var(--muted); font-size:12.5px}
+  .chip{font-size:11.5px; padding:2px 8px; border-radius:999px; border:1px solid currentColor; font-weight:600; letter-spacing:.2px}
+  .chip.l0{color:var(--l0)} .chip.l1{color:var(--l1)} .chip.l2{color:var(--l2)}
+  .chip.l3{color:var(--l3)} .chip.l4{color:var(--l4)} .chip.l5{color:var(--l5)}
+
+  .row{display:flex; flex-wrap:wrap; align-items:stretch; gap:0; padding:18px 22px 4px}
+  .card{
+    flex:1 1 200px; min-width:170px; background:#fff; border:1px solid var(--line);
+    border-radius:10px; padding:12px 13px; position:relative;
+  }
+  .card h3{margin:0 0 4px; font-size:13.5px; line-height:1.4}
+  .card p{margin:0; font-size:12px; color:var(--muted); line-height:1.55}
+  .card .io{margin-top:8px; font-size:11.5px; color:#334155; background:#f1f5f9; border-radius:6px; padding:5px 7px}
+  .card.gate{border-color:#f3d19b; background:#fffdf7}
+  .card.gate::before{content:"人工闸门"; position:absolute; top:-9px; right:10px; font-size:10.5px; background:var(--gate); color:#fff; padding:1px 7px; border-radius:999px}
+  .card.store{border-color:#bfe3dd; background:#f7fdfb}
+  .card.store::before{content:"数据落点"; position:absolute; top:-9px; right:10px; font-size:10.5px; background:var(--data); color:#fff; padding:1px 7px; border-radius:999px}
+  .arw{align-self:center; flex:0 0 26px; text-align:center; color:#9aa3af; font-size:16px}
+
+  .vlink{text-align:center; color:#9aa3af; font-size:12px; margin:-4px 0 -6px; line-height:1.4}
+  .vlink span{background:var(--bg); padding:0 8px; color:var(--muted)}
+
+  .note{padding:0 22px; margin-top:10px; font-size:12px; color:var(--muted)}
+  .note b{color:#b91c1c}
+
+  /* 回路 */
+  .loops{display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:12px; margin:14px 0}
+  .loop{background:var(--card); border:1px solid var(--line); border-left:3px solid var(--l4); border-radius:10px; padding:14px 16px}
+  .loop h3{margin:0 0 6px; font-size:13.5px}
+  .loop p{margin:0; font-size:12.5px; color:var(--muted)}
+  .loop .path{margin-top:8px; font-size:12px; color:#334155; font-family:ui-monospace,Consolas,monospace; background:#f6f7f9; padding:6px 8px; border-radius:6px}
+
+  /* 状态机 */
+  .chain{display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:6px 0 2px}
+  .st{font-size:12px; padding:4px 10px; border-radius:999px; background:#eef2f7; border:1px solid #dbe3ec}
+  .st.on{background:#1e293b; color:#fff; border-color:#1e293b}
+  .chain .a{color:#9aa3af; font-size:12px}
+
+  /* 表 */
+  table{width:100%; border-collapse:collapse; font-size:12.5px; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden}
+  th,td{padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top}
+  th{background:#fbfcfd; font-size:12px; color:#475569; font-weight:600; white-space:nowrap}
+  td.n{font-family:ui-monospace,Consolas,monospace; font-size:11.5px; white-space:nowrap; color:#0f172a}
+  tr:last-child td{border-bottom:0}
+  .blank{color:#cbd5e1}
+
+  h2.sec{font-size:16px; margin:26px 0 10px; padding-left:10px; border-left:3px solid #111318}
+  @media print{
+    body{background:#fff; padding:0; font-size:11.5px}
+    .stage,.card,table{break-inside:avoid}
+    header.top{border-color:#ccc}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>内容生产工作台 · 整体流程图</h1>
+  <p class="sub">一个可视化工作台：输入主题与账号 → 出发布包 → 沉淀案例与知识 → 用真实数据回到下一轮选题。L0–L5 逐级累加，主干只有一条，三个回路把它变成闭环。</p>
+  <div class="meta">
+    <span><b>依据</b> beianjiaoyu.com/fde · L0–L5 分段需求与验收</span>
+    <span><b>版本</b> v1 初稿</span>
+    <span><b>日期</b> 2026-11-11</span>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--gate)"></i>人工闸门：必须有人做决定，系统不许自动过关</span>
+    <span><i style="background:var(--data)"></i>数据落点：这一步的结果要能再被读回来</span>
+    <span><i style="background:var(--l0)"></i>L0</span><span><i style="background:var(--l1)"></i>L1</span>
+    <span><i style="background:var(--l2)"></i>L2</span><span><i style="background:var(--l3)"></i>L3</span>
+    <span><i style="background:var(--l4)"></i>L4</span><span><i style="background:var(--l5)"></i>L5</span>
+  </div>
+</header>
+
+<!-- S0 -->
+<section class="stage">
+  <div class="shead">
+    <div class="snum">S0</div>
+    <h2>底座：一次性配好，之后每次任务都吃这四样</h2>
+    <span class="hint">没有这一步，后面每次都在重新解释“我是谁、给谁写”</span>
+    <span class="chip l0">L0-01</span><span class="chip l1">L1-01</span><span class="chip l2">L2-01</span>
+  </div>
+  <div class="row">
+    <div class="card store">
+      <h3>① Skill 注册表</h3>
+      <p>第三方生成能力登记：名称、来源、有权使用说明、输入输出契约、调用方式。工作台通过它出选题 / 出文案 / 出封面。</p>
+      <div class="io">入：Skill 名称+来源 → 出：可调用的能力槽位</div>
+    </div>
+    <div class="arw">＋</div>
+    <div class="card store">
+      <h3>② 账号简报</h3>
+      <p>赛道、目标受众、发布目的、语气。可改、可存、可回看历史版本。</p>
+      <div class="io">入：运营者填 / 引导式问答 → 出：当前生效简报</div>
+    </div>
+    <div class="arw">＋</div>
+    <div class="card store">
+      <h3>③ 素材库</h3>
+      <p>标题、来源、标签、适用账号、使用范围。至少 3 条，每条能找回原来源。</p>
+      <div class="io">入：录入 / 链接 / 上传 → 出：可检索的素材条目</div>
+    </div>
+    <div class="arw">＋</div>
+    <div class="card store">
+      <h3>④ 知识库（Markdown）</h3>
+      <p>Obsidian 里的 .md 笔记：知识要点、适用场景、原案例来源。可读可写。</p>
+      <div class="io">入：导出的笔记 → 出：可回读的选题依据</div>
+    </div>
+  </div>
+  <div class="note">四样东西的共性：<b>都是“上下文”</b>。后面每一次生成，都必须能指着其中一条说“这次用了它”。说不出来，就是裸奔。</div>
+</section>
+
+<div class="vlink"><span>↓&nbsp;&nbsp;四样上下文进入创作主干&nbsp;&nbsp;↓</span></div>
+
+<!-- S1 -->
+<section class="stage">
+  <div class="shead">
+    <div class="snum">S1</div>
+    <h2>选题：一个主题 + 一份简报 → 至少 3 个不同角度</h2>
+    <span class="chip l0">L0-03</span><span class="chip l1">L1-02</span><span class="chip l4">L4-03</span>
+  </div>
+  <div class="row">
+    <div class="card">
+      <h3>输入主题</h3>
+      <p>界面固定入口，默认平台小红书。空主题提交必须挡住并提示补什么。</p>
+      <div class="io">空值 → 校验提示；有值 → 进入生成</div>
+    </div>
+    <div class="arw">→</div>
+    <div class="card">
+      <h3>检索上下文</h3>
+      <p>按账号 / 标签取素材，按专题取知识要点，可选挂上一条复盘行动。</p>
+      <div class="io">出：本次生成所用的依据清单</div>
+    </div>
+    <div class="arw">→</div>
+    <div class="card">
+      <h3>候选生成 ≥3</h3>
+      <p>角度必须真的不同（人群 / 场景 / 反常识 / 痛点 / 对比），不是同一句换皮。每条带推荐理由。</p>
+      <div class="io">出：3–5 条候选 + 角度标签 + 理由</div>
+    </div>
+    <div class="arw">→</div>
+    <div class="card gate">
+      <h3>选 / 改选题</h3>
+      <p>挑一条，或改它的标题与角度。改完重出稿，必须同时满足最新简报和新角度。</p>
+      <div class="io">出：选中选题（含角度、受众快照）</div>
+    </div>
+  </div>
+  <div class="note">这一段有两处硬要求：<b>“3 个角度”要能当场讲出区别</b>；<b>改完再出稿要真的跟着变</b>。两处都会在现场被追问。</div>
+</section>
+
+<div class="vlink"><span>↓&nbsp;&nbsp;选中选题 + 简报 + 依据清单&nbsp;&nbsp;↓</span></div>
+
+<!-- S2 -->
+<section class="stage">
+  <div class="shead">
+    <div class="snum">S2</div>
+    <h2>出稿：文案五段 + 引用溯源 + 一张能下载的封面</h2>
+    <span class="chip l0">L0-04</span><span class="chip l0">L0-05</span><span class="chip l2">L2-02</span><span class="chip l2">L2-03</span>
+  </div>
+  <div class="row">
+    <div class="card">
+      <h3>文案生成</h3>
+      <p>标题 / 开头 / 正文 / 结尾 / 建议标签，五段齐全，可一键复制。</p>
+      <div class="io">出：可复制的成稿文本</div>
+    </div>
+    <div class="arw">→</div>
+    <div class="card">
+      <h3>引用与待核实</h3>
+      <p>每处用到素材的地方标出出处；素材里没有依据的数字与事实，标“待核实”，不许含糊过去。</p>
+      <div class="io">出：引用脚注 + 待核实清单</div>
+    </div>
+    <div class="arw">→</div>
+    <div class="card">
+      <h3>封面</h3>
+      <p>与主题一致的一张图，可直接下载。可来自 Skill 出图，也可由 Skill 给标题/版式/提示词再交给模板或图像工具。</p>
+      <div class="io">出：图片文件（png/jpg）</div>
+    </div>
+    <div class="arw">→</div>
+    <div class="card store">
+      <h3>发布包</h3>
+      <p>文案 + 封面 + 引用清单 + 用了哪个 Skill 的记录，打包成一份可交付物。</p>
+      <div class="io">出：发布包（可下载 / 可复制）</div>
+    </div>
+    <div class="arw">→</div>
+    <div class="card gate">
+      <h3>人工发布</h3>
+      <p>系统不代发。人拿文案和图去发，发完把链接与时间回填到 S4。</p>
+      <div class="io">出：已发布笔记（链接 + 时间）</div>
+    </div>
+  </div>
+  <div class="note">顺序别搞反：<b>先有“依据”再写文案</b>，不是写完文案再回头找素材贴上。L2-03 的验收就是拿一份只有报名名单的素材来试——到场率这类数字没有被写成“待核实”，就说明引用是假的。</div>
+</section>
+
+<div class="vlink"><span>↓&nbsp;&nbsp;发布包 + 成稿状态&nbsp;&nbsp;↓</span></div>
+
+<!-- S3 -->
+<section class="stage">
+  <div class="shead">
+    <div class="snum">S3</div>
+    <h2>沉淀：好案例进飞书表，好方法进知识库</h2>
+    <span class="chip l3">L3-01</span><span class="chip l3">L3-02</span><span class="chip l3">L3-03</span><span class="chip l4">L4-01</span><span class="chip l4">L4-02</span>
+  </div>
+  <div class="row">
+    <div class="card gate">
+      <h3>案例审核</h3>
+      <p>谁审、过了才算案例、驳回写明原因。没过的不许往下走。</p>
+      <div class="io">出：审核状态（通过 / 驳回 + 理由）</div>
+    </div>
+    <div class="arw">→</div>
+    <div class="card">
+      <h3>写入飞书多维表</h3>
+      <p>案例标题、素材链接/附件、来源、标签、使用范围、关联稿件。写回结果要显示记录 ID。</p>
+      <div class="io">出：飞书记录 ID</div>
+    </div>
+    <div class="arw">→</div>
+    <div class="card gate">
+      <h3>去重判定</h3>
+      <p>同一案例重复提交只留一条：先查再写，或用外部唯一键。重复时回显原记录 ID。</p>
+      <div class="io">出：新建 / 命中已有（原 ID）</div>
+    </div>
+    <div class="arw">→</div>
+    <div class="card">
+      <h3>失败可重试</h3>
+      <p>权限或网络失败：给明确原因，本地案例和稿件不动，修好后原样重试。</p>
+      <div class="io">出：失败原因 + 待重试队列</div>
+    </div>
+  </div>
+  <div class="row" style="padding-top:0">
+    <div class="card">
+      <h3>提炼知识笔记</h3>
+      <p>把通过审核的案例压成 Markdown：知识要点、适用场景、原案例来源。</p>
+      <div class="io">出：.md 文件</div>
+    </div>
+    <div class="arw">→</div>
+    <div class="card store">
+      <h3>放进知识库</h3>
+      <p>写进约定的 Obsidian 目录，用笔记软件打开能看到来源链接。</p>
+      <div class="io">出：知识库里的笔记</div>
+    </div>
+    <div class="arw">→</div>
+    <div class="card">
+      <h3>改一条再回读</h3>
+      <p>改一个知识要点，重新导入，下一批候选的理由里必须体现这条新要点。</p>
+      <div class="io">出：生效的知识要点（带版本）</div>
+    </div>
+  </div>
+  <div class="note">这里最容易假过：<b>“写进去了”不等于“能读回来用上”</b>。验收动作是改掉一条要点、重跑一批候选、看理由变没变。变了才算通。</div>
+</section>
+
+<div class="vlink"><span>↓&nbsp;&nbsp;已发布笔记 + 已沉淀知识&nbsp;&nbsp;↓</span></div>
+
+<!-- S4 -->
+<section class="stage">
+  <div class="shead">
+    <div class="snum">S4</div>
+    <h2>复盘：两次真实数据 → 一条行动 → 回到下一轮选题</h2>
+    <span class="chip l5">L5-01</span><span class="chip l5">L5-02</span><span class="chip l5">L5-03</span>
+  </div>
+  <div class="row">
+    <div class="card">
+      <h3>发布登记</h3>
+      <p>笔记链接、发布时间，关联账号与稿件。账号页能看笔记列表与最近采集时间。</p>
+      <div class="io">出：笔记档案（账号 ↔ 稿件 ↔ 链接）</div>
+    </div>
+    <div class="arw">→</div>
+    <div class="card">
+      <h3>快照 ①</h3>
+      <p>手填点赞、收藏、评论等可取得指标，记录采集时间与来源。</p>
+      <div class="io">出：T1 数据点</div>
+    </div>
+    <div class="arw">→</div>
+    <div class="card">
+      <h3>快照 ②</h3>
+      <p>隔一段时间再采一次，同篇笔记、同一口径。</p>
+      <div class="io">出：T2 数据点 + 差值</div>
+    </div>
+    <div class="arw">→</div>
+    <div class="card">
+      <h3>差值判定</h3>
+      <p>缺失显示“待采集”，真实为零显示 0 —— 两者不能混成一个空格。</p>
+      <div class="io">出：可信的对比结论</div>
+    </div>
+  </div>
+  <div class="row" style="padding-top:0">
+    <div class="card gate">
+      <h3>复盘结论 + 下一步行动</h3>
+      <p>一条有证据的复盘：什么起作用、下一步改什么。行动要具体到能指导选题。</p>
+      <div class="io">出：复盘记录（关联数据 + 行动）</div>
+    </div>
+    <div class="arw">→</div>
+    <div class="card">
+      <h3>行动进入下一轮</h3>
+      <p>批量出题时可勾选这条复盘，候选的角度或推荐理由里要显示对被引用。</p>
+      <div class="io">出：带复盘引用的候选</div>
+    </div>
+    <div class="arw">→</div>
+    <div class="card">
+      <h3>带回创作台</h3>
+      <p>选一条候选回到 S2，成稿上带着复盘引用，形成闭环。</p>
+      <div class="io">出：新一轮稿件（可追溯来源）</div>
+    </div>
+  </div>
+  <div class="note">闭不闭环，只看一件事：<b>换个行动，候选跟着变</b>。改一条行动、重跑一批、理由里出现新行动——这才叫“复盘回到创作”，否则只是写了个总结。</div>
+</section>
+
+<h2 class="sec">三个回路：把一条直线变成闭环</h2>
+<div class="loops">
+  <div class="loop" style="border-left-color:var(--l2)">
+    <h3>回路 A · 依据回路</h3>
+    <p>素材与知识不是装饰。每次生成都要能回答“这句话的依据在哪一条”。</p>
+    <div class="path">素材库 / 知识要点 → S1 候选 → S2 文案 → 引用脚注 → 回到素材原条目</div>
+  </div>
+  <div class="loop" style="border-left-color:var(--l3)">
+    <h3>回路 B · 沉淀回路</h3>
+    <p>案例进飞书、方法进知识库，团队才能接手。沉淀不改变内容，改变的是“下次不用从零想”。</p>
+    <div class="path">S2 发布包 → 审核 → 飞书多维表 → 知识笔记 .md → 回读 → S1</div>
+  </div>
+  <div class="loop" style="border-left-color:var(--l5)">
+    <h3>回路 C · 数据回路</h3>
+    <p>唯一能证明“这套东西有用”的闭环，也是最难做真的一段。</p>
+    <div class="path">已发布笔记 → 两次快照 → 差值 → 复盘行动 → S1 候选 → S2 成稿</div>
+  </div>
+</div>
+
+<h2 class="sec">状态机：谁在什么状态下可以动</h2>
+<div class="stage">
+  <div class="row" style="padding-top:16px">
+    <div class="card" style="flex:2 1 420px">
+      <h3>稿件状态</h3>
+      <div class="chain">
+        <span class="st">草稿</span><span class="a">→</span>
+        <span class="st">待审</span><span class="a">→</span>
+        <span class="st on">已通过</span><span class="a">→</span>
+        <span class="st">已发布</span><span class="a">→</span>
+        <span class="st">已复盘</span>
+      </div>
+      <p style="margin-top:8px">草稿可编辑、可重开；待审可驳回回草稿；已发布才允许登记链接；已复盘才有数据可采。</p>
+    </div>
+    <div class="card" style="flex:2 1 420px">
+      <h3>案例状态</h3>
+      <div class="chain">
+        <span class="st">候选案例</span><span class="a">→</span>
+        <span class="st">审核中</span><span class="a">→</span>
+        <span class="st on">已入库（飞书）</span><span class="a">→</span>
+        <span class="st">已沉淀（笔记）</span>
+      </div>
+      <p style="margin-top:8px">写入失败留在“审核中”，本地不丢；重复提交命中已有记录，不新建第二条。</p>
+    </div>
+  </div>
+</div>
+
+<h2 class="sec">3 分钟现场演示脚本（照着跑，就是验收路径）</h2>
+<div class="stage">
+  <div class="row" style="padding-top:16px">
+    <div class="card" style="flex:1 1 100%">
+      <table>
+        <tr><th style="width:64px">时间</th><th style="width:30%">动作</th><th>要看到的</th><th style="width:110px">对应</th></tr>
+        <tr><td class="n">0:00</td><td>打开平台，说明入口 / 本地启动方式</td><td>可操作界面，能换题</td><td class="n">提交清单</td></tr>
+        <tr><td class="n">0:20</td><td>空主题直接提交</td><td>被挡住，提示补主题（不是报错崩掉）</td><td class="n">L0-02</td></tr>
+        <tr><td class="n">0:40</td><td>输入一条陌生主题</td><td>出 ≥3 条候选，角度能讲出区别</td><td class="n">L0-03</td></tr>
+        <tr><td class="n">1:10</td><td>改一个受众 / 改一个角度，重出</td><td>成稿跟着变，不是复读</td><td class="n">L1-01/02</td></tr>
+        <tr><td class="n">1:40</td><td>看文案五段 + 引用标注</td><td>结构齐、有出处、缺依据标待核实</td><td class="n">L0-04 / L2-03</td></tr>
+        <tr><td class="n">2:10</td><td>出封面并下载打开</td><td>图与主题一致，能存到本地</td><td class="n">L0-05</td></tr>
+        <tr><td class="n">2:30</td><td>保存草稿 → 刷新 → 重开</td><td>改过的那句还在</td><td class="n">L1-03</td></tr>
+        <tr><td class="n">2:45</td><td>打开 Skill 调用记录</td><td>选题 / 文案 / 封面分别用了什么，可复现</td><td class="n">L0-01</td></tr>
+        <tr><td class="n">3:00</td><td>（有余力）一条案例写入飞书 + 一条重复提交</td><td>只有一条记录，回显原 ID</td><td class="n">L3-01/02</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="note">这三分钟跑不顺，L3/L4 做得再花也不算数——验收是<b>逐级累加</b>，回归的永远是前面那几项。</div>
+</div>
+
+<h2 class="sec">覆盖自查表（22 项必做，状态自己填）</h2>
+<div class="stage">
+  <div class="row" style="padding-top:16px">
+    <div class="card" style="flex:1 1 100%">
+      <table>
+        <tr><th style="width:70px">编号</th><th style="width:24%">必做项</th><th>流程里在哪</th><th style="width:96px">状态</th></tr>
+        <tr><td class="n">L0-01</td><td>第三方 Skill 接入</td><td>S0① 注册表 → S1/S2 实际调用</td><td class="blank">未做 / 能跑 / 能演</td></tr>
+        <tr><td class="n">L0-02</td><td>可视化创作入口</td><td>S1 输入主题 + 空值校验</td><td class="blank"></td></tr>
+        <tr><td class="n">L0-03</td><td>候选选题 ≥3 角度</td><td>S1 候选生成 → 选 / 改</td><td class="blank"></td></tr>
+        <tr><td class="n">L0-04</td><td>完整文案五段</td><td>S2 文案生成</td><td class="blank"></td></tr>
+        <tr><td class="n">L0-05</td><td>封面与手动发布</td><td>S2 封面 → 发布包 → 人工发布</td><td class="blank"></td></tr>
+        <tr><td class="n">L1-01</td><td>确认账号简报</td><td>S0② 可改可存，S1 生成前读最新</td><td class="blank"></td></tr>
+        <tr><td class="n">L1-02</td><td>调整选题</td><td>S1 人工闸门：改角度重出</td><td class="blank"></td></tr>
+        <tr><td class="n">L1-03</td><td>保存稿件</td><td>S2 ⇄ 草稿（可重开）</td><td class="blank"></td></tr>
+        <tr><td class="n">L2-01</td><td>资料入库</td><td>S0③ 素材库（≥3 条可溯源）</td><td class="blank"></td></tr>
+        <tr><td class="n">L2-02</td><td>选择素材出稿</td><td>S1 检索上下文 → S2 生成</td><td class="blank"></td></tr>
+        <tr><td class="n">L2-03</td><td>标明引用 / 待核实</td><td>S2 引用与待核实</td><td class="blank"></td></tr>
+        <tr><td class="n">L3-01</td><td>写入指定飞书表</td><td>S3 审核 → 写入</td><td class="blank"></td></tr>
+        <tr><td class="n">L3-02</td><td>确认结果并去重</td><td>S3 记录 ID + 去重判定</td><td class="blank"></td></tr>
+        <tr><td class="n">L3-03</td><td>失败可重试</td><td>S3 失败可重试</td><td class="blank"></td></tr>
+        <tr><td class="n">L4-01</td><td>导出知识笔记</td><td>S3 提炼知识笔记 → 知识库</td><td class="blank"></td></tr>
+        <tr><td class="n">L4-02</td><td>回读更新笔记</td><td>S3 改一条再回读 → S1</td><td class="blank"></td></tr>
+        <tr><td class="n">L4-03</td><td>批量选题 ≥5</td><td>S1 批量模式（账号 + 主题 + 知识）</td><td class="blank"></td></tr>
+        <tr><td class="n">L4-04</td><td>保留成功结果</td><td>S1 批量：失败项单独重试</td><td class="blank"></td></tr>
+        <tr><td class="n">L5-01</td><td>发布登记</td><td>S4 发布登记 + 账号页</td><td class="blank"></td></tr>
+        <tr><td class="n">L5-02</td><td>两次指标快照</td><td>S4 快照 ①② + 差值</td><td class="blank"></td></tr>
+        <tr><td class="n">L5-03</td><td>复盘回到创作</td><td>S4 行动 → S1 候选 → S2</td><td class="blank"></td></tr>
+        <tr><td class="n">L5-04</td><td>真实试用交付</td><td>整条链路 + 一位真实运营者</td><td class="blank"></td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="note">填法只有三种：<b>能演</b>（现场跑得出来）、<b>能跑</b>（跑得出来但演不出来 / 要说清前提）、<b>未做</b>。别写“基本完成”——验收员会当场点名的那一格，就是你写“基本完成”的那一格。</div>
+</div>
+
+<p style="text-align:center;color:#9aa3af;font-size:12px;margin-top:26px">
+  流程图的用法：每次只跟自己比——上一轮这 22 格里，能演的有几格？<br>
+  一条主干（S0→S4），三个回路（依据 / 沉淀 / 数据），四个闸门（选稿 / 审核 / 发布 / 复盘）。
+</p>
+
+</div>
+</body>
+</html>

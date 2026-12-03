@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>供应链看板 · 配色与环比样式样例</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+:root{
+  --primary:#165DFF; --primary-bg:#E8F3FF;
+  --good:#00B42A; --good-bg:#E8FFEA;
+  --bad:#F53F3F;  --bad-bg:#FFECE8;
+  --warn:#FF7D00; --warn-bg:#FFF7E8;
+  --t1:#1D2129; --t2:#4E5969; --t3:#869099;
+  --bg:#F5F7FA; --card:#FFFFFF; --border:#E5E6EB;
+  --shadow:0 2px 12px rgba(29,33,41,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t1);
+  font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  padding:24px 28px 60px;}
+.head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.head h1{font-size:22px;font-weight:700}
+.head .sub{color:var(--t3);font-size:13px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0 22px;font-size:12.5px;color:var(--t2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+.sec-title{font-size:16px;font-weight:700;margin:26px 0 14px;padding-left:10px;border-left:4px solid var(--primary)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi{background:var(--card);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow);
+  border:1px solid var(--border);transition:.2s}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(29,33,41,.1)}
+.kpi .lab{font-size:13px;color:var(--t3);display:flex;align-items:center;gap:6px}
+.kpi .val{font-size:27px;font-weight:700;margin-top:7px;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.kpi .val small{font-size:14px;font-weight:500;color:var(--t2);margin-left:2px}
+.delta{display:inline-flex;align-items:center;gap:3px;margin-top:8px;font-size:12px;
+  padding:2px 8px;border-radius:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.d-good{background:var(--good-bg);color:var(--good)}
+.d-bad{background:var(--bad-bg);color:var(--bad)}
+.d-flat{background:#F2F3F5;color:var(--t3)}
+.d-na{background:#F2F3F5;color:var(--t3);font-weight:400}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:var(--card);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.card h3{font-size:14.5px;font-weight:600;margin-bottom:8px;color:var(--t1)}
+.box{height:300px}
+.note{background:var(--primary-bg);border:1px solid #BEDAFF;border-radius:10px;padding:12px 16px;
+  font-size:13px;color:#1D4FBF;line-height:1.7;margin-bottom:18px}
+.bugtag{background:var(--bad-bg);color:var(--bad);font-size:11px;padding:1px 7px;border-radius:10px;margin-left:6px;font-weight:600}
+</style>
+</head>
+<body>
+
+<div class="head">
+  <h1>供应链综合看板 <span style="font-size:13px;color:var(--t3);font-weight:400">配色 / 环比样式样例</span></h1>
+  <div class="sub">数据日期 2026-08-29 · 对比基准 2026-08-14</div>
+</div>
+
+<div class="note">
+  环比着色规则：<b>问题类指标</b>（滞销/缺货/积压/负库存/周转天数/交付天数/P0P1/延迟）↓下降=绿色变好、↑上升=红色变差；
+  <b>健康类指标</b>（健康/有货SKU）↑上升=绿色；<b>中性指标</b>（货值/采购额）只显示数值用灰色，不做好坏判断。
+</div>
+
+<div class="legend">
+  <span><i class="dot" style="background:var(--good)"></i>变好（绿）</span>
+  <span><i class="dot" style="background:var(--bad)"></i>变差（红）</span>
+  <span><i class="dot" style="background:#C9CDD4"></i>中性/首期（灰）</span>
+  <span><i class="dot" style="background:var(--primary)"></i>主色 / A类</span>
+  <span><i class="dot" style="background:#36CFC9"></i>B类</span>
+  <span><i class="dot" style="background:#C9CDD4"></i>C类</span>
+</div>
+
+<!-- 第一行：核心货值 -->
+<div class="sec-title">库存总览</div>
+<div class="grid">
+  <div class="kpi">
+    <div class="lab">总货值（含在途）</div>
+    <div class="val">776.31<small>万</small></div>
+    <span class="delta d-flat">▲ 11.2% 较8/14</span>
+  </div>
+  <div class="kpi">
+    <div class="lab">现有库存货值</div>
+    <div class="val">530.88<small>万</small></div>
+    <span class="delta d-flat">▼ 1.9% 较8/14</span>
+  </div>
+  <div class="kpi">
+    <div class="lab">在途货值</div>
+    <div class="val">245.44<small>万</small></div>
+    <span class="delta d-na">首期 · 无对比</span>
+  </div>
+  <div class="kpi">
+    <div class="lab">有货 SKU</div>
+    <div class="val">2925<small>个</small></div>
+    <span class="delta d-good">▲ 9.5% 变好</span>
+  </div>
+</div>
+
+<!-- 第二行：健康状态 -->
+<div class="sec-title">库存健康度</div>
+<div class="grid">
+  <div class="kpi">
+    <div class="lab">健康 SKU<span class="bugtag">待修 bug</span></div>
+    <div class="val" style="color:var(--bad)">0<small>个</small></div>
+    <span class="delta d-na">应为绿色，当前判定为0需修</span>
+  </div>
+  <div class="kpi">
+    <div class="lab">紧急缺货 SKU</div>
+    <div class="val" style="color:var(--bad)">138<small>个</small></div>
+    <span class="delta d-na">首期 · 无对比</span>
+  </div>
+  <div class="kpi">
+    <div class="lab">库存积压 SKU</div>
+    <div class="val" style="color:var(--warn)">430<small>个</small></div>
+    <span class="delta d-na">首期 · 无对比</span>
+  </div>
+  <div class="kpi">
+    <div class="lab">滞销 SKU / 货值</div>
+    <div class="val" style="color:var(--bad)">2273<small>个 / 210.43万</small></div>
+    <span class="delta d-na">首期 · 无对比</span>
+  </div>
+</div>
+
+<!-- 第三行：采购执行 -->
+<div class="sec-title">采购与交付</div>
+<div class="grid">
+  <div class="kpi">
+    <div class="lab">P0 紧急待下单</div>
+    <div class="val" style="color:var(--bad)">32<small>个</small></div>
+    <span class="delta d-na">首期 · 无对比</span>
+  </div>
+  <div class="kpi">
+    <div class="lab">P1 高优先级</div>
+    <div class="val" style="color:var(--warn)">57<small>个</small></div>
+    <span class="delta d-na">首期 · 无对比</span>
+  </div>
+  <div class="kpi">
+    <div class="lab">平均交付周期</div>
+    <div class="val">13.8<small>天</small></div>
+    <span class="delta d-good">▼ 48.3% 变好 · 原26.7天</span>
+  </div>
+  <div class="kpi">
+    <div class="lab">库存周转天数</div>
+    <div class="val" style="color:var(--bad)">222.8<small>天</small></div>
+    <span class="delta d-bad">▲ 194% 变差 · 原75.7天</span>
+  </div>
+</div>
+
+<!-- 图表 -->
+<div class="sec-title">图表配色（ABC改蓝色系，红绿只留作好坏语义）</div>
+<div class="charts">
+  <div class="card"><h3>ABC 分类货值占比（蓝色系，不再用红/绿）</h3><div id="abc" class="box"></div></div>
+  <div class="card"><h3>商品状态双维度（语义色）</h3><div id="status" class="box"></div></div>
+  <div class="card"><h3>采购优先级（红→橙→黄→绿表示紧急度递减）</h3><div id="pri" class="box"></div></div>
+  <div class="card"><h3>库存货值趋势（快照积累后形成曲线，主色蓝）</h3><div id="trend" class="box"></div></div>
+</div>
+
+<script>
+const C={A:'#165DFF',B:'#36CFC9',C:'#C9CDD4',good:'#00B42A',bad:'#F53F3F',warn:'#FF7D00',
+  health:'#00B42A',low:'#FF7D00',urg:'#F53F3F',over:'#FF9A2E',dead:'#CB2634',stop:'#869099'};
+
+echarts.init(document.getElementById('abc')).setOption({
+  tooltip:{trigger:'item',formatter:'{b}: {c}万 ({d}%)'},
+  legend:{bottom:0},
+  series:[{type:'pie',radius:['42%','70%'],label:{formatter:'{b}\n{c}万'},
+    data:[{name:'A类 核心款',value:88.15,itemStyle:{color:C.A}},
+          {name:'B类 畅销款',value:139.22,itemStyle:{color:C.B}},
+          {name:'C类 平销/零销',value:303.5,itemStyle:{color:C.C}}]}]
+});
+
+echarts.init(document.getElementById('status')).setOption({
+  tooltip:{trigger:'axis'},legend:{data:['SKU数量']},grid:{bottom:60,left:50},
+  xAxis:{type:'category',data:['健康','偏低','紧急','积压','滞销','停售'],axisLabel:{interval:0}},
+  yAxis:{type:'value'},
+  series:[{type:'bar',barWidth:'48%',label:{show:true,position:'top'},data:[
+    {value:0,itemStyle:{color:C.health}},{value:84,itemStyle:{color:C.low}},
+    {value:138,itemStyle:{color:C.urg}},{value:430,itemStyle:{color:C.over}},
+    {value:2273,itemStyle:{color:C.dead}},{value:3040,itemStyle:{color:C.stop}}]}]
+});
+
+echarts.init(document.getElementById('pri')).setOption({
+  tooltip:{trigger:'axis'},grid:{left:50,bottom:40},
+  xAxis:{type:'category',data:['P0紧急','P1高','P2中','P3低','无需采购']},
+  yAxis:{type:'value'},
+  series:[{type:'bar',barWidth:'50%',label:{show:true,position:'top'},data:[
+    {value:32,itemStyle:{color:C.bad}},{value:57,itemStyle:{color:C.warn}},
+    {value:63,itemStyle:{color:'#FFB400'}},{value:5,itemStyle:{color:C.good}},
+    {value:5808,itemStyle:{color:C.C}}]}]
+});
+
+echarts.init(document.getElementById('trend')).setOption({
+  tooltip:{trigger:'axis'},grid:{left:55,right:20,top:30,bottom:30},
+  xAxis:{type:'category',data:['08-14','08-29（今日）']},
+  yAxis:{type:'value',name:'万元'},
+  series:[{name:'总货值',type:'line',smooth:true,symbolSize:9,lineStyle:{color:C.A,width:3},
+    itemStyle:{color:C.A},areaStyle:{color:'rgba(22,93,255,.10)'},data:[698.31,776.31]}]
+});
+</script>
+</body>
+</html>

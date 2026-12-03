@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>选题系统 · 下午搭建分工表</title>
+<style>
+  :root{
+    --bg:#fdf6f0; --ink:#5d4e6d; --ink2:#7a6b8a; --mute:#9a8caf;
+    --card:#ffffff; --line:#f0e4f0; --head:#fbf5fb;
+    --coral:#ff9aa2; --mint:#b5ead7; --peach:#ffb7b2; --cream:#ffdac1;
+    --lilac:#c7ceea; --sky:#a0d2ff; --green:#6ec49b; --red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px;margin:0 auto;padding:34px 26px 64px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);
+    border-radius:20px;padding:26px 32px 22px;box-shadow:var(--shadow);margin-bottom:24px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:8px}
+  h1{font-size:27px;margin:0 0 6px;color:#4b3d5c}
+  .sub{font-size:14px;color:#6b5b7b;margin:0}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .pill{font-size:12.5px;padding:4px 12px;border-radius:999px;background:#fff;color:#6b5b7b}
+  .pill.hot{background:var(--coral);color:#fff}
+
+  h2{font-size:20px;margin:40px 0 12px;padding-left:13px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  h3{font-size:16px;margin:20px 0 8px;color:#5d4e6d}
+  p{margin:9px 0}
+  strong{color:#4b3d5c}
+  ul{margin:9px 0;padding-left:22px}
+  li{margin:4px 0}
+
+  .card{background:var(--card);border-radius:14px;padding:20px 22px;box-shadow:var(--shadow);margin:14px 0}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 12px 12px 0;padding:14px 18px;margin:14px 0}
+  .ok{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 12px 12px 0;padding:14px 18px;margin:14px 0}
+
+  table{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:13.5px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+
+  .grp{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:820px){.grp{grid-template-columns:1fr}}
+  .gcard{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:18px 18px;border-top:5px solid var(--coral)}
+  .gcard.b{border-top-color:var(--sky)}
+  .gcard.c{border-top-color:var(--mint)}
+  .gcard .gt{font-size:16px;font-weight:700;color:#4b3d5c;margin-bottom:4px}
+  .gcard .gd{font-size:12.5px;color:var(--mute);margin-bottom:12px}
+  .gcard .row{font-size:13.5px;margin:7px 0}
+  .gcard .row .k{color:var(--mute);font-size:12px}
+
+  pre{background:#2e2a35;color:#e9e3f2;border-radius:12px;padding:14px 16px;overflow:auto;
+    font-family:ui-monospace,"SF Mono","Cascadia Mono",Consolas,Menlo,monospace;font-size:12.6px;line-height:1.6}
+  code{font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace;font-size:.86em;background:#f4eef6;color:#5d4e6d;border-radius:5px;padding:.1em .4em}
+
+  .foot{margin-top:44px;padding-top:16px;border-top:1px dashed #e3d5e3;font-size:12.5px;color:var(--mute);line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">下午搭建 · 分组分工</div>
+    <h1>AI 自媒体选题决策系统 · 搭建分工表</h1>
+    <p class="sub">一共 2 个应用、3 个节点。分组前先对齐 JSON 契约，再动手。</p>
+    <div class="pills">
+      <span class="pill hot">共 3 个节点 · 3 次调用</span>
+      <span class="pill">先验证 AI 抽得准、生成得有用，再谈拆接口</span>
+    </div>
+  </div>
+
+  <h2>一、分组总览</h2>
+  <table>
+    <tr><th>组</th><th>负责</th><th>输入</th><th>输出</th><th>人数</th></tr>
+    <tr><td><strong>组 1</strong></td><td>应用 A · 线索抽取</td><td>内容输入（固定 JSON 字符串：来源类型/父评论/子评论/评论点赞数/评论盖楼数/内容选题/内容脚本）</td><td>观点/问题/金句 + 剖析</td><td>1 人</td></tr>
+    <tr><td><strong>组 2</strong></td><td>应用 B · 节点1 生成候选</td><td>线索列表 + 补充内容 + 目标 + 背景</td><td>0~10 条候选 + 关联线索</td><td>1 人</td></tr>
+    <tr><td><strong>组 3</strong></td><td>应用 B · 节点2 三维分析</td><td>组2 的候选 + 账号定位</td><td>目标/线索/定位 三项分析</td><td>1 人</td></tr>
+  </table>
+
+  <div class="warn">
+    <strong>分组最大的坑不是各搭各的，是搭完对不上。</strong>所以下面第四节的三份 JSON 契约，三组必须照抄。尤其 <code>候选标识</code>，组 2 生成、组 3 返回，两边必须一致，否则分析会张冠李戴。
+  </div>
+
+  <h2>二、三个节点逐个拆</h2>
+  <div class="grp">
+    <div class="gcard">
+      <div class="gt">组 1 · 线索抽取</div>
+      <div class="gd">应用 A，1 个 LLM 节点</div>
+      <div class="row"><span class="k">输入</span><br>1 个变量 <code>内容输入</code>（固定 JSON 字符串，字段不可改）</div>
+      <div class="row"><span class="k">输出</span><br><code>{观点:[],问题:[],金句:[]}</code></div>
+      <div class="row"><span class="k">提示词要点</span><br>
+        · 只从原文提炼，不编造<br>
+        · 三类各自可 0 条<br>
+        · 金句不扭曲原意<br>
+        · 每条带一句「剖析」</div>
+    </div>
+    <div class="gcard b">
+      <div class="gt">组 2 · 生成候选</div>
+      <div class="gd">应用 B，节点 1</div>
+      <div class="row"><span class="k">输入</span><br>线索列表 + 补充内容 + 目标(可选) + 背景(可选)</div>
+      <div class="row"><span class="k">输出</span><br>0~10 条候选，每条带「标识 + 内容 + 关联线索」</div>
+      <div class="row"><span class="k">提示词要点</span><br>
+        · 有具体切入点，不换词重复<br>
+        · 允许 0 条，不凑数<br>
+        · 必须写清用到了哪几条线索</div>
+    </div>
+    <div class="gcard c">
+      <div class="gt">组 3 · 三维分析</div>
+      <div class="gd">应用 B，节点 2</div>
+      <div class="row"><span class="k">输入</span><br>组 2 的全部候选 + 账号定位</div>
+      <div class="row"><span class="k">输出</span><br>每条候选的「目标 / 线索 / 定位」三项分析</div>
+      <div class="row"><span class="k">提示词要点</span><br>
+        · 目标没填就写「不适用」，不编目标<br>
+        · 缺信息标「信息不足」<br>
+        · 三维分开写，不合成一段</div>
+    </div>
+  </div>
+
+  <h2>三、提示词模板（三组通用骨架）</h2>
+<pre>你是自媒体选题助手。
+
+【任务】{组各自的职责}
+
+【输入】{对应的输入说明}
+
+【规则】
+1. 只依据输入里的信息，不编造输入里没有的事实、数据、经历
+2. 没有把握或没有依据时，宁可少产出，不硬凑
+3. 严格按要求的 JSON 结构输出，不要输出 JSON 以外的解释文字
+
+【输出格式】{照抄第四节对应的 JSON 结构}</pre>
+
+  <h2>四、三份 JSON 契约（动手前抄下来，三组对齐）</h2>
+
+  <h3>① 抽取输出（组 1 产出）</h3>
+<pre>{ "观点": [ {"线索内容":"…","线索剖析":"…"} ],
+  "问题": [ {"线索内容":"…","线索剖析":"…"} ],
+  "金句": [ {"线索内容":"…","线索剖析":"…"} ] }</pre>
+
+  <h3>② 候选输出（组 2 产出，喂给组 3）</h3>
+<pre>{ "候选选题": [
+    { "候选标识":"candidate_01",
+      "选题内容":"…",
+      "关联线索":["lead_15"] }
+  ] }</pre>
+
+  <h3>③ 分析输出（组 3 产出）</h3>
+<pre>{ "候选选题": [
+    { "候选标识":"candidate_01",
+      "目标分析":"…",
+      "线索分析":"…",
+      "定位分析":"…" }
+  ] }</pre>
+
+  <div class="ok">
+    <strong>下午的验收标准（三组共认）</strong>：拿一条真实评论，走完 ①→②→③，最终能输出一条「你真想做的选题 + 三项分析」。做到这条，MVP 就通了。
+  </div>
+
+  <h2>五、完整版 9 接口（先别搭，升级时再用）</h2>
+  <p>观点抽取 A1、问题抽取 A2、金句抽取 A3、生成候选 B1、目标分析 B2、观点线索分析 B3-1、问题线索分析 B3-2、金句线索分析 B3-3、定位分析 B4。</p>
+  <p>这 9 个是「可交付产品」的拆分。今天先搭上面 3 个节点验证能力，跑通后再拆。</p>
+
+  <div class="foot">
+    <p><strong>口径</strong>：基于《PRD V1.7》《Dify 接口对接 V0.3》整理，做的是下午的最小可验证路径。字段名、Schema 以实际联调为准。</p>
+    <p><strong>一句话</strong>：先证明 AI 抽得准、生成得有用，再谈接口和回滚。</p>
+  </div>
+
+</div>
+</body>
+</html>

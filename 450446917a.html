@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B2 画布长什么样（两种画法）</title>
+<style>
+  :root{--bg:#fdf6f0;--ink:#5d4e6d;--mute:#9a8caf;--card:#fff;--line:#f0e4f0;
+    --coral:#ff9aa2;--mint:#b5ead7;--sky:#a0d2ff;--cream:#ffdac1;--green:#6ec49b;--red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:14.5px;line-height:1.7}
+  .wrap{max-width:1040px;margin:0 auto;padding:30px 22px 60px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);border-radius:18px;padding:20px 26px 16px;box-shadow:var(--shadow);margin-bottom:18px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:6px}
+  h1{font-size:23px;margin:0 0 4px;color:#4b3d5c}
+  .sub{font-size:13px;color:#6b5b7b;margin:0}
+
+  h2{font-size:18px;margin:28px 0 6px;padding-left:11px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  .tag{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:5px;margin-left:8px;vertical-align:2px}
+  .tag.rec{background:var(--green);color:#fff}
+  .tag.alt{background:#ded8e4;color:#6b5b7b}
+  p{margin:6px 0} strong{color:#4b3d5c}
+  code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.86em;background:#f4eef6;color:#5d4e6d;border-radius:4px;padding:.1em .35em}
+  table{width:100%;border-collapse:collapse;margin:9px 0 4px;font-size:13px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:#fbf5fb;color:#6b5b7b;font-weight:600;text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+  td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+
+  /* ===== 画布 ===== */
+  .canvas{background:#f7f4fb;background-image:radial-gradient(#ddd3e8 1px,transparent 1px);background-size:16px 16px;
+    border-radius:14px;padding:26px 18px;margin:10px 0;overflow-x:auto;box-shadow:var(--shadow)}
+  .row{display:flex;align-items:center;justify-content:center;gap:0;min-width:max-content}
+  .node{flex:none;width:132px;background:#fff;border-radius:12px;border:1.5px solid #e2d9ec;box-shadow:0 3px 10px rgba(170,150,190,.18);padding:10px 10px 9px;text-align:center;position:relative}
+  .node .ic{width:26px;height:26px;border-radius:7px;margin:0 auto 5px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff}
+  .node .nm{font-size:12.5px;font-weight:700;color:#4b3d5c;line-height:1.3}
+  .node .sub2{font-size:10.5px;color:var(--mute);margin-top:3px;line-height:1.35}
+  .node.start .ic{background:var(--mint)} .node.start{border-color:#b5ead7}
+  .node.llm .ic{background:var(--sky)} .node.llm{border-color:#a0d2ff}
+  .node.out .ic{background:var(--cream)} .node.out{border-color:#ffdac1}
+  .node.dec{border-color:#ffb5c5;background:#fffdfd}
+  .node.dec .ic{background:var(--coral)}
+  .node.agg{border-color:#c7ceea} .node.agg .ic{background:#a8b6e0}
+  .arv{flex:none;width:34px;height:2px;background:#c9bede;position:relative}
+  .arv::after{content:"";position:absolute;right:-1px;top:-4px;border-left:7px solid #c9bede;border-top:5px solid transparent;border-bottom:5px solid transparent}
+  .arv .lb{position:absolute;left:50%;top:-19px;transform:translateX(-50%);font-size:10.5px;color:#8c7d9c;white-space:nowrap}
+
+  .split{display:flex;flex-direction:column;gap:16px;align-items:center}
+  .leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#7a6b8a;justify-content:center;margin-top:10px}
+  .leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+
+  .note{background:#f3f6ff;border-left:4px solid var(--sky);border-radius:0 9px 9px 0;padding:8px 12px;margin:9px 0;font-size:13px}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 9px 9px 0;padding:8px 12px;margin:9px 0;font-size:13px}
+  .foot{margin-top:26px;padding-top:12px;border-top:1px dashed #e3d5e3;font-size:11.5px;color:var(--mute);line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">画布 · 最后长这样</div>
+    <h1>B2 在 Dify 里的样子</h1>
+    <p class="sub">两种画法。上面那种是当前设计的真实样子；下面那种是你手绘里带菱形的版本。</p>
+  </div>
+
+  <h2>画法一：三个节点，一条直线 <span class="tag rec">推荐，就搭这个</span></h2>
+
+  <div class="canvas">
+    <div class="row">
+      <div class="node start">
+        <div class="ic">▶</div>
+        <div class="nm">开始</div>
+        <div class="sub2">goal<br>candidates</div>
+      </div>
+      <div class="arv"></div>
+      <div class="node llm">
+        <div class="ic">✦</div>
+        <div class="nm">LLM</div>
+        <div class="sub2">判断全在这里<br>（提示词）</div>
+      </div>
+      <div class="arv"></div>
+      <div class="node out">
+        <div class="ic">■</div>
+        <div class="nm">输出</div>
+        <div class="sub2">text</div>
+      </div>
+    </div>
+    <div class="leg">
+      <span><i style="background:#b5ead7"></i>开始</span>
+      <span><i style="background:#a0d2ff"></i>LLM</span>
+      <span><i style="background:#ffdac1"></i>输出</span>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>为什么没有菱形</b>：画布上的菱形叫「条件分支」，是让流程走向不同节点。这里不需要——<br>
+    「目标空不空」「匹配强不强」都是<b>模型在提示词里判断的</b>，判断结果直接写在输出的 JSON 里（<code>status</code> / <code>verdict</code>），不需要改流程走向。
+  </div>
+
+  <h3>三个节点分别填什么</h3>
+  <table>
+    <tr><th>画布上的节点</th><th>Dify 里叫什么</th><th>里面填什么</th></tr>
+    <tr><td class="k">开始</td><td>开始</td><td>加 2 个变量：<code>goal</code>（不勾必填）、<code>candidates</code>（勾必填），类型都选<b>段落</b></td></tr>
+    <tr><td class="k">LLM</td><td>LLM</td><td>模型 + 温度 0.2~0.3 + 一整段系统提示词 + 一条用户消息（插 2 个变量）</td></tr>
+    <tr><td class="k">输出</td><td>输出（旧版叫「结束」）</td><td>加一个输出变量，值指向 LLM 的 <code>text</code></td></tr>
+  </table>
+
+  <h2>画法二：加条件分支（你手绘的那种） <span class="tag alt">要 6 个节点</span></h2>
+
+  <div class="canvas">
+    <div class="split">
+      <div class="row">
+        <div class="node start"><div class="ic">▶</div><div class="nm">开始</div><div class="sub2">goal · candidates</div></div>
+        <div class="arv"></div>
+        <div class="node dec"><div class="ic">◆</div><div class="nm">条件分支</div><div class="sub2">goal 是否为空？</div></div>
+      </div>
+      <div class="row">
+        <div class="node llm" style="border-color:#f5b26b"><div class="ic" style="background:#f5b26b">✦</div><div class="nm">LLM-空目标</div><div class="sub2">只输出「不适用」<br>模板</div></div>
+        <div class="arv"><span class="lb">是（空）</span></div>
+        <div class="node agg"><div class="ic">⊕</div><div class="nm">变量聚合</div><div class="sub2">把两条路合回一条</div></div>
+      </div>
+      <div class="row">
+        <div class="node llm"><div class="ic">✦</div><div class="nm">LLM-判匹配</div><div class="sub2">strong / weak</div></div>
+        <div class="arv"><span class="lb">否（非空）</span></div>
+        <div class="node out"><div class="ic">■</div><div class="nm">输出</div><div class="sub2">text</div></div>
+      </div>
+    </div>
+    <div class="leg">
+      <span><i style="background:#ff9aa2"></i>条件分支</span>
+      <span><i style="background:#a8b6e0"></i>变量聚合</span>
+      <span style="color:#9a8caf">两条路各自一个 LLM，最后汇到一个输出</span>
+    </div>
+  </div>
+
+  <h3>两种画法对比</h3>
+  <table>
+    <tr><th></th><th>画法一（直线）</th><th>画法二（带分支）</th></tr>
+    <tr><td class="k">节点数</td><td>3 个</td><td>6 个</td></tr>
+    <tr><td class="k">判断在哪</td><td>提示词里（模型判）</td><td>画布上（节点判）+ 两个提示词</td></tr>
+    <tr><td class="k">空目标会不会判错</td><td>可能（模型偶尔不听话）</td><td>不会（走固定分支，不靠模型）</td></tr>
+    <tr><td class="k">搭建难度</td><td>低</td><td>中，要配条件分支 + 变量聚合</td></tr>
+    <tr><td class="k">维护成本</td><td>低，改一处提示词</td><td>高，两套提示词要同步改</td></tr>
+  </table>
+
+  <div class="warn">
+    <b>我的建议：先搭画法一。</b><br>
+    空目标这个场景，用提示词里「规则第 4 条」已经能管住（前面 4 个用例就是在验这个）。<br>
+    等真跑起来发现模型总在空目标上判错，再加条件分支——那时你知道问题在哪，改起来有依据。
+  </div>
+
+  <div class="foot">
+    <p><strong>一句话</strong>：B2 就是一个开始、一个 LLM、一个输出；判断写在提示词里，不写在画布上。</p>
+  </div>
+
+</div>
+</body>
+</html>

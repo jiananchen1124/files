@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>内容生产工作台 · L0</title>
+<style>
+  :root{
+    --paper:#f7f5f1; --card:#fffdfa; --ink:#1b1a17; --muted:#77716a; --line:#e6e0d6;
+    --accent:#0f766e; --accent-soft:#e6f2f0; --warn:#b45309; --bad:#b91c1c; --good:#15803d;
+    --shadow:0 1px 2px rgba(27,26,23,.06),0 8px 24px rgba(27,26,23,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font:14.5px/1.7 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit; cursor:pointer}
+  input,select,textarea{font:inherit; color:inherit}
+
+  /* ---------- 顶栏 ---------- */
+  header{
+    position:sticky; top:0; z-index:20; background:rgba(247,245,241,.92);
+    backdrop-filter:blur(8px); border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:14px; padding:12px 22px;
+  }
+  .brand{display:flex; align-items:baseline; gap:10px; margin-right:auto}
+  .brand h1{font-size:16.5px; margin:0; letter-spacing:.4px}
+  .brand .sub{font-size:12px; color:var(--muted)}
+  .badge{font-size:11.5px; padding:3px 9px; border-radius:999px; border:1px solid var(--line); background:#fff; color:var(--muted); white-space:nowrap}
+  .badge.mock{border-color:#f0d9b5; background:#fdf7ec; color:#8a5a11}
+  .badge.live{border-color:#bfe0d8; background:var(--accent-soft); color:var(--accent)}
+  .badge.err{border-color:#f3c4c4; background:#fdf1f1; color:var(--bad)}
+  .btn{background:#fff; border:1px solid var(--line); border-radius:9px; padding:7px 13px; color:var(--ink); transition:.15s}
+  .btn:hover{border-color:#cfc7b9; transform:translateY(-1px)}
+  .btn.primary{background:var(--ink); border-color:var(--ink); color:#fff}
+  .btn.primary:hover{background:#000}
+  .btn.ghost{background:transparent; border-color:transparent; color:var(--muted)}
+  .btn.ghost:hover{color:var(--ink); background:#efece6}
+  .btn:disabled{opacity:.45; cursor:not-allowed; transform:none}
+
+  /* ---------- 主体 ---------- */
+  main{max-width:1080px; margin:0 auto; padding:26px 22px 90px}
+  .step{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px 22px; margin-bottom:16px; box-shadow:var(--shadow)}
+  .step-head{display:flex; align-items:center; gap:10px; margin-bottom:14px}
+  .num{width:26px;height:26px;flex:0 0 26px;border-radius:8px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12.5px;font-weight:700}
+  .step-head h2{font-size:15px; margin:0}
+  .step-head .hint{font-size:12.5px; color:var(--muted); margin-left:auto}
+  .step.dim{opacity:.55}
+
+  .field{display:flex; flex-direction:column; gap:6px}
+  .field label{font-size:12px; color:var(--muted); letter-spacing:.3px}
+  .row{display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap}
+  .grow{flex:1 1 320px}
+  input[type=text],input[type=password],select,textarea{
+    width:100%; background:#fff; border:1px solid var(--line); border-radius:9px;
+    padding:10px 12px; outline:none; transition:.15s;
+  }
+  input[type=text]:focus,input[type=password]:focus,select:focus,textarea:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(15,118,110,.10)}
+  textarea{resize:vertical; min-height:62px; line-height:1.75}
+  .err{color:var(--bad); font-size:12.5px; margin-top:6px; display:none}
+  .err.show{display:block}
+  .shake{animation:sh .32s}
+  @keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+  details{border-top:1px dashed var(--line); margin-top:14px; padding-top:10px}
+  summary{cursor:pointer; font-size:12.5px; color:var(--muted); list-style:none; user-select:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"＋ "; color:#b8b2a8}
+  details[open] summary::before{content:"－ "}
+  details[open] summary{color:var(--ink)}
+
+  /* ---------- 候选 ---------- */
+  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(238px,1fr)); gap:12px}
+  .cand{border:1px solid var(--line); border-radius:12px; padding:14px 15px; background:#fff; display:flex; flex-direction:column; gap:9px; transition:.16s}
+  .cand:hover{border-color:#cfc7b9; box-shadow:0 6px 18px rgba(27,26,23,.07)}
+  .cand .top{display:flex; align-items:center; gap:8px}
+  .tag{font-size:11px; padding:2px 8px; border-radius:999px; background:var(--accent-soft); color:var(--accent); border:1px solid #cfe6e2; white-space:nowrap}
+  .cand h3{margin:0; font-size:15px; line-height:1.5}
+  .cand dl{margin:0; font-size:12.5px; color:var(--muted); display:grid; grid-template-columns:52px 1fr; gap:3px 8px}
+  .cand dt{color:#a8a29a}
+  .cand dd{margin:0; color:#4a453f}
+  .cand .pick{margin-top:auto}
+
+  /* ---------- 发布包 ---------- */
+  .pkg{display:grid; grid-template-columns:1.15fr .85fr; gap:18px; align-items:start}
+  @media (max-width:820px){.pkg{grid-template-columns:1fr}}
+  .cover-wrap{position:sticky; top:74px}
+  canvas{width:100%; height:auto; border-radius:12px; border:1px solid var(--line); background:#fff; display:block}
+  .cover-actions{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap}
+  .seg{display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap}
+  .seg button{font-size:12px; padding:4px 10px; border-radius:999px; border:1px solid var(--line); background:#fff; color:var(--muted)}
+  .seg button.on{background:var(--ink); border-color:var(--ink); color:#fff}
+  .pgroup{border:1px solid var(--line); border-radius:11px; background:#fff; margin-bottom:10px; overflow:hidden}
+  .pgroup .ph{display:flex; align-items:center; gap:8px; padding:8px 12px; background:#fbf9f5; border-bottom:1px solid var(--line)}
+  .pgroup .ph span{font-size:12px; color:var(--muted)}
+  .pgroup .ph .btn{margin-left:auto; padding:3px 9px; font-size:12px}
+  .pgroup .pb{padding:10px 12px}
+  .pgroup .pb textarea{border:0; padding:0; min-height:44px; background:transparent}
+  .pgroup .pb textarea:focus{box-shadow:none}
+  .pgroup .pb input[type=text]{border:0; padding:0; font-weight:600; font-size:16px; background:transparent}
+  .pgroup .pb input[type=text]:focus{box-shadow:none}
+  .skeleton{color:#b8b2a8; font-size:13px; padding:14px 2px}
+  .meta-line{font-size:12px; color:var(--muted); margin-top:2px}
+
+  /* ---------- 抽屉 ---------- */
+  .drawer{
+    position:fixed; top:0; right:0; height:100%; width:min(460px,94vw); background:#fff;
+    border-left:1px solid var(--line); box-shadow:-12px 0 40px rgba(27,26,23,.10);
+    transform:translateX(102%); transition:transform .26s ease; z-index:40; display:flex; flex-direction:column;
+  }
+  .drawer.open{transform:none}
+  .drawer .dh{display:flex; align-items:center; gap:10px; padding:14px 16px; border-bottom:1px solid var(--line)}
+  .drawer .dh h3{margin:0; font-size:14.5px}
+  .drawer .dh .btn{margin-left:auto}
+  .drawer .db{overflow:auto; padding:14px 16px}
+  .logitem{border:1px solid var(--line); border-radius:10px; margin-bottom:9px; overflow:hidden}
+  .logitem .lh{display:flex; gap:8px; align-items:center; padding:8px 11px; background:#fbf9f5; cursor:pointer}
+  .logitem .lh b{font-size:12.5px}
+  .logitem .lh .st{margin-left:auto; font-size:11px; padding:1px 7px; border-radius:999px; border:1px solid}
+  .st.ok{color:var(--good); border-color:#c9e6d2; background:#f2fbf5}
+  .st.mock{color:var(--warn); border-color:#f0d9b5; background:#fdf7ec}
+  .st.error{color:var(--bad); border-color:#f3c4c4; background:#fdf1f1}
+  .logitem pre{margin:0; padding:10px 11px; font-size:11.5px; line-height:1.6; white-space:pre-wrap; word-break:break-word; font-family:ui-monospace,Consolas,monospace; color:#4a453f; background:#fff}
+  .empty{color:var(--muted); font-size:13px; text-align:center; padding:34px 10px; line-height:1.9}
+
+  /* ---------- 自检条 ---------- */
+  footer{
+    position:fixed; left:0; right:0; bottom:0; z-index:15;
+    display:flex; align-items:center; gap:8px; padding:8px 18px;
+    background:rgba(255,253,250,.94); backdrop-filter:blur(8px); border-top:1px solid var(--line);
+    font-size:12px; color:var(--muted); overflow-x:auto; white-space:nowrap;
+  }
+  .chk{display:inline-flex; align-items:center; gap:6px; padding:3px 9px; border-radius:999px; border:1px solid var(--line); background:#fff}
+  .dot{width:7px;height:7px;border-radius:50%;background:#d4cec4}
+  .dot.on{background:var(--good)} .dot.demo{background:var(--warn)}
+  footer .tip{margin-left:auto; color:#a8a29a}
+  .toast{
+    position:fixed; left:50%; bottom:56px; transform:translate(-50%,14px); opacity:0;
+    background:var(--ink); color:#fff; font-size:12.5px; padding:8px 14px; border-radius:999px;
+    pointer-events:none; transition:.22s; z-index:60;
+  }
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+  .kbd{font-size:11px; border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:0 5px; color:var(--muted); background:#fff}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>内容生产工作台</h1>
+    <span class="sub">一张单进，一份包出 · L0</span>
+  </div>
+  <span class="badge" id="modeBadge">检测中…</span>
+  <button class="btn" id="btnLog">调用记录</button>
+  <button class="btn" id="btnDrafts">草稿</button>
+  <button class="btn" id="btnSet">设置</button>
+</header>
+
+<main>
+  <!-- 1 提单 -->
+  <section class="step" id="step1">
+    <div class="step-head">
+      <div class="num">1</div><h2>提单：一个主题</h2>
+      <span class="hint">回车或点按钮都可以</span>
+    </div>
+    <div class="row">
+      <div class="field grow">
+        <label for="theme">主题（必填）</label>
+        <input type="text" id="theme" placeholder="例：给刚下夜班的护士讲讲夜班护肤" autocomplete="off">
+        <div class="err" id="themeErr">请先填写主题，再出候选。</div>
+      </div>
+      <div class="field" style="flex:0 0 150px">
+        <label for="platform">平台</label>
+        <select id="platform"></select>
+      </div>
+      <button class="btn primary" id="btnGen" style="height:43px">① 出候选</button>
+    </div>
+    <details id="briefBox">
+      <summary>账号简报（选填；填了候选理由更贴账号 · L1 会要求先确认再出题）</summary>
+      <div class="row" style="margin-top:12px">
+        <div class="field grow"><label for="bTrack">赛道</label><input type="text" id="bTrack" placeholder="例：职场成长"></div>
+        <div class="field grow"><label for="bAudience">目标受众</label><input type="text" id="bAudience" placeholder="例：准备转行的人"></div>
+        <div class="field grow"><label for="bGoal">发布目的</label><input type="text" id="bGoal" placeholder="例：涨粉 / 引流私信"></div>
+        <div class="field grow"><label for="bTone">语气</label><input type="text" id="bTone" placeholder="例：像一个过来人在说话"></div>
+        <div class="field grow"><label for="bAccount">账号名（印在封面底部）</label><input type="text" id="bAccount" placeholder="例：小满在职场"></div>
+      </div>
+    </details>
+  </section>
+
+  <!-- 2 选题 -->
+  <section class="step dim" id="step2">
+    <div class="step-head">
+      <div class="num">2</div><h2>选题：挑一个角度</h2>
+      <span class="hint" id="candHint">还没出候选</span>
+    </div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <!-- 3 出包 -->
+  <section class="step dim" id="step3">
+    <div class="step-head">
+      <div class="num">3</div><h2>出包：文案 + 封面</h2>
+      <span class="hint" id="pkgHint">选一条候选后自动出包</span>
+    </div>
+    <div class="pkg" id="pkgWrap" style="display:none">
+      <div>
+        <div class="pgroup">
+          <div class="ph"><span>标题</span><button class="btn" data-copy="title">复制</button></div>
+          <div class="pb"><input type="text" id="fTitle"></div>
+        </div>
+        <div class="pgroup">
+          <div class="ph"><span>开头</span><button class="btn" data-copy="hook">复制</button></div>
+          <div class="pb"><textarea id="fHook"></textarea></div>
+        </div>
+        <div class="pgroup">
+          <div class="ph"><span>正文</span><button class="btn" data-copy="body">复制</button></div>
+          <div class="pb"><textarea id="fBody" style="min-height:170px"></textarea></div>
+        </div>
+        <div class="pgroup">
+          <div class="ph"><span>结尾</span><button class="btn" data-copy="cta">复制</button></div>
+          <div class="pb"><textarea id="fCta"></textarea></div>
+        </div>
+        <div class="pgroup">
+          <div class="ph"><span>建议标签</span><button class="btn" data-copy="tags">复制</button></div>
+          <div class="pb"><input type="text" id="fTags"></div>
+        </div>
+        <div class="meta-line" id="pkgMeta"></div>
+      </div>
+      <div class="cover-wrap">
+        <div class="seg" id="tplSeg"></div>
+        <canvas id="cover" width="1080" height="1440"></canvas>
+        <div class="cover-actions">
+          <button class="btn primary" id="btnCover">下载封面 PNG</button>
+          <button class="btn" id="btnCopyAll">复制全文</button>
+        </div>
+        <div class="meta-line" id="coverMeta">封面标题取自你选中的选题。</div>
+      </div>
+    </div>
+    <div id="pkgSkeleton" class="skeleton">选一条候选，这里会出文案和封面。</div>
+  </section>
+</main>
+
+<footer>
+  <span class="chk"><i class="dot" id="d1"></i>L0-01 Skill 调用</span>
+  <span class="chk"><i class="dot" id="d2"></i>L0-02 空主题提示</span>
+  <span class="chk"><i class="dot" id="d3"></i>L0-03 三条候选</span>
+  <span class="chk"><i class="dot" id="d4"></i>L0-04 五段文案</span>
+  <span class="chk"><i class="dot" id="d5"></i>L0-05 封面可下载</span>
+  <span class="tip" id="footTip">灰=没跑过 · 黄=演示模式 · 绿=成立</span>
+</footer>
+
+<!-- 抽屉：调用记录 -->
+<aside class="drawer" id="drawerLog">
+  <div class="dh"><h3>Skill 调用记录</h3><button class="btn ghost" data-close="drawerLog">关闭</button></div>
+  <div class="db" id="logBody"></div>
+</aside>
+
+<!-- 抽屉：草稿 -->
+<aside class="drawer" id="drawerDrafts">
+  <div class="dh"><h3>草稿</h3><button class="btn ghost" data-close="drawerDrafts">关闭</button></div>
+  <div class="db" id="draftBody"></div>
+</aside>
+
+<!-- 抽屉：设置 -->
+<aside class="drawer" id="drawerSet">
+  <div class="dh"><h3>接入 Skill</h3><button class="btn ghost" data-close="drawerSet">关闭</button></div>
+  <div class="db">
+    <div class="field" style="margin-bottom:12px">
+      <label for="adapter">生成能力来源</label>
+      <select id="adapter">
+        <option value="mock">内置演示（不产生真实调用）</option>
+        <option value="openai">OpenAI 兼容接口（DeepSeek / 通义 / 智谱 等）</option>
+        <option value="dify">Dify 工作流</option>
+      </select>
+    </div>
+
+    <div id="cfgOpenai" style="display:none">
+      <div class="field" style="margin-bottom:10px">
+        <label for="ep">接口地址（到 /v1 为止）</label>
+        <input type="text" id="ep" placeholder="https://api.deepseek.com/v1">
+      </div>
+      <div class="field" style="margin-bottom:10px">
+        <label for="key">API Key</label>
+        <input type="password" id="key" placeholder="sk-...">
+      </div>
+      <div class="field" style="margin-bottom:10px">
+        <label for="model">模型名</label>
+        <input type="text" id="model" placeholder="deepseek-chat">
+      </div>
+    </div>
+
+    <div id="cfgDify" style="display:none">
+      <div class="field" style="margin-bottom:10px">
+        <label for="difyEp">接口地址（到 /v1 为止）</label>
+        <input type="text" id="difyEp" placeholder="https://api.dify.ai/v1">
+      </div>
+      <div class="field" style="margin-bottom:10px">
+        <label for="difyKey">应用 Key（app-...）</label>
+        <input type="password" id="difyKey" placeholder="app-...">
+      </div>
+      <p class="meta-line">工作流入参名：<code>theme</code> <code>platform</code> <code>brief</code>；出参取 <code>text</code>，内容需为 JSON。</p>
+    </div>
+
+    <div class="cover-actions" style="margin:14px 0">
+      <button class="btn primary" id="btnSaveSet">保存</button>
+      <button class="btn" id="btnTest">测试连接</button>
+    </div>
+    <p class="meta-line" id="testOut"></p>
+    <p class="meta-line" style="margin-top:16px; color:#a8a29a">
+      浏览器直连接口可能被对方服务器的 CORS 拦下（报 <code>Failed to fetch</code>）。真遇上了就得加一层本地转发——那一步要跑命令，等环境放开再做。
+    </p>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var LS = "svc.l0.v1";
+  var PLATFORMS = ["小红书","公众号","抖音","视频号","B站"];
+  var ARCH = [
+    {key:"method",   name:"方法型",   take:"一个马上能用的做法", angle:"痛点 → 步骤 → 一句可执行"},
+    {key:"resonance",name:"共鸣型",   take:"原来不止我这样",   angle:"处境 → 细节 → 一起骂一句"},
+    {key:"insight",  name:"新认知型", take:"一个被推翻的常识", angle:"常识 → 反例 → 新结论"},
+    {key:"list",     name:"清单型",   take:"一份能收藏的清单", angle:"场景 → 6 条 → 一句提醒"},
+    {key:"story",    name:"故事型",   take:"一个别人的真实片段", angle:"人物 → 转折 → 一句感受"}
+  ];
+
+  var S = {
+    settings:{adapter:"mock", ep:"", key:"", model:"deepseek-chat", difyEp:"", difyKey:""},
+    brief:{track:"", audience:"", goal:"", tone:"", accountName:""},
+    theme:"", platform:"小红书",
+    candidates:[], picked:null, pkg:null, tpl:0,
+    calllog:[], drafts:[], hasCover:false, lastSkillLive:false
+  };
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function nowStr(){
+    var d=new Date(), p=function(n){return n<10?"0"+n:""+n;};
+    return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+  }
+  function toast(msg){
+    var t=$("toast"); t.textContent=msg; t.classList.add("show");
+    clearTimeout(t._tm); t._tm=setTimeout(function(){ t.classList.remove("show"); },1900);
+  }
+
+  /* ---------------- 持久化 ---------------- */
+  function save(){
+    try{
+      localStorage.setItem(LS, JSON.stringify({
+        settings:S.settings, brief:S.brief, theme:S.theme, platform:S.platform,
+        candidates:S.candidates, picked:S.picked, pkg:S.pkg, tpl:S.tpl,
+        calllog:S.calllog.slice(0,60), drafts:S.drafts.slice(0,40)
+      }));
+    }catch(e){ /* 忽略配额错误 */ }
+  }
+  function load(){
+    try{
+      var raw=localStorage.getItem(LS); if(!raw) return;
+      var o=JSON.parse(raw);
+      if(o.settings) S.settings=Object.assign(S.settings,o.settings);
+      if(o.brief) S.brief=Object.assign(S.brief,o.brief);
+      S.theme=o.theme||""; S.platform=o.platform||"小红书";
+      S.candidates=o.candidates||[]; S.picked=o.picked||null; S.pkg=o.pkg||null;
+      S.tpl=o.tpl||0; S.calllog=o.calllog||[]; S.drafts=o.drafts||[];
+    }catch(e){}
+  }
+
+  /* ---------------- 调用记录 ---------------- */
+  var PROMPT_VERSION="p1";
+  function log(rec){
+    rec.id="c"+Date.now()+Math.floor(Math.random()*1000);
+    rec.at=nowStr();
+    if(rec.promptVersion==null) rec.promptVersion=PROMPT_VERSION;
+    if(rec.temperature==null) rec.temperature=(S.settings.adapter==="mock"?0:0.85);
+    if(rec.modelVersion==null) rec.modelVersion=(S.settings.adapter==="mock"?"本地模板":(S.settings.model||"—"));
+    S.calllog.unshift(rec);
+    if(S.calllog.length>60) S.calllog.length=60;
+    renderLog(); renderFoot(); save();
+  }
+  function renderLog(){
+    var b=$("logBody");
+    if(!S.calllog.length){ b.innerHTML='<div class="empty">还没有调用记录。<br>出一次候选，这里就会多一条。</div>'; return; }
+    b.innerHTML=S.calllog.map(function(r){
+      var cls = r.status==="ok" ? (r.demo?"mock":"ok") : "error";
+      var label = r.status!=="ok" ? "失败" : (r.demo?"演示":"成功");
+      return '<div class="logitem">'+
+        '<div class="lh" data-toggle="'+r.id+'"><b>'+esc(r.skill||"未知")+'</b>'+
+        '<span style="color:#a8a29a;font-size:11.5px">'+esc(r.at)+'</span>'+
+        '<span class="st '+cls+'">'+label+(r.ms?" · "+r.ms+"ms":"")+'</span></div>'+
+        '<pre style="display:none" id="p'+r.id+'">'+esc(JSON.stringify({kind:r.kind,source:r.source,modelVersion:r.modelVersion,promptVersion:r.promptVersion,temperature:r.temperature,input:r.input,output:r.output,error:r.error||""},null,2))+'</pre>'+
+        '</div>';
+    }).join("");
+  }
+
+  /* ---------------- Skill 适配层 ---------------- */
+  function extractJSON(text){
+    if(!text) return null;
+    var s=String(text).replace(/```json/gi,"```").trim();
+    var i=s.indexOf("{"); var j=s.lastIndexOf("}");
+    if(i>=0&&j>i){ try{ return JSON.parse(s.slice(i,j+1)); }catch(e){} }
+    var a=s.indexOf("["); var b=s.lastIndexOf("]");
+    if(a>=0&&b>a){ try{ return JSON.parse(s.slice(a,b+1)); }catch(e){} }
+    return null;
+  }
+
+  function briefText(){
+    var b=S.brief, arr=[];
+    if(b.track) arr.push("赛道："+b.track);
+    if(b.audience) arr.push("受众："+b.audience);
+    if(b.goal) arr.push("目的："+b.goal);
+    if(b.tone) arr.push("语气："+b.tone);
+    return arr.length?arr.join("；"):"未填写账号简报";
+  }
+
+  function chat(ep,key,model,sys,user){
+    return fetch(ep.replace(/\/+$/,"")+"/chat/completions",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+      body:JSON.stringify({
+        model:model, temperature:0.85,
+        messages:[{role:"system",content:sys},{role:"user",content:user}]
+      })
+    }).then(function(r){
+      if(!r.ok) return r.text().then(function(t){ throw new Error("HTTP "+r.status+" "+t.slice(0,180)); });
+      return r.json();
+    }).then(function(j){
+      var c=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+      if(!c) throw new Error("返回里没有 content");
+      return c;
+    });
+  }
+
+  function difyRun(ep,key,inputs){
+    return fetch(ep.replace(/\/+$/,"")+"/workflows/run",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+      body:JSON.stringify({inputs:inputs, response_mode:"blocking", user:"fde-l0"})
+    }).then(function(r){
+      if(!r.ok) return r.text().then(function(t){ throw new Error("HTTP "+r.status+" "+t.slice(0,180)); });
+      return r.json();
+    }).then(function(j){
+      var o=(j&&j.data&&j.data.outputs)||{};
+      var t=o.text||o.result||o.output||o.candidates;
+      if(t==null) throw new Error("输出里没有 text / result");
+      return typeof t==="string"?t:JSON.stringify(t);
+    });
+  }
+
+  var SYS_CAND="你是资深小红书选题策划。给定主题、平台和账号简报，输出 3 个角度真正不同的候选。只输出 JSON，不要解释，格式：{\"candidates\":[{\"title\":\"标题\",\"archetype\":\"方法型|共鸣型|新认知型\",\"take\":\"读者拿走什么\",\"angle\":\"一句话角度\",\"reason\":\"为什么适合这个账号\"}]}";
+  var SYS_COPY="你是小红书爆款文案作者。按给定选题写一篇完整笔记。只输出 JSON，不要解释，格式：{\"title\":\"\",\"hook\":\"开头第一段\",\"body\":\"正文，可用换行\",\"cta\":\"结尾引导\",\"tags\":\"#标签1 #标签2\"}";
+
+  function genCandidates(theme, platform){
+    var t0=Date.now();
+    var ad=S.settings.adapter;
+
+    if(ad==="mock"){
+      return new Promise(function(res){ setTimeout(function(){
+        var out=ARCH.map(function(a){
+          var title;
+          if(a.key==="method") title=theme+"：我把这件事拆成了 3 步";
+          else if(a.key==="resonance") title="做"+theme+"的第 37 天，说句实话";
+          else if(a.key==="insight") title="关于"+theme+"，你大概被一句老话骗了很久";
+          else if(a.key==="list") title="关于"+theme+"，我把能省的都列成了 6 条";
+          else title="她做"+theme+"做到第三年，才跟我说了那句话";
+          return {title:title, archetype:a.name, take:a.take, angle:a.angle,
+            reason:"适合"+platform+"上「"+(S.brief.audience||"同类处境的人")+"」，"+a.name+"在信息流里更容易被点开。"};
+        });
+        log({kind:"candidates",skill:"内置演示 Skill",source:"本地模板（无外部调用）",
+          input:{theme:theme,platform:platform,brief:briefText()},output:out,ms:Date.now()-t0,status:"ok",demo:true});
+        S.lastSkillLive=false;
+        res(out);
+      }, 520+Math.random()*380); });
+    }
+
+    var p;
+    if(ad==="openai"){
+      if(!S.settings.ep||!S.settings.key) return Promise.reject(new Error("还没填接口地址或 Key，去「设置」里填。"));
+      p=chat(S.settings.ep,S.settings.key,S.settings.model,SYS_CAND,
+        "主题："+theme+"\n平台："+platform+"\n账号简报："+briefText()+"\n请给 3 个候选。");
+    }else{
+      if(!S.settings.difyEp||!S.settings.difyKey) return Promise.reject(new Error("还没填 Dify 地址或 Key，去「设置」里填。"));
+      p=difyRun(S.settings.difyEp,S.settings.difyKey,{theme:theme,platform:platform,brief:briefText()});
+    }
+
+    return p.then(function(text){
+      var j=extractJSON(text);
+      var arr=(j&&(j.candidates||j))||null;
+      if(!arr||!arr.length||!arr[0].title) throw new Error("返回不是预期的候选 JSON："+String(text).slice(0,120));
+      var out=arr.slice(0,5).map(function(c,i){
+        var a=ARCH[i%ARCH.length];
+        return {title:c.title, archetype:c.archetype||a.name, take:c.take||a.take,
+          angle:c.angle||a.angle, reason:c.reason||"（模型未给理由）"};
+      });
+      S.lastSkillLive=true;
+      log({kind:"candidates",skill:ad==="dify"?"Dify 工作流":"OpenAI 兼容模型",source:(ad==="dify"?S.settings.difyEp:S.settings.ep)+" / "+(ad==="dify"?"workflow":S.settings.model),
+        input:{theme:theme,platform:platform,brief:briefText()},output:out,ms:Date.now()-t0,status:"ok"});
+      return out;
+    }).catch(function(e){
+      S.lastSkillLive=false;
+      log({kind:"candidates",skill:ad==="dify"?"Dify 工作流":"OpenAI 兼容模型",source:(ad==="dify"?S.settings.difyEp:S.settings.ep),
+        input:{theme:theme,platform:platform},output:null,ms:Date.now()-t0,status:"error",error:e.message});
+      throw e;
+    });
+  }
+
+  function genCopy(cand, platform){
+    var t0=Date.now();
+    var ad=S.settings.adapter;
+    if(ad==="mock"){
+      return new Promise(function(res){ setTimeout(function(){
+        var theme=S.theme;
+        var body, hook, cta, tags;
+        if(cand.archetype==="方法型"){
+          hook="先说结论：这件事没那么玄，难的是没人替你拆过。";
+          body="我把「"+theme+"」拆成了三步。\n\n第一步，先把这件事里最烦的那一下找出来，不是全部，就一下。\n第二步，给它配一个不超过两分钟的动作。\n第三步，做完就停，别顺手加戏——加戏是放弃的开始。\n\n我试了两周，最明显的变化不是变好，是不再一想到它就烦。";
+          cta="你是卡在哪一步？评论区说一句，我按最多的那个再拆一篇。";
+          tags="#"+theme.replace(/\s/g,"")+" #经验分享 #真实记录 #普通人也能用";
+        }else if(cand.archetype==="共鸣型"){
+          hook="做"+theme+"做到第 37 天，我今天想说实话。";
+          body="朋友圈里都是结果，没人发中间那段。\n\n中间那段是：\n改了七遍还是不满意；\n半夜想起一句话爬起来记；\n被一句「这有什么好发的」噎住半天。\n\n所以我现在只跟自己比一件事：今天有没有比昨天少犹豫五分钟。";
+          cta="如果你也在中间那段，别划走，说个「在」，我知道不止我一个。";
+          tags="#"+theme.replace(/\s/g,"")+" #同类 #成长记录 #自洽";
+        }else if(cand.archetype==="清单型"){
+          hook="把「"+theme+"」这件事能省的都列出来，我大概花了三个晚上。";
+          body="一共 6 条，按「最省时间」排序：\n\n1. 先做最烦的那一件，别挑简单的热身。\n2. 两分钟做不完的，先砍成两分钟。\n3. 工具只留一个，第二个一定是干扰。\n4. 卡住就停，别用「再想想」硬扛。\n5. 做完记一句，不然下周还得重来。\n6. 每周只改一个环节，改多了等于没改。\n\n存下来，用得上再翻。";
+          cta="哪条对你最有用？说个编号，下篇把它拆细。";
+          tags="#"+theme.replace(/\s/g,"")+" #清单 #值得收藏 #效率";
+        }else if(cand.archetype==="故事型"){
+          hook="她做"+theme+"做到第三年，才跟我说了那句话。";
+          body="前两年她一直在补短板，补到自己都没脾气了。\n\n第三年换了个做法：不补了，把最长的那块板磨到最亮。\n\n她说：「我一直以为要先把窟窿堵上才能往前走，其实是先走起来，窟窿自己就不重要了。」\n\n我听完愣了很久，因为我也一直在堵窟窿。";
+          cta="你有没有一件「一直在补、其实可以不补」的事？";
+          tags="#"+theme.replace(/\s/g,"")+" #故事 #真实经历 #转念";
+        }else{
+          hook="有句话你大概听过很多遍：先把"+theme+"这件事想清楚，再开始。";
+          body="这句话听着稳重，其实是拖延的高级形态。\n\n真相是：想清楚是做的结果，不是前提。\n我先做了个很烂的版本，才发现真正的问题根本不在我以为的地方。\n\n所以顺序应该反过来——先做一个能被批评的版本，再让批评告诉你想什么。";
+          cta="你被这句话耽误过多久？评论区聊聊，我挑三个接着说。";
+          tags="#"+theme.replace(/\s/g,"")+" #反常识 #认知 #做事方法";
+        }
+        var out={title:cand.title,hook:hook,body:body,cta:cta,tags:tags};
+        log({kind:"copy",skill:"内置演示 Skill",source:"本地模板（无外部调用）",
+          input:{title:cand.title,archetype:cand.archetype,platform:platform,brief:briefText()},
+          output:out,ms:Date.now()-t0,status:"ok",demo:true});
+        res(out);
+      }, 480+Math.random()*360); });
+    }
+
+    var p;
+    var ask="选题标题："+cand.title+"\n角度："+cand.angle+"\n读者拿走："+cand.take+"\n平台："+platform+"\n账号简报："+briefText()+"\n主题："+S.theme;
+    if(ad==="openai") p=chat(S.settings.ep,S.settings.key,S.settings.model,SYS_COPY,ask);
+    else p=difyRun(S.settings.difyEp,S.settings.difyKey,{theme:S.theme,platform:platform,brief:briefText(),title:cand.title,angle:cand.angle});
+
+    return p.then(function(text){
+      var j=extractJSON(text);
+      if(!j||!j.body) throw new Error("返回不是预期的文案 JSON："+String(text).slice(0,120));
+      var out={title:j.title||cand.title,hook:j.hook||"",body:j.body,cta:j.cta||"",tags:j.tags||""};
+      S.lastSkillLive=true;
+      log({kind:"copy",skill:ad==="dify"?"Dify 工作流":"OpenAI 兼容模型",source:(ad==="dify"?S.settings.difyEp:S.settings.ep),
+        input:{title:cand.title,platform:platform},output:out,ms:Date.now()-t0,status:"ok"});
+      return out;
+    }).catch(function(e){
+      S.lastSkillLive=false;
+      log({kind:"copy",skill:ad==="dify"?"Dify 工作流":"OpenAI 兼容模型",source:(ad==="dify"?S.settings.difyEp:S.settings.ep),
+        input:{title:cand.title},output:null,ms:Date.now()-t0,status:"error",error:e.message});
+      throw e;
+    });
+  }
+
+  /* ---------------- 界面渲染 ---------------- */
+  function renderMode(){
+    var b=$("modeBadge"), ad=S.settings.adapter;
+    b.className="badge";
+    if(ad==="mock"){ b.classList.add("mock"); b.textContent="演示模式 · 未接 Skill"; }
+    else { b.classList.add("live"); b.textContent=(ad==="dify"?"Dify 工作流":"OpenAI 兼容")+" · 已接"; }
+  }
+
+  function renderCards(){
+    var box=$("cards");
+    if(!S.candidates.length){
+      box.innerHTML='<div class="empty" style="grid-column:1/-1">还没有候选。填个主题，点「出候选」。</div>';
+      $("candHint").textContent="还没出候选";
+      $("step2").classList.add("dim");
+      return;
+    }
+    $("step2").classList.remove("dim");
+    $("candHint").textContent=S.candidates.length+" 条候选 · 角度不同才算数";
+    box.innerHTML=S.candidates.map(function(c,i){
+      return '<div class="cand">'+
+        '<div class="top"><span class="tag">'+esc(c.archetype)+'</span><span style="font-size:11.5px;color:#a8a29a">'+esc(c.angle)+'</span></div>'+
+        '<h3>'+esc(c.title)+'</h3>'+
+        '<dl><dt>拿走</dt><dd>'+esc(c.take)+'</dd><dt>理由</dt><dd>'+esc(c.reason)+'</dd></dl>'+
+        '<div class="pick"><button class="btn primary" data-pick="'+i+'" style="width:100%">② 选它出包</button></div>'+
+        '</div>';
+    }).join("");
+  }
+
+  function renderPkg(){
+    var w=$("pkgWrap"), sk=$("pkgSkeleton");
+    if(!S.pkg){
+      w.style.display="none"; sk.style.display="block";
+      sk.textContent="选一条候选，这里会出文案和封面。";
+      $("step3").classList.add("dim"); $("pkgHint").textContent="选一条候选后自动出包";
+      S.hasCover=false; renderFoot(); return;
+    }
+    $("step3").classList.remove("dim");
+    w.style.display="grid"; sk.style.display="none";
+    $("fTitle").value=S.pkg.title||"";
+    $("fHook").value=S.pkg.hook||"";
+    $("fBody").value=S.pkg.body||"";
+    $("fCta").value=S.pkg.cta||"";
+    $("fTags").value=S.pkg.tags||"";
+    $("pkgMeta").textContent=(S.pkg.stale?"⚠ 这是上一次成功的结果 · ":"")+"选题："+S.pkg.candidateTitle+" · "+S.pkg.archetype+" · "+S.pkg.platform+" · 生成于 "+S.pkg.at;
+    $("pkgHint").textContent="可直接改，改完自动存草稿";
+    renderTplSeg();
+    drawCover();
+  }
+
+  function renderTplSeg(){
+    var names=["奶油纸","深墨","暖橙"];
+    $("tplSeg").innerHTML=names.map(function(n,i){
+      return '<button data-tpl="'+i+'" class="'+(i===S.tpl?"on":"")+'">模板 '+(i+1)+" · "+n+'</button>';
+    }).join("");
+  }
+
+  /* ---------------- 封面 ---------------- */
+  var TPLS=[
+    {bg:"#f7f1e1",fg:"#1b1a17",accent:"#b45309",sub:"#6b6154",line:"#d9cbb0",name:"奶油纸"},
+    {bg:"#15171b",fg:"#f4f2ec",accent:"#d9a95c",sub:"#9a948a",line:"#33363d",name:"深墨"},
+    {bg:"#ffffff",fg:"#16181d",accent:"#e2542a",sub:"#6f6a64",line:"#e6e0d6",name:"暖橙"}
+  ];
+
+  function wrapLines(ctx,text,maxW,maxLines){
+    var lines=[],cur="";
+    for(var i=0;i<text.length;i++){
+      var ch=text.charAt(i);
+      if(ch==="\n"){ lines.push(cur); cur=""; continue; }
+      var t=cur+ch;
+      if(ctx.measureText(t).width>maxW && cur){ lines.push(cur); cur=ch; }
+      else cur=t;
+    }
+    if(cur) lines.push(cur);
+    if(maxLines && lines.length>maxLines){
+      lines=lines.slice(0,maxLines);
+      lines[maxLines-1]=lines[maxLines-1].slice(0,Math.max(1,lines[maxLines-1].length-1))+"…";
+    }
+    return lines;
+  }
+
+  function drawCover(){
+    var cv=$("cover"); if(!cv||!S.pkg) return;
+    var ctx=cv.getContext("2d");
+    var T=TPLS[S.tpl]||TPLS[0];
+    var W=cv.width, H=cv.height, P=96;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle=T.bg; ctx.fillRect(0,0,W,H);
+
+    // 左侧竖条
+    ctx.fillStyle=T.accent; ctx.fillRect(P, P+8, 10, 132);
+
+    ctx.textBaseline="alphabetic";
+    ctx.fillStyle=T.accent;
+    ctx.font='600 34px "Microsoft YaHei","PingFang SC",sans-serif';
+    ctx.fillText(S.pkg.platform+" · "+S.pkg.archetype, P+34, P+58);
+
+    ctx.fillStyle=T.sub;
+    ctx.font='400 27px "Microsoft YaHei","PingFang SC",sans-serif';
+    ctx.fillText("L0 · 模板 "+(S.tpl+1)+" · "+T.name, P+34, P+104);
+
+    // 标题
+    ctx.fillStyle=T.fg;
+    ctx.font='700 92px "Microsoft YaHei","PingFang SC",sans-serif';
+    var lines=wrapLines(ctx,S.pkg.title||"未命名选题",W-P*2,4);
+    var y=P+300, lh=118;
+    for(var i=0;i<lines.length;i++){ ctx.fillText(lines[i],P,y+i*lh); }
+
+    // 分隔线
+    var ly=y+lines.length*lh+20;
+    ctx.strokeStyle=T.line; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(P,ly); ctx.lineTo(W-P,ly); ctx.stroke();
+
+    // 收益
+    ctx.fillStyle=T.sub;
+    ctx.font='400 34px "Microsoft YaHei","PingFang SC",sans-serif';
+    var take=wrapLines(ctx,S.pkg.take||"",W-P*2,2);
+    for(var k=0;k<take.length;k++){ ctx.fillText(take[k],P,ly+62+k*48); }
+
+    // 底部：只放账号名（没填就留白），不写任何自我说明
+    ctx.fillStyle=T.accent;
+    ctx.fillRect(P,H-P-14,132,8);
+    if(S.brief.accountName){
+      ctx.fillStyle=T.sub;
+      ctx.font='400 28px "Microsoft YaHei","PingFang SC",sans-serif';
+      ctx.fillText(S.brief.accountName, P, H-P-40);
+    }
+
+    S.hasCover=true; renderFoot();
+  }
+
+  function downloadCover(){
+    var cv=$("cover");
+    if(!S.pkg||!S.hasCover){ toast("先生成封面"); return; }
+    var safe=(S.pkg.title||"cover").replace(/[\\\/:*?"<>|]/g,"").slice(0,30);
+    var a=document.createElement("a");
+    a.download="封面-"+safe+".png";
+    a.href=cv.toDataURL("image/png");
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    toast("已下载 PNG");
+  }
+
+  /* ---------------- 文案操作 ---------------- */
+  function fullText(){
+    if(!S.pkg) return "";
+    return [S.pkg.title,"",S.pkg.hook,"",S.pkg.body,"",S.pkg.cta,"",S.pkg.tags].join("\n").replace(/\n{3,}/g,"\n\n");
+  }
+  function copy(t){
+    var ok=function(){ toast("已复制"); };
+    var fb=function(){
+      var ta=document.createElement("textarea");
+      ta.value=t; ta.style.position="fixed"; ta.style.left="-9999px";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); ok(); }catch(e){ toast("复制失败，请手动选中"); }
+      document.body.removeChild(ta);
+    };
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(ok).catch(fb);
+    }else fb();
+  }
+
+  /* ---------------- 草稿 ---------------- */
+  function upsertDraft(){
+    if(!S.pkg) return;
+    var d=S.drafts.filter(function(x){ return x.id!==S.pkg.id; });
+    d.unshift(S.pkg); S.drafts=d.slice(0,40); save(); renderDrafts();
+  }
+  function renderDrafts(){
+    var b=$("draftBody");
+    if(!S.drafts.length){ b.innerHTML='<div class="empty">还没有草稿。<br>出一次包就会自动存一份。</div>'; return; }
+    b.innerHTML=S.drafts.map(function(p){
+      return '<div class="logitem"><div class="lh" data-draft="'+p.id+'">'+
+        '<b>'+esc((p.title||"未命名").slice(0,22))+'</b>'+
+        '<span style="color:#a8a29a;font-size:11.5px">'+esc(p.at||"")+'</span>'+
+        '<span class="st ok" style="margin-left:auto">打开</span></div></div>';
+    }).join("");
+  }
+
+  /* ---------------- 自检条 ---------------- */
+  function renderFoot(){
+    var d1=$("d1"),d2=$("d2"),d3=$("d3"),d4=$("d4"),d5=$("d5");
+    [d1,d2,d3,d4,d5].forEach(function(d){ d.className="dot"; });
+    var live=S.calllog.filter(function(r){ return !r.demo && r.status==="ok"; });
+    if(live.length) d1.className="dot on";
+    else if(S.calllog.length) d1.className="dot demo";
+    d2.className="dot on";
+    if(S.candidates.length>=3) d3.className="dot on";
+    if(S.pkg&&S.pkg.title&&S.pkg.hook&&S.pkg.body&&S.pkg.cta&&S.pkg.tags) d4.className="dot on";
+    if(S.hasCover) d5.className="dot on";
+
+    var tip=$("footTip");
+    if(!live.length && S.calllog.length) tip.textContent="L0-01 仍是演示模式：接了真 Skill 才变绿";
+    else if(live.length) tip.textContent="L0-01 已成立：有真实调用记录";
+    else tip.textContent="灰=没跑过 · 黄=演示模式 · 绿=成立";
+  }
+
+  /* ---------------- 事件 ---------------- */
+  function doGen(){
+    var el=$("theme"), v=el.value.trim(), e=$("themeErr");
+    if(!v){
+      e.classList.add("show"); el.classList.add("shake");
+      setTimeout(function(){ el.classList.remove("shake"); },340);
+      el.focus(); return;
+    }
+    e.classList.remove("show");
+    S.theme=v; S.platform=$("platform").value;
+    var btn=$("btnGen"); btn.disabled=true; btn.textContent="生成中…";
+    $("cards").innerHTML='<div class="empty" style="grid-column:1/-1">正在出候选…</div>';
+    $("step2").classList.remove("dim");
+    $("candHint").textContent="生成中…";
+
+    genCandidates(v,S.platform).then(function(list){
+      S.candidates=list; S.picked=null; S.pkg=null;
+      renderCards(); renderPkg(); save();
+    }).catch(function(err){
+      S.candidates=[]; S.picked=null;
+      if(S.pkg) S.pkg.stale=true;
+      renderCards(); renderPkg();
+      $("candHint").textContent="失败";
+      $("cards").innerHTML='<div class="empty" style="grid-column:1/-1">没生成出来：'+esc(err.message)+
+        '<br><br><button class="btn" id="btnRetry">重试</button></div>';
+      var rb=$("btnRetry"); if(rb) rb.onclick=doGen;
+      toast("调用失败，已记一条错误记录");
+    }).then(function(){
+      btn.disabled=false; btn.textContent="① 出候选";
+      renderFoot();
+    });
+  }
+
+  function doPick(i){
+    var c=S.candidates[i]; if(!c) return;
+    S.picked=c;
+    $("candHint").textContent="已选："+c.archetype;
+    $("pkgSkeleton").style.display="block";
+    $("pkgSkeleton").textContent="文案生成中…";
+    $("pkgWrap").style.display="none";
+    $("step3").classList.remove("dim");
+
+    genCopy(c,S.platform).then(function(t){
+      S.pkg={
+        id:"k"+Date.now(),
+        at:nowStr(),
+        candidateTitle:c.title,
+        archetype:c.archetype,
+        take:c.take,
+        platform:S.platform,
+        theme:S.theme,
+        title:t.title, hook:t.hook, body:t.body, cta:t.cta, tags:t.tags
+      };
+      renderPkg(); upsertDraft(); save();
+    }).catch(function(err){
+      $("pkgSkeleton").style.display="block";
+      $("pkgSkeleton").innerHTML="文案没生成出来："+esc(err.message)+
+        '<br><br><button class="btn" id="btnRetryCopy">重试</button>';
+      var rb=$("btnRetryCopy"); if(rb) rb.onclick=function(){ doPick(i); };
+      toast("调用失败，已记一条错误记录");
+    });
+  }
+
+  function bindPkgEdit(){
+    var map={fTitle:"title",fHook:"hook",fBody:"body",fCta:"cta",fTags:"tags"};
+    Object.keys(map).forEach(function(id){
+      var el=$(id);
+      el.addEventListener("input",function(){
+        if(!S.pkg) return;
+        S.pkg[map[id]]=el.value;
+        if(id==="fTitle") drawCover();
+        clearTimeout(S._tm); S._tm=setTimeout(upsertDraft,600);
+      });
+    });
+  }
+
+  function openDrawer(id){
+    ["drawerLog","drawerDrafts","drawerSet"].forEach(function(k){
+      $(k).classList.toggle("open",k===id);
+    });
+  }
+
+  function renderSettings(){
+    $("adapter").value=S.settings.adapter;
+    $("ep").value=S.settings.ep; $("key").value=S.settings.key; $("model").value=S.settings.model;
+    $("difyEp").value=S.settings.difyEp; $("difyKey").value=S.settings.difyKey;
+    $("cfgOpenai").style.display=S.settings.adapter==="openai"?"block":"none";
+    $("cfgDify").style.display=S.settings.adapter==="dify"?"block":"none";
+  }
+
+  function init(){
+    load();
+
+    $("platform").innerHTML=PLATFORMS.map(function(p){
+      return '<option value="'+p+'"'+(p===S.platform?" selected":"")+'>'+p+'</option>';
+    }).join("");
+
+    $("theme").value=S.theme||"";
+    renderMode(); renderCards(); renderPkg(); renderLog(); renderDrafts(); renderSettings(); renderFoot();
+    bindPkgEdit();
+
+    [["bTrack","track"],["bAudience","audience"],["bGoal","goal"],["bTone","tone"],["bAccount","accountName"]].forEach(function(pair){
+      var el=$(pair[0]), k=pair[1];
+      el.value=S.brief[k]||"";
+      el.addEventListener("input",function(){ S.brief[k]=el.value; if(k==="accountName"&&S.pkg) drawCover(); save(); });
+    });
+
+    $("platform").addEventListener("change",function(){
+      S.platform=$("platform").value; save();
+    });
+
+    $("btnGen").onclick=doGen;
+    $("theme").addEventListener("keydown",function(e){ if(e.key==="Enter") doGen(); });
+    $("theme").addEventListener("input",function(){ $("themeErr").classList.remove("show"); });
+
+    $("cards").addEventListener("click",function(e){
+      var t=e.target.closest?e.target.closest("[data-pick]"):null;
+      if(t) doPick(parseInt(t.getAttribute("data-pick"),10));
+    });
+
+    $("tplSeg").addEventListener("click",function(e){
+      var t=e.target.closest?e.target.closest("[data-tpl]"):null;
+      if(!t) return;
+      S.tpl=parseInt(t.getAttribute("data-tpl"),10);
+      renderTplSeg(); drawCover(); save();
+    });
+
+    $("btnCover").onclick=downloadCover;
+    $("btnCopyAll").onclick=function(){ copy(fullText()); };
+
+    document.querySelectorAll("[data-copy]").forEach(function(b){
+      b.onclick=function(){
+        var k=b.getAttribute("data-copy");
+        copy(S.pkg?(S.pkg[k]||""):"");
+      };
+    });
+
+    document.querySelectorAll("[data-close]").forEach(function(b){
+      b.onclick=function(){ $(b.getAttribute("data-close")).classList.remove("open"); };
+    });
+
+    $("btnLog").onclick=function(){ renderLog(); openDrawer("drawerLog"); };
+    $("btnDrafts").onclick=function(){ renderDrafts(); openDrawer("drawerDrafts"); };
+    $("btnSet").onclick=function(){ renderSettings(); openDrawer("drawerSet"); };
+
+    $("adapter").onchange=function(){
+      S.settings.adapter=$("adapter").value;
+      renderSettings(); renderMode(); save();
+    };
+    $("btnSaveSet").onclick=function(){
+      S.settings.ep=$("ep").value.trim();
+      S.settings.key=$("key").value.trim();
+      S.settings.model=$("model").value.trim()||"deepseek-chat";
+      S.settings.difyEp=$("difyEp").value.trim();
+      S.settings.difyKey=$("difyKey").value.trim();
+      save(); renderMode(); toast("已保存"); openDrawer("");
+    };
+    $("btnTest").onclick=function(){
+      var out=$("testOut"); out.textContent="测试中…";
+      var ad=$("adapter").value;
+      var p;
+      if(ad==="mock"){ out.textContent="演示模式不需要连接。"; return; }
+      if(ad==="openai"){
+        p=chat($("ep").value.trim(),$("key").value.trim(),$("model").value.trim()||"deepseek-chat",
+          "只回一个词：ok","测试连接");
+      }else{
+        p=difyRun($("difyEp").value.trim(),$("difyKey").value.trim(),{theme:"测试",platform:"小红书",brief:"测试"});
+      }
+      p.then(function(t){ out.textContent="连通："+String(t).slice(0,60); })
+       .catch(function(e){ out.textContent="连不上："+e.message+"（如果是 Failed to fetch，多半是 CORS）"; });
+    };
+
+    document.addEventListener("click",function(e){
+      var lg=e.target.closest?e.target.closest("[data-toggle]"):null;
+      if(lg){ var p=$("p"+lg.getAttribute("data-toggle")); if(p) p.style.display=p.style.display==="none"?"block":"none"; }
+      var df=e.target.closest?e.target.closest("[data-draft]"):null;
+      if(df){
+        var id=df.getAttribute("data-draft");
+        var pkg=S.drafts.filter(function(x){ return x.id===id; })[0];
+        if(pkg){ S.pkg=pkg; renderPkg(); save(); openDrawer(""); toast("已打开草稿"); }
+      }
+    });
+
+    drawCover();
+  }
+
+  document.addEventListener("DOMContentLoaded",init);
+})();
+</script>
+</body>
+</html>

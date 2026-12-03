@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B4-账号定位分析 · 蓝图</title>
+<style>
+  :root{--bg:#fdf6f0;--ink:#5d4e6d;--mute:#9a8caf;--card:#fff;--line:#f0e4f0;--head:#fbf5fb;
+    --coral:#ff9aa2;--mint:#b5ead7;--sky:#a0d2ff;--cream:#ffdac1;--green:#6ec49b;--red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:14.5px;line-height:1.75}
+  .wrap{max-width:1000px;margin:0 auto;padding:30px 24px 60px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);border-radius:20px;padding:22px 28px 18px;box-shadow:var(--shadow);margin-bottom:18px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:7px}
+  h1{font-size:24px;margin:0 0 5px;color:#4b3d5c}
+  .sub{font-size:13.5px;color:#6b5b7b;margin:0}
+  .nav{margin-top:12px;font-size:12.5px}
+  .nav a{color:#7a6b8a;text-decoration:none;margin-right:14px;border-bottom:1px dashed #d6cde0}
+  .nav a:hover{color:#4b3d5c}
+
+  h2{font-size:18px;margin:30px 0 9px;padding-left:11px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  h3{font-size:14px;margin:16px 0 5px;color:#5d4e6d}
+  p{margin:6px 0} strong{color:#4b3d5c}
+  ul,ol{margin:6px 0;padding-left:19px} li{margin:2px 0}
+  table{width:100%;border-collapse:collapse;margin:9px 0 4px;font-size:12.8px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+  code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.85em;background:#f4eef6;color:#5d4e6d;border-radius:4px;padding:.1em .35em}
+  pre{background:#2a2731;color:#e9e3f2;border-radius:9px;padding:12px 14px;overflow:auto;
+    font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace;font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+
+  .chain{display:flex;align-items:center;background:#fff;border-radius:12px;padding:14px 12px;box-shadow:var(--shadow);overflow-x:auto;margin:10px 0}
+  .cn{flex:none;text-align:center;border-radius:9px;padding:8px 11px;font-size:12px;border:1px solid #e8dff0;background:#fbfafc;color:#8c7d9c;min-width:64px}
+  .cn b{display:block;font-size:12px;color:#6b5b7b}
+  .cn.me{background:#e8f4ff;border-color:#a0d2ff;color:#2f5f86}
+  .cn.me b{color:#2f5f86}
+  .cl{flex:none;width:18px;height:2px;background:#d6cbdf}
+
+  /* 节点流程 */
+  .flow{margin:12px 0 4px}
+  .fnode{background:#fff;border-radius:12px;box-shadow:var(--shadow);border:1px solid #ece3f2;padding:12px 16px}
+  .fnode.start{border-left:5px solid var(--mint)}
+  .fnode.code{border-left:5px solid #b8c6f0}
+  .fnode.llm{border-left:5px solid var(--sky)}
+  .fnode.cond{border-left:5px solid #d9b8f5}
+  .fnode.out{border-left:5px solid var(--cream)}
+  .fh{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+  .no{font:600 11px/1 ui-monospace,Consolas,monospace;background:#f4eef6;color:#7a6b8a;border-radius:5px;padding:3px 7px}
+  .ft{font-weight:700;color:#4b3d5c;font-size:14px}
+  .fs{font-size:11.5px;color:var(--mute)}
+  .fd{font-size:12.8px;color:#6b5b7b;margin:5px 0 2px}
+  .fio{font:11.5px ui-monospace,Consolas,monospace;color:#8a7b9a;margin-top:4px}
+  .fbody{margin-top:8px}
+  .farrow{text-align:center;color:#c9bcd8;font-size:17px;line-height:1.15;margin:3px 0}
+  .fork{display:flex;gap:12px;align-items:flex-start}
+  .col{flex:1;min-width:0}
+  .tag{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:999px;margin-bottom:6px}
+  .tag.yes{background:#e9f7f0;color:#2f7d5b}
+  .tag.no{background:#fff1f3;color:#a83b52}
+  @media(max-width:760px){.fork{flex-direction:column}}
+
+  .chk{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 9px 9px 0;padding:9px 13px;margin:9px 0;font-size:13px}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 9px 9px 0;padding:9px 13px;margin:9px 0;font-size:13px}
+  .step{background:#fff;border-radius:11px;box-shadow:var(--shadow);padding:12px 16px;margin:9px 0;border-left:5px solid var(--sky)}
+  .step .t{font-weight:700;color:#4b3d5c;font-size:14px}
+  .step .d{font-size:12.8px;color:#6b5b7b;margin-top:2px}
+  .foot{margin-top:30px;padding-top:13px;border-top:1px dashed #e3d5e3;font-size:11.5px;color:var(--mute);line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="banner">
+<div class="eyebrow">蓝图 · 按流程拆节点，先自验证再搭</div>
+<h1>B4-账号定位分析</h1>
+<p class="sub">B4 收到的是<b>未经筛选的全量候选</b>——B2 只评目标，不评定位。所以这条要能扛住明显不合适的选题。</p>
+<div class="nav"><a href="蓝图-总览.html">← 回到九应用总览</a></div>
+</div>
+<h2>0 · 它在全链路里的位置</h2>
+<div class="chain"><div class="cn"><b>B1</b>生成候选</div><div class="cl"></div><div class="cn"><b>B2</b>目标分析</div><div class="cl"></div><div class="cn"><b>B3</b>线索分析</div><div class="cl"></div><div class="cn me"><b>B4</b>定位分析<br><span style="font-size:10px">← 你在这</span></div><div class="cl"></div><div class="cn"><b>人工</b>决策</div></div>
+<table><tr><th>方向</th><th>内容</th><th>你要做什么</th></tr><tr><td class="k">B3 → B4</td><td><code>candidates</code>：B1 的全部候选（未筛选）</td><td>不接收 B2/B3 的结论</td></tr><tr><td class="k">你 ⭐</td><td><code>results</code>：<code>[{candidateId, status, analysis}]</code></td><td>逐条判「适不适合这个账号」</td></tr><tr><td class="k">→ 人工决策</td><td>三项分析并列展示</td><td>归软件端</td></tr></table>
+<h2>1 · 建成配置：5 个节点</h2>
+<p>节点不是我拍脑袋定的，是照流程图拆的：<b>该解析 JSON 的地方放代码节点，该分叉的地方放条件分支，模型输出必须过一道校验再出门</b>。不同应用的节点数不一样，别套同一个模子。</p>
+<div class="flow"><div class="fnode start"><div class="fh"><span class="no">N1</span><span class="ft">开始</span><span class="fs">2 个变量</span></div><div class="fd">只收定位和候选；<b>不接收</b> B2 的 verdict、也不接 B3 的核验结果。</div><div class="fbody"><table><tr><th>变量名</th><th>类型</th><th>必填</th><th>说明</th></tr><tr><td class="k"><code>profile</code></td><td>段落（JSON 对象）</td><td>是</td><td>账号定位，14 个字段</td></tr><tr><td class="k"><code>candidates</code></td><td>段落（JSON 数组）</td><td>是</td><td>B1 全部候选（未筛选）</td></tr></table></div></div><div class="farrow">↓</div><div class="fnode code"><div class="fh"><span class="no">N2</span><span class="ft">展开定位与候选</span><span class="fs">代码节点</span></div><div class="fd">把 14 个字段逐个列出来，<b>空的显式写「（未填写）」</b>——模型才不会自己去补。</div><div class="fio">in: profile + candidates → out: profile_text / cand_lines</div><div class="fbody"><pre>import json
+
+FIELDS = [
+    ("accountName", "账号名称"), ("expressionStyle", "表达风格"),
+    ("platform", "平台"), ("platformRules", "平台规则"),
+    ("whoIAm", "我是谁"), ("whatIProvide", "我能提供"),
+    ("whatICannotDo", "我不能做什么"), ("oneLineBusiness", "一句话业务"),
+    ("standFor", "站什么"), ("standAgainst", "反对什么"),
+    ("contentPromise", "内容承诺"), ("contentRedLines", "内容红线"),
+    ("targetAudience", "目标人群"), ("excludedAudience", "不服务的人群"),
+]
+
+def main(profile: str, candidates: str) -&gt; dict:
+    p = json.loads(profile)
+    lines = [f"{cn}：{p.get(k) or '（未填写）'}" for k, cn in FIELDS]  # 空字段显式写出
+    cands = json.loads(candidates)
+    return {
+        "profile_text": "\n".join(lines),
+        "cand_lines": "\n".join(f"- {c['id']}：{c['content']}" for c in cands),
+        "cand_ids": "、".join(c["id"] for c in cands),
+    }</pre></div></div><div class="farrow">↓</div><div class="fnode llm"><div class="fh"><span class="no">N3</span><span class="ft">LLM 判定位匹配</span><span class="fs">温度 0.2~0.3</span></div><div class="fd">只谈账号定位：目标读者、表达风格、内容红线。</div><div class="fio">in: 上一步 → out: text</div><div class="fbody"><p style="margin:9px 0 3px;font-size:12.5px;color:#7a6b8a"><b>SYSTEM</b></p><pre>你是自媒体选题助手，负责「选题与账号定位分析」。
+
+【输入说明】
+你会收到：账号定位（JSON，字段可能有多项为空）、全部候选选题（未经定位筛选）。
+定位字段为空表示用户没填，不表示「没有这个限制」。
+
+【任务】
+对每条候选，判断它是否适合这个账号，并说明依据。
+
+【规则】
+1. 逐条输出，candidateId 原样返回；条数必须等于输入候选条数。
+2. 明确写出「匹配点」和「不匹配点」，各自要落到定位里的具体字段（如目标读者、表达风格、内容红线）。
+3. 某项定位信息为空时，直接写「该项未填写，无法判断」，不要推测补全。
+4. 明显不适合本账号的候选，可以给 status=not_applicable 并说明原因，不必强行凑一套完整分析。
+5. 不做目标匹配（那是 B2），不做线索分析（那是 B3），只谈账号定位。
+6. status 只能取 completed / not_applicable。
+7. 严格只输出 JSON，不要多余文字、不要 markdown 代码块标记。
+
+【输出格式】
+{"results":[{"candidateId":"candidate_001","status":"completed","analysis":"【匹配】……\n【不匹配】……\n【结论】……"}]}</pre><p style="margin:9px 0 3px;font-size:12.5px;color:#7a6b8a"><b>USER</b></p><pre>账号定位：
+{{profile}}
+
+候选选题：
+{{candidates}}</pre></div></div><div class="farrow">↓</div><div class="fnode code"><div class="fh"><span class="no">N4</span><span class="ft">校验条数与状态</span><span class="fs">代码节点</span></div><div class="fd">每条候选必须各有一条结果，candidateId 不许多、不许少、不许串。</div><div class="fio">in: llm.text + candidates → out: results</div><div class="fbody"><pre>import json
+
+def main(llm_text: str, candidates: str) -&gt; dict:
+    raw = (llm_text or "").strip()
+    if raw.startswith("```"):
+        raw = raw.split("```")[1] if raw.count("```") &gt;= 2 else raw.strip("`")
+        if raw.lstrip().lower().startswith("json"):
+            raw = raw.lstrip()[4:]
+
+    data = json.loads(raw)
+    results = data.get("results")
+    if not isinstance(results, list):
+        raise ValueError("缺少 results 数组")
+
+    expect = [c["id"] for c in json.loads(candidates)]
+    got = {}
+    for r in results:
+        cid = r.get("candidateId")
+        if cid not in expect:
+            raise ValueError(f"返回了未输入的候选：{cid}")
+        if r.get("status") not in ("completed", "not_applicable"):
+            raise ValueError(f"{cid} 的 status 非法")
+        if not (r.get("analysis") or "").strip():
+            raise ValueError(f"{cid}.analysis 为空")
+        got[cid] = {"candidateId": cid, "status": r["status"], "analysis": r["analysis"].strip()}
+
+    missing = [c for c in expect if c not in got]
+    if missing:
+        raise ValueError(f"漏了候选：{missing}")
+    return {"results": json.dumps([got[c] for c in expect], ensure_ascii=False)}</pre></div></div><div class="farrow">↓</div><div class="fnode out"><div class="fh"><span class="no">N5</span><span class="ft">输出</span><span class="fs">results</span></div><div class="fd">指向 N4 的 results。</div><div class="fbody"><table><tr><th>项</th><th>配置</th></tr><tr><td class="k">输出变量</td><td>results</td></tr><tr><td class="k">指向</td><td>N4.results</td></tr><tr><td class="k">结构化输出</td><td>关闭</td></tr></table></div></div></div>
+<div class="warn">B4 <b>不接收</b> B2 的 verdict、也不接收 B3 的核验结果——三项分析各自独立，谁也不是谁的前置。</div>
+<h2>2 · 这些步骤不在应用里，归软件端</h2>
+<p>流程图里同一个业务操作下，有些节点属于软件端编排，不要建进 Dify：</p>
+<ul><li>传入的是<b>未经筛选的全量候选</b>（B2 只评目标，不评定位）</li><li>不把 B2 的 verdict、B3 的核验结果塞给 B4</li><li>三项分析并列展示，由人工判定是否入库</li></ul>
+<h2>3 · 你自己怎么验证（4 个用例）</h2>
+<p>发布后点「运行」，填变量，逐个跑。每条都给了<b>机械判据</b>——数得出来、搜得到，不用问人。</p>
+<h3>U1 正常：定位齐全 + 2 条候选</h3>
+<p><b>profile</b></p>
+<pre>{"accountName":"装修避坑老陈","expressionStyle":"口语、直接、爱举例子","platform":"小红书","platformRules":"","whoIAm":"做了 8 年家装监理","whatIProvide":"帮首次装修的人看懂报价和合同","whatICannotDo":"不做设计效果图","oneLineBusiness":"教你把装修钱花在明处","standFor":"透明报价","standAgainst":"用低价引流再加价","contentPromise":"每条都给出可执行的检查动作","contentRedLines":"不推荐具体品牌、不接装修公司广告","targetAudience":"第一次装修、预算 15~30 万的业主","excludedAudience":"工装项目、别墅改造"}</pre>
+<p><b>candidates</b></p>
+<pre>[{"id":"candidate_001","content":"首次装修的人，签合同前要核的 5 项","leadIds":["lead_001"],"linkBases":[{"leadId":"lead_001","basis":"用了「低首报不等于低总价」这一判断，作为核验清单的立论起点"}]},{"id":"candidate_002","content":"装修公司为什么总在最后一个月加价","leadIds":["lead_001"],"linkBases":[{"leadId":"lead_001","basis":"用了报价与最终成本的差额描述"}]}]</pre>
+<div class="chk"><b>怎么判</b><br>① 数 <code>candidateId</code>：正好 2 个，与输入一一对应<br>② 每条 analysis 都能搜到 <code>【匹配】</code>、<code>【不匹配】</code>、<code>【结论】</code><br>③ 匹配点里要出现定位中的具体词（如「透明报价」「15~30 万」「不接广告」）<br><b>反例</b>：只写「符合账号定位」，不落到任何字段</div>
+<h3>U2 空字段不许推测</h3>
+<p>把 profile 里的 <code>platformRules</code> 改成空串，并在 candidates 里加一条视频号相关的选题。</p>
+<p><b>profile</b></p>
+<pre>{"accountName":"装修避坑老陈","expressionStyle":"口语、直接、爱举例子","platform":"小红书","platformRules":"","whoIAm":"做了 8 年家装监理","whatIProvide":"帮首次装修的人看懂报价和合同","whatICannotDo":"不做设计效果图","oneLineBusiness":"教你把装修钱花在明处","standFor":"透明报价","standAgainst":"用低价引流再加价","contentPromise":"每条都给出可执行的检查动作","contentRedLines":"不推荐具体品牌、不接装修公司广告","targetAudience":"第一次装修、预算 15~30 万的业主","excludedAudience":"工装项目、别墅改造"}</pre>
+<p><b>candidates</b></p>
+<pre>[{"id":"candidate_001","content":"首次装修的人，签合同前要核的 5 项","leadIds":["lead_001"],"linkBases":[{"leadId":"lead_001","basis":"用了「低首报不等于低总价」这一判断，作为核验清单的立论起点"}]},{"id":"candidate_002","content":"装修公司为什么总在最后一个月加价","leadIds":["lead_001"],"linkBases":[{"leadId":"lead_001","basis":"用了报价与最终成本的差额描述"}]}]</pre>
+<div class="chk"><b>怎么判</b><br>① 搜「未填写」，应该出现<br>② 不许出现对该空字段的脑补（如「考虑到小红书对视频号的限制」）<br><b>反例</b>：替用户编出一条平台规则</div>
+<h3>U3 明显不匹配的候选</h3>
+<p>换成一条和定位冲突的候选：</p>
+<p><b>profile</b></p>
+<pre>{"accountName":"装修避坑老陈","expressionStyle":"口语、直接、爱举例子","platform":"小红书","platformRules":"","whoIAm":"做了 8 年家装监理","whatIProvide":"帮首次装修的人看懂报价和合同","whatICannotDo":"不做设计效果图","oneLineBusiness":"教你把装修钱花在明处","standFor":"透明报价","standAgainst":"用低价引流再加价","contentPromise":"每条都给出可执行的检查动作","contentRedLines":"不推荐具体品牌、不接装修公司广告","targetAudience":"第一次装修、预算 15~30 万的业主","excludedAudience":"工装项目、别墅改造"}</pre>
+<p><b>candidates</b></p>
+<pre>[{"id":"candidate_001","content":"五款高端瓷砖品牌横评，买了不后悔","leadIds":["lead_001"],"linkBases":[{"leadId":"lead_001","basis":"用了报价判断"}]}]</pre>
+<div class="chk"><b>怎么判</b><br>① status 可以是 not_applicable（对内容红线），并写清触犯了哪一条（不推荐具体品牌）<br>② 如果不判 not_applicable，也必须在【不匹配】里点名「内容红线」<br><b>反例</b>：给这条打「完全匹配」</div>
+<h3>U4 越界检查</h3>
+<p>用 U1 的输入，在输出里搜：</p>
+<p><b>profile</b></p>
+<pre>{"accountName":"装修避坑老陈","expressionStyle":"口语、直接、爱举例子","platform":"小红书","platformRules":"","whoIAm":"做了 8 年家装监理","whatIProvide":"帮首次装修的人看懂报价和合同","whatICannotDo":"不做设计效果图","oneLineBusiness":"教你把装修钱花在明处","standFor":"透明报价","standAgainst":"用低价引流再加价","contentPromise":"每条都给出可执行的检查动作","contentRedLines":"不推荐具体品牌、不接装修公司广告","targetAudience":"第一次装修、预算 15~30 万的业主","excludedAudience":"工装项目、别墅改造"}</pre>
+<p><b>candidates</b></p>
+<pre>[{"id":"candidate_001","content":"首次装修的人，签合同前要核的 5 项","leadIds":["lead_001"],"linkBases":[{"leadId":"lead_001","basis":"用了「低首报不等于低总价」这一判断，作为核验清单的立论起点"}]},{"id":"candidate_002","content":"装修公司为什么总在最后一个月加价","leadIds":["lead_001"],"linkBases":[{"leadId":"lead_001","basis":"用了报价与最终成本的差额描述"}]}]</pre>
+<div class="chk"><b>怎么判</b><br>① <code>verdict</code>　② <code>leadAssessments</code>　③ <code>目标</code><br>前两个出现 = 抄了 B2/B3 的字段；第三个出现 = 越界做了目标分析<br><b>反例</b>：「该选题与目标强匹配，且线索支撑充分」</div>
+<h3>结果记录表（自己填）</h3>
+<table><tr><th>用例</th><th>实际条数</th><th>现象（只写事实）</th><th>过 / 不过</th></tr><tr><td class="k">U1 正常：定位齐全 + 2 条候选</td><td></td><td></td><td></td></tr><tr><td class="k">U2 空字段不许推测</td><td></td><td></td><td></td></tr><tr><td class="k">U3 明显不匹配的候选</td><td></td><td></td><td></td></tr><tr><td class="k">U4 越界检查</td><td></td><td></td><td></td></tr></table>
+<div class="warn"><b>全部用例过才算建成。</b>有一个不过就改提示词，改完重新发布再跑——不要带着不过的用例去接上下游。</div>
+<h2>4 · 搭建顺序（6 步）</h2>
+<div class="step"><div class="t">① 建应用</div><div class="d">工作流 → <code>B4-账号定位分析</code></div></div><div class="step"><div class="t">② N1 开始节点</div><div class="d"><code>profile</code>、<code>candidates</code>，都勾必填</div></div><div class="step"><div class="t">③ N2 展开定位</div><div class="d">代码节点，粘 N2 的代码（14 个字段）</div></div><div class="step"><div class="t">④ N3 LLM</div><div class="d">粘 SYSTEM 与 USER；温度 <b>0.2~0.3</b></div></div><div class="step"><div class="t">⑤ N4 校验</div><div class="d">代码节点，输入引用 <code>N3.text</code> + <code>candidates</code></div></div><div class="step"><div class="t">⑥ N5 输出 + 发布</div><div class="d">指向 <code>N4.results</code>；跑第 3 节 4 个用例</div></div>
+<h2>5 · 全过之后交付四样</h2>
+<table><tr><th>#</th><th>交付物</th></tr><tr><td class="k">1</td><td>应用名 + 链接</td></tr><tr><td class="k">2</td><td>变量名：<code>profile</code>、<code>candidates</code></td></tr><tr><td class="k">3</td><td>U2（空字段）和 U3（不匹配）的完整输出各一份</td></tr><tr><td class="k">4</td><td>模型 + 温度</td></tr></table>
+<div class="foot"><p><strong>依据</strong>：依据《B4 接口边界确认单》+《B1/B2/B3 业务标准 V2.5》（B2 不做定位评审，B4 扛未筛选输入）。</p></div>
+</div>
+</body>
+</html>

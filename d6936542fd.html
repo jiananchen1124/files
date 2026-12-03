@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>供应链综合看板 - 最终版 2026-08-29</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+* {margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft Yahei",sans-serif;}
+body {background:#f5f7fa;padding:20px;}
+.nav {position:fixed;top:0;left:0;right:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.1);z-index:100;padding:0 20px;display:flex;gap:30px;height:50px;align-items:center;}
+.nav a {color:#333;text-decoration:none;font-size:14px;padding:8px 0;border-bottom:2px solid transparent;}
+.nav a:hover {border-color:#1E40AF;color:#1E40AF;}
+.container {max-width:1600px;margin:70px auto 0;}
+h1 {text-align:center;font-size:28px;color:#1d2129;margin-bottom:20px;}
+.notice {background:#fff3cd;border:1px solid #ffeaa7;border-radius:6px;padding:12px 18px;margin-bottom:20px;font-size:13px;color:#856404;}
+.kpi-grid {display:grid;grid-template-columns:repeat(7,1fr);gap:12px;margin-bottom:25px;}
+.kpi-card {background:#fff;border-radius:8px;padding:15px;box-shadow:0 2px 8px rgba(0,0,0,0.06);text-align:center;}
+.kpi-value {font-size:22px;font-weight:bold;color:#1E40AF;margin:8px 0 4px;}
+.kpi-label {font-size:12px;color:#666;}
+.kpi-card.red .kpi-value {color:#DC2626;}
+.kpi-card.orange .kpi-value {color:#FF9A2E;}
+.kpi-card.green .kpi-value {color:#16A34A;}
+.chart-grid {display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-bottom:25px;}
+.chart-card {background:#fff;border-radius:8px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.06);}
+.chart-card.full {grid-column:1/-1;}
+.chart-title {font-size:16px;font-weight:bold;color:#1d2129;margin-bottom:15px;padding-bottom:10px;border-bottom:1px solid #eee;}
+.chart {height:350px;width:100%;}
+.table-card {background:#fff;border-radius:8px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.06);margin-bottom:20px;}
+.table-header {display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;}
+.btn {background:#1E40AF;color:#fff;border:none;padding:8px 16px;border-radius:4px;cursor:pointer;font-size:13px;}
+.btn:hover {background:#1e3a8a;}
+table {width:100%;border-collapse:collapse;font-size:13px;}
+th,td {border:1px solid #eee;padding:8px;text-align:left;}
+th {background:#f8f9fa;font-weight:600;}
+tr:hover {background:#f8f9fa;}
+.tag {display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;color:#fff;}
+.tag.red {background:#DC2626;}
+.tag.orange {background:#FF9A2E;}
+.tag.yellow {background:#F59E0B;}
+.tag.green {background:#16A34A;}
+.tag.gray {background:#6B7280;}
+.tag.purple {background:#7C3AED;}
+.tag.blue {background:#3B82F6;}
+.section {margin-bottom:30px;}
+.section-title {font-size:20px;font-weight:bold;color:#1d2129;margin-bottom:15px;padding-left:10px;border-left:4px solid #1E40AF;}
+</style>
+</head>
+<body>
+<div class="nav">
+<a href="#overview">库存总览</a>
+<a href="#health">库存健康度</a>
+<a href="#purchase">待下单清单</a>
+<a href="#intransit">在途跟单</a>
+<a href="#value">仓库货值</a>
+<a href="#execution">采购执行</a>
+<a href="#filtered">过滤SKU清单</a>
+</div>
+<div class="container">
+<h1>供应链智能综合看板 <span style="font-size:14px;color:#666;font-weight:normal">更新时间: 2026-08-29 13:49</span></h1>
+<div class="notice">
+📌 说明：共过滤虚拟SKU 119个（含看备注/无需发货/测试/赠品/包材等关键词），有效SKU共5965个；做货周期优先匹配供应商历史P90交付周期，无历史采购的SKU使用全局P90=39天；在途货值统一使用采购单未入库数量×采购价口径。
+</div>
+
+<!-- 库存总览 KPI -->
+<div class="section" id="overview">
+<div class="section-title">📊 库存总览</div>
+<div class="kpi-grid">
+<div class="kpi-card"><div class="kpi-label">总货值(含在途)</div><div class="kpi-value">776.31万</div></div>
+<div class="kpi-card"><div class="kpi-label">现有库存货值</div><div class="kpi-value">530.88万</div></div>
+<div class="kpi-card orange"><div class="kpi-label">在途货值</div><div class="kpi-value">245.44万</div></div>
+<div class="kpi-card"><div class="kpi-label">总SKU/有货SKU</div><div class="kpi-value">5965/2925</div></div>
+<div class="kpi-card green"><div class="kpi-label">健康SKU</div><div class="kpi-value">76</div></div>
+<div class="kpi-card red"><div class="kpi-label">紧急/滞销SKU</div><div class="kpi-value">170/2273</div></div>
+<div class="kpi-card"><div class="kpi-label">平均交付/周转</div><div class="kpi-value">14.9/222.8天</div></div>
+</div>
+<div class="chart-grid">
+<div class="chart-card"><div class="chart-title">ABC分类 - SKU数量分布</div><div id="abc_count" class="chart"></div></div>
+<div class="chart-card"><div class="chart-title">ABC分类 - 货值分布(万)</div><div id="abc_value" class="chart"></div></div>
+<div class="chart-card full"><div class="chart-title">库存货值趋势（按日快照，当前仅1个点）</div><div id="trend" class="chart" style="height:300px"></div></div>
+</div>
+</div>
+
+<!-- 库存健康度 -->
+<div class="section" id="health">
+<div class="section-title">❤️ 库存健康度</div>
+<div class="kpi-grid">
+<div class="kpi-card red"><div class="kpi-label">紧急缺货SKU</div><div class="kpi-value">170</div></div>
+<div class="kpi-card green"><div class="kpi-label">库存健康SKU</div><div class="kpi-value">76</div></div>
+<div class="kpi-card orange"><div class="kpi-label">库存积压SKU</div><div class="kpi-value">472</div></div>
+<div class="kpi-card red"><div class="kpi-label">滞销SKU/货值</div><div class="kpi-value">2273/210.43万</div></div>
+<div class="kpi-card gray"><div class="kpi-label">停售SKU</div><div class="kpi-value">2947</div></div>
+<div class="kpi-card purple"><div class="kpi-label">负库存异常SKU</div><div class="kpi-value">27</div></div>
+<div class="kpi-card"><div class="kpi-label">零成本待补全</div><div class="kpi-value">91</div></div>
+</div>
+<div class="chart-grid">
+<div class="chart-card"><div class="chart-title">商品状态分布 - SKU数/货值双维度</div><div id="status_chart" class="chart"></div></div>
+<div class="chart-card"><div class="chart-title">可售天数分布（仅有销量SKU）</div><div id="days_chart" class="chart"></div></div>
+<div class="chart-card full"><div class="chart-title">滞销货值TOP20 (万)</div><div id="unsalable_top" class="chart"></div></div>
+</div>
+</div>
+
+<!-- 待下单清单 -->
+<div class="section" id="purchase">
+<div class="section-title">🛒 待下单清单</div>
+<div class="kpi-grid">
+<div class="kpi-card red"><div class="kpi-label">P0紧急待下单</div><div class="kpi-value">23</div></div>
+<div class="kpi-card orange"><div class="kpi-label">P1高优先级</div><div class="kpi-value">27</div></div>
+<div class="kpi-card yellow"><div class="kpi-label">P2中优先级</div><div class="kpi-value">62</div></div>
+</div>
+<div class="chart-grid">
+<div class="chart-card"><div class="chart-title">采购优先级SKU数量分布</div><div id="priority_chart" class="chart"></div></div>
+</div>
+<div class="table-card">
+<div class="table-header">
+<div class="chart-title" style="border:none;margin:0;padding:0">待下单明细（按优先级排序）</div>
+<button class="btn" onclick="exportTable('purchase_table', '待下单清单.csv')">导出CSV</button>
+</div>
+<table id="purchase_table">
+<thead><tr><th>优先级</th><th>商家编码</th><th>货品名称</th><th>ABC分类</th><th>当前库存</th><th>在途数量</th><th>30天销量</th><th>可售天数</th><th>做货周期</th><th>建议采购量</th><th>供应商</th></tr></thead>
+<tbody>
+<tr><td><span class="tag red">P0紧急</span></td><td>T-yld-0233-10</td><td>巫毒带</td><td><span class="tag blue">A</span></td><td>80</td><td>500</td><td>242</td><td>9.9</td><td>83天</td><td>424</td><td>海阳市力奔力健身器材</td></tr>
+<tr><td><span class="tag red">P0紧急</span></td><td>T-kqylb24132-17</td><td>空气压力波</td><td><span class="tag blue">A</span></td><td>16</td><td>48</td><td>49</td><td>9.8</td><td>39天</td><td>31</td><td>浙江一坚电子科技有限</td></tr>
+<tr><td><span class="tag red">P0紧急</span></td><td>T-lxxls-0385-1</td><td>SPS螺旋弹力绳</td><td><span class="tag blue">A</span></td><td>3</td><td>0</td><td>46</td><td>2.0</td><td>39天</td><td>86</td><td>无历史采购</td></tr>
+<tr><td><span class="tag red">P0紧急</span></td><td>T-kqylb24132-15</td><td>空气压力波</td><td><span class="tag blue">A</span></td><td>16</td><td>48</td><td>54</td><td>8.9</td><td>39天</td><td>41</td><td>浙江一坚电子科技有限</td></tr>
+<tr><td><span class="tag red">P0紧急</span></td><td>T-kqylb24132-11</td><td>空气压力波</td><td><span class="tag blue">A</span></td><td>50</td><td>300</td><td>71</td><td>21.1</td><td>149天</td><td>178</td><td>厦门海斯派森电子有限</td></tr>
+<tr><td><span class="tag red">P0紧急</span></td><td>T-bfr-0336-5</td><td>BFR训练带血流限制</td><td><span class="tag blue">A</span></td><td>33</td><td>0</td><td>35</td><td>28.3</td><td>39天</td><td>35</td><td>无历史采购</td></tr>
+<tr><td><span class="tag red">P0紧急</span></td><td>T-emsjmg-26041701</td><td>EMS筋膜罐</td><td><span class="tag blue">A</span></td><td>15</td><td>0</td><td>37</td><td>12.2</td><td>14天</td><td>10</td><td>深圳市怡康科技有限公</td></tr>
+<tr><td><span class="tag red">P0紧急</span></td><td>T-bfr-0334-1</td><td>BFR训练带血流限制</td><td><span class="tag blue">A</span></td><td>27</td><td>0</td><td>35</td><td>23.1</td><td>39天</td><td>41</td><td>无历史采购</td></tr>
+<tr><td><span class="tag red">P0紧急</span></td><td>T-bggmx-0635-2</td><td>半规管模型</td><td><span class="tag blue">A</span></td><td>42</td><td>0</td><td>49</td><td>25.7</td><td>61天</td><td>107</td><td>东莞市灵动三维打印有</td></tr>
+<tr><td><span class="tag red">P0紧急</span></td><td>T-bfr-0334</td><td>BFR训练带血流限制</td><td><span class="tag blue">A</span></td><td>51</td><td>0</td><td>109</td><td>14.0</td><td>20天</td><td>58</td><td>东莞市鑫璀智能科技有</td></tr>
+<tr><td><span class="tag red">P0紧急</span></td><td>T-ktjrzwamgj-26052605</td><td>可调肌肉自我按摩工具</td><td><span class="tag blue">A</span></td><td>19</td><td>0</td><td>77</td><td>7.4</td><td>10天</td><td>19</td><td>义乌市德钰体育用品有</td></tr>
+<tr><td><span class="tag red">P0紧急</span></td><td>T-isstpt-24115-1</td><td>ISST课程配套产品</td><td><span class="tag blue">A</span></td><td>73</td><td>0</td><td>105</td><td>20.9</td><td>39天</td><td>131</td><td>无历史采购</td></tr>
+<tr><td><span class="tag red">P0紧急</span></td><td>T-ddamz-25203-1</td><td>电动按摩轴</td><td><span class="tag blue">A</span></td><td>55</td><td>0</td><td>101</td><td>16.3</td><td>30天</td><td>96</td><td>厦门三梵实业有限公司</td></tr>
+<tr><td><span class="tag red">P0紧急</span></td><td>T-yld-0233-5</td><td>巫毒带</td><td><span class="tag blue">A</span></td><td>236</td><td>500</td><td>287</td><td>24.7</td><td>83天</td><td>455</td><td>海阳市力奔力健身器材</td></tr>
+<tr><td><span class="tag red">P0紧急</span></td><td>T-yld-0233-3</td><td>巫毒带</td><td><span class="tag blue">A</span></td><td>313</td><td>0</td><td>142</td><td>66.1</td><td>83天</td><td>276</td><td>海阳市力奔力健身器材</td></tr>
+<tr><td><span class="tag red">P0紧急</span></td><td>T-yld-0233-1</td><td>巫毒带</td><td><span class="tag blue">A</span></td><td>870</td><td>2000</td><td>1097</td><td>23.8</td><td>83天</td><td>1682</td><td>海阳市力奔力健身器材</td></tr>
+<tr><td><span class="tag red">P0紧急</span></td><td>T-mnjmd-2447-1</td><td>迷你筋膜刀</td><td><span class="tag blue">A</span></td><td>4</td><td>32</td><td>40</td><td>3.0</td><td>36天</td><td>36</td><td>东莞市美诗莱格科技有</td></tr>
+<tr><td><span class="tag red">P0紧急</span></td><td>T-bfr-0336</td><td>BFR训练带血流限制</td><td><span class="tag blue">A</span></td><td>48</td><td>0</td><td>109</td><td>13.2</td><td>20天</td><td>61</td><td>东莞市鑫璀智能科技有</td></tr>
+<tr><td><span class="tag red">P0紧急</span></td><td>T-bggmx-0635-1</td><td>半规管模型</td><td><span class="tag blue">A</span></td><td>37</td><td>0</td><td>52</td><td>21.3</td><td>39天</td><td>64</td><td>无历史采购</td></tr>
+<tr><td><span class="tag red">P0紧急</span></td><td>T-fqyjzz-25185-1</td><td>反牵引颈椎枕-国内</td><td><span class="tag blue">A</span></td><td>6</td><td>5</td><td>37</td><td>4.9</td><td>7天</td><td>1</td><td>衢州净力竹炭科技有限</td></tr>
+<tr><td><span class="tag red">P0紧急</span></td><td>T-ljb-2455-2</td><td>拉筋矫正斜踏板（蓝棉吸盘）</td><td><span class="tag blue">A</span></td><td>75</td><td>0</td><td>126</td><td>17.9</td><td>22天</td><td>63</td><td>永康市欣群五金制品有</td></tr>
+<tr><td><span class="tag red">P0紧急</span></td><td>T-Mdtgjsdd-0027-3</td><td>Mulligan动态关节松动带 手法pr</td><td><span class="tag blue">A</span></td><td>19</td><td>0</td><td>79</td><td>7.2</td><td>39天</td><td>135</td><td>无历史采购</td></tr>
+<tr><td><span class="tag red">P0紧急</span></td><td>T-rszlq24123-1</td><td>软式重力球</td><td><span class="tag blue">A</span></td><td>324</td><td>0</td><td>125</td><td>77.8</td><td>110天</td><td>363</td><td>江苏双博运动科技有限</td></tr>
+<tr><td><span class="tag orange">P1高优先级</span></td><td>T-jgkfy-dt-0180-1</td><td>激光康复仪挂图（3张）</td><td><span class="tag blue">B</span></td><td>3</td><td>0</td><td>6</td><td>15.0</td><td>21天</td><td>3</td><td>盛大</td></tr>
+<tr><td><span class="tag orange">P1高优先级</span></td><td>T-mcfdpmz-2433-1</td><td>EVA迷彩菱形浮点泡沫轴</td><td><span class="tag blue">B</span></td><td>1</td><td>1</td><td>11</td><td>2.7</td><td>33天</td><td>16</td><td>当滴旗舰店,深圳市伊</td></tr>
+<tr><td><span class="tag orange">P1高优先级</span></td><td>T-bqxld-24186-2</td><td>棒球训练拉力带</td><td><span class="tag blue">B</span></td><td>6</td><td>0</td><td>19</td><td>9.5</td><td>20天</td><td>13</td><td>青岛爱思佳体育用品有</td></tr>
+<tr><td><span class="tag orange">P1高优先级</span></td><td>L-jxlfj-2410</td><td>lewitools李维特镜像疗法镜</td><td><span class="tag blue">B</span></td><td>0</td><td>0</td><td>6</td><td>0.0</td><td>39天</td><td>11</td><td>无历史采购</td></tr>
+<tr><td><span class="tag orange">P1高优先级</span></td><td>Z-mnjzkgj-0009</td><td>治帮迷你脊柱股骨模型</td><td><span class="tag blue">B</span></td><td>5</td><td>0</td><td>5</td><td>30.0</td><td>32天</td><td>3</td><td>张家港市振兴科学仪器</td></tr>
+<tr><td><span class="tag orange">P1高优先级</span></td><td>T-bxzlc-0387-3</td><td>便携治疗床</td><td><span class="tag blue">B</span></td><td>0</td><td>0</td><td>7</td><td>0.0</td><td>8天</td><td>2</td><td>百驷图志品牌店</td></tr>
+<tr><td><span class="tag orange">P1高优先级</span></td><td>T-jmdwjt-0436-1</td><td>Theratools不锈钢筋膜刀五件套</td><td><span class="tag blue">B</span></td><td>53</td><td>0</td><td>25</td><td>63.6</td><td>77天</td><td>43</td><td>泰州市鑫垚金属制品有</td></tr>
+<tr><td><span class="tag orange">P1高优先级</span></td><td>T-qxtlbd-5045</td><td>轻型弹力绷带</td><td><span class="tag blue">B</span></td><td>0</td><td>0</td><td>7</td><td>0.0</td><td>39天</td><td>13</td><td>无历史采购</td></tr>
+<tr><td><span class="tag orange">P1高优先级</span></td><td>T-dpdcj-25100-1</td><td>低频电刺激（一拖二）黑色</td><td><span class="tag blue">B</span></td><td>1</td><td>0</td><td>7</td><td>4.3</td><td>39天</td><td>12</td><td>无历史采购</td></tr>
+<tr><td><span class="tag orange">P1高优先级</span></td><td>T-ddamz-25203-3</td><td>电动按摩轴</td><td><span class="tag blue">B</span></td><td>3</td><td>0</td><td>13</td><td>6.9</td><td>30天</td><td>16</td><td>厦门三梵实业有限公司</td></tr>
+<tr><td><span class="tag orange">P1高优先级</span></td><td>T-ddamz-25203-2</td><td>电动按摩轴</td><td><span class="tag blue">B</span></td><td>7</td><td>0</td><td>26</td><td>8.1</td><td>30天</td><td>32</td><td>厦门三梵实业有限公司</td></tr>
+<tr><td><span class="tag orange">P1高优先级</span></td><td>T-zdj-24242-3</td><td>光学足底镜</td><td><span class="tag blue">B</span></td><td>6</td><td>0</td><td>12</td><td>15.0</td><td>39天</td><td>17</td><td>无历史采购</td></tr>
+<tr><td><span class="tag orange">P1高优先级</span></td><td>T-jzcwc-0436</td><td>Theratools脊柱侧弯测量尺筛查尺</td><td><span class="tag blue">B</span></td><td>11</td><td>0</td><td>18</td><td>18.3</td><td>39天</td><td>24</td><td>无历史采购</td></tr>
+<tr><td><span class="tag orange">P1高优先级</span></td><td>T-zyjxlfj-0586-1</td><td>Theratools 镜像疗法镜</td><td><span class="tag blue">B</span></td><td>6</td><td>0</td><td>7</td><td>25.7</td><td>39天</td><td>7</td><td>无历史采购</td></tr>
+<tr><td><span class="tag orange">P1高优先级</span></td><td>T-kfxlyl2495-1</td><td>康复训练哑铃</td><td><span class="tag blue">B</span></td><td>0</td><td>0</td><td>10</td><td>0.0</td><td>7天</td><td>3</td><td>南通金桓健身器材有限</td></tr>
+<tr><td><span class="tag orange">P1高优先级</span></td><td>T-sjkfxlq-25047-20</td><td>舌肌康复训练器</td><td><span class="tag blue">B</span></td><td>1</td><td>0</td><td>7</td><td>4.3</td><td>39天</td><td>12</td><td>无历史采购</td></tr>
+<tr><td><span class="tag orange">P1高优先级</span></td><td>T-gnxxlj-0313-3</td><td>分腿蹲</td><td><span class="tag blue">B</span></td><td>0</td><td>0</td><td>8</td><td>0.0</td><td>7天</td><td>2</td><td>徐州汇利恒健身器材有</td></tr>
+<tr><td><span class="tag orange">P1高优先级</span></td><td>T-hgllyd-2315-6</td><td>红光理疗腰带</td><td><span class="tag blue">B</span></td><td>18</td><td>0</td><td>6</td><td>90.0</td><td>190天</td><td>39</td><td>厦门和智达电子科技有</td></tr>
+<tr><td><span class="tag orange">P1高优先级</span></td><td>T-spsmj-0566</td><td>sps螺旋绳系列</td><td><span class="tag blue">B</span></td><td>14</td><td>0</td><td>19</td><td>22.1</td><td>39天</td><td>23</td><td>无历史采购</td></tr>
+<tr><td><span class="tag orange">P1高优先级</span></td><td>T-yglfd-0525</td><td>日本礒谷疗法绑腿带力学O型X型腿矫正绑带</td><td><span class="tag blue">B</span></td><td>37</td><td>0</td><td>29</td><td>38.3</td><td>39天</td><td>19</td><td>无历史采购</td></tr>
+<tr><td><span class="tag orange">P1高优先级</span></td><td>T-znlrfy-25185-2</td><td>智能冷热敷仪</td><td><span class="tag blue">B</span></td><td>8</td><td>0</td><td>11</td><td>21.8</td><td>33天</td><td>10</td><td>天津康伴科技有限公司</td></tr>
+<tr><td><span class="tag orange">P1高优先级</span></td><td>T-mnjzgpgg-0454</td><td>动态迷你彩色脊柱股骨模型</td><td><span class="tag blue">B</span></td><td>11</td><td>0</td><td>18</td><td>18.3</td><td>39天</td><td>24</td><td>无历史采购</td></tr>
+<tr><td><span class="tag orange">P1高优先级</span></td><td>T-jzcwxlj-0426-3</td><td>肋木架</td><td><span class="tag blue">B</span></td><td>0</td><td>0</td><td>11</td><td>0.0</td><td>5天</td><td>2</td><td>锐力训练器</td></tr>
+<tr><td><span class="tag orange">P1高优先级</span></td><td>T-zyjxlfj-0586</td><td>Theratools 镜像疗法镜</td><td><span class="tag blue">B</span></td><td>17</td><td>0</td><td>27</td><td>18.9</td><td>39天</td><td>35</td><td>无历史采购</td></tr>
+<tr><td><span class="tag orange">P1高优先级</span></td><td>T-bggmx-0635-3</td><td>半规管模型</td><td><span class="tag blue">B</span></td><td>9</td><td>0</td><td>12</td><td>22.5</td><td>39天</td><td>14</td><td>无历史采购</td></tr>
+<tr><td><span class="tag orange">P1高优先级</span></td><td>T-Mdtgjsdd(yz)-0028</td><td>正品 Mulligan腰椎关节松动带 专</td><td><span class="tag blue">B</span></td><td>0</td><td>0</td><td>6</td><td>0.0</td><td>39天</td><td>11</td><td>无历史采购</td></tr>
+<tr><td><span class="tag orange">P1高优先级</span></td><td>T-jmsfq-0435-8</td><td>筋膜释放球</td><td><span class="tag blue">B</span></td><td>0</td><td>0</td><td>11</td><td>0.0</td><td>5天</td><td>2</td><td>义乌市游檀贸易有限公</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-pdj-ggy-26089-1</td><td>盆底肌训练器</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-glq-ggy-26062-2</td><td>橄榄筋膜球</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-zddhsq-26086-2</td><td>电动花生球</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-zddhsq-26086-1</td><td>电动花生球</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-hhd-ggy-26067-1</td><td>便携红光灯</td><td><span class="tag blue">C</span></td><td>1</td><td>0</td><td>2</td><td>15.0</td><td>39天</td><td>2</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-xxgsb-26052201</td><td>心形刮痧板</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>3</td><td>0.0</td><td>39天</td><td>5</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-xgxld-pro-26062-1</td><td>悬挂训练带-宗师款</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-ldbfhy-25204-1</td><td>冰袋冷敷护腰</td><td><span class="tag blue">C</span></td><td>2</td><td>0</td><td>4</td><td>15.0</td><td>39天</td><td>5</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-nxpgmx-0242</td><td>女性骨盆模型及盆底肌模型 子宫模型 盆骨</td><td><span class="tag blue">C</span></td><td>1</td><td>0</td><td>2</td><td>15.0</td><td>32天</td><td>2</td><td>张家港市振兴科学仪器</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>W-6jmd-0013</td><td>筋膜刀6mm</td><td><span class="tag blue">C</span></td><td>3</td><td>0</td><td>3</td><td>30.0</td><td>39天</td><td>2</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-dgnxld-2410-3</td><td>PU康复多功能训练垫</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>5</td><td>0.0</td><td>39天</td><td>9</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-kqbamy-26090-1</td><td>空气波按摩仪</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-gnxrtggmx-0597</td><td>功能性人体骨骼模型</td><td><span class="tag blue">C</span></td><td>1</td><td>0</td><td>1</td><td>30.0</td><td>54天</td><td>1</td><td>张家港科瑞-博立</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-znbgq-0627-1</td><td>智能拔罐器/按摩仪</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-ythyd-260308-02L</td><td>腰托护腰带</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-yylfjyd-0440-1</td><td>医用冷敷加压充气冰囊 体育运动损伤康复带</td><td><span class="tag blue">C</span></td><td>1</td><td>0</td><td>3</td><td>10.0</td><td>20天</td><td>2</td><td>成都科瑞普医疗器械有</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-jzd-ggy-26127-4</td><td>XO型腿矫正带</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-hjz-25053-4</td><td>加热枕-颈椎专用枕</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-psz-25030-3</td><td>趴睡枕</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-cpmad-26114-2</td><td>马鞍凳</td><td><span class="tag blue">C</span></td><td>1</td><td>0</td><td>2</td><td>15.0</td><td>39天</td><td>2</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-sbamy-26028-1</td><td>手部按摩仪</td><td><span class="tag blue">C</span></td><td>1</td><td>0</td><td>3</td><td>10.0</td><td>39天</td><td>4</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>42</td><td>正版  肌肉链：脊柱螺旋稳定  慢性背痛</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-hgllyd-2315-4</td><td>红光理疗腰带</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>190天</td><td>9</td><td>厦门和智达电子科技有</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-jzcwxlj-0426-6</td><td>肋木架</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-xlq-25196-1</td><td>滑轮力量训练器</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-jmsfq-0435-9</td><td>筋膜释放球</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>708</td><td>正版 螺旋肌肉链训练：治疗椎间盘突出和脊</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-drhyd-24212-1</td><td>电加热护腰带/艾灸热敷震动腰带</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-xzxld24174-2</td><td>下肢训练带家用悬挂式拉力带阻力带健身房运</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-zbxlq-0510</td><td>国产足踝训练器运动损伤康复训练器筋膜拉伸</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-jzcwxlj-0426-9</td><td>肋木架</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>5</td><td>0.0</td><td>5天</td><td>1</td><td>锐力训练器</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-ddpmz-2458-5</td><td>电动泡沫轴</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-hxxlq-24240-3</td><td>呼吸训练器（app版）</td><td><span class="tag blue">C</span></td><td>6</td><td>0</td><td>5</td><td>36.0</td><td>39天</td><td>3</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-ldsddc-23091101-1</td><td>康复电动手法升降治疗床理疗pt徒手整脊正</td><td><span class="tag blue">C</span></td><td>3</td><td>0</td><td>3</td><td>30.0</td><td>39天</td><td>2</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-ddjll-25146-1</td><td>电动经络轮</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-jjmsjq-24213-1</td><td>肌筋膜松解器</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>1356</td><td>正版  脊柱的螺旋稳定：背痛的预防与治疗</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>1266</td><td>正版 螺旋肌肉链训练：治疗脊柱侧弯、过度</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>2</td><td>0.0</td><td>39天</td><td>3</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-ydfhb-0232-1</td><td>Theratools运动防护包物理治疗包</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>WM-csxjz</td><td>外贸彩色小脊柱</td><td><span class="tag blue">C</span></td><td>1</td><td>0</td><td>5</td><td>6.0</td><td>39天</td><td>8</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-xfzjmcdcj-25012-2</td><td>Theratools智能脉冲电刺激（小号</td><td><span class="tag blue">C</span></td><td>2</td><td>0</td><td>3</td><td>20.0</td><td>39天</td><td>3</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-jxszxlb-24212-4</td><td>筋膜伸展训练棒</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>2</td><td>0.0</td><td>39天</td><td>3</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-dzjmcdcj-25010-1</td><td>Theratools智能脉冲电刺激（大号</td><td><span class="tag blue">C</span></td><td>2</td><td>0</td><td>2</td><td>30.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-hgllyd-2316-1</td><td>红光理疗腰带</td><td><span class="tag blue">C</span></td><td>14</td><td>0</td><td>3</td><td>140.0</td><td>190天</td><td>14</td><td>厦门和智达电子科技有</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-mdklmj-26061205</td><td>免打孔肋木架</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>2</td><td>0.0</td><td>39天</td><td>3</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-mdklmj-26061202</td><td>免打孔肋木架</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-QYAMPJ-2601</td><td>气压按摩配件（无主机泵）</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-lfbt-25339-1</td><td>运动冷敷冰桶冷疗桶</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>29天</td><td>1</td><td>深圳市联奕实业有限公</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-RRT-2321-7</td><td>靶向放松仪RRT三维聚能仪（全）</td><td><span class="tag blue">C</span></td><td>2</td><td>0</td><td>3</td><td>20.0</td><td>34天</td><td>3</td><td>深圳皇泰实业有限公司</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-bxzlc-2601-17</td><td>便携治疗床</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-bxzlc-2601-4</td><td>便携治疗床</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-bxzlc-2601-2</td><td>便携治疗床</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-jytls-260307-01</td><td>家用弹力绳</td><td><span class="tag blue">C</span></td><td>1</td><td>0</td><td>3</td><td>10.0</td><td>39天</td><td>4</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-dzjpmz-260411-08</td><td>带支架泡沫轴</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-dzjpmz-260411-03</td><td>带支架泡沫轴</td><td><span class="tag blue">C</span></td><td>2</td><td>0</td><td>2</td><td>30.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-mcfdpmz-2433-3</td><td>EVA迷彩菱形浮点泡沫轴</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-jmq-24216-7</td><td>筋膜枪</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-hgjh-24209-3</td><td>红光护踝</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-bwt-25081-5</td><td>保温毯</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>2</td><td>0.0</td><td>39天</td><td>3</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>T-bwt-25081-8</td><td>保温毯</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>1</td><td>0.0</td><td>39天</td><td>1</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>Z-htjmd-260715001-3</td><td>黄铜筋膜刀</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>2</td><td>0.0</td><td>39天</td><td>3</td><td>无历史采购</td></tr>
+<tr><td><span class="tag yellow">P2中优先级</span></td><td>Z-mnjzkgj-0008</td><td>治帮迷你脊柱股骨模型</td><td><span class="tag blue">C</span></td><td>0</td><td>0</td><td>2</td><td>0.0</td><td>32天</td><td>3</td><td>张家港市振兴科学仪器</td></tr>
+
+</tbody>
+</table>
+</div>
+</div>
+
+<!-- 在途跟单 -->
+<div class="section" id="intransit">
+<div class="section-title">🚚 在途跟单</div>
+<div class="kpi-grid">
+<div class="kpi-card orange"><div class="kpi-label">在途订单数</div><div class="kpi-value">137</div></div>
+<div class="kpi-card red"><div class="kpi-label">延迟到货订单</div><div class="kpi-value">33</div></div>
+<div class="kpi-card"><div class="kpi-label">在途总货值</div><div class="kpi-value">245.44万</div></div>
+</div>
+<div class="chart-grid">
+<div class="chart-card full"><div class="chart-title">未来预计到货日历（万，仅显示今天之后到货）</div><div id="arrival_chart" class="chart"></div></div>
+<div class="chart-card full"><div class="chart-title">延迟订单列表（共33单）</div><div id="delay_chart" class="chart" style="height:600px"></div></div>
+<div class="chart-card full">
+<div class="table-header">
+<div class="chart-title" style="border:none;margin:0;padding:0">在途订单明细（含未来到货+延迟）</div>
+<button class="btn" onclick="exportTable('intransit_table', '在途订单明细.csv')">导出CSV</button>
+</div>
+<table id="intransit_table">
+<thead><tr><th>采购单号</th><th>供应商</th><th>采购时间</th><th>预计到货日</th><th>未入库数量</th><th>采购金额(万)</th><th>状态</th></tr></thead>
+<tbody>
+<tr><td>CG2602240108</td><td>永康市馨海智能科技有限公司</td><td>2026-02-24</td><td>2026-03-06</td><td>5</td><td>0.01</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2602240108</td><td>永康市馨海智能科技有限公司</td><td>2026-02-24</td><td>2026-03-06</td><td>5</td><td>0.04</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2603190101</td><td>泰州市嵘志金属制品有限公司</td><td>2026-03-19</td><td>2026-04-09</td><td>5</td><td>0.03</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2603100001</td><td>济南路悦体育用品有限公司</td><td>2026-03-10</td><td>2026-04-26</td><td>200</td><td>1.15</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2603070001</td><td>空气波、腰椎按摩仪、膝关节按摩</td><td>2026-03-07</td><td>2026-05-14</td><td>16</td><td>0.17</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2605210401</td><td>北京银龄云伴科技有限公司</td><td>2026-05-21</td><td>2026-05-26</td><td>3</td><td>0.12</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2605220103</td><td>源春科技（深圳）有限公司</td><td>2026-05-22</td><td>2026-06-13</td><td>2</td><td>0.06</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2606250005</td><td>让包裹飞旗舰店</td><td>2026-06-25</td><td>2026-07-18</td><td>50</td><td>0.22</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2607230001</td><td>蜜图科技（深圳）有限公司</td><td>2026-07-23</td><td>2026-07-28</td><td>1</td><td>0.01</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2607120002</td><td>盛大</td><td>2026-07-12</td><td>2026-08-02</td><td>2000</td><td>0.01</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2606290201</td><td>佛山市赛优家具有限公司</td><td>2026-06-29</td><td>2026-08-07</td><td>8</td><td>2.13</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2607220103</td><td>浙江烁康机电科技有限公司</td><td>2026-07-22</td><td>2026-08-11</td><td>200</td><td>6.7</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608080502</td><td>桂林市汉为精密技术有限公司</td><td>2026-08-08</td><td>2026-08-12</td><td>100</td><td>0.06</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608080502</td><td>桂林市汉为精密技术有限公司</td><td>2026-08-08</td><td>2026-08-12</td><td>50</td><td>0.1</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608080502</td><td>桂林市汉为精密技术有限公司</td><td>2026-08-08</td><td>2026-08-12</td><td>100</td><td>0.06</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608080502</td><td>桂林市汉为精密技术有限公司</td><td>2026-08-08</td><td>2026-08-12</td><td>50</td><td>1.18</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608080502</td><td>桂林市汉为精密技术有限公司</td><td>2026-08-08</td><td>2026-08-12</td><td>20</td><td>0.17</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608080502</td><td>桂林市汉为精密技术有限公司</td><td>2026-08-08</td><td>2026-08-12</td><td>20</td><td>0.02</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608080502</td><td>桂林市汉为精密技术有限公司</td><td>2026-08-08</td><td>2026-08-12</td><td>20</td><td>0.04</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608080502</td><td>桂林市汉为精密技术有限公司</td><td>2026-08-08</td><td>2026-08-12</td><td>100</td><td>0.14</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608080502</td><td>桂林市汉为精密技术有限公司</td><td>2026-08-08</td><td>2026-08-12</td><td>50</td><td>0.1</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608080502</td><td>桂林市汉为精密技术有限公司</td><td>2026-08-08</td><td>2026-08-12</td><td>100</td><td>0.06</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608080502</td><td>桂林市汉为精密技术有限公司</td><td>2026-08-08</td><td>2026-08-12</td><td>20</td><td>0.03</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608080502</td><td>桂林市汉为精密技术有限公司</td><td>2026-08-08</td><td>2026-08-12</td><td>50</td><td>0.18</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608080502</td><td>桂林市汉为精密技术有限公司</td><td>2026-08-08</td><td>2026-08-12</td><td>50</td><td>0.09</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608030001</td><td>湖州龙萍木刻工艺品有限公司</td><td>2026-08-03</td><td>2026-08-13</td><td>20</td><td>0.2</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2607020408</td><td>山东抒林木制品有限公司</td><td>2026-07-02</td><td>2026-08-15</td><td>498</td><td>1.84</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2607241101</td><td>深圳市丰之健电子科技有限公司</td><td>2026-07-24</td><td>2026-08-15</td><td>500</td><td>3.85</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2607280008</td><td>合肥佰斯塔橡胶制品有限公司</td><td>2026-07-28</td><td>2026-08-15</td><td>200</td><td>0.33</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608040103</td><td>张家港市泉涛塑业有限公司</td><td>2026-08-04</td><td>2026-08-16</td><td>5</td><td>0.01</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608040103</td><td>张家港市泉涛塑业有限公司</td><td>2026-08-04</td><td>2026-08-16</td><td>2</td><td>0.0</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608040103</td><td>张家港市泉涛塑业有限公司</td><td>2026-08-04</td><td>2026-08-16</td><td>4</td><td>0.01</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2607090102</td><td>东莞市聚源泡棉制品有限公司</td><td>2026-07-09</td><td>2026-08-17</td><td>1000</td><td>0.57</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608130002</td><td>蜜图科技（深圳）有限公司</td><td>2026-08-13</td><td>2026-08-18</td><td>5</td><td>0.08</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2602090301</td><td>厦门和智达电子科技有限公司</td><td>2026-02-09</td><td>2026-08-18</td><td>3</td><td>0.1</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2602090301</td><td>厦门和智达电子科技有限公司</td><td>2026-02-09</td><td>2026-08-18</td><td>15</td><td>0.48</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2607160102</td><td>当滴旗舰店,深圳市伊琦健身用品</td><td>2026-07-16</td><td>2026-08-18</td><td>5</td><td>0.03</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2607160102</td><td>当滴旗舰店,深圳市伊琦健身用品</td><td>2026-07-16</td><td>2026-08-18</td><td>10</td><td>0.02</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2607300901</td><td>盛大</td><td>2026-07-30</td><td>2026-08-20</td><td>1</td><td>0.01</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2607280302</td><td>郑州市滨海商标印刷有限公司</td><td>2026-07-28</td><td>2026-08-21</td><td>2000</td><td>0.07</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2607280302</td><td>郑州市滨海商标印刷有限公司</td><td>2026-07-28</td><td>2026-08-21</td><td>1000</td><td>0.03</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2607290207</td><td>让包裹飞旗舰店</td><td>2026-07-29</td><td>2026-08-21</td><td>50</td><td>0.2</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608030202</td><td>盛大</td><td>2026-08-03</td><td>2026-08-24</td><td>1000</td><td>0.01</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608030202</td><td>盛大</td><td>2026-08-03</td><td>2026-08-24</td><td>1000</td><td>0.0</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2607160402</td><td>广州富尔乐健康科技股份有限公司</td><td>2026-07-16</td><td>2026-08-24</td><td>1</td><td>0.35</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608050502</td><td>南通金宸腾健身用品有限公司</td><td>2026-08-05</td><td>2026-08-25</td><td>500</td><td>0.13</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608050502</td><td>南通金宸腾健身用品有限公司</td><td>2026-08-05</td><td>2026-08-25</td><td>500</td><td>0.17</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608050502</td><td>南通金宸腾健身用品有限公司</td><td>2026-08-05</td><td>2026-08-25</td><td>500</td><td>0.13</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608050502</td><td>南通金宸腾健身用品有限公司</td><td>2026-08-05</td><td>2026-08-25</td><td>500</td><td>0.13</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608170402</td><td>慈溪市奥杰电子商务经营部</td><td>2026-08-17</td><td>2026-08-25</td><td>25</td><td>0.11</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608170402</td><td>慈溪市奥杰电子商务经营部</td><td>2026-08-17</td><td>2026-08-25</td><td>20</td><td>0.04</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608170402</td><td>慈溪市奥杰电子商务经营部</td><td>2026-08-17</td><td>2026-08-25</td><td>10</td><td>0.05</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608170402</td><td>慈溪市奥杰电子商务经营部</td><td>2026-08-17</td><td>2026-08-25</td><td>10</td><td>0.02</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608170402</td><td>慈溪市奥杰电子商务经营部</td><td>2026-08-17</td><td>2026-08-25</td><td>20</td><td>0.1</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608140401</td><td>菏泽自来青电子商务有限公司</td><td>2026-08-14</td><td>2026-08-27</td><td>100</td><td>0.21</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608140401</td><td>菏泽自来青电子商务有限公司</td><td>2026-08-14</td><td>2026-08-27</td><td>50</td><td>0.11</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608140401</td><td>菏泽自来青电子商务有限公司</td><td>2026-08-14</td><td>2026-08-27</td><td>150</td><td>0.39</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608140401</td><td>菏泽自来青电子商务有限公司</td><td>2026-08-14</td><td>2026-08-27</td><td>100</td><td>0.24</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608060203</td><td>盛大</td><td>2026-08-06</td><td>2026-08-27</td><td>1</td><td>0.0</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608190004</td><td>上海述梦科技有限公司</td><td>2026-08-19</td><td>2026-08-27</td><td>50</td><td>0.1</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608190004</td><td>上海述梦科技有限公司</td><td>2026-08-19</td><td>2026-08-27</td><td>50</td><td>0.1</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608190004</td><td>上海述梦科技有限公司</td><td>2026-08-19</td><td>2026-08-27</td><td>150</td><td>0.28</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2607200207</td><td>江苏达康健身器材有限公司</td><td>2026-07-20</td><td>2026-08-28</td><td>200</td><td>0.64</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608240302</td><td>驭文旗舰店</td><td>2026-08-24</td><td>2026-08-28</td><td>1</td><td>0.01</td><td><span class="tag red">延迟</span></td></tr>
+<tr><td>CG2608220201</td><td>南通金桓健身器材有限公司</td><td>2026-08-22</td><td>2026-08-29</td><td>5</td><td>0.02</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608220201</td><td>南通金桓健身器材有限公司</td><td>2026-08-22</td><td>2026-08-29</td><td>10</td><td>0.02</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608220201</td><td>南通金桓健身器材有限公司</td><td>2026-08-22</td><td>2026-08-29</td><td>10</td><td>0.03</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608030003</td><td>广东斐瑞智能技术有限公司</td><td>2026-08-03</td><td>2026-08-30</td><td>300</td><td>5.91</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608030003</td><td>广东斐瑞智能技术有限公司</td><td>2026-08-03</td><td>2026-08-30</td><td>200</td><td>3.94</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608250502</td><td>济南威阳医疗器械科技有限公司</td><td>2026-08-25</td><td>2026-08-31</td><td>100</td><td>0.21</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608270305</td><td>惠州市群燕运动用品有限公司</td><td>2026-08-27</td><td>2026-09-01</td><td>20</td><td>0.0</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608260006</td><td>东莞市武东新材料有限公司</td><td>2026-08-26</td><td>2026-09-01</td><td>20</td><td>0.14</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608270501</td><td>义乌市游檀贸易有限公司</td><td>2026-08-27</td><td>2026-09-01</td><td>30</td><td>0.01</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608280201</td><td>东莞市英丹电子科技有限公司</td><td>2026-08-28</td><td>2026-09-01</td><td>28</td><td>1.01</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608260603</td><td>广东采词化妆品有限公司</td><td>2026-08-26</td><td>2026-09-01</td><td>360</td><td>0.29</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2607250001</td><td>河北尚睿电子科技有限公司</td><td>2026-07-25</td><td>2026-09-02</td><td>50</td><td>0.29</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608190003</td><td>砖石烟具旗舰店</td><td>2026-08-19</td><td>2026-09-02</td><td>1</td><td>0.0</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608270004</td><td>深圳市华智荟科技有限公司</td><td>2026-08-27</td><td>2026-09-02</td><td>100</td><td>0.01</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608270104</td><td>义乌市豪翔体育用品厂</td><td>2026-08-27</td><td>2026-09-02</td><td>2000</td><td>0.14</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608270003</td><td>衢州净力竹炭科技有限公司</td><td>2026-08-27</td><td>2026-09-03</td><td>10</td><td>0.04</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608270003</td><td>衢州净力竹炭科技有限公司</td><td>2026-08-27</td><td>2026-09-03</td><td>5</td><td>0.01</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608270003</td><td>衢州净力竹炭科技有限公司</td><td>2026-08-27</td><td>2026-09-03</td><td>5</td><td>0.02</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608270003</td><td>衢州净力竹炭科技有限公司</td><td>2026-08-27</td><td>2026-09-03</td><td>5</td><td>0.02</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608270003</td><td>衢州净力竹炭科技有限公司</td><td>2026-08-27</td><td>2026-09-03</td><td>20</td><td>0.09</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608270101</td><td>苍南县秦景日用品厂</td><td>2026-08-27</td><td>2026-09-03</td><td>20</td><td>0.01</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608270101</td><td>苍南县秦景日用品厂</td><td>2026-08-27</td><td>2026-09-03</td><td>10</td><td>0.0</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608030006</td><td>江门市迈达医疗科技有限公司</td><td>2026-08-03</td><td>2026-09-03</td><td>5</td><td>1.21</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608170101</td><td>黄河医学模型厂</td><td>2026-08-17</td><td>2026-09-04</td><td>20</td><td>0.09</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2607080401</td><td>泰州市仁祥金属有限公司</td><td>2026-07-08</td><td>2026-09-04</td><td>2000</td><td>3.5</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608030103</td><td>丹阳市永生胶业有限公司</td><td>2026-08-03</td><td>2026-09-04</td><td>500</td><td>0.08</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608030103</td><td>丹阳市永生胶业有限公司</td><td>2026-08-03</td><td>2026-09-04</td><td>500</td><td>0.08</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608250503</td><td>深圳市怡姿化妆品有限公司</td><td>2026-08-25</td><td>2026-09-05</td><td>200</td><td>0.19</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608250501</td><td>阜宁县益林镇乐康健身器材加工厂</td><td>2026-08-25</td><td>2026-09-05</td><td>500</td><td>0.1</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608170001</td><td>浙江烁康机电科技有限公司</td><td>2026-08-17</td><td>2026-09-06</td><td>200</td><td>5.5</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608260304</td><td>深圳市喜利健科技有限公司</td><td>2026-08-26</td><td>2026-09-06</td><td>10</td><td>0.12</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608250205</td><td>德清瑞达纺织品有限公司</td><td>2026-08-25</td><td>2026-09-07</td><td>100</td><td>0.16</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2607290408</td><td>金华市恒锐工量具有限公司</td><td>2026-07-29</td><td>2026-09-07</td><td>1000</td><td>0.97</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608070003</td><td>江门市迈达医疗科技有限公司</td><td>2026-08-07</td><td>2026-09-07</td><td>5</td><td>1.21</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608180201</td><td>盛大</td><td>2026-08-18</td><td>2026-09-08</td><td>500</td><td>0.0</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608270601</td><td>张家港市泉涛塑业有限公司</td><td>2026-08-27</td><td>2026-09-08</td><td>14</td><td>0.02</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608200103</td><td>苍南县昱鸿制袋厂</td><td>2026-08-20</td><td>2026-09-08</td><td>500</td><td>0.21</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608270302</td><td>义乌市灵光体育用品有限公司</td><td>2026-08-27</td><td>2026-09-09</td><td>30</td><td>0.02</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608270202</td><td>义乌市筱侣电子商务有限公司</td><td>2026-08-27</td><td>2026-09-09</td><td>500</td><td>0.1</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2605230201</td><td>江苏双博运动科技有限公司</td><td>2026-05-23</td><td>2026-09-10</td><td>50</td><td>0.92</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608270102</td><td>永康市喜悦健身器材有限公司</td><td>2026-08-27</td><td>2026-09-10</td><td>50</td><td>0.05</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608270403</td><td>宁波优鉴科技有限公司</td><td>2026-08-27</td><td>2026-09-11</td><td>50</td><td>0.4</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608270403</td><td>宁波优鉴科技有限公司</td><td>2026-08-27</td><td>2026-09-11</td><td>20</td><td>0.2</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608050004</td><td>博益包装材料</td><td>2026-08-05</td><td>2026-09-11</td><td>1000</td><td>0.01</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608250001</td><td>精鑫热熔胶厂</td><td>2026-08-25</td><td>2026-09-11</td><td>100</td><td>0.01</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2607200204</td><td>深圳韦尔泰科科技有限公司</td><td>2026-07-20</td><td>2026-09-12</td><td>50</td><td>3.96</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608220003</td><td>盛大</td><td>2026-08-22</td><td>2026-09-12</td><td>500</td><td>0.0</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608200003</td><td>让包裹飞旗舰店</td><td>2026-08-20</td><td>2026-09-12</td><td>50</td><td>0.2</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608060303</td><td>博益包装材料</td><td>2026-08-06</td><td>2026-09-12</td><td>100</td><td>0.0</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608220301</td><td>盛大</td><td>2026-08-22</td><td>2026-09-12</td><td>1000</td><td>0.01</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608040006</td><td>广州富尔乐健康科技股份有限公司</td><td>2026-08-04</td><td>2026-09-12</td><td>1</td><td>0.31</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608040101</td><td>东莞市鑫汇箱包有限公司</td><td>2026-08-04</td><td>2026-09-12</td><td>500</td><td>0.32</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608050401</td><td>须水河带子缝制</td><td>2026-08-05</td><td>2026-09-13</td><td>2</td><td>0.01</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608050401</td><td>须水河带子缝制</td><td>2026-08-05</td><td>2026-09-13</td><td>4</td><td>0.02</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608050303</td><td>淮安曼达箱包制造有限公司</td><td>2026-08-05</td><td>2026-09-13</td><td>300</td><td>1.06</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608130003</td><td>江门市迈达医疗科技有限公司</td><td>2026-08-13</td><td>2026-09-13</td><td>5</td><td>1.4</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608220202</td><td>网诺旗舰店</td><td>2026-08-22</td><td>2026-09-14</td><td>600</td><td>0.01</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608220202</td><td>网诺旗舰店</td><td>2026-08-22</td><td>2026-09-14</td><td>500</td><td>0.0</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608240303</td><td>盛大</td><td>2026-08-24</td><td>2026-09-14</td><td>500</td><td>0.0</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608240401</td><td>深圳市丰之健电子科技有限公司</td><td>2026-08-24</td><td>2026-09-15</td><td>80</td><td>0.72</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2607240902</td><td>惠州七双橡塑科技有限公司</td><td>2026-07-24</td><td>2026-09-15</td><td>200</td><td>0.16</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608260501</td><td>宁海县普太特机电有限公司</td><td>2026-08-26</td><td>2026-09-16</td><td>20</td><td>0.63</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608270306</td><td>东品美业高端美容家具店</td><td>2026-08-27</td><td>2026-09-16</td><td>10</td><td>0.23</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608260002</td><td>深圳市丰之健电子科技有限公司</td><td>2026-08-26</td><td>2026-09-17</td><td>30</td><td>0.23</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608260202</td><td>深圳市丰之健电子科技有限公司</td><td>2026-08-26</td><td>2026-09-17</td><td>500</td><td>4.3</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608260301</td><td>网诺旗舰店</td><td>2026-08-26</td><td>2026-09-17</td><td>200</td><td>0.0</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608270001</td><td>金华市煦熠贸易有限公司</td><td>2026-08-27</td><td>2026-09-18</td><td>30</td><td>0.04</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608270001</td><td>金华市煦熠贸易有限公司</td><td>2026-08-27</td><td>2026-09-18</td><td>5</td><td>0.01</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608270001</td><td>金华市煦熠贸易有限公司</td><td>2026-08-27</td><td>2026-09-18</td><td>10</td><td>0.01</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2607280401</td><td>阳江市新特体育科技用品有限公司</td><td>2026-07-28</td><td>2026-09-18</td><td>2000</td><td>0.54</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608120304</td><td>深圳市柯耐斯新材料科技有限公司</td><td>2026-08-12</td><td>2026-09-20</td><td>5000</td><td>0.91</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608140201</td><td>浙江一坚电子科技有限公司</td><td>2026-08-14</td><td>2026-09-22</td><td>48</td><td>0.71</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608140201</td><td>浙江一坚电子科技有限公司</td><td>2026-08-14</td><td>2026-09-22</td><td>48</td><td>0.71</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608250402</td><td>浙江一康智能科技有限公司</td><td>2026-08-25</td><td>2026-09-22</td><td>120</td><td>1.37</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608250303</td><td>义乌市霍特电子有限公司</td><td>2026-08-25</td><td>2026-09-23</td><td>100</td><td>0.52</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608240101</td><td>保定白沟新城鑫彤箱包制品厂</td><td>2026-08-24</td><td>2026-09-24</td><td>200</td><td>0.45</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608010203</td><td>张家港科瑞-博立</td><td>2026-08-01</td><td>2026-09-24</td><td>100</td><td>0.75</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608170003</td><td>曹县北山工艺品有限公司</td><td>2026-08-17</td><td>2026-09-24</td><td>300</td><td>0.49</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608060402</td><td>义乌聚邦玩具有限公司</td><td>2026-08-06</td><td>2026-09-26</td><td>500</td><td>1.56</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608050501</td><td>阳江市新特体育科技用品有限公司</td><td>2026-08-05</td><td>2026-09-26</td><td>1000</td><td>0.59</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608050501</td><td>阳江市新特体育科技用品有限公司</td><td>2026-08-05</td><td>2026-09-26</td><td>2000</td><td>2.57</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608190302</td><td>以瑟官方旗舰店,固万基官方旗舰</td><td>2026-08-19</td><td>2026-09-27</td><td>100</td><td>0.0</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608190302</td><td>以瑟官方旗舰店,固万基官方旗舰</td><td>2026-08-19</td><td>2026-09-27</td><td>300</td><td>0.01</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608190302</td><td>以瑟官方旗舰店,固万基官方旗舰</td><td>2026-08-19</td><td>2026-09-27</td><td>100</td><td>0.0</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608190205</td><td>广东东华光电科技有限公司</td><td>2026-08-19</td><td>2026-09-27</td><td>200</td><td>0.41</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608190206</td><td>泰州市美联织带有限公司,台州市</td><td>2026-08-19</td><td>2026-09-27</td><td>1000</td><td>0.73</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608190206</td><td>泰州市美联织带有限公司,台州市</td><td>2026-08-19</td><td>2026-09-27</td><td>320</td><td>0.11</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608190502</td><td>义乌市致韶箱包厂></td><td>2026-08-19</td><td>2026-09-27</td><td>70</td><td>0.22</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608200303</td><td>曹县北山工艺品有限公司</td><td>2026-08-20</td><td>2026-09-27</td><td>100</td><td>0.17</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608270105</td><td>宁波瞬达电子商务有限公司</td><td>2026-08-27</td><td>2026-09-27</td><td>10</td><td>0.0</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608270201</td><td>张家港市振兴科学仪器有限公司</td><td>2026-08-27</td><td>2026-09-28</td><td>100</td><td>0.44</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608270201</td><td>张家港市振兴科学仪器有限公司</td><td>2026-08-27</td><td>2026-09-28</td><td>100</td><td>0.7</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608200301</td><td>东莞市东城金鑫硅胶制品厂</td><td>2026-08-20</td><td>2026-09-29</td><td>200</td><td>0.09</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608200301</td><td>东莞市东城金鑫硅胶制品厂</td><td>2026-08-20</td><td>2026-09-29</td><td>200</td><td>0.09</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608200301</td><td>东莞市东城金鑫硅胶制品厂</td><td>2026-08-20</td><td>2026-09-29</td><td>200</td><td>0.09</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608200301</td><td>东莞市东城金鑫硅胶制品厂</td><td>2026-08-20</td><td>2026-09-29</td><td>200</td><td>0.09</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608220002</td><td>东莞市君合威包装材料有限公司</td><td>2026-08-22</td><td>2026-09-30</td><td>70</td><td>0.22</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608050402</td><td>永嘉县源星辅料有限公司</td><td>2026-08-05</td><td>2026-09-30</td><td>2000</td><td>0.1</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2607250401</td><td>衡水冠运医疗器械有限公司</td><td>2026-07-25</td><td>2026-09-30</td><td>300</td><td>23.76</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2607250401</td><td>衡水冠运医疗器械有限公司</td><td>2026-07-25</td><td>2026-09-30</td><td>100</td><td>8.47</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2607250401</td><td>衡水冠运医疗器械有限公司</td><td>2026-07-25</td><td>2026-09-30</td><td>200</td><td>14.74</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608250302</td><td>曹县北山工艺品有限公司</td><td>2026-08-25</td><td>2026-10-02</td><td>100</td><td>0.28</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608210202</td><td>华佳讯有机硅胶水</td><td>2026-08-21</td><td>2026-10-02</td><td>20</td><td>0.01</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608260401</td><td>余姚市松科硅胶科技有限公司</td><td>2026-08-26</td><td>2026-10-04</td><td>20</td><td>0.03</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608260401</td><td>余姚市松科硅胶科技有限公司</td><td>2026-08-26</td><td>2026-10-04</td><td>20</td><td>0.03</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608260102</td><td>川岳五金店</td><td>2026-08-26</td><td>2026-10-04</td><td>1</td><td>0.0</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608270002</td><td>云和县拓爱玩具有限公司</td><td>2026-08-27</td><td>2026-10-05</td><td>10</td><td>0.06</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2607200105</td><td>海阳市力奔力健身器材有限公司</td><td>2026-07-20</td><td>2026-10-11</td><td>200</td><td>0.25</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2606240603</td><td>江苏双博运动科技有限公司</td><td>2026-06-24</td><td>2026-10-12</td><td>1000</td><td>0.62</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2607030402</td><td>江苏宏祺体育用品有限公司</td><td>2026-07-03</td><td>2026-10-13</td><td>500</td><td>0.37</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2607030402</td><td>江苏宏祺体育用品有限公司</td><td>2026-07-03</td><td>2026-10-13</td><td>1000</td><td>0.64</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2607030402</td><td>江苏宏祺体育用品有限公司</td><td>2026-07-03</td><td>2026-10-13</td><td>500</td><td>0.25</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2607030402</td><td>江苏宏祺体育用品有限公司</td><td>2026-07-03</td><td>2026-10-13</td><td>500</td><td>0.21</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2607030402</td><td>江苏宏祺体育用品有限公司</td><td>2026-07-03</td><td>2026-10-13</td><td>1000</td><td>0.91</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2607030402</td><td>江苏宏祺体育用品有限公司</td><td>2026-07-03</td><td>2026-10-13</td><td>500</td><td>0.25</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2607290407</td><td>泰州市鑫垚金属制品有限公司</td><td>2026-07-29</td><td>2026-10-14</td><td>500</td><td>1.65</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2607290407</td><td>泰州市鑫垚金属制品有限公司</td><td>2026-07-29</td><td>2026-10-14</td><td>500</td><td>1.55</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2607290407</td><td>泰州市鑫垚金属制品有限公司</td><td>2026-07-29</td><td>2026-10-14</td><td>1000</td><td>3.3</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608270401</td><td>泰州市美联织带有限公司</td><td>2026-08-27</td><td>2026-10-17</td><td>640</td><td>0.28</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608040301</td><td>定州卡戎运动用品有限公司</td><td>2026-08-04</td><td>2026-10-18</td><td>50</td><td>0.09</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608040301</td><td>定州卡戎运动用品有限公司</td><td>2026-08-04</td><td>2026-10-18</td><td>50</td><td>0.17</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2607280202</td><td>海阳市力奔力健身器材有限公司</td><td>2026-07-28</td><td>2026-10-19</td><td>500</td><td>0.89</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608270304</td><td>温州翊展包装有限公司</td><td>2026-08-27</td><td>2026-10-19</td><td>1000</td><td>0.19</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608180102</td><td>苍南县益源纸塑制品厂</td><td>2026-08-18</td><td>2026-10-22</td><td>500</td><td>0.12</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608180102</td><td>苍南县益源纸塑制品厂</td><td>2026-08-18</td><td>2026-10-22</td><td>200</td><td>0.06</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608170004</td><td>衡水冠运医疗器械有限公司</td><td>2026-08-17</td><td>2026-10-23</td><td>200</td><td>20.12</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608100206</td><td>泰州市鑫垚金属制品有限公司</td><td>2026-08-10</td><td>2026-10-26</td><td>20</td><td>0.3</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608100206</td><td>泰州市鑫垚金属制品有限公司</td><td>2026-08-10</td><td>2026-10-26</td><td>80</td><td>1.12</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608080505</td><td>海阳市力奔力健身器材有限公司</td><td>2026-08-08</td><td>2026-10-30</td><td>500</td><td>0.81</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608080505</td><td>海阳市力奔力健身器材有限公司</td><td>2026-08-08</td><td>2026-10-30</td><td>200</td><td>0.3</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2607210001</td><td>江苏宏祺体育用品有限公司</td><td>2026-07-21</td><td>2026-10-31</td><td>500</td><td>0.25</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2607210001</td><td>江苏宏祺体育用品有限公司</td><td>2026-07-21</td><td>2026-10-31</td><td>1000</td><td>0.14</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2607210001</td><td>江苏宏祺体育用品有限公司</td><td>2026-07-21</td><td>2026-10-31</td><td>500</td><td>0.17</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608120104</td><td>海阳市力奔力健身器材有限公司</td><td>2026-08-12</td><td>2026-11-03</td><td>500</td><td>0.33</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2607280301</td><td>江苏双博运动科技有限公司</td><td>2026-07-28</td><td>2026-11-15</td><td>200</td><td>3.32</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2607280301</td><td>江苏双博运动科技有限公司</td><td>2026-07-28</td><td>2026-11-15</td><td>100</td><td>0.21</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2606240306</td><td>厦门海斯派森电子有限公司</td><td>2026-06-24</td><td>2026-11-20</td><td>500</td><td>17.76</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2607240801</td><td>深圳市海洋织带有限公司</td><td>2026-07-24</td><td>2026-11-22</td><td>2000</td><td>0.59</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608050202</td><td>江苏双博运动科技有限公司</td><td>2026-08-05</td><td>2026-11-23</td><td>300</td><td>0.69</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2606290004</td><td>厦门海斯派森电子有限公司</td><td>2026-06-29</td><td>2026-11-25</td><td>300</td><td>13.37</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2606290004</td><td>厦门海斯派森电子有限公司</td><td>2026-06-29</td><td>2026-11-25</td><td>300</td><td>12.16</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608100001</td><td>江苏双博运动科技有限公司</td><td>2026-08-10</td><td>2026-11-28</td><td>2000</td><td>0.77</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608100001</td><td>江苏双博运动科技有限公司</td><td>2026-08-10</td><td>2026-11-28</td><td>100</td><td>1.83</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608100001</td><td>江苏双博运动科技有限公司</td><td>2026-08-10</td><td>2026-11-28</td><td>300</td><td>0.92</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608170202</td><td>江苏双博运动科技有限公司</td><td>2026-08-17</td><td>2026-12-05</td><td>200</td><td>3.32</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608170202</td><td>江苏双博运动科技有限公司</td><td>2026-08-17</td><td>2026-12-05</td><td>500</td><td>0.45</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608200501</td><td>厦门海斯派森电子有限公司</td><td>2026-08-20</td><td>2027-01-16</td><td>300</td><td>11.79</td><td><span class="tag green">正常</span></td></tr>
+<tr><td>CG2608250201</td><td>厦门海斯派森电子有限公司</td><td>2026-08-25</td><td>2027-01-21</td><td>500</td><td>15.87</td><td><span class="tag green">正常</span></td></tr>
+
+</tbody>
+</table>
+</div>
+</div>
+</div>
+
+<!-- 仓库货值 -->
+<div class="section" id="value">
+<div class="section-title">💰 仓库货值</div>
+<div class="chart-grid">
+<div class="chart-card full"><div class="chart-title">供应商交付周期TOP15（天，P90分位，做货周期计算依据）</div><div id="supplier_chart" class="chart"></div></div>
+<div class="chart-card full">
+<div class="table-header">
+<div class="chart-title" style="border:none;margin:0;padding:0">SKU货值明细TOP100</div>
+<button class="btn" onclick="exportTable('value_table', 'SKU货值明细.csv')">导出CSV</button>
+</div>
+<table id="value_table">
+<thead><tr><th>商家编码</th><th>货品名称</th><th>ABC分类</th><th>商品状态</th><th>库存数量</th><th>成本价</th><th>库存货值(万)</th><th>供应商</th></tr></thead>
+<tbody>
+<tr><td>T-kqylb24132-9</td><td>空气压力波</td><td><span class="tag blue">B</span></td><td><span class="tag orange">积压</span></td><td>142</td><td>989.0</td><td>14.04</td><td>衡水冠运医疗器械有限</td></tr>
+<tr><td>T-kqbamy-24143</td><td>空气波腿部按摩仪</td><td><span class="tag blue">B</span></td><td><span class="tag orange">积压</span></td><td>440</td><td>261.14</td><td>11.49</td><td>空气波、腰椎按摩仪、</td></tr>
+<tr><td>T-kqylb24132-13</td><td>空气压力波</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>110</td><td>1027.94</td><td>11.31</td><td>广州倍特电子科技有限</td></tr>
+<tr><td>2051</td><td>临床康复学（DNS）</td><td><span class="tag blue">B</span></td><td><span class="tag orange">积压</span></td><td>359</td><td>298.8</td><td>10.73</td><td>河南科学技术出版有限</td></tr>
+<tr><td>T-kqylb24132-10</td><td>空气压力波</td><td><span class="tag blue">C</span></td><td><span class="tag orange">积压</span></td><td>107</td><td>989.0</td><td>10.58</td><td>衡水冠运医疗器械有限</td></tr>
+<tr><td>T-kqylb24132-4</td><td>空气压力波</td><td><span class="tag blue">A</span></td><td><span class="tag orange">积压</span></td><td>120</td><td>792.0</td><td>9.5</td><td>衡水冠运医疗器械有限</td></tr>
+<tr><td>T-kqylb24132-6</td><td>空气压力波</td><td><span class="tag blue">B</span></td><td><span class="tag orange">积压</span></td><td>120</td><td>780.0</td><td>9.36</td><td>厦门海斯派森电子有限</td></tr>
+<tr><td>T-RRT-2321-16-2</td><td>靶向放松仪RRT三维聚能仪（全）</td><td><span class="tag blue">B</span></td><td><span class="tag orange">积压</span></td><td>400</td><td>230.0</td><td>9.2</td><td>佛山市新唯肌健康科技</td></tr>
+<tr><td>T-yzjkdms-0448</td><td>DMS深层肌肉刺激仪美国原装进口官方授权康复科专用</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>4</td><td>21866.82</td><td>8.75</td><td>国外进口</td></tr>
+<tr><td>T-EMS-25277-1</td><td>EMS/TENS三合一训练仪</td><td><span class="tag blue">B</span></td><td><span class="tag orange">积压</span></td><td>707</td><td>122.4</td><td>8.65</td><td>深圳市宏强兴电子有限</td></tr>
+<tr><td>T-kqbamy-24142</td><td>空气波腿部按摩仪</td><td><span class="tag blue">B</span></td><td><span class="tag orange">积压</span></td><td>351</td><td>237.51</td><td>8.34</td><td>空气波、腰椎按摩仪、</td></tr>
+<tr><td>T-csbzly-25190-1</td><td>超声波治疗仪（医疗注册版）</td><td><span class="tag blue">C</span></td><td><span class="tag orange">积压</span></td><td>84</td><td>850.0</td><td>7.14</td><td>无历史采购</td></tr>
+<tr><td>T-bfr-0336-10</td><td>BFR训练带血流限制</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>214</td><td>300.0</td><td>6.42</td><td>无历史采购</td></tr>
+<tr><td>T-RRT-2321-16-1</td><td>靶向放松仪RRT三维聚能仪（全）</td><td><span class="tag blue">A</span></td><td><span class="tag orange">积压</span></td><td>231</td><td>230.0</td><td>5.31</td><td>佛山市新唯肌健康科技</td></tr>
+<tr><td>T-XGAMQ-2601</td><td>膝盖按摩器</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>202</td><td>252.41</td><td>5.1</td><td>厦门海斯派森电子有限</td></tr>
+<tr><td>T-bxzlq-2485-10</td><td>多功能助力机器人</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>8</td><td>6000.0</td><td>4.8</td><td>无历史采购</td></tr>
+<tr><td>T-kqylb24132-5</td><td>空气压力波</td><td><span class="tag blue">A</span></td><td><span class="tag red">紧急</span></td><td>130</td><td>355.2</td><td>4.62</td><td>厦门海斯派森电子有限</td></tr>
+<tr><td>T-kqylb24132-20</td><td>空气压力波</td><td><span class="tag blue">A</span></td><td><span class="tag orange">积压</span></td><td>153</td><td>275.0</td><td>4.21</td><td>浙江烁康机电科技有限</td></tr>
+<tr><td>T-kqylb24132-14</td><td>空气压力波</td><td><span class="tag blue">C</span></td><td><span class="tag orange">积压</span></td><td>41</td><td>991.89</td><td>4.07</td><td>广州倍特电子科技有限</td></tr>
+<tr><td>T-kqylb24132-12</td><td>空气压力波</td><td><span class="tag blue">C</span></td><td><span class="tag orange">积压</span></td><td>28</td><td>1423.8</td><td>3.99</td><td>南京云开机械有限公司</td></tr>
+<tr><td>YCL-swylbt-k</td><td>生物压力反馈仪表头</td><td><span class="tag blue">A</span></td><td><span class="tag orange">积压</span></td><td>1131</td><td>34.9</td><td>3.95</td><td>温州市东方医疗器械有</td></tr>
+<tr><td>T-bsq-0640-3</td><td>专业版波速球</td><td><span class="tag blue">B</span></td><td><span class="tag orange">积压</span></td><td>247</td><td>158.69</td><td>3.92</td><td>江苏双博运动科技有限</td></tr>
+<tr><td>T-kqylb24132-1</td><td>空气压力波</td><td><span class="tag blue">A</span></td><td><span class="tag red">紧急</span></td><td>104</td><td>317.46</td><td>3.3</td><td>厦门海斯派森电子有限</td></tr>
+<tr><td>1362</td><td>Mullgian手法治疗脊椎四肢手法动态关节松动术</td><td><span class="tag blue">C</span></td><td><span class="tag orange">积压</span></td><td>953</td><td>34.42</td><td>3.28</td><td>河南科学技术出版社有</td></tr>
+<tr><td>T-kqylb24132-4-1</td><td>空气压力波</td><td><span class="tag blue">B</span></td><td><span class="tag red">紧急</span></td><td>43</td><td>737.0</td><td>3.17</td><td>衡水冠运医疗器械有限</td></tr>
+<tr><td>T-mnjmd-2447-4</td><td>迷你筋膜刀</td><td><span class="tag blue">A</span></td><td><span class="tag orange">积压</span></td><td>1139</td><td>27.61</td><td>3.14</td><td>无历史采购</td></tr>
+<tr><td>T-ddjmq-24218-7</td><td>电动筋膜球</td><td><span class="tag blue">B</span></td><td><span class="tag orange">积压</span></td><td>278</td><td>110.0</td><td>3.06</td><td>东莞市鑫璀智能科技有</td></tr>
+<tr><td>T-mnyzgp-0544</td><td>Theratools  mini动态腰椎骨盆模型</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>475</td><td>59.89</td><td>2.84</td><td>张家港市振兴科学仪器</td></tr>
+<tr><td>T-yxd-23090102-5</td><td>Theratools异形筋膜刀</td><td><span class="tag blue">A</span></td><td><span class="tag orange">积压</span></td><td>562</td><td>45.0</td><td>2.53</td><td>泰州市鑫垚金属制品有</td></tr>
+<tr><td>Ty-lxxls-0384</td><td>SPS螺旋弹力绳</td><td><span class="tag blue">A</span></td><td><span class="tag orange">积压</span></td><td>201</td><td>122.5</td><td>2.46</td><td>无历史采购</td></tr>
+<tr><td>T-hgyj-25294-1</td><td>红光眼镜</td><td><span class="tag blue">C</span></td><td><span class="tag orange">积压</span></td><td>181</td><td>136.0</td><td>2.46</td><td>无历史采购</td></tr>
+<tr><td>T-ddjmd-24256-10</td><td>电动筋膜刀</td><td><span class="tag blue">A</span></td><td><span class="tag orange">积压</span></td><td>194</td><td>126.25</td><td>2.45</td><td>深圳市戴迪实业有限公</td></tr>
+<tr><td>T-znlrfy-25185-5</td><td>智能冷热敷仪</td><td><span class="tag blue">C</span></td><td><span class="tag orange">积压</span></td><td>189</td><td>128.0</td><td>2.42</td><td>浙江希莲电子科技有限</td></tr>
+<tr><td>T-kqylb24132-22</td><td>空气压力波</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>92</td><td>239.99</td><td>2.21</td><td>广州倍特电子科技有限</td></tr>
+<tr><td>T-mbszd-26060501</td><td>木柄双珠刀</td><td><span class="tag blue">A</span></td><td><span class="tag orange">积压</span></td><td>657</td><td>33.5</td><td>2.2</td><td>东莞市加特凌五金制品</td></tr>
+<tr><td>1824</td><td>施罗斯脊柱侧弯和其他脊柱变形教科书</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>45</td><td>488.48</td><td>2.2</td><td>无历史采购</td></tr>
+<tr><td>T-ddjmd24166-2</td><td>加热电动筋膜刀</td><td><span class="tag blue">B</span></td><td><span class="tag orange">积压</span></td><td>110</td><td>197.01</td><td>2.17</td><td>广东斐瑞智能技术有限</td></tr>
+<tr><td>T-ddjmq-24218-9</td><td>电动筋膜球</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>197</td><td>110.0</td><td>2.17</td><td>东莞市鑫璀智能科技有</td></tr>
+<tr><td>T-RRT-2321-19</td><td>靶向放松仪RRT三维聚能仪（全）</td><td><span class="tag blue">C</span></td><td><span class="tag orange">积压</span></td><td>89</td><td>243.0</td><td>2.16</td><td>东莞市西芹电器有限公</td></tr>
+<tr><td>52</td><td>儿童自主性体适能新观念 教师版 胡鑫</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>447</td><td>47.5</td><td>2.12</td><td>无历史采购</td></tr>
+<tr><td>T-ktsczzlb-0448</td><td>可调整站立斜板</td><td><span class="tag blue">C</span></td><td><span class="tag orange">积压</span></td><td>420</td><td>50.36</td><td>2.12</td><td>山东抒林木制品有限公</td></tr>
+<tr><td>T-bsq-0640-6</td><td>专业版波速球</td><td><span class="tag blue">B</span></td><td><span class="tag orange">积压</span></td><td>118</td><td>178.0</td><td>2.1</td><td>江苏双博运动科技有限</td></tr>
+<tr><td>T-kfzlxb-2471-24A-1</td><td>康复站立斜板</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>476</td><td>43.16</td><td>2.05</td><td>山东抒林木制品有限公</td></tr>
+<tr><td>T-jrjzamz-24255-1</td><td>颈椎按摩枕EMS</td><td><span class="tag blue">A</span></td><td><span class="tag orange">积压</span></td><td>262</td><td>78.03</td><td>2.04</td><td>无历史采购</td></tr>
+<tr><td>T-bfr-0336-2</td><td>BFR训练带血流限制</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>229</td><td>86.01</td><td>1.97</td><td>无历史采购</td></tr>
+<tr><td>T-DMS-24205-6</td><td>DMS深层肌肉刺激仪</td><td><span class="tag blue">C</span></td><td><span class="tag orange">积压</span></td><td>13</td><td>1500.0</td><td>1.95</td><td>郑红飞</td></tr>
+<tr><td>T-kqylb24132-11</td><td>空气压力波</td><td><span class="tag blue">A</span></td><td><span class="tag red">紧急</span></td><td>50</td><td>388.5</td><td>1.94</td><td>厦门海斯派森电子有限</td></tr>
+<tr><td>T-ZNHXBGY-2602</td><td>智能呼吸拔罐按摩仪</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>69</td><td>280.0</td><td>1.93</td><td>广东斐瑞智能技术有限</td></tr>
+<tr><td>T-bxzlq-2485-5</td><td>多功能助力机器人</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>2</td><td>9317.5</td><td>1.86</td><td>无历史采购</td></tr>
+<tr><td>T-mngpmx-0430</td><td>Theratools迷你动态骨盆模型</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>499</td><td>37.29</td><td>1.86</td><td>张家港市振兴科学仪器</td></tr>
+<tr><td>T-jmdwjt-0436-5</td><td>Theratools不锈钢筋膜刀五件套</td><td><span class="tag blue">A</span></td><td><span class="tag red">紧急</span></td><td>546</td><td>34.0</td><td>1.86</td><td>泰州市鑫垚金属制品有</td></tr>
+<tr><td>T-yld-0233-4</td><td>巫毒带</td><td><span class="tag blue">A</span></td><td><span class="tag orange">积压</span></td><td>690</td><td>26.23</td><td>1.81</td><td>海阳市力奔力健身器材</td></tr>
+<tr><td>T-zgxlq24128-5</td><td>足弓训练器</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>347</td><td>51.0</td><td>1.77</td><td>永康市创豪工贸有限公</td></tr>
+<tr><td>T-tenslly-0625-2</td><td>TENS/EMS多功能低频电刺激康复仪</td><td><span class="tag blue">B</span></td><td><span class="tag orange">积压</span></td><td>199</td><td>87.99</td><td>1.75</td><td>深圳市丰之健电子科技</td></tr>
+<tr><td>YCL-swylbt-t</td><td>生物压力反馈仪表头</td><td><span class="tag blue">A</span></td><td><span class="tag orange">积压</span></td><td>499</td><td>34.9</td><td>1.74</td><td>温州市东方医疗器械有</td></tr>
+<tr><td>YCL-swylqn-t</td><td>生物压力反馈仪气囊</td><td><span class="tag blue">A</span></td><td><span class="tag orange">积压</span></td><td>1690</td><td>10.3</td><td>1.74</td><td>青岛福美林工贸青岛福</td></tr>
+<tr><td>YCL-swylbt-t-2</td><td>生物压力反馈仪表头</td><td><span class="tag blue">C</span></td><td><span class="tag orange">积压</span></td><td>493</td><td>34.9</td><td>1.72</td><td>温州市东方医疗器械有</td></tr>
+<tr><td>T-ddjmd24166-1</td><td>加热电动筋膜刀</td><td><span class="tag blue">B</span></td><td><span class="tag orange">积压</span></td><td>87</td><td>197.0</td><td>1.71</td><td>广东斐瑞智能技术有限</td></tr>
+<tr><td>P-dmspj-26425-电机</td><td>dms自研筋膜枪</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>50</td><td>340.0</td><td>1.7</td><td>宁海县普太特机电有限</td></tr>
+<tr><td>YCL-CSJSG</td><td>原材料-彩色脚散骨</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>250</td><td>65.0</td><td>1.62</td><td>张家港科瑞-博立</td></tr>
+<tr><td>T-dms-0020-1</td><td>Theratools DMS电动肌肉振动仪筋膜松解</td><td><span class="tag blue">C</span></td><td><span class="tag orange">积压</span></td><td>6</td><td>2697.3</td><td>1.62</td><td>深圳皇泰实业有限公司</td></tr>
+<tr><td>J-FET3-0690</td><td>FET3关节活动度测量仪</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>1</td><td>15506.52</td><td>1.55</td><td>无历史采购</td></tr>
+<tr><td>T-xlq-0123-9</td><td>巴氏瑜伽球</td><td><span class="tag blue">B</span></td><td><span class="tag orange">积压</span></td><td>321</td><td>47.4</td><td>1.52</td><td>江苏双博运动科技有限</td></tr>
+<tr><td>T-kqylb24132-7</td><td>空气压力波</td><td><span class="tag blue">B</span></td><td><span class="tag orange">积压</span></td><td>337</td><td>45.0</td><td>1.52</td><td>欧诺运动</td></tr>
+<tr><td>T-ddzngz-25213-1</td><td>电动智能拐杖-国内</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>38</td><td>398.0</td><td>1.51</td><td>佛山市福康可达科技有</td></tr>
+<tr><td>T-ddjmd-24256-11</td><td>电动筋膜刀</td><td><span class="tag blue">B</span></td><td><span class="tag orange">积压</span></td><td>119</td><td>120.0</td><td>1.43</td><td>深圳市锐蓝电器有限公</td></tr>
+<tr><td>T-kqylb24132-8</td><td>空气压力波</td><td><span class="tag blue">B</span></td><td><span class="tag red">紧急</span></td><td>18</td><td>793.1</td><td>1.43</td><td>衡水冠运医疗器械有限</td></tr>
+<tr><td>T-zbxlq24135-4</td><td>足部训练器</td><td><span class="tag blue">A</span></td><td><span class="tag orange">积压</span></td><td>504</td><td>28.06</td><td>1.41</td><td>曹县北山工艺品有限公</td></tr>
+<tr><td>T-hgt-2314-1</td><td>红光毯360颗灯珠</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>47</td><td>300.0</td><td>1.41</td><td>厦门和智达电子科技有</td></tr>
+<tr><td>T-ddjmd-24256-12</td><td>电动筋膜刀</td><td><span class="tag blue">B</span></td><td><span class="tag orange">积压</span></td><td>117</td><td>120.0</td><td>1.4</td><td>深圳市锐蓝电器有限公</td></tr>
+<tr><td>T-gbxlq-25101-1</td><td>龟背训练器</td><td><span class="tag blue">B</span></td><td><span class="tag orange">积压</span></td><td>192</td><td>72.6</td><td>1.39</td><td>曹县北山工艺品有限公</td></tr>
+<tr><td>TZ-jmdwjt-0437-2</td><td>Theratools不锈钢筋膜刀五件套</td><td><span class="tag blue">B</span></td><td><span class="tag orange">积压</span></td><td>98</td><td>142.0</td><td>1.39</td><td>泰州市鑫垚金属制品有</td></tr>
+<tr><td>Z-mnjzkgj-0004</td><td>治帮迷你脊柱股骨模型</td><td><span class="tag blue">C</span></td><td><span class="tag orange">积压</span></td><td>224</td><td>60.19</td><td>1.35</td><td>张家港市振兴科学仪器</td></tr>
+<tr><td>YCL-swylbt-t-1</td><td>生物压力反馈仪表头</td><td><span class="tag blue">C</span></td><td><span class="tag orange">积压</span></td><td>386</td><td>34.9</td><td>1.35</td><td>温州市东方医疗器械有</td></tr>
+<tr><td>T-ddjmd-24256-9</td><td>电动筋膜刀</td><td><span class="tag blue">B</span></td><td><span class="tag orange">积压</span></td><td>105</td><td>126.25</td><td>1.33</td><td>深圳市戴迪实业有限公</td></tr>
+<tr><td>T-dzhzjmd-25300</td><td>筋膜刀五件套-至尊款</td><td><span class="tag blue">B</span></td><td><span class="tag orange">积压</span></td><td>63</td><td>210.0</td><td>1.32</td><td>泰州市鑫垚金属制品有</td></tr>
+<tr><td>T-yld-0233-1</td><td>巫毒带</td><td><span class="tag blue">A</span></td><td><span class="tag red">紧急</span></td><td>870</td><td>14.97</td><td>1.3</td><td>海阳市力奔力健身器材</td></tr>
+<tr><td>T-rfmcdcj-26089-1</td><td>热敷脉冲按摩仪电刺激</td><td><span class="tag blue">C</span></td><td><span class="tag orange">积压</span></td><td>84</td><td>155.0</td><td>1.3</td><td>广州市康烛医疗器械有</td></tr>
+<tr><td>YCL-zhxs-005</td><td>白色弹力绳</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>50</td><td>258.0</td><td>1.29</td><td>伊品泽家居</td></tr>
+<tr><td>T-bsq-0640-11</td><td>专业版波速球</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>77</td><td>158.7</td><td>1.22</td><td>江苏双博运动科技有限</td></tr>
+<tr><td>T-DMS-24205-5</td><td>DMS深层肌肉刺激仪</td><td><span class="tag blue">C</span></td><td><span class="tag orange">积压</span></td><td>8</td><td>1500.0</td><td>1.2</td><td>郑红飞</td></tr>
+<tr><td>J-BAPSxt-0311-1</td><td>原装进口BAPS系统踝膝关节本体感觉训练活动度训练</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>4</td><td>3000.0</td><td>1.2</td><td>无历史采购</td></tr>
+<tr><td>T-wggjq-26088-1</td><td>PowrKnee外骨骼机器人</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>2</td><td>5999.25</td><td>1.2</td><td>无历史采购</td></tr>
+<tr><td>YCL-mbjmd-mb</td><td>木柄筋膜刀配件</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>1045</td><td>11.0</td><td>1.15</td><td>龙门县龙潭镇木梵蒂竹</td></tr>
+<tr><td>T-bsqtmjpmx-0633-1</td><td>半身全透明解剖模型</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>108</td><td>105.65</td><td>1.14</td><td>无历史采购</td></tr>
+<tr><td>T-bsqtmjpmx-0633-2</td><td>半身全透明解剖模型</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>108</td><td>105.65</td><td>1.14</td><td>无历史采购</td></tr>
+<tr><td>T-xlq-0123-8</td><td>巴氏瑜伽球</td><td><span class="tag blue">B</span></td><td><span class="tag orange">积压</span></td><td>310</td><td>36.6</td><td>1.13</td><td>江苏双博运动科技有限</td></tr>
+<tr><td>BCP-001-1</td><td>原材料-迷你腰椎（固定+穿绳）</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>200</td><td>55.65</td><td>1.11</td><td>张家港市振兴科学仪器</td></tr>
+<tr><td>T-lfbt-25339-2</td><td>运动冷敷冰桶冷疗桶</td><td><span class="tag blue">C</span></td><td><span class="tag orange">积压</span></td><td>14</td><td>792.0</td><td>1.11</td><td>深圳韦尔泰科科技有限</td></tr>
+<tr><td>T-bxzlq-2485-8</td><td>多功能助力机器人</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>2</td><td>5531.42</td><td>1.11</td><td>无历史采购</td></tr>
+<tr><td>T-bfr-0345</td><td>BFR训练带血流限制</td><td><span class="tag blue">A</span></td><td><span class="tag green">健康</span></td><td>257</td><td>41.77</td><td>1.07</td><td>东莞市鑫璀智能科技有</td></tr>
+<tr><td>T-PLTZGXLQ-2601</td><td>普拉提足弓训练器</td><td><span class="tag blue">B</span></td><td><span class="tag orange">积压</span></td><td>147</td><td>71.5</td><td>1.05</td><td>曹县北山工艺品有限公</td></tr>
+<tr><td>T-kfzlxb-2471-24A</td><td>康复站立斜板</td><td><span class="tag blue">A</span></td><td><span class="tag orange">积压</span></td><td>273</td><td>38.46</td><td>1.05</td><td>山东抒林木制品有限公</td></tr>
+<tr><td>1000</td><td>运动肌贴图谱</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>326</td><td>31.9</td><td>1.04</td><td>无历史采购</td></tr>
+<tr><td>T-jrjzamz-24255-4</td><td>颈椎按摩枕EMS</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>121</td><td>85.0</td><td>1.03</td><td>无历史采购</td></tr>
+<tr><td>T-kfxlb-0481-2</td><td>扭力棒</td><td><span class="tag blue">B</span></td><td><span class="tag orange">积压</span></td><td>158</td><td>65.0</td><td>1.03</td><td>惠州市浩强橡胶制品厂</td></tr>
+<tr><td>T-bsq-0640-2</td><td>专业版波速球</td><td><span class="tag blue">B</span></td><td><span class="tag orange">积压</span></td><td>168</td><td>60.91</td><td>1.02</td><td>义乌市竺阳体育用品有</td></tr>
+<tr><td>J-zjq-0219</td><td>电动深层按摩整脊枪</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>2</td><td>5000.0</td><td>1.0</td><td>无历史采购</td></tr>
+<tr><td>T-ddzngz-25213-3</td><td>电动智能拐杖-国内</td><td><span class="tag blue">C</span></td><td><span class="tag red">滞销</span></td><td>25</td><td>398.0</td><td>0.99</td><td>佛山市福康可达科技有</td></tr>
+<tr><td>T-TDCS-25266-1</td><td>前庭刺激仪/TDCS经颅直流电刺激</td><td><span class="tag blue">C</span></td><td><span class="tag orange">积压</span></td><td>58</td><td>170.0</td><td>0.99</td><td>重庆市罗布琳卡科技有</td></tr>
+
+</tbody>
+</table>
+</div>
+</div>
+</div>
+
+<!-- 采购执行 -->
+<div class="section" id="execution">
+<div class="section-title">📈 采购执行</div>
+<div class="chart-grid">
+<div class="chart-card full"><div class="chart-title">近6个月入库金额趋势（万）</div><div id="month_chart" class="chart"></div></div>
+<div class="chart-card full">
+<div class="table-header">
+<div class="chart-title" style="border:none;margin:0;padding:0">采购单明细</div>
+<button class="btn" onclick="exportTable('pur_table', '采购单明细.csv')">导出CSV</button>
+</div>
+<table id="pur_table">
+<thead><tr><th>采购单号</th><th>供应商</th><th>采购时间</th><th>采购数量</th><th>采购金额(万)</th><th>累计入库</th><th>未入库</th><th>状态</th></tr></thead>
+<tbody>
+<tr><td>CG2608280201</td><td>东莞市英丹电子科技有限公司</td><td>2026-08-28</td><td>28</td><td>1.01</td><td>0</td><td>28</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608270306</td><td>东品美业高端美容家具店</td><td>2026-08-27</td><td>10</td><td>0.23</td><td>0</td><td>10</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608270105</td><td>宁波瞬达电子商务有限公司</td><td>2026-08-27</td><td>10</td><td>0.0</td><td>0</td><td>10</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608270305</td><td>惠州市群燕运动用品有限公司</td><td>2026-08-27</td><td>20</td><td>0.0</td><td>0</td><td>20</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608270104</td><td>义乌市豪翔体育用品厂</td><td>2026-08-27</td><td>2000</td><td>0.14</td><td>0</td><td>2000</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608270304</td><td>温州翊展包装有限公司</td><td>2026-08-27</td><td>1000</td><td>0.19</td><td>0</td><td>1000</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608270202</td><td>义乌市筱侣电子商务有限公司</td><td>2026-08-27</td><td>500</td><td>0.1</td><td>0</td><td>500</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608270004</td><td>深圳市华智荟科技有限公司</td><td>2026-08-27</td><td>100</td><td>0.01</td><td>0</td><td>100</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608270601</td><td>张家港市泉涛塑业有限公司</td><td>2026-08-27</td><td>14</td><td>0.02</td><td>0</td><td>14</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608270501</td><td>义乌市游檀贸易有限公司</td><td>2026-08-27</td><td>30</td><td>0.01</td><td>0</td><td>30</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608270403</td><td>宁波优鉴科技有限公司</td><td>2026-08-27</td><td>20</td><td>0.2</td><td>0</td><td>20</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608270403</td><td>宁波优鉴科技有限公司</td><td>2026-08-27</td><td>50</td><td>0.4</td><td>0</td><td>50</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608270003</td><td>衢州净力竹炭科技有限公司</td><td>2026-08-27</td><td>20</td><td>0.09</td><td>0</td><td>20</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608270003</td><td>衢州净力竹炭科技有限公司</td><td>2026-08-27</td><td>5</td><td>0.02</td><td>0</td><td>5</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608270003</td><td>衢州净力竹炭科技有限公司</td><td>2026-08-27</td><td>5</td><td>0.02</td><td>0</td><td>5</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608270003</td><td>衢州净力竹炭科技有限公司</td><td>2026-08-27</td><td>5</td><td>0.01</td><td>0</td><td>5</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608270003</td><td>衢州净力竹炭科技有限公司</td><td>2026-08-27</td><td>10</td><td>0.04</td><td>0</td><td>10</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608270102</td><td>永康市喜悦健身器材有限公司</td><td>2026-08-27</td><td>50</td><td>0.05</td><td>0</td><td>50</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608270002</td><td>云和县拓爱玩具有限公司</td><td>2026-08-27</td><td>10</td><td>0.06</td><td>0</td><td>10</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608270302</td><td>义乌市灵光体育用品有限公司</td><td>2026-08-27</td><td>30</td><td>0.02</td><td>0</td><td>30</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608270401</td><td>泰州市美联织带有限公司</td><td>2026-08-27</td><td>640</td><td>0.28</td><td>0</td><td>640</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608270201</td><td>张家港市振兴科学仪器有限公司</td><td>2026-08-27</td><td>100</td><td>0.7</td><td>0</td><td>100</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608270201</td><td>张家港市振兴科学仪器有限公司</td><td>2026-08-27</td><td>100</td><td>0.44</td><td>0</td><td>100</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608270101</td><td>苍南县秦景日用品厂</td><td>2026-08-27</td><td>20</td><td>0.01</td><td>0</td><td>20</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608270101</td><td>苍南县秦景日用品厂</td><td>2026-08-27</td><td>10</td><td>0.0</td><td>0</td><td>10</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608270001</td><td>金华市煦熠贸易有限公司</td><td>2026-08-27</td><td>10</td><td>0.01</td><td>0</td><td>10</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608270001</td><td>金华市煦熠贸易有限公司</td><td>2026-08-27</td><td>30</td><td>0.04</td><td>0</td><td>30</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608270001</td><td>金华市煦熠贸易有限公司</td><td>2026-08-27</td><td>5</td><td>0.01</td><td>0</td><td>5</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608260603</td><td>广东采词化妆品有限公司</td><td>2026-08-26</td><td>360</td><td>0.29</td><td>0</td><td>360</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608260006</td><td>东莞市武东新材料有限公司</td><td>2026-08-26</td><td>20</td><td>0.14</td><td>0</td><td>20</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608260304</td><td>深圳市喜利健科技有限公司</td><td>2026-08-26</td><td>10</td><td>0.12</td><td>0</td><td>10</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608260004</td><td>金华市力森体育用品有限公司</td><td>2026-08-26</td><td>1</td><td>0.0</td><td>1</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608260501</td><td>宁海县普太特机电有限公司</td><td>2026-08-26</td><td>20</td><td>0.63</td><td>0</td><td>20</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608260102</td><td>川岳五金店</td><td>2026-08-26</td><td>1</td><td>0.0</td><td>0</td><td>1</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608260202</td><td>深圳市丰之健电子科技有限公司</td><td>2026-08-26</td><td>500</td><td>4.3</td><td>0</td><td>500</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608260401</td><td>余姚市松科硅胶科技有限公司</td><td>2026-08-26</td><td>20</td><td>0.03</td><td>0</td><td>20</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608260401</td><td>余姚市松科硅胶科技有限公司</td><td>2026-08-26</td><td>20</td><td>0.03</td><td>0</td><td>20</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608260002</td><td>深圳市丰之健电子科技有限公司</td><td>2026-08-26</td><td>30</td><td>0.23</td><td>0</td><td>30</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608260301</td><td>网诺旗舰店</td><td>2026-08-26</td><td>200</td><td>0.0</td><td>0</td><td>200</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608250503</td><td>深圳市怡姿化妆品有限公司</td><td>2026-08-25</td><td>200</td><td>0.19</td><td>0</td><td>200</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608250502</td><td>济南威阳医疗器械科技有限公司</td><td>2026-08-25</td><td>100</td><td>0.21</td><td>0</td><td>100</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608250205</td><td>德清瑞达纺织品有限公司</td><td>2026-08-25</td><td>100</td><td>0.16</td><td>0</td><td>100</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608250402</td><td>浙江一康智能科技有限公司</td><td>2026-08-25</td><td>120</td><td>1.37</td><td>0</td><td>120</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608250303</td><td>义乌市霍特电子有限公司</td><td>2026-08-25</td><td>100</td><td>0.52</td><td>0</td><td>100</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608250302</td><td>曹县北山工艺品有限公司</td><td>2026-08-25</td><td>100</td><td>0.28</td><td>0</td><td>100</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608250501</td><td>阜宁县益林镇乐康健身器材加工厂</td><td>2026-08-25</td><td>500</td><td>0.1</td><td>0</td><td>500</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608250201</td><td>厦门海斯派森电子有限公司</td><td>2026-08-25</td><td>500</td><td>15.87</td><td>0</td><td>500</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608250001</td><td>精鑫热熔胶厂</td><td>2026-08-25</td><td>100</td><td>0.01</td><td>0</td><td>100</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608240303</td><td>盛大</td><td>2026-08-24</td><td>500</td><td>0.0</td><td>0</td><td>500</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608240302</td><td>驭文旗舰店</td><td>2026-08-24</td><td>1</td><td>0.01</td><td>0</td><td>1</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608240401</td><td>深圳市丰之健电子科技有限公司</td><td>2026-08-24</td><td>80</td><td>0.72</td><td>0</td><td>80</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608240301</td><td>江都区琳定胜文体厂</td><td>2026-08-24</td><td>50</td><td>0.03</td><td>50</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608240202</td><td>佛山市东精盈模具实业有限公司</td><td>2026-08-24</td><td>10</td><td>0.15</td><td>10</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608240101</td><td>保定白沟新城鑫彤箱包制品厂</td><td>2026-08-24</td><td>200</td><td>0.45</td><td>0</td><td>200</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608220202</td><td>网诺旗舰店</td><td>2026-08-22</td><td>500</td><td>0.0</td><td>0</td><td>500</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608220202</td><td>网诺旗舰店</td><td>2026-08-22</td><td>600</td><td>0.01</td><td>0</td><td>600</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608220301</td><td>盛大</td><td>2026-08-22</td><td>1000</td><td>0.01</td><td>0</td><td>1000</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608220201</td><td>南通金桓健身器材有限公司</td><td>2026-08-22</td><td>10</td><td>0.03</td><td>0</td><td>10</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608220201</td><td>南通金桓健身器材有限公司</td><td>2026-08-22</td><td>5</td><td>0.02</td><td>0</td><td>5</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608220201</td><td>南通金桓健身器材有限公司</td><td>2026-08-22</td><td>10</td><td>0.02</td><td>0</td><td>10</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608220101</td><td>扬州斐路博体育用品有限公司</td><td>2026-08-22</td><td>10</td><td>0.03</td><td>10</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608220003</td><td>盛大</td><td>2026-08-22</td><td>500</td><td>0.0</td><td>0</td><td>500</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608220002</td><td>东莞市君合威包装材料有限公司</td><td>2026-08-22</td><td>70</td><td>0.22</td><td>0</td><td>70</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608220001</td><td>永康市欣罗科技有限公司</td><td>2026-08-22</td><td>10</td><td>0.11</td><td>10</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608220001</td><td>永康市欣罗科技有限公司</td><td>2026-08-22</td><td>10</td><td>0.11</td><td>10</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608210402</td><td>济南威阳医疗器械科技有限公司</td><td>2026-08-21</td><td>100</td><td>0.31</td><td>100</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608210401</td><td>深圳市康骏宏科技有限公司</td><td>2026-08-21</td><td>50</td><td>0.3</td><td>50</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608210401</td><td>深圳市康骏宏科技有限公司</td><td>2026-08-21</td><td>15</td><td>0.0</td><td>15</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608210202</td><td>华佳讯有机硅胶水</td><td>2026-08-21</td><td>20</td><td>0.01</td><td>0</td><td>20</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608210201</td><td>永康市欣群五金制品有限公司</td><td>2026-08-21</td><td>100</td><td>0.48</td><td>100</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608210201</td><td>永康市欣群五金制品有限公司</td><td>2026-08-21</td><td>100</td><td>0.48</td><td>100</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608210002</td><td>久久包装健衡医疗,盛大</td><td>2026-08-21</td><td>1000</td><td>0.01</td><td>1000</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608210001</td><td>扬州倍添力体育用品有限公司</td><td>2026-08-21</td><td>100</td><td>0.04</td><td>100</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608200204</td><td>南宫市佳鑫毛毡有限公司</td><td>2026-08-20</td><td>200</td><td>0.02</td><td>200</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608200303</td><td>曹县北山工艺品有限公司</td><td>2026-08-20</td><td>100</td><td>0.17</td><td>0</td><td>100</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608200501</td><td>厦门海斯派森电子有限公司</td><td>2026-08-20</td><td>300</td><td>11.79</td><td>0</td><td>300</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608200103</td><td>苍南县昱鸿制袋厂</td><td>2026-08-20</td><td>500</td><td>0.21</td><td>0</td><td>500</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608200401</td><td>衢州净力竹炭科技有限公司</td><td>2026-08-20</td><td>10</td><td>0.05</td><td>10</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608200301</td><td>东莞市东城金鑫硅胶制品厂</td><td>2026-08-20</td><td>200</td><td>0.09</td><td>0</td><td>200</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608200301</td><td>东莞市东城金鑫硅胶制品厂</td><td>2026-08-20</td><td>200</td><td>0.09</td><td>0</td><td>200</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608200301</td><td>东莞市东城金鑫硅胶制品厂</td><td>2026-08-20</td><td>200</td><td>0.09</td><td>0</td><td>200</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608200301</td><td>东莞市东城金鑫硅胶制品厂</td><td>2026-08-20</td><td>200</td><td>0.09</td><td>0</td><td>200</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608200003</td><td>让包裹飞旗舰店</td><td>2026-08-20</td><td>50</td><td>0.2</td><td>0</td><td>50</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608200102</td><td>泰州市鑫垚金属制品有限公司</td><td>2026-08-20</td><td>35</td><td>0.07</td><td>35</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608200101</td><td>盛大</td><td>2026-08-20</td><td>5</td><td>0.0</td><td>5</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608200101</td><td>盛大</td><td>2026-08-20</td><td>20</td><td>0.05</td><td>20</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608200002</td><td>欧诺运动</td><td>2026-08-20</td><td>50</td><td>0.11</td><td>50</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608200002</td><td>欧诺运动</td><td>2026-08-20</td><td>20</td><td>0.04</td><td>20</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608200002</td><td>欧诺运动</td><td>2026-08-20</td><td>20</td><td>0.04</td><td>20</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608190502</td><td>义乌市致韶箱包厂></td><td>2026-08-19</td><td>70</td><td>0.22</td><td>0</td><td>70</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608190403</td><td>上海述梦科技有限公司</td><td>2026-08-19</td><td>5</td><td>0.04</td><td>5</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608190403</td><td>上海述梦科技有限公司</td><td>2026-08-19</td><td>10</td><td>0.07</td><td>10</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608190403</td><td>上海述梦科技有限公司</td><td>2026-08-19</td><td>25</td><td>0.19</td><td>25</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608190004</td><td>上海述梦科技有限公司</td><td>2026-08-19</td><td>150</td><td>0.28</td><td>0</td><td>150</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608190004</td><td>上海述梦科技有限公司</td><td>2026-08-19</td><td>50</td><td>0.1</td><td>0</td><td>50</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608190004</td><td>上海述梦科技有限公司</td><td>2026-08-19</td><td>50</td><td>0.1</td><td>0</td><td>50</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608190206</td><td>泰州市美联织带有限公司,台州市</td><td>2026-08-19</td><td>320</td><td>0.11</td><td>0</td><td>320</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608190206</td><td>泰州市美联织带有限公司,台州市</td><td>2026-08-19</td><td>1000</td><td>0.73</td><td>0</td><td>1000</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608190205</td><td>广东东华光电科技有限公司</td><td>2026-08-19</td><td>200</td><td>0.41</td><td>0</td><td>200</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608190003</td><td>砖石烟具旗舰店</td><td>2026-08-19</td><td>1</td><td>0.0</td><td>0</td><td>1</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608190302</td><td>以瑟官方旗舰店,固万基官方旗舰</td><td>2026-08-19</td><td>300</td><td>0.01</td><td>0</td><td>300</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608190302</td><td>以瑟官方旗舰店,固万基官方旗舰</td><td>2026-08-19</td><td>100</td><td>0.0</td><td>0</td><td>100</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608190302</td><td>以瑟官方旗舰店,固万基官方旗舰</td><td>2026-08-19</td><td>100</td><td>0.0</td><td>0</td><td>100</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608190301</td><td>上海述梦科技有限公司</td><td>2026-08-19</td><td>5</td><td>0.01</td><td>5</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608190301</td><td>上海述梦科技有限公司</td><td>2026-08-19</td><td>20</td><td>0.04</td><td>20</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608190301</td><td>上海述梦科技有限公司</td><td>2026-08-19</td><td>50</td><td>0.1</td><td>50</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608190202</td><td>南宫市佳鑫毛毡有限公司</td><td>2026-08-19</td><td>100</td><td>0.01</td><td>180</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608190101</td><td>上海述梦科技有限公司</td><td>2026-08-19</td><td>10</td><td>0.0</td><td>10</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608180601</td><td>瑞安市大墅电子商务商行</td><td>2026-08-18</td><td>20</td><td>0.03</td><td>20</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608180402</td><td>义乌市德钰体育用品有限公司</td><td>2026-08-18</td><td>10</td><td>0.03</td><td>10</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608180402</td><td>义乌市德钰体育用品有限公司</td><td>2026-08-18</td><td>20</td><td>0.05</td><td>20</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608180402</td><td>义乌市德钰体育用品有限公司</td><td>2026-08-18</td><td>20</td><td>0.05</td><td>20</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608180002</td><td>义乌市豪翔体育用品厂</td><td>2026-08-18</td><td>2000</td><td>0.14</td><td>2000</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608180401</td><td>衢州净力竹炭科技有限公司</td><td>2026-08-18</td><td>10</td><td>0.03</td><td>10</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608180401</td><td>衢州净力竹炭科技有限公司</td><td>2026-08-18</td><td>10</td><td>0.04</td><td>10</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608180302</td><td>和智达(漳州)医疗科技有限公司</td><td>2026-08-18</td><td>15</td><td>0.13</td><td>15</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608180302</td><td>和智达(漳州)医疗科技有限公司</td><td>2026-08-18</td><td>10</td><td>0.12</td><td>10</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608180301</td><td>深圳市康骏宏科技有限公司</td><td>2026-08-18</td><td>120</td><td>0.04</td><td>120</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608180201</td><td>盛大</td><td>2026-08-18</td><td>500</td><td>0.0</td><td>0</td><td>500</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608180102</td><td>苍南县益源纸塑制品厂</td><td>2026-08-18</td><td>200</td><td>0.06</td><td>0</td><td>200</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608180102</td><td>苍南县益源纸塑制品厂</td><td>2026-08-18</td><td>500</td><td>0.12</td><td>0</td><td>500</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608180101</td><td>深圳市宏准智造科技有限公司</td><td>2026-08-18</td><td>1</td><td>0.01</td><td>1</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608180001</td><td>health智能精选1号店</td><td>2026-08-18</td><td>82</td><td>0.0</td><td>82</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608170402</td><td>慈溪市奥杰电子商务经营部</td><td>2026-08-17</td><td>10</td><td>0.02</td><td>0</td><td>10</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608170402</td><td>慈溪市奥杰电子商务经营部</td><td>2026-08-17</td><td>20</td><td>0.1</td><td>0</td><td>20</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608170402</td><td>慈溪市奥杰电子商务经营部</td><td>2026-08-17</td><td>10</td><td>0.05</td><td>0</td><td>10</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608170402</td><td>慈溪市奥杰电子商务经营部</td><td>2026-08-17</td><td>20</td><td>0.04</td><td>0</td><td>20</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608170402</td><td>慈溪市奥杰电子商务经营部</td><td>2026-08-17</td><td>25</td><td>0.11</td><td>0</td><td>25</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608170502</td><td>泰州市峰王金属制品有限公司</td><td>2026-08-17</td><td>150</td><td>0.69</td><td>296</td><td>0</td><td><span class="tag orange">部分入库</span></td></tr>
+<tr><td>CG2608170004</td><td>衡水冠运医疗器械有限公司</td><td>2026-08-17</td><td>200</td><td>20.12</td><td>0</td><td>200</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608170601</td><td>深圳华智荟健康科技有限公司</td><td>2026-08-17</td><td>150</td><td>0.01</td><td>150</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608170601</td><td>深圳华智荟健康科技有限公司</td><td>2026-08-17</td><td>100</td><td>0.01</td><td>100</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608170103</td><td>衢州净力竹炭科技有限公司</td><td>2026-08-17</td><td>15</td><td>0.07</td><td>15</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608170103</td><td>衢州净力竹炭科技有限公司</td><td>2026-08-17</td><td>10</td><td>0.03</td><td>10</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608170003</td><td>曹县北山工艺品有限公司</td><td>2026-08-17</td><td>300</td><td>0.49</td><td>0</td><td>300</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608170202</td><td>江苏双博运动科技有限公司</td><td>2026-08-17</td><td>200</td><td>3.32</td><td>0</td><td>200</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608170202</td><td>江苏双博运动科技有限公司</td><td>2026-08-17</td><td>500</td><td>0.45</td><td>0</td><td>500</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608170301</td><td>东莞市加特凌五金制品有限公司</td><td>2026-08-17</td><td>1000</td><td>3.35</td><td>2622</td><td>0</td><td><span class="tag orange">部分入库</span></td></tr>
+<tr><td>CG2608170002</td><td>义乌市灵光体育用品有限公司</td><td>2026-08-17</td><td>30</td><td>0.02</td><td>30</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608170102</td><td>博立医教模型</td><td>2026-08-17</td><td>20</td><td>0.16</td><td>20</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608170101</td><td>黄河医学模型厂</td><td>2026-08-17</td><td>20</td><td>0.09</td><td>0</td><td>20</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608170001</td><td>浙江烁康机电科技有限公司</td><td>2026-08-17</td><td>200</td><td>5.5</td><td>0</td><td>200</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608150102</td><td>上海述梦科技有限公司</td><td>2026-08-15</td><td>50</td><td>0.1</td><td>50</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608150102</td><td>上海述梦科技有限公司</td><td>2026-08-15</td><td>10</td><td>0.02</td><td>10</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608150101</td><td>health智能精选1号店</td><td>2026-08-15</td><td>20</td><td>0.19</td><td>20</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608150002</td><td>定州市天勤体育用品厂</td><td>2026-08-15</td><td>5</td><td>0.04</td><td>5</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608150001</td><td>南通宏瑞体育用品有限公司</td><td>2026-08-15</td><td>10</td><td>0.0</td><td>10</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608150001</td><td>南通宏瑞体育用品有限公司</td><td>2026-08-15</td><td>10</td><td>0.06</td><td>10</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608140602</td><td>博益包装材料</td><td>2026-08-14</td><td>1</td><td>0.0</td><td>1</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608140004</td><td>驭文旗舰店</td><td>2026-08-14</td><td>1</td><td>0.01</td><td>1</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608140504</td><td>义乌市升前体育用品有限公司</td><td>2026-08-14</td><td>10</td><td>0.03</td><td>10</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608140404</td><td>广州市康烛医疗器械有限公司</td><td>2026-08-14</td><td>50</td><td>0.02</td><td>50</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608140503</td><td>泰州市美联织带有限公司</td><td>2026-08-14</td><td>480</td><td>0.21</td><td>480</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608140503</td><td>泰州市美联织带有限公司</td><td>2026-08-14</td><td>480</td><td>0.21</td><td>480</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608140105</td><td>台州市欣茂车业有限公司</td><td>2026-08-14</td><td>1000</td><td>0.73</td><td>1000</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608140104</td><td>金华赛德体育用品有限公司</td><td>2026-08-14</td><td>30</td><td>0.02</td><td>30</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608140104</td><td>金华赛德体育用品有限公司</td><td>2026-08-14</td><td>50</td><td>0.01</td><td>50</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608140104</td><td>金华赛德体育用品有限公司</td><td>2026-08-14</td><td>100</td><td>0.01</td><td>100</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608140502</td><td>深圳欧拓圃科技有限公司</td><td>2026-08-14</td><td>10</td><td>0.11</td><td>10</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608140501</td><td>南通金桓健身器材有限公司</td><td>2026-08-14</td><td>10</td><td>0.02</td><td>10</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608140501</td><td>南通金桓健身器材有限公司</td><td>2026-08-14</td><td>10</td><td>0.03</td><td>10</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608140501</td><td>南通金桓健身器材有限公司</td><td>2026-08-14</td><td>25</td><td>0.04</td><td>25</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608140401</td><td>菏泽自来青电子商务有限公司</td><td>2026-08-14</td><td>150</td><td>0.39</td><td>0</td><td>150</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608140401</td><td>菏泽自来青电子商务有限公司</td><td>2026-08-14</td><td>100</td><td>0.24</td><td>0</td><td>100</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608140401</td><td>菏泽自来青电子商务有限公司</td><td>2026-08-14</td><td>100</td><td>0.21</td><td>0</td><td>100</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608140401</td><td>菏泽自来青电子商务有限公司</td><td>2026-08-14</td><td>50</td><td>0.11</td><td>0</td><td>50</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608140003</td><td>义乌市酷蚁体育用品厂</td><td>2026-08-14</td><td>50</td><td>0.6</td><td>50</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608140302</td><td>东莞市趋然科技有限公司</td><td>2026-08-14</td><td>10</td><td>0.01</td><td>10</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608140301</td><td>衡水展浩医疗器材厂</td><td>2026-08-14</td><td>50</td><td>0.01</td><td>50</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608140103</td><td>镇江帝普体育用品有限公司</td><td>2026-08-14</td><td>5</td><td>0.03</td><td>5</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608140103</td><td>镇江帝普体育用品有限公司</td><td>2026-08-14</td><td>10</td><td>0.04</td><td>10</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608140103</td><td>镇江帝普体育用品有限公司</td><td>2026-08-14</td><td>5</td><td>0.03</td><td>5</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608140103</td><td>镇江帝普体育用品有限公司</td><td>2026-08-14</td><td>5</td><td>0.04</td><td>5</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608140102</td><td>青岛爱思佳体育用品有限公司</td><td>2026-08-14</td><td>20</td><td>0.04</td><td>20</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608140102</td><td>青岛爱思佳体育用品有限公司</td><td>2026-08-14</td><td>15</td><td>0.04</td><td>15</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608140201</td><td>浙江一坚电子科技有限公司</td><td>2026-08-14</td><td>48</td><td>0.71</td><td>0</td><td>48</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608140201</td><td>浙江一坚电子科技有限公司</td><td>2026-08-14</td><td>48</td><td>0.71</td><td>0</td><td>48</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608140101</td><td>义乌市酷蚁体育用品厂</td><td>2026-08-14</td><td>25</td><td>0.3</td><td>25</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608140001</td><td>惠州市浩强橡胶制品厂</td><td>2026-08-14</td><td>500</td><td>0.17</td><td>500</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608130003</td><td>江门市迈达医疗科技有限公司</td><td>2026-08-13</td><td>5</td><td>1.4</td><td>0</td><td>5</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608130002</td><td>蜜图科技（深圳）有限公司</td><td>2026-08-13</td><td>5</td><td>0.08</td><td>0</td><td>5</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608130001</td><td>盛大</td><td>2026-08-13</td><td>10</td><td>0.04</td><td>10</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608120304</td><td>深圳市柯耐斯新材料科技有限公司</td><td>2026-08-12</td><td>5000</td><td>0.91</td><td>0</td><td>5000</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608120105</td><td>龙门县冠承竹木制品有限公司</td><td>2026-08-12</td><td>5</td><td>0.0</td><td>5</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608120303</td><td>深圳市丰之健电子科技有限公司</td><td>2026-08-12</td><td>20</td><td>0.12</td><td>20</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608120303</td><td>深圳市丰之健电子科技有限公司</td><td>2026-08-12</td><td>50</td><td>0.45</td><td>50</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608120502</td><td>盛大</td><td>2026-08-12</td><td>5</td><td>0.04</td><td>5</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608120601</td><td>上海述梦科技有限公司</td><td>2026-08-12</td><td>60</td><td>0.11</td><td>60</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608120501</td><td>永康市树明工贸有限公司,深圳市</td><td>2026-08-12</td><td>200</td><td>0.03</td><td>200</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608120501</td><td>永康市树明工贸有限公司,深圳市</td><td>2026-08-12</td><td>400</td><td>0.16</td><td>400</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608120501</td><td>永康市树明工贸有限公司,深圳市</td><td>2026-08-12</td><td>200</td><td>0.01</td><td>200</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608120501</td><td>永康市树明工贸有限公司,深圳市</td><td>2026-08-12</td><td>100</td><td>0.13</td><td>100</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608120104</td><td>海阳市力奔力健身器材有限公司</td><td>2026-08-12</td><td>500</td><td>0.33</td><td>0</td><td>500</td><td><span class="tag orange">已审核</span></td></tr>
+<tr><td>CG2608120302</td><td>永康市炫尔体育用具厂</td><td>2026-08-12</td><td>20</td><td>0.11</td><td>20</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608120302</td><td>永康市炫尔体育用具厂</td><td>2026-08-12</td><td>10</td><td>0.06</td><td>10</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608120401</td><td>宏瑞收缩膜</td><td>2026-08-12</td><td>1</td><td>0.0</td><td>1</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608120301</td><td>宁波优鉴科技有限公司</td><td>2026-08-12</td><td>20</td><td>0.11</td><td>20</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608120301</td><td>宁波优鉴科技有限公司</td><td>2026-08-12</td><td>20</td><td>0.14</td><td>20</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608120103</td><td>上海美地凯医疗器械有限公司</td><td>2026-08-12</td><td>160</td><td>0.26</td><td>160</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+<tr><td>CG2608120103</td><td>上海美地凯医疗器械有限公司</td><td>2026-08-12</td><td>40</td><td>0.04</td><td>40</td><td>0</td><td><span class="tag green">已完成</span></td></tr>
+
+</tbody>
+</table>
+</div>
+</div>
+</div>
+
+<!-- 被过滤SKU清单 -->
+<div class="section" id="filtered">
+<div class="section-title">⚠️ 被过滤SKU清单（共119个虚拟/无效SKU）</div>
+<div class="table-card">
+<div class="table-header">
+<div>原始SKU共6084个，过滤后有效SKU5965个，过滤原因：货品名称含虚拟品关键词（看备注/无需发货/测试/赠品/包材/纸箱/气泡袋/包装盒/胶带/填充物）</div>
+<button class="btn" onclick="exportTable('filtered_table', '被过滤虚拟SKU清单.csv')">导出CSV</button>
+</div>
+<table id="filtered_table">
+<thead><tr><th>商家编码</th><th>货品名称</th><th>正品库存</th><th>成本价</th></tr></thead>
+<tbody>
+<tr><td>T-wfbtxzzbd-0253</td><td>Theratools弹性自粘绷带 弹性胶带护手指腕脚踝膝足球</td><td>1</td><td>2.19</td></tr>
+<tr><td>T-wfbtxzzbd-0252</td><td>Theratools弹性自粘绷带 弹性胶带护手指腕脚踝膝足球</td><td>7</td><td>2.5</td></tr>
+<tr><td>T-wfbtxzzbd-0251</td><td>Theratools弹性自粘绷带 弹性胶带护手指腕脚踝膝足球</td><td>18</td><td>1.5</td></tr>
+<tr><td>86</td><td>正版  ACSM运动测试与运动处方指南 第九版  高等教育体</td><td>0</td><td>42.0</td></tr>
+<tr><td>322</td><td>国际吞咽障碍食物标准 最新国际食物标准 测试方法</td><td>3</td><td>28.8</td></tr>
+<tr><td>BZX-066</td><td>纸箱-7# 23*13*16</td><td>669</td><td>0.63</td></tr>
+<tr><td>BZX-067</td><td>纸箱-60*15*10</td><td>0</td><td>2.77</td></tr>
+<tr><td>BZX-063</td><td>纸箱-T2 （20*14*4）</td><td>-6</td><td>0.4</td></tr>
+<tr><td>JD-002</td><td>打包胶带</td><td>1628</td><td>4.2</td></tr>
+<tr><td>JD-001</td><td>打包胶带</td><td>949</td><td>3.4</td></tr>
+<tr><td>BZX-064</td><td>纸箱-S02 （19*10*3）</td><td>0</td><td>0.52</td></tr>
+<tr><td>BZX-065</td><td>纸箱-30*25*8</td><td>775</td><td>2.6</td></tr>
+<tr><td>BZX-054</td><td>纸箱-斜板(便携版，24A)</td><td>152</td><td>5.21</td></tr>
+<tr><td>BZX-059</td><td>纸箱</td><td>400</td><td>5.6</td></tr>
+<tr><td>BZX-062</td><td>纸箱-35*30*25</td><td>517</td><td>3.9</td></tr>
+<tr><td>BZX-057</td><td>纸箱-半圆泡沫轴90（100*15*10 ）</td><td>150</td><td>3.5</td></tr>
+<tr><td>BZX-053</td><td>纸箱-36*44*20</td><td>-114</td><td>5.5</td></tr>
+<tr><td>BZX-056</td><td>纸箱-波速球</td><td>0</td><td>4.25</td></tr>
+<tr><td>BZX-050</td><td>纸箱-90泡沫轴</td><td>245</td><td>8.88</td></tr>
+<tr><td>BZX-049</td><td>纸箱（60泡沫轴）</td><td>-11</td><td>5.66</td></tr>
+<tr><td>BZX-052</td><td>纸箱-BFR</td><td>0</td><td>2.74</td></tr>
+<tr><td>BZX-051</td><td>纸箱-足踝训练器</td><td>-2464</td><td>3.19</td></tr>
+<tr><td>BZX-055</td><td>纸箱-8mm筋膜刀</td><td>-1787</td><td>4.5</td></tr>
+<tr><td>BZX-058</td><td>纸箱-镜像疗法镜（飞机盒）</td><td>54</td><td>1.97</td></tr>
+<tr><td>BZX-061</td><td>纸箱-13*13*28</td><td>-3</td><td>1.8</td></tr>
+<tr><td>BZX-060</td><td>纸箱（刻度板）-45*35*20</td><td>174</td><td>4.6</td></tr>
+<tr><td>BZX-042</td><td>纸箱10#</td><td>1136</td><td>0.35</td></tr>
+<tr><td>BZX-046</td><td>纸箱（PT凳）</td><td>-1</td><td>12.75</td></tr>
+<tr><td>BZX-045</td><td>纸箱（腰椎）</td><td>160</td><td>4.0</td></tr>
+<tr><td>BCP-048</td><td>纸箱45泡沫轴</td><td>82</td><td>5.7</td></tr>
+<tr><td>BZX-041</td><td>纸箱8#</td><td>-479</td><td>0.53</td></tr>
+<tr><td>BZX-044</td><td>纸箱(进口软踏)</td><td>-34</td><td>5.38</td></tr>
+<tr><td>BZX-040</td><td>纸箱6#15*26*18</td><td>-815</td><td>0.82</td></tr>
+<tr><td>BZX-043</td><td>纸箱12#</td><td>12536</td><td>0.27</td></tr>
+<tr><td>BZX-047</td><td>纸箱（30泡沫轴）</td><td>1074</td><td>2.4</td></tr>
+<tr><td>BZX-068</td><td>纸箱</td><td>-19</td><td>6.0</td></tr>
+<tr><td>T-jtbzh-0516</td><td>肌贴套装包装盒</td><td>0</td><td>18.8</td></tr>
+<tr><td>T-jtbzh-0515</td><td>肌贴套装包装盒</td><td>0</td><td>18.8</td></tr>
+<tr><td>BZX-072</td><td>纸箱-90*7*15</td><td>-2</td><td>7.6</td></tr>
+<tr><td>BZH-001</td><td>关节松动带包装盒</td><td>200</td><td>0.38</td></tr>
+<tr><td>BZX-075</td><td>纸箱（红光帽）</td><td>0</td><td>3.0</td></tr>
+<tr><td>sk-001</td><td>赠品</td><td>0</td><td>0.0</td></tr>
+<tr><td>BZX-071</td><td>纸箱-50*35*13</td><td>0</td><td>4.69</td></tr>
+<tr><td>BZX-070</td><td>纸箱-78*24*15</td><td>-1</td><td>5.49</td></tr>
+<tr><td>BZX-069</td><td>纸箱-50*30*25</td><td>0</td><td>10.86</td></tr>
+<tr><td>BZX-074</td><td>纸箱(红光腰带）</td><td>-12</td><td>3.32</td></tr>
+<tr><td>BZW-QPD-002</td><td>气泡袋</td><td>3017</td><td>0.19</td></tr>
+<tr><td>BZW-QPD-003</td><td>气泡袋</td><td>15558</td><td>0.31</td></tr>
+<tr><td>BZW-QPD-001</td><td>气泡袋</td><td>15476</td><td>0.15</td></tr>
+<tr><td>BZX-080</td><td>纸箱</td><td>942</td><td>5.0</td></tr>
+<tr><td>BZX-081</td><td>包装盒-接地鼠标垫</td><td>110</td><td>4.21</td></tr>
+<tr><td>BZX-079</td><td>纸箱(电动滚轮按摩器）</td><td>122</td><td>5.24</td></tr>
+<tr><td>ZX-241105</td><td>纸箱45*30*10</td><td>325</td><td>4.2</td></tr>
+<tr><td>BZH-BGFLQ</td><td>髌骨分离器包装盒</td><td>3900</td><td>0.46</td></tr>
+<tr><td>BZX-085</td><td>纸箱（RRT）</td><td>122</td><td>2.18</td></tr>
+<tr><td>BZW-QPD-004</td><td>气泡袋-脊柱固定带</td><td>-48</td><td>0.92</td></tr>
+<tr><td>BZX-lwtd</td><td>李维特头灯包装盒</td><td>0</td><td>3.8</td></tr>
+<tr><td>T-jlcsy-25275-1</td><td>肌力测试仪</td><td>10</td><td>170.0</td></tr>
+<tr><td>BZX-078</td><td>电动按摩枕纸箱</td><td>-1</td><td>4.19</td></tr>
+<tr><td>BZH-25011-1</td><td>包装盒-电动智能拐杖</td><td>0</td><td>3.15</td></tr>
+<tr><td>BZH-jt-S</td><td>肌贴包装盒</td><td>0</td><td>0.0</td></tr>
+<tr><td>BZH-jt-M</td><td>肌贴包装盒</td><td>4500</td><td>0.25</td></tr>
+<tr><td>BZX-091</td><td>纸箱（临床康复学）</td><td>61</td><td>0.0</td></tr>
+<tr><td>BZX-073</td><td>纸箱-30*30*20</td><td>318</td><td>2.6</td></tr>
+<tr><td>BZX-090</td><td>纸箱（足底镜）</td><td>195</td><td>8.69</td></tr>
+<tr><td>1308</td><td>骨骼肌肉评估：关节运动和肌肉测试</td><td>9</td><td>132.24</td></tr>
+<tr><td>T-zdsdspgq-0449</td><td>折叠式单丝评估器测量的皮肤感觉水平检查测试皮肤感觉知觉阈值</td><td>1</td><td>1308.19</td></tr>
+<tr><td>215</td><td>正版  NSCA’美国国家体能协会体能测试与评估指南  NS</td><td>6</td><td>58.88</td></tr>
+<tr><td>BZD-001</td><td>气泡袋</td><td>11970</td><td>0.36</td></tr>
+<tr><td>BZD-002</td><td>气泡袋</td><td>5812</td><td>0.28</td></tr>
+<tr><td>1317</td><td>正版 神经动力学：徒手肌肉测试指南</td><td>0</td><td>0.0</td></tr>
+<tr><td>BXZ-qy</td><td>纸箱</td><td>0</td><td>12.5</td></tr>
+<tr><td>BXZ-crd-xh</td><td>纸箱</td><td>23</td><td>3.8</td></tr>
+<tr><td>BXZ-crd-zh</td><td>纸箱</td><td>171</td><td>5.8</td></tr>
+<tr><td>BXZ-bxjmd</td><td>纸箱</td><td>997</td><td>2.2</td></tr>
+<tr><td>BXZ-jzz</td><td>纸箱</td><td>50</td><td>5.69</td></tr>
+<tr><td>BXZ-JXJ</td><td>纸箱</td><td>75</td><td>12.62</td></tr>
+<tr><td>BZX-HLZJ</td><td>纸箱</td><td>0</td><td>8.1</td></tr>
+<tr><td>BZX-BSQ</td><td>纸箱</td><td>88</td><td>12.25</td></tr>
+<tr><td>BZX-SDD</td><td>纸箱</td><td>182</td><td>7.0</td></tr>
+<tr><td>BZX-DSJQR</td><td>纸箱</td><td>0</td><td>4.81</td></tr>
+<tr><td>BZX-JZGD-M</td><td>纸箱</td><td>0</td><td>10.91</td></tr>
+<tr><td>BZX-JRZ</td><td>纸箱</td><td>0</td><td>12.17</td></tr>
+<tr><td>BZX-JZGD-L</td><td>纸箱</td><td>0</td><td>12.0</td></tr>
+<tr><td>BZX-GL</td><td>纸箱</td><td>0</td><td>5.4</td></tr>
+<tr><td>BZX-XK</td><td>纸箱</td><td>67</td><td>9.3</td></tr>
+<tr><td>BZX-BFR</td><td>纸箱</td><td>0</td><td>14.64</td></tr>
+<tr><td>BZX-YZYX</td><td>纸箱</td><td>0</td><td>12.25</td></tr>
+<tr><td>BZX-MMC</td><td>纸箱</td><td>50</td><td>0.0</td></tr>
+<tr><td>BZX-XBS</td><td>纸箱</td><td>30</td><td>0.0</td></tr>
+<tr><td>BZX-NND</td><td>纸箱</td><td>50</td><td>0.0</td></tr>
+<tr><td>BZX-MZYB</td><td>纸箱</td><td>48</td><td>0.0</td></tr>
+<tr><td>BZX-GEMX-85</td><td>纸箱</td><td>20</td><td>0.0</td></tr>
+<tr><td>BZX-ZBXLQ</td><td>纸箱</td><td>50</td><td>0.0</td></tr>
+<tr><td>BZX-HGYD</td><td>纸箱</td><td>20</td><td>0.0</td></tr>
+<tr><td>BZX-DMSZY</td><td>纸箱</td><td>60</td><td>0.0</td></tr>
+<tr><td>BZX-SGZ</td><td>纸箱</td><td>50</td><td>0.0</td></tr>
+<tr><td>BZX-MZHXP</td><td>纸箱</td><td>50</td><td>0.0</td></tr>
+<tr><td>BZX-PTKB</td><td>纸箱</td><td>50</td><td>0.0</td></tr>
+<tr><td>T-fms-0004</td><td>FMS功能性运动测试套件</td><td>3</td><td>500.0</td></tr>
+<tr><td>T-fms-0001</td><td>FMS功能性运动测试套件</td><td>1</td><td>3430.0</td></tr>
+<tr><td>T-fms-0003</td><td>FMS功能性运动测试套件</td><td>3</td><td>380.0</td></tr>
+<tr><td>ab</td><td>看备注</td><td>8482</td><td>0.0</td></tr>
+<tr><td>941</td><td>神经动能疗法 徒手肌力测试的创新思维</td><td>0</td><td>105.0</td></tr>
+<tr><td>251223228497002</td><td>定金-无需发货</td><td>-978</td><td>0.0</td></tr>
+<tr><td>a</td><td>无需发货产品</td><td>3420</td><td>0.0</td></tr>
+<tr><td>J-YBT-0362</td><td>进口正版YBT平衡锻炼Y-BalanceTestKit运动功</td><td>2</td><td>2740.0</td></tr>
+<tr><td>T-fms-0002</td><td>FMS功能性动作筛查美国进口运动测试套件评估板体育能力测评康</td><td>0</td><td>0.0</td></tr>
+<tr><td>BZX-092</td><td>纸箱25*25*20</td><td>143</td><td>0.0</td></tr>
+<tr><td>1162</td><td>预售 骨科身体检查测试法：实证医学本位之探讨学习</td><td>0</td><td>0.0</td></tr>
+<tr><td>BZH-td-l</td><td>包装盒</td><td>0</td><td>0.0</td></tr>
+<tr><td>BZH-swyl-l</td><td>包装盒</td><td>995</td><td>4.0</td></tr>
+<tr><td>BZH-td-t</td><td>包装盒</td><td>0</td><td>0.0</td></tr>
+<tr><td>BZH-swyl-t</td><td>包装盒</td><td>1314</td><td>3.9</td></tr>
+<tr><td>BZH-jtqm</td><td>包装盒</td><td>0</td><td>0.0</td></tr>
+<tr><td>BZH-jtsg</td><td>包装盒</td><td>0</td><td>0.0</td></tr>
+<tr><td>BZH-jzcwc</td><td>包装盒</td><td>4000</td><td>0.5</td></tr>
+<tr><td>BZH-gjsd</td><td>包装盒</td><td>2490</td><td>0.38</td></tr>
+<tr><td>BZH-bgfl</td><td>包装盒</td><td>0</td><td>0.0</td></tr>
+
+</tbody>
+</table>
+</div>
+</div>
+
+</div>
+
+<script>
+// 提前定义所有图表数据常量（全部是序列化好的真实数据，无模板占位符）
+const abcCountData = [{"name": "A类", "value": 145, "itemStyle": {"color": "#1E40AF"}}, {"name": "B类", "value": 219, "itemStyle": {"color": "#3B82F6"}}, {"name": "C类", "value": 5601, "itemStyle": {"color": "#93C5FD"}}];
+const abcValueData = [{"name": "A类", "value": 88.15, "itemStyle": {"color": "#1E40AF"}}, {"name": "B类", "value": 139.22, "itemStyle": {"color": "#3B82F6"}}, {"name": "C类", "value": 303.5, "itemStyle": {"color": "#93C5FD"}}];
+const trendDates = ["2026-08-29"];
+const trendTotal = [776.31];
+const trendA = [88.15];
+const trendB = [139.22];
+const trendC = [303.5];
+const statusOrder = ["紧急", "健康", "积压", "滞销", "停售", "异常(负库存)"];
+const statusCount = [170, 76, 472, 2273, 2947, 27];
+const statusValue = [27.22, 5.89, 288.16, 210.43, 0.0, -0.82];
+const statusColors = ["#DC2626", "#16A34A", "#FF9A2E", "#DC2626", "#6B7280", "#7C3AED"];
+const daysData = [{"name": "<7天(断货风险)", "value": 81, "itemStyle": {"color": "#DC2626"}}, {"name": "7-15天", "value": 30, "itemStyle": {"color": "#FF9A2E"}}, {"name": "15-30天", "value": 53, "itemStyle": {"color": "#F59E0B"}}, {"name": "30-60天", "value": 92, "itemStyle": {"color": "#16A34A"}}, {"name": ">60天(积压风险)", "value": 458, "itemStyle": {"color": "#FF9A2E"}}];
+const unsalableNames = ["空气压力波", "DMS深层肌肉刺激仪美国原装进", "BFR训练带血流限制", "膝盖按摩器", "多功能助力机器人", "Theratools  min", "空气压力波", "施罗斯脊柱侧弯和其他脊柱变形教", "电动筋膜球", "儿童自主性体适能新观念 教师版", "康复站立斜板", "BFR训练带血流限制", "智能呼吸拔罐按摩仪", "多功能助力机器人", "Theratools迷你动态骨", "足弓训练器", "dms自研筋膜枪", "原材料-彩色脚散骨", "FET3关节活动度测量仪", "电动智能拐杖-国内"];
+const unsalableValues = [11.31, 8.75, 6.42, 5.1, 4.8, 2.84, 2.21, 2.2, 2.17, 2.12, 2.05, 1.97, 1.93, 1.86, 1.86, 1.77, 1.7, 1.62, 1.55, 1.51];
+const pOrder = ["P0紧急", "P1高优先级", "P2中优先级", "无需采购"];
+const pCount = [23, 27, 62, 5853];
+const pColors = ["#DC2626", "#FF9A2E", "#F59E0B", "#6B7280"];
+const arrivalNames = ["2026-08-29", "2026-08-30", "2026-08-31", "2026-09-01", "2026-09-02", "2026-09-03", "2026-09-04", "2026-09-05", "2026-09-06", "2026-09-07", "2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-12", "2026-09-13", "2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-09-20", "2026-09-22", "2026-09-23", "2026-09-24", "2026-09-26", "2026-09-27", "2026-09-28", "2026-09-29", "2026-09-30", "2026-10-02", "2026-10-04", "2026-10-05", "2026-10-11", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-17", "2026-10-18", "2026-10-19", "2026-10-22", "2026-10-23", "2026-10-26", "2026-10-30", "2026-10-31", "2026-11-03", "2026-11-15", "2026-11-20", "2026-11-22", "2026-11-23", "2026-11-25", "2026-11-28", "2026-12-05", "2027-01-16", "2027-01-21"];
+const arrivalValues = [0.08, 9.85, 0.21, 1.44, 0.44, 1.4, 3.76, 0.3, 5.62, 2.34, 0.23, 0.12, 0.97, 0.62, 4.8, 2.49, 0.01, 0.88, 0.86, 4.54, 0.6, 0.91, 2.8, 0.52, 1.69, 4.73, 1.65, 1.14, 0.35, 47.29, 0.28, 0.06, 0.06, 0.25, 0.62, 2.63, 6.5, 0.28, 0.25, 1.09, 0.18, 20.12, 1.42, 1.11, 0.56, 0.32, 3.54, 17.76, 0.59, 0.69, 25.54, 3.52, 3.77, 11.79, 15.87];
+const delayNames = ["CG260722 | 浙江烁康机电科技有限", "CG260724 | 深圳市丰之健电子科技", "CG260808 | 桂林市汉为精密技术有", "CG260629 | 佛山市赛优家具有限公", "CG260702 | 山东抒林木制品有限公", "CG260310 | 济南路悦体育用品有限", "CG260814 | 菏泽自来青电子商务有", "CG260720 | 江苏达康健身器材有限", "CG260209 | 厦门和智达电子科技有", "CG260709 | 东莞市聚源泡棉制品有", "CG260805 | 南通金宸腾健身用品有", "CG260819 | 上海述梦科技有限公司", "CG260716 | 广州富尔乐健康科技股", "CG260728 | 合肥佰斯塔橡胶制品有", "CG260817 | 慈溪市奥杰电子商务经", "CG260625 | 让包裹飞旗舰店", "CG260729 | 让包裹飞旗舰店", "CG260803 | 湖州龙萍木刻工艺品有", "CG260307 | 空气波、腰椎按摩仪、", "CG260521 | 北京银龄云伴科技有限", "CG260728 | 郑州市滨海商标印刷有", "CG260813 | 蜜图科技（深圳）有限", "CG260522 | 源春科技（深圳）有限", "CG260224 | 永康市馨海智能科技有", "CG260716 | 当滴旗舰店,深圳市伊", "CG260319 | 泰州市嵘志金属制品有", "CG260804 | 张家港市泉涛塑业有限", "CG260723 | 蜜图科技（深圳）有限", "CG260712 | 盛大", "CG260730 | 盛大"];
+const delayValues = [6.7, 3.85, 2.22, 2.13, 1.84, 1.15, 0.95, 0.64, 0.58, 0.57, 0.56, 0.48, 0.35, 0.33, 0.31, 0.22, 0.2, 0.2, 0.17, 0.12, 0.1, 0.08, 0.06, 0.05, 0.05, 0.03, 0.03, 0.01, 0.01, 0.01];
+const supNames = ["曹县木源工艺品有限公", "厦门和智达电子科技有", "厦门海斯派森电子有限", "深圳市海洋织带有限公", "江苏双博运动科技有限", "江苏宏祺体育用品有限", "苍南县龙港奥邦箱包厂", "海阳市力奔力健身器材", "山东塑界新材料有限公", "泰州市鑫垚金属制品有", "定州卡戎运动用品有限", "高登", "深圳市晨亿纺织品有限", "空气波、腰椎按摩仪、", "衡水冠运医疗器械有限"];
+const supDays = [211.4, 190.0, 149.0, 121.0, 110.0, 101.8, 83.2, 83.0, 79.0, 77.0, 75.0, 71.1, 71.0, 68.0, 67.2];
+const monthNames = ["2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08"];
+const monthValues = [203.15, 303.38, 206.65, 207.17, 215.09, 133.23];
+
+// 导出CSV函数
+function exportTable(tableId, filename) {
+    const table = document.getElementById(tableId);
+    let csv = [];
+    for (let i=0; i<table.rows.length; i++) {
+        let row = [];
+        for (let j=0; j<table.rows[i].cells.length; j++) {
+            let cell = table.rows[i].cells[j].textContent.replace(/,/g, '，');
+            row.push('"'+cell+'"');
+        }
+        csv.push(row.join(','));
+    }
+    const blob = new Blob(['﻿'+csv.join('
+')], {type:'text/csv;charset=utf-8;'});
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    link.click();
+}
+
+window.onload = function() {
+    // 1. ABC SKU数饼图
+    echarts.init(document.getElementById('abc_count')).setOption({
+        tooltip: {trigger:'item', formatter:'{b}: {c}个 ({d}%)'},
+        color: ['#1E40AF','#3B82F6','#93C5FD'],
+        series: [{type:'pie', radius:['40%','70%'], data: abcCountData, label:{formatter:'{b}: {c}个'}}]
+    });
+    // 2. ABC货值饼图
+    echarts.init(document.getElementById('abc_value')).setOption({
+        tooltip: {trigger:'item', formatter:'{b}: {c}万 ({d}%)'},
+        color: ['#1E40AF','#3B82F6','#93C5FD'],
+        series: [{type:'pie', radius:['40%','70%'], data: abcValueData, label:{formatter:'{b}: {c}万'}}]
+    });
+    // 3. 库存趋势
+    echarts.init(document.getElementById('trend')).setOption({
+        tooltip: {trigger:'axis'},
+        legend: {data:['总货值','A类','B类','C类']},
+        xAxis: {type:'category', data: trendDates},
+        yAxis: {type:'value', name:'万元'},
+        series: [
+            {name:'总货值', type:'line', data: trendTotal, smooth:true, lineStyle:{color:'#1E40AF', width:3}},
+            {name:'A类', type:'line', data: trendA, smooth:true, areaStyle:{color:'#1E40AF'}, lineStyle:{color:'#1E40AF'}, stack:'abc'},
+            {name:'B类', type:'line', data: trendB, smooth:true, areaStyle:{color:'#3B82F6'}, lineStyle:{color:'#3B82F6'}, stack:'abc'},
+            {name:'C类', type:'line', data: trendC, smooth:true, areaStyle:{color:'#93C5FD'}, lineStyle:{color:'#93C5FD'}, stack:'abc'}
+        ]
+    });
+    // 4. 商品状态双维度
+    echarts.init(document.getElementById('status_chart')).setOption({
+        tooltip: {trigger:'axis'},
+        legend: {data:['SKU数量','货值(万)']},
+        xAxis: {type:'category', data: statusOrder},
+        yAxis: [{type:'value', name:'SKU数'}, {type:'value', name:'万元'}],
+        series: [
+            {name:'SKU数量', type:'bar', data: statusCount, itemStyle:{color:function(params){return statusColors[params.dataIndex]}}},
+            {name:'货值(万)', type:'line', yAxisIndex:1, data: statusValue, lineStyle:{color:'#1E40AF', width:3}}
+        ]
+    });
+    // 5. 可售天数分布
+    echarts.init(document.getElementById('days_chart')).setOption({
+        tooltip: {trigger:'item', formatter:'{b}: {c}个 ({d}%)'},
+        series: [{type:'pie', radius:'70%', data: daysData, label:{formatter:'{b}: {c}个'}}]
+    });
+    // 6. 滞销TOP20
+    echarts.init(document.getElementById('unsalable_top')).setOption({
+        tooltip: {trigger:'axis', formatter:'{b}: {c}万'},
+        grid: {left:120},
+        xAxis: {type:'value', name:'万元'},
+        yAxis: {type:'category', data: unsalableNames, inverse:true},
+        series: [{type:'bar', data: unsalableValues, itemStyle:{color:'#DC2626'}}]
+    });
+    // 7. 采购优先级
+    echarts.init(document.getElementById('priority_chart')).setOption({
+        tooltip: {trigger:'axis'},
+        xAxis: {type:'category', data: pOrder},
+        yAxis: {type:'value', name:'SKU数'},
+        series: [{type:'bar', data: pCount, itemStyle:{color:function(params){return pColors[params.dataIndex]}}}]
+    });
+    // 8. 到货日历
+    echarts.init(document.getElementById('arrival_chart')).setOption({
+        tooltip: {trigger:'axis', formatter:'{b}: {c}万'},
+        xAxis: {type:'category', data: arrivalNames, axisLabel:{rotate:45}},
+        yAxis: {type:'value', name:'万元'},
+        series: [{type:'bar', data: arrivalValues, itemStyle:{color:'#FF9A2E'}}]
+    });
+    // 9. 延迟订单
+    echarts.init(document.getElementById('delay_chart')).setOption({
+        tooltip: {trigger:'axis', formatter:'{b}: {c}万'},
+        grid: {left:200},
+        xAxis: {type:'value', name:'万元'},
+        yAxis: {type:'category', data: delayNames, inverse:true},
+        series: [{type:'bar', data: delayValues, itemStyle:{color:'#DC2626'}}]
+    });
+    // 10. 供应商交付TOP15
+    echarts.init(document.getElementById('supplier_chart')).setOption({
+        tooltip: {trigger:'axis', formatter:'{b}: {c}天'},
+        grid: {left:120},
+        xAxis: {type:'value', name:'天'},
+        yAxis: {type:'category', data: supNames, inverse:true},
+        series: [{type:'bar', data: supDays, itemStyle:{color:'#FF9A2E'}}]
+    });
+    // 11. 月度入库
+    echarts.init(document.getElementById('month_chart')).setOption({
+        tooltip: {trigger:'axis', formatter:'{b}: {c}万'},
+        xAxis: {type:'category', data: monthNames},
+        yAxis: {type:'value', name:'万元'},
+        series: [{type:'bar', data: monthValues, itemStyle:{color:'#1E40AF'}}]
+    });
+
+    // 自适应
+    window.addEventListener('resize', function() {
+        document.querySelectorAll('.chart').forEach(el => {
+            const chart = echarts.getInstanceByDom(el);
+            if (chart) chart.resize();
+        });
+    });
+}
+</script>
+</body>
+</html>

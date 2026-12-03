@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V2.6.1 修订补丁（冻结版）</title>
+<style>
+  :root{--bg:#fdf6f0;--ink:#5d4e6d;--mute:#9a8caf;--card:#fff;--line:#f0e4f0;--head:#fbf5fb;
+    --coral:#ff9aa2;--mint:#b5ead7;--sky:#a0d2ff;--cream:#ffdac1;--green:#6ec49b;--red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:15px;line-height:1.8;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1040px;margin:0 auto;padding:34px 26px 64px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);border-radius:20px;padding:26px 32px 22px;box-shadow:var(--shadow);margin-bottom:22px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:8px}
+  h1{font-size:26px;margin:0 0 6px;color:#4b3d5c}
+  .sub{font-size:14px;color:#6b5b7b;margin:0}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .pill{font-size:12.5px;padding:4px 12px;border-radius:999px;background:#fff;color:#6b5b7b}
+  .pill.hot{background:var(--coral);color:#fff}
+  .toc{display:flex;flex-wrap:wrap;gap:8px 10px;margin:0 0 26px;padding:14px 18px;background:#fff;border-radius:14px;box-shadow:var(--shadow);font-size:13px}
+  .toc a{color:#6b5b7b;text-decoration:none;padding:3px 9px;border-radius:8px;background:#fbf5fb;border:1px solid var(--line)}
+  h2{font-size:20px;margin:38px 0 12px;padding-left:13px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  h3{font-size:16px;margin:20px 0 8px;color:#5d4e6d}
+  p{margin:9px 0} strong{color:#4b3d5c}
+  ul,ol{margin:9px 0;padding-left:22px} li{margin:4px 0}
+  .card{background:var(--card);border-radius:14px;padding:18px 22px;box-shadow:var(--shadow);margin:14px 0}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .ok{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .tip{background:#f3f6ff;border-left:4px solid var(--sky);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  table{width:100%;border-collapse:collapse;margin:13px 0 6px;font-size:13.5px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+  .yes{color:#2f7a5a;font-weight:700} .no{color:#b04a58;font-weight:700}
+  code{font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace;font-size:.86em;background:#f4eef6;color:#5d4e6d;border-radius:5px;padding:.1em .4em}
+  pre{background:#2e2a35;color:#e9e3f2;border-radius:12px;padding:15px 17px;overflow:auto;font-family:ui-monospace,"SF Mono","Cascadia Mono",Consolas,Menlo,monospace;font-size:12.6px;line-height:1.6}
+  .foot{margin-top:42px;padding-top:16px;border-top:1px dashed #e3d5e3;font-size:12.5px;color:var(--mute);line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">V2.6.1 · 冻结版 · 取代 V2.6 补丁</div>
+    <h1>修订补丁：只补 4 处</h1>
+    <p class="sub">B1/B2 主体不动，B3 判据不扩。只把「集合一致性、按类型汇总、单条定义、证据责任」说清。</p>
+    <div class="pills">
+      <span class="pill hot">4 处补充</span>
+      <span class="pill">可冻结交开发</span>
+    </div>
+  </div>
+
+  <nav class="toc">
+    <a href="#c0">0 变更说明</a>
+    <a href="#c1">1 linkBases 四项校验</a>
+    <a href="#c2">2 B3 联动与汇总</a>
+    <a href="#c3">3 异常分层</a>
+    <a href="#c4">4 监控</a>
+    <a href="#c5">5 B3 判据以输入为准</a>
+  </nav>
+
+  <h2 id="c0">0 · 变更说明（相对 V2.6 补丁）</h2>
+  <table>
+    <tr><th>#</th><th>补充内容</th><th>为什么要补</th></tr>
+    <tr><td class="k">1</td><td><strong>leadIds 与 linkBases 集合必须一致</strong>（不只各自无重复）</td><td>V2.6 改写校验表时漏了这条；两边无重复但数量不同，仍会漏依据</td></tr>
+    <tr><td class="k">2</td><td><strong>B3 各子模块只汇总本类型线索</strong></td><td>一个候选可能同时关联观点/问题/金句线索；观点模块不能因问题线索不支撑就判 insufficient</td></tr>
+    <tr><td class="k">3</td><td><strong>单条线索的 sufficient 改为「支撑它所声明的信息点」</strong></td><td>单条线索很少能独立支撑整个候选，按"支撑候选"判会系统性误杀</td></tr>
+    <tr><td class="k">4</td><td><strong>证据责任落在 <code>evidence</code>，不再强制 analysis 引原句</strong></td><td>避免重复引用、为满足格式机械粘贴</td></tr>
+  </table>
+
+  <h2 id="c1">1 · 替换 V2.5 第 3.3 节：linkBases 四项校验</h2>
+  <table>
+    <tr><th>#</th><th>校验</th><th>不合格判定</th></tr>
+    <tr>
+      <td class="k">1</td>
+      <td><strong>集合一致性</strong>：<code>leadIds</code> 与 <code>linkBases.leadId</code> 必须<strong>一一对应</strong>——数量相同、ID 集合完全相同。不得遗漏，不得额外添加。</td>
+      <td>不一致 → 该候选关联分析不完整，<strong>禁入库</strong></td>
+    </tr>
+    <tr>
+      <td class="k">2</td>
+      <td><strong>唯一性</strong>：两边的 <code>leadId</code> 均不得重复</td>
+      <td>出现重复 → 该候选不合格</td>
+    </tr>
+    <tr>
+      <td class="k">3</td>
+      <td><strong>可定位</strong>：每条 <code>basis</code> 必须能在原始线索里找到对应信息（可引用原句，也可准确概括，但不能只写宽泛主题）</td>
+      <td>找不到 → 该条关联视为不成立</td>
+    </tr>
+    <tr>
+      <td class="k">4</td>
+      <td><strong>逐条核验</strong>：B3 必须对每条关联线索分别给结论</td>
+      <td>缺条目 → 该候选关联分析不完整</td>
+    </tr>
+  </table>
+
+  <div class="warn">
+    <strong>第 1 条是这次补回来的</strong>：V2.5 原本有，V2.6 改写时丢了。<br>
+    反例：<code>leadIds = [lead_001, lead_002]</code>，<code>linkBases</code> 只有 <code>lead_001</code> —— 两边都没重复，但 <code>lead_002</code> 的依据缺失，逐条核验就断了。
+  </div>
+
+  <div class="tip">
+    <strong>适用范围（校验在哪一层做）</strong>：<br>
+    集合一致性在<strong>候选整体层面</strong>校验——<code>leadIds</code> 覆盖候选声称关联的全部线索。<br>
+    B3 子模块再按类型筛选本模块应核验的 leadId。<br>
+    <strong>不得因某个子模块不适用（例如观点模块没有观点线索），就认定候选整体缺少关联线索。</strong>这是两件事：一个说的是"这类线索没有"，一个说的是"该有的线索丢了"。
+  </div>
+
+  <h2 id="c2">2 · 替换 V2.5 第 7 节：B3 联动与汇总</h2>
+
+  <h3>7.1 传什么（不变）</h3>
+  <table>
+    <tr><th>内容</th><th>传不传</th></tr>
+    <tr><td>B2 的 <code>verdict</code>（按候选 ID 映射）</td><td><strong>传</strong>，仅作背景</td></tr>
+    <tr><td>B2 的 <code>analysis</code></td><td><strong>不传</strong></td></tr>
+    <tr><td>B1 的 <code>linkBases</code>（逐条）</td><td><strong>传</strong></td></tr>
+    <tr><td>原始线索 <code>leads</code>、候选正文</td><td><strong>必须传</strong></td></tr>
+  </table>
+
+  <h3>7.2 核心字段：leadSupportAssessment</h3>
+  <table>
+    <tr><th>取值</th><th>含义</th></tr>
+    <tr><td class="k"><code>sufficient</code></td><td>本类型线索能充分支撑这条候选</td></tr>
+    <tr><td class="k"><code>insufficient</code></td><td>本类型线索不能充分支撑</td></tr>
+    <tr><td class="k"><code>not_applicable</code></td><td>本类型没有关联线索</td></tr>
+  </table>
+  <p><code>relationToPrior</code>（含 explained / unexplained）<strong>已废弃</strong>，不得再出现。</p>
+
+  <h3>7.3 单条线索的判定定义（修正）</h3>
+  <div class="warn">
+    <strong>每条线索判断的是「它自己声明的那个信息点」，不是「整个候选」。</strong>
+  </div>
+  <table>
+    <tr><th>判定</th><th>定义</th></tr>
+    <tr><td class="k"><code>sufficient</code></td><td>该条线索能支撑 <code>linkBases</code> 中为它声明的那个信息点，且声明与线索原文一致</td></tr>
+    <tr><td class="k"><code>insufficient</code></td><td>该条线索不能支撑所声明的信息点，或声明与原文不符</td></tr>
+  </table>
+  <div class="tip">
+    <strong>为什么这么改</strong>：一条线索本来就很难独立支撑整个候选，它只贡献某个信息点（某句话、某个场景、某个数据）。<br>
+    按「能否支撑整个候选」判，会导致几乎每条线索都被判 insufficient——这是系统性误杀。<br>
+    <strong>整体判断</strong>（多条线索能否共同撑住候选）由汇总完成，不由单条承担。
+  </div>
+
+  <h3>7.4 类型范围：每个子模块只核验本类型线索</h3>
+  <div class="warn">
+    B3-1（观点）只核验观点类线索，B3-2 只核验问题类，B3-3 只核验金句类。<br>
+    <code>leadAssessments</code> <strong>只包含本类型实际参与核验的 leadId</strong>，不得把其他类型的线索纳入本模块的汇总。
+  </div>
+  <p><strong>反例</strong>：候选关联 lead_001（观点）、lead_002（问题）、lead_003（金句）。B3-1 只能核验 lead_001；不能因为 lead_002/003 不支撑观点，就把观点模块判成 insufficient。</p>
+
+  <h3>7.5 汇总规则（本类型范围内）</h3>
+  <table>
+    <tr><th>情况</th><th><code>leadSupportAssessment</code></th></tr>
+    <tr><td>本类型没有关联线索</td><td><code>not_applicable</code></td></tr>
+    <tr><td>本类型有关联线索，且全部 <code>sufficient</code></td><td><code>sufficient</code></td></tr>
+    <tr><td>本类型有关联线索，任意一条 <code>insufficient</code></td><td><code>insufficient</code>（取最弱）</td></tr>
+  </table>
+
+  <div class="warn">
+    <strong>汇总的前提：先看结果齐不齐，再算汇总</strong><br>
+    只有<strong>全部应核验的本类型 leadId 都有有效核验结果</strong>时，才允许产出汇总值。<br>
+    存在缺失、重复，或 <code>evidence</code> 不可定位 → 该子模块标记为<strong>「分析不完整」</strong>，<strong>不得输出有效的 <code>leadSupportAssessment</code></strong>。<br>
+    <strong>尤其不得把它伪装成 <code>not_applicable</code></strong>——那个值表示"业务上没有这类线索"，不表示"分析没做完"。
+  </div>
+
+  <h3>7.6 verdict 必须按 ID 映射</h3>
+  <div class="warn">
+    B3 按 <code>candidateId</code> 取对应 verdict，<strong>不得依赖数组顺序</strong>。
+    缺失、重复、无法对应的 verdict → 按单条级异常处理（该候选禁入库）。
+  </div>
+
+  <h3>7.7 priorVerdict 的使用边界（写死）</h3>
+  <table>
+    <tr><th>允许</th><th>禁止</th></tr>
+    <tr><td>了解 B2 的结论</td><td>因它是 weak 就判 insufficient</td></tr>
+    <tr><td>在 analysis 里说明「与 B2 方向不同」（可选）</td><td>因它是 strong 就判 sufficient</td></tr>
+    <tr><td>—</td><td>编造 B2 的理由</td></tr>
+  </table>
+  <p><strong>判定顺序</strong>：先独立核验线索 → 得出 leadAssessments → 汇总 → 最后才看 verdict（若要在 analysis 提一句）。</p>
+  <div class="ok">
+    <strong>联调验证法</strong>：同一批线索，<strong>只改 verdict</strong>，<code>leadAssessments</code> 必须<b>不变</b>。变了就说明锚定了。
+  </div>
+
+  <h2 id="c3">3 · 替换 V2.5 第 8 节：异常分层</h2>
+  <table>
+    <tr><th>#</th><th>情况</th><th>层级</th><th>处理</th></tr>
+    <tr><td class="k">1</td><td>整个 B3 请求都没有原始线索</td><td>接口级</td><td>B3 阶段整体失败</td></tr>
+    <tr><td class="k">2</td><td>候选<strong>本应有</strong>关联线索，但实际传入的原始线索全部缺失或无法取得</td><td>单条级</td><td>该候选禁入库</td></tr>
+    <tr><td class="k">3</td><td>某候选多线索但少其中一条</td><td>单条级</td><td>关联分析不完整，禁入库</td></tr>
+    <tr><td class="k">4</td><td><code>linkBases.basis</code> 与原文不符</td><td>单条级</td><td>该条判 <code>insufficient</code> 并记录，不得作为有效支撑</td></tr>
+    <tr><td class="k">5</td><td>某子模块无对应类型线索</td><td><strong>业务不适用</strong></td><td>正常 <code>not_applicable</code>，<strong>非接口失败</strong></td></tr>
+    <tr><td class="k">6</td><td>B3-1/2/3 任一接口失败/超时</td><td>接口级</td><td>整个 B3 阶段失败（<strong>主动选择的策略</strong>）</td></tr>
+    <tr><td class="k">7</td><td>verdict 缺失/重复/无法按 ID 对应</td><td>单条级</td><td>该候选禁入库</td></tr>
+    <tr><td class="k">8</td><td>B3 结论与 B2 方向不同</td><td>—</td><td><strong>合法</strong>，交人工，不自动裁决</td></tr>
+  </table>
+
+  <h3>3.1 B3-1/2/3 的不适用规则</h3>
+  <table>
+    <tr><th>情况</th><th>处理</th></tr>
+    <tr><td>候选关联了本类型线索</td><td>进入该类型分析</td></tr>
+    <tr><td>候选未关联本类型线索</td><td>该类型 <code>not_applicable</code>，说明「无该类关联线索」</td></tr>
+    <tr><td>整批没有该类型线索</td><td><strong>不调用</strong>该接口</td></tr>
+    <tr><td>为凑齐三个接口都出结果而虚构线索</td><td><span class="no">禁止</span></td></tr>
+  </table>
+
+  <div class="tip">
+    <strong>别把两种「没有线索」混起来</strong>：<br>
+    ① <strong>候选本身就没有关联线索</strong> → 按 B1 原有规则和流程处理，不属于本节的异常；<br>
+    ② <strong>候选声称有关联线索，但实际传不进来</strong> → 才是异常（第 2 条）。
+  </div>
+
+  <h2 id="c4">4 · 监控指标（证据责任改到 evidence）</h2>
+  <table>
+    <tr><th>指标</th><th>阈值</th><th>处理</th></tr>
+    <tr><td><code>leadAssessments</code> 是否逐条提供可定位证据</td><td><strong>100% 必须</strong></td><td>缺失 → 该条核验无效</td></tr>
+    <tr><td><code>analysis</code> 是否有明确的综合说明</td><td>必须</td><td>缺失 → 人工抽查（<strong>不要求引原句</strong>，避免机械粘贴）</td></tr>
+    <tr><td>weak 样本中 <code>insufficient</code> 占比</td><td>&gt; 90%</td><td>触发抽查：可能附和 weak</td></tr>
+    <tr><td>strong 样本中 <code>insufficient</code> 占比</td><td>&gt; 50%</td><td>触发抽查：可能唱反调，或 B1 关联有系统性问题</td></tr>
+  </table>
+
+  <h2 id="c5">5 · B3 判据：以输入为准，不另立</h2>
+  <p>本文件不定义 B3 的分析判据。原则：<strong>接口能判什么，由它收到什么决定。</strong></p>
+  <table>
+    <tr><th>B3 收到的输入</th><th>因此能判断</th><th>因此不能判断</th></tr>
+    <tr><td class="k">候选正文 + 原始线索（本类型）</td><td>每条线索能否支撑它所声明的信息点</td><td>选题好不好、值不值得做</td></tr>
+    <tr><td class="k">逐条 <code>linkBases</code></td><td>B1 的声明与原文是否一致</td><td>B1 的意图是否正确</td></tr>
+    <tr><td class="k">按 ID 映射的 <code>priorVerdict</code></td><td>知道 B2 的结论（仅背景）</td><td><strong>B2 为什么这么判</strong></td></tr>
+    <tr><td class="k">无本类型线索</td><td>判 <code>not_applicable</code></td><td>任何支撑结论</td></tr>
+  </table>
+  <div class="ok">
+    如果 B3 觉得输入不够用，应提<strong>输入变更请求</strong>，而不是在判据里靠推断补足。
+  </div>
+
+  <div class="foot">
+    <p><strong>版本</strong>：V2.6.1，取代 V2.6 补丁；替换 V2.5 的 3.3、第 7 节、第 8 节。其余沿用 V2.5（B1/B2 主体、状态定义、拍板记录）。</p>
+    <p><strong>一句话</strong>：集合必须对齐、按类型分别汇总、单条只判它声明的信息点、证据落在 evidence。</p>
+  </div>
+
+</div>
+</body>
+</html>

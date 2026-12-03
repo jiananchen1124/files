@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>前置开发设计 · 类型 / 校验 / 编排</title>
+<style>
+  :root{--bg:#fdf6f0;--ink:#5d4e6d;--mute:#9a8caf;--card:#fff;--line:#f0e4f0;--head:#fbf5fb;
+    --coral:#ff9aa2;--mint:#b5ead7;--sky:#a0d2ff;--cream:#ffdac1;--green:#6ec49b;--red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:14.5px;line-height:1.75}
+  .wrap{max-width:1040px;margin:0 auto;padding:32px 24px 64px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);border-radius:20px;padding:24px 30px 20px;box-shadow:var(--shadow);margin-bottom:20px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:8px}
+  h1{font-size:25px;margin:0 0 6px;color:#4b3d5c}
+  .sub{font-size:13.5px;color:#6b5b7b;margin:0}
+  h2{font-size:19px;margin:34px 0 10px;padding-left:12px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  h3{font-size:15.5px;margin:18px 0 6px;color:#5d4e6d}
+  p{margin:8px 0} strong{color:#4b3d5c}
+  ul,ol{margin:8px 0;padding-left:21px} li{margin:3px 0}
+  .card{background:var(--card);border-radius:12px;padding:15px 18px;box-shadow:var(--shadow);margin:12px 0}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 10px 10px 0;padding:11px 15px;margin:12px 0}
+  .ok{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 10px 10px 0;padding:11px 15px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;margin:11px 0 6px;font-size:13px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:8px 11px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:8px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+  code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.85em;background:#f4eef6;color:#5d4e6d;border-radius:4px;padding:.1em .35em}
+  pre{background:#2a2731;color:#e9e3f2;border-radius:10px;padding:14px 16px;overflow:auto;
+    font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace;font-size:12.3px;line-height:1.62}
+  pre .c{color:#8f89a3}
+  pre .s{color:#b5ead7}
+  pre .n{color:#ffdac1}
+  .foot{margin-top:34px;padding-top:14px;border-top:1px dashed #e3d5e3;font-size:12px;color:var(--mute);line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">前置开发 · 代码设计</div>
+    <h1>类型 / 校验 / 编排</h1>
+    <p class="sub">把 V2.6.1 的业务规则落成可写的代码结构。类型用 TypeScript 表达，Python 可直接对应（Pydantic / dataclass）。</p>
+  </div>
+
+  <h2>1 · 模块划分</h2>
+  <table>
+    <tr><th>模块</th><th>职责</th><th>依赖</th></tr>
+    <tr><td class="k">types</td><td>契约类型 + 枚举常量（唯一真源）</td><td>无</td></tr>
+    <tr><td class="k">validators</td><td>纯函数校验：输入、输出、集合、组合、汇总一致性</td><td>types</td></tr>
+    <tr><td class="k">clients</td><td>调 Dify：超时、错误映射、<b>白名单序列化</b>（防多传）</td><td>types</td></tr>
+    <tr><td class="k">pipeline</td><td>编排 B1→B2→B3、分流、异常分层、结果组装</td><td>validators, clients</td></tr>
+    <tr><td class="k">ui</td><td>状态机与展示（不含业务判据）</td><td>pipeline 产出的结构</td></tr>
+  </table>
+  <div class="ok">
+    <strong>原则</strong>：业务判据只写在 <code>validators</code>（后端）和 Dify 提示词里；<code>ui</code> 只展示，不算分、不判合法。
+  </div>
+
+  <h2>2 · 契约类型（复制即可用）</h2>
+<pre><span class="c">// ---------- 枚举：只允许这些值，别用 string ----------</span>
+export type LeadType = <span class="s">'viewpoint'</span> | <span class="s">'question'</span> | <span class="s">'quote'</span>;
+export type B2Status = <span class="s">'completed'</span> | <span class="s">'not_applicable'</span>;
+export type B2Verdict = <span class="s">'strong'</span> | <span class="s">'weak'</span> | <span class="s">'na'</span>;
+export type LeadSupport = <span class="s">'sufficient'</span> | <span class="s">'insufficient'</span> | <span class="s">'not_applicable'</span>;
+
+<span class="c">// ---------- 入参 ----------</span>
+export interface Lead { id: string; type: LeadType; content: string; analysis: string }
+export interface LinkBasis { leadId: string; basis: string }
+export interface Candidate {
+  id: string; content: string;
+  leadIds: string[];
+  linkBases: LinkBasis[];   <span class="c">// 与 leadIds 必须集合一致</span>
+}
+
+<span class="c">// ---------- B1 ----------</span>
+export interface B1Output { candidates: Candidate[] }
+
+<span class="c">// ---------- B2 ----------</span>
+export interface B2Item {
+  candidateId: string;
+  status: B2Status;
+  verdict: B2Verdict;
+  analysis: string;          <span class="c">// 四段式【判断】【依据】【偏差】【建议】</span>
+}
+export interface B2Output { results: B2Item[] }
+
+<span class="c">// ---------- B3 ----------</span>
+export interface LeadAssessment { leadId: string; assessment: <span class="s">'sufficient'</span> | <span class="s">'insufficient'</span>; evidence: string }
+export interface B3Item {
+  candidateId: string;
+  type: LeadType;
+  status: B2Status;
+  analysis: string;
+  leadAssessments: LeadAssessment[];   <span class="c">// 只含本类型 leadId</span>
+  leadSupportAssessment: LeadSupport;
+}
+export interface B3Output { results: B3Item[] }</pre>
+
+  <h2>3 · 错误模型（先定这个，后面全依赖它）</h2>
+<pre><span class="c">// 接口级：整个环节失败</span>
+export class PipelineError extends Error {
+  constructor(public rule: string, public stage: <span class="s">'B1'</span>|<span class="s">'B2'</span>|<span class="s">'B3'</span>, msg: string) { super(msg) }
+}
+
+<span class="c">// 单条级：只禁这一条，其他继续</span>
+export interface ItemBlock {
+  candidateId: string;
+  rule: string;        <span class="c">// 如 'SET_MISMATCH' / 'VERDICT_ORPHAN' / 'ASSESSMENT_INCOMPLETE'</span>
+  detail?: string;
+}</pre>
+  <div class="warn">
+    <strong>硬规矩</strong>：<code>PipelineError</code> 抛出即整体失败，<b>不 catch 后继续</b>；<code>ItemBlock</code> 只标记单条，不进错误横幅。两者混用会让"整批失败"和"单条失败"分不清。
+  </div>
+
+  <h2>4 · 校验函数清单</h2>
+  <table>
+    <tr><th>函数</th><th>规则</th><th>返回</th></tr>
+    <tr><td class="k">precheck(req)</td><td>定位有效 · 线索≥1 · 补充内容或背景非空</td><td><code>{ok}</code> / <code>{blocked, reason}</code></td></tr>
+    <tr><td class="k">checkB1Input(leads)</td><td>每条有 id/type/content，剖析可空</td><td>throw PipelineError</td></tr>
+    <tr><td class="k">checkB1Output(b1)</td><td>0～10 条；id 唯一；leadIds≥1 且都真实存在；<b>leadIds 与 linkBases 集合一致</b>；无重复 leadId</td><td><code>ItemBlock[]</code></td></tr>
+    <tr><td class="k">checkB2Output(b2, candidates)</td><td>条数=候选数；candidateId 全对应；组合合法；四段齐</td><td><code>ItemBlock[]</code></td></tr>
+    <tr><td class="k">checkB3Output(b3, candidates, type)</td><td>leadAssessments 只含本类型；逐条齐；evidence 非空；汇总与逐条一致</td><td><code>ItemBlock[]</code></td></tr>
+  </table>
+
+  <h3>4.1 集合一致性（最易写错，给实现）</h3>
+<pre>function checkSetConsistency(c: Candidate): ItemBlock | null {
+  const a = new Set(c.leadIds);
+  const b = new Set(c.linkBases.map(x => x.leadId));
+  if (a.size !== c.leadIds.length) return block(c.id, <span class="s">'LEADID_DUP'</span>);
+  if (b.size !== c.linkBases.length) return block(c.id, <span class="s">'BASIS_DUP'</span>);
+  if (a.size !== b.size) return block(c.id, <span class="s">'SET_MISMATCH'</span>);
+  for (const id of a) if (!b.has(id)) return block(c.id, <span class="s">'SET_MISMATCH'</span>, id);
+  return null;
+}</pre>
+
+  <h3>4.2 组合合法性</h3>
+<pre>const LEGAL = new Set([<span class="s">'completed:strong'</span>, <span class="s">'completed:weak'</span>, <span class="s">'not_applicable:na'</span>]);
+const legal = LEGAL.has(<span class="s">`${</span>item.status<span class="s">}:${</span>item.verdict<span class="s">}`</span>);</pre>
+
+  <h3>4.3 汇总一致性（取最弱 + 类型范围）</h3>
+<pre>function expectSummary(items: LeadAssessment[], hasTypeLead: boolean): LeadSupport {
+  if (!hasTypeLead) return <span class="s">'not_applicable'</span>;          <span class="c">// 本类型没有线索</span>
+  if (items.length === 0) return <span class="s">'not_applicable'</span>;
+  return items.some(i =&gt; i.assessment === <span class="s">'insufficient'</span>) ? <span class="s">'insufficient'</span> : <span class="s">'sufficient'</span>;
+}
+<span class="c">// 校验时：实际值 !== expectSummary(...) → ItemBlock('SUMMARY_MISMATCH')</span></pre>
+
+  <h2>5 · 编排（pipeline）</h2>
+<pre>async function runPipeline(req: PipelineRequest): Promise<PipelineResult> {
+  <span class="c">// ① 前置校验（不通过连 B1 都不调）</span>
+  const pre = precheck(req);
+  if (!pre.ok) return { kind: <span class="s">'blocked'</span>, reason: pre.reason };
+
+  <span class="c">// ② B1</span>
+  const b1 = await clients.callB1(req);              <span class="c">// 失败 → throw PipelineError</span>
+  const b1Blocks = checkB1Output(b1);                 <span class="c">// 逐条</span>
+  if (b1.candidates.length === 0) return { kind: <span class="s">'empty'</span> };   <span class="c">// 正常结束</span>
+  if (b1.candidates.length &gt; 10) throw new PipelineError(<span class="s">'B1_OVER_LIMIT'</span>, <span class="s">'B1'</span>, ...);
+
+  <span class="c">// ③ B2（只传 goal + candidates，白名单序列化）</span>
+  const b2 = await clients.callB2({ goal: req.goal, candidates: pickCandidate(b1) });
+  const b2Blocks = checkB2Output(b2, b1.candidates);
+
+  <span class="c">// ④ 组 B3 输入：verdict 按 ID 映射，绝不夹带 analysis</span>
+  const verdictMap = new Map(b2.results.map(r =&gt; [r.candidateId, r.verdict]));
+  const b3Input = buildB3Input(b1.candidates, verdictMap);
+
+  <span class="c">// ⑤ 按类型分别调 B3（无该类型候选则跳过）</span>
+  const b3 = await clients.callB3ByType(b3Input);
+
+  <span class="c">// ⑥ 校验 + 组装</span>
+  const b3Blocks = checkB3Output(b3, b1.candidates, type);
+  return assemble(b1, b2, b3, [...b1Blocks, ...b2Blocks, ...b3Blocks]);
+}</pre>
+
+  <div class="warn">
+    <strong>buildB3Input 必须用白名单</strong>：手动 <code>pick()</code> 出 <code>{id, content, leadIds, linkBases}</code> 再序列化，<b>不要直接传整个 candidate 对象</b>——否则 B1 后续新增字段会顺手漏给 B3，防锚定的设计就废了。
+  </div>
+
+  <h2>6 · 五个实现细节（别踩）</h2>
+  <table>
+    <tr><th>#</th><th>细节</th><th>做法</th></tr>
+    <tr><td class="k">1</td><td>verdict 不能用数组下标对应</td><td><code>Map&lt;candidateId, verdict&gt;</code>；查不到 → <code>ItemBlock('VERDICT_ORPHAN')</code></td></tr>
+    <tr><td class="k">2</td><td>缺失检测用集合差</td><td><code>candidates.map(id)</code> 减 <code>results.map(candidateId)</code>，差集非空即缺失</td></tr>
+    <tr><td class="k">3</td><td>「不适用」不能当兜底</td><td><code>not_applicable</code> 只由"本类型无线索"或"目标为空"产生，不由异常分支生成</td></tr>
+    <tr><td class="k">4</td><td>B3 三接口失败即整体失败</td><td>任一 reject → 直接 throw，不降级成"只禁该类型"</td></tr>
+    <tr><td class="k">5</td><td>超时不重试</td><td>client 层设 <code>timeout</code>，catch 后转 PipelineError，<b>不写 retry 逻辑</b></td></tr>
+  </table>
+
+  <h2>7 · 前置开发顺序（建议）</h2>
+  <table>
+    <tr><th>步</th><th>做什么</th><th>完成标志</th></tr>
+    <tr><td class="k">P0</td><td>types + 枚举常量</td><td>类型能编译，字段名与清单一致</td></tr>
+    <tr><td class="k">P1</td><td>validators（纯函数）</td><td>单测覆盖：集合不一致、重复、组合非法、汇总不符</td></tr>
+    <tr><td class="k">P2</td><td>clients（含白名单序列化 + 超时）</td><td>日志能打印出实际发出的 JSON</td></tr>
+    <tr><td class="k">P3</td><td>pipeline（mock 三个 client）</td><td>U1–U5 全过，不需要真 Dify</td></tr>
+    <tr><td class="k">P4</td><td>UI 状态机</td><td>只展示 pipeline 结果，不含判断逻辑</td></tr>
+    <tr><td class="k">P5</td><td>接真 Dify</td><td>契约比对通过，联调清单逐条打勾</td></tr>
+  </table>
+  <div class="ok">
+    <strong>P1 是分水岭</strong>：校验写成纯函数，后面全链路都能离线测。这一层要是跟调用混在一起，联调时每改一次提示词都要跑真接口，成本翻十倍。
+  </div>
+
+  <div class="foot">
+    <p><strong>依据</strong>：《B1/B2/B3 业务标准 V2.5》+《V2.6.1 修订补丁》+《B3 接口变更清单 V2.6.1》。</p>
+    <p><strong>一句话</strong>：类型定死 → 校验写成纯函数 → 编排只做串联；异常分两级，绝不混用。</p>
+  </div>
+
+</div>
+</body>
+</html>

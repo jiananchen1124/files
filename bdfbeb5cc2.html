@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 自媒体选题决策系统 · 流程图</title>
+<style>
+  :root { --ink:#1f2328; --muted:#5b636e; --line:#e3e6ea; --bg:#fafbfc; --accent:#2f6fed; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#fff; color:var(--ink);
+         font:15px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
+  header { padding:40px 48px 22px; border-bottom:1px solid var(--line); background:var(--bg); }
+  h1 { margin:0 0 8px; font-size:25px; letter-spacing:.3px; }
+  .sub { color:var(--muted); font-size:14px; }
+  nav { position:sticky; top:0; z-index:5; padding:14px 48px; background:#fff;
+         border-bottom:1px solid var(--line); display:flex; gap:20px; flex-wrap:wrap; font-size:14px; }
+  nav a { color:var(--accent); text-decoration:none; }
+  nav a:hover { text-decoration:underline; }
+  main { padding:8px 48px 80px; max-width:1100px; }
+  section { padding-top:34px; }
+  h2 { font-size:19px; margin:0 0 4px; padding-left:12px; border-left:4px solid var(--accent); }
+  .desc { margin:0 0 20px; color:var(--muted); font-size:13px; padding-left:16px; }
+  .card { margin:0 0 34px; border:1px solid var(--line); border-radius:10px; overflow:hidden;
+           background:#fff; box-shadow:0 1px 3px rgba(16,24,40,.05); }
+  figcaption { display:flex; justify-content:space-between; align-items:baseline; gap:14px;
+                padding:13px 18px; background:var(--bg); border-bottom:1px solid var(--line); }
+  .cap { font-weight:600; }
+  .file { color:var(--muted); font-size:12px; font-family:ui-monospace,Consolas,monospace; }
+  .card img { display:block; width:100%; height:auto; }
+  .note { margin:0; padding:13px 18px; color:var(--muted); font-size:13.5px; border-top:1px solid var(--line); }
+  .legend { margin:26px 48px 0; padding:16px 20px; background:var(--bg); border:1px solid var(--line);
+             border-radius:10px; font-size:13.5px; }
+  .legend b { display:block; margin-bottom:8px; }
+  .legend span { display:inline-block; margin-right:20px; }
+  .dot { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px;
+          vertical-align:-1px; border:1px solid rgba(0,0,0,.15); }
+  footer { padding:26px 48px 70px; color:var(--muted); font-size:13px; border-top:1px solid var(--line); }
+</style>
+</head>
+<body>
+<header>
+  <h1>AI 辅助自媒体选题决策系统 · 流程图</h1>
+  <div class="sub">依据《产品需求文档 V1.7》+《Dify 接口对接与调试补充说明 V0.3》+《PlantUML 建模方案 V1.5》　｜　共 22 张　｜　2026-11-08</div>
+</header>
+<nav><a href="#1">一、总览</a><a href="#2">二、业务流程</a><a href="#3">三、公共处理</a><a href="#4">四、最小功能单元</a><a href="#5">五、Dify 落地</a></nav>
+
+<div class="legend">
+  <b>图例约定</b>
+  <span><i class="dot" style="background:#E8F0FE"></i>蓝色 = 软件端处理</span>
+  <span><i class="dot" style="background:#E6F4EA"></i>绿色 = Dify 接口调用</span>
+  <span><i class="dot" style="background:#FCE8E6"></i>红色 = 失败 / 拦截 / 禁止入库</span>
+  <span><i class="dot" style="background:#F1F3F4"></i>灰色 = 状态与临时数据</span>
+  <span><i class="dot" style="background:#EDE7F6"></i>紫色 = 子流程引用（不是接口）</span>
+</div>
+
+<main>
+<section id="1"><h2>一、总览</h2><p class="desc">先看这两张，建立全局印象</p><figure class="card"><figcaption><span class="cap">L0 业务目标 / L1 系统能力</span><span class="file">01-L0目标与L1能力.png</span></figcaption><a href="01-L0目标与L1能力.png" target="_blank"><img src="01-L0目标与L1能力.png" alt="L0 业务目标 / L1 系统能力" loading="lazy"></a><p class="note">一张图看清要做哪 8 个模块、哪 9 个 Dify 接口。括号里是它服务的业务目标。</p></figure>
+<figure class="card"><figcaption><span class="cap">L2 端到端主流程</span><span class="file">02-L2端到端主流程.png</span></figcaption><a href="02-L2端到端主流程.png" target="_blank"><img src="02-L2端到端主流程.png" alt="L2 端到端主流程" loading="lazy"></a><p class="note">从录入素材到形成正式选题的整条链路。紫色节点是子流程引用，不是 Dify 接口。</p></figure></section>
+<section id="2"><h2>二、业务流程</h2><p class="desc">三条端到端业务怎么走</p><figure class="card"><figcaption><span class="cap">PROC-01 线索抽取与人工确认</span><span class="file">03-线索抽取与人工确认.png</span></figcaption><a href="03-线索抽取与人工确认.png" target="_blank"><img src="03-线索抽取与人工确认.png" alt="PROC-01 线索抽取与人工确认" loading="lazy"></a><p class="note">观点 → 问题 → 金句 三个接口串行；任一步失败即本次整体失败，三个失败出口都画了出来。</p></figure>
+<figure class="card"><figcaption><span class="cap">PROC-02 候选生成与三维分析</span><span class="file">04-候选生成与三维分析.png</span></figcaption><a href="04-候选生成与三维分析.png" target="_blank"><img src="04-候选生成与三维分析.png" alt="PROC-02 候选生成与三维分析" loading="lazy"></a><p class="note">B1 → B2 → B3-1/B3-2/B3-3（适用才调）→ B4。注意三个 B3 的「跳过」分支。</p></figure>
+<figure class="card"><figcaption><span class="cap">PROC-03 候选逐条人工决策</span><span class="file">05-候选逐条决策.png</span></figcaption><a href="05-候选逐条决策.png" target="_blank"><img src="05-候选逐条决策.png" alt="PROC-03 候选逐条人工决策" loading="lazy"></a><p class="note">循环：校验 → 展示 → 确认/舍弃。确认一条只存这一条，不提供批量确认。</p></figure></section>
+<section id="3"><h2>三、公共处理</h2><p class="desc">被多个功能复用的判断与处置规则</p><figure class="card"><figcaption><span class="cap">COMMON-C01 Dify 调用与失败处置 ★</span><span class="file">06-Dify调用与失败处置.png</span></figcaption><a href="06-Dify调用与失败处置.png" target="_blank"><img src="06-Dify调用与失败处置.png" alt="COMMON-C01 Dify 调用与失败处置 ★" loading="lazy"></a><p class="note">全系统最容易做错的地方：「接口失败 = 整体失败」与「单条结果异常 = 只禁该条」必须分开。</p></figure>
+<figure class="card"><figcaption><span class="cap">COMMON-C02 候选准入校验</span><span class="file">07-候选准入校验.png</span></figcaption><a href="07-候选准入校验.png" target="_blank"><img src="07-候选准入校验.png" alt="COMMON-C02 候选准入校验" loading="lazy"></a><p class="note">逐条判断能不能「确认入库」：整体失败 → 标识/正文 → 关联有效 → B2 → B4 → 各适用类型 B3。</p></figure>
+<figure class="card"><figcaption><span class="cap">COMMON-C03 临时数据管理</span><span class="file">08-临时数据管理.png</span></figcaption><a href="08-临时数据管理.png" target="_blank"><img src="08-临时数据管理.png" alt="COMMON-C03 临时数据管理" loading="lazy"></a><p class="note">确认前哪些东西不许落库：素材存 localStorage，候选只存页面内存。</p></figure></section>
+<section id="4"><h2>四、最小功能单元</h2><p class="desc">每个功能的 Input → Process → Output，动手实现时看</p><figure class="card"><figcaption><span class="cap">FUNC-CLUE-01 提交并序列化原始素材</span><span class="file">09-功能-提交并序列化素材.png</span></figcaption><a href="09-功能-提交并序列化素材.png" target="_blank"><img src="09-功能-提交并序列化素材.png" alt="FUNC-CLUE-01 提交并序列化原始素材" loading="lazy"></a><p class="note">把整张表单序列化成一段 JSON 文本，三个抽取接口共用这一份。</p></figure>
+<figure class="card"><figcaption><span class="cap">FUNC-CLUE-02 串行调用三类抽取接口</span><span class="file">10-功能-串行调用三类抽取.png</span></figcaption><a href="10-功能-串行调用三类抽取.png" target="_blank"><img src="10-功能-串行调用三类抽取.png" alt="FUNC-CLUE-02 串行调用三类抽取接口" loading="lazy"></a><p class="note">A2 / A3 的输入仍是原始内容，不是 A1 的返回结果。</p></figure>
+<figure class="card"><figcaption><span class="cap">FUNC-CLUE-03 人工审核提炼线索</span><span class="file">11-功能-人工审核线索.png</span></figcaption><a href="11-功能-人工审核线索.png" target="_blank"><img src="11-功能-人工审核线索.png" alt="FUNC-CLUE-03 人工审核提炼线索" loading="lazy"></a><p class="note">AI 零结果时可人工补充；人工补充的线索剖析允许为空。</p></figure>
+<figure class="card"><figcaption><span class="cap">FUNC-CLUE-04 保存素材与线索</span><span class="file">12-功能-保存素材与线索.png</span></figcaption><a href="12-功能-保存素材与线索.png" target="_blank"><img src="12-功能-保存素材与线索.png" alt="FUNC-CLUE-04 保存素材与线索" loading="lazy"></a><p class="note">一笔事务，不允许「线索已入库但来源记录丢失」。</p></figure>
+<figure class="card"><figcaption><span class="cap">FUNC-TOPIC-01 生成前输入校验</span><span class="file">13-功能-生成前输入校验.png</span></figcaption><a href="13-功能-生成前输入校验.png" target="_blank"><img src="13-功能-生成前输入校验.png" alt="FUNC-TOPIC-01 生成前输入校验" loading="lazy"></a><p class="note">账号定位有效 + 线索 ≥1 +（补充内容 或 资料正文）至少一项。只填选题目标不算。</p></figure>
+<figure class="card"><figcaption><span class="cap">FUNC-TOPIC-02 生成候选选题（B1）</span><span class="file">14-功能-生成候选B1.png</span></figcaption><a href="14-功能-生成候选B1.png" target="_blank"><img src="14-功能-生成候选B1.png" alt="FUNC-TOPIC-02 生成候选选题（B1）" loading="lazy"></a><p class="note">0 条是正常结果；超过 10 条是非法结果，不要自动截断后当合法数据。</p></figure>
+<figure class="card"><figcaption><span class="cap">FUNC-TOPIC-03 选题目标分析（B2）</span><span class="file">15-功能-目标分析B2.png</span></figcaption><a href="15-功能-目标分析B2.png" target="_blank"><img src="15-功能-目标分析B2.png" alt="FUNC-TOPIC-03 选题目标分析（B2）" loading="lazy"></a><p class="note">目标为空仍调用，返回「不适用」，不许虚构用户目标。</p></figure>
+<figure class="card"><figcaption><span class="cap">FUNC-TOPIC-04 按类型路由（B3）★</span><span class="file">16-功能-按类型路由B3.png</span></figcaption><a href="16-功能-按类型路由B3.png" target="_blank"><img src="16-功能-按类型路由B3.png" alt="FUNC-TOPIC-04 按类型路由（B3）★" loading="lazy"></a><p class="note">先按每条候选「实际关联了什么类型」分组，再决定调哪几个接口、每个类型只调一次。</p></figure>
+<figure class="card"><figcaption><span class="cap">FUNC-TOPIC-05 账号定位分析（B4）</span><span class="file">17-功能-定位分析B4.png</span></figcaption><a href="17-功能-定位分析B4.png" target="_blank"><img src="17-功能-定位分析B4.png" alt="FUNC-TOPIC-05 账号定位分析（B4）" loading="lazy"></a><p class="note">前置条件：B2 与本次所有适用 B3 都已成功完成。</p></figure>
+<figure class="card"><figcaption><span class="cap">FUNC-TOPIC-06 汇总与准入判定</span><span class="file">18-功能-汇总与准入.png</span></figcaption><a href="18-功能-汇总与准入.png" target="_blank"><img src="18-功能-汇总与准入.png" alt="FUNC-TOPIC-06 汇总与准入判定" loading="lazy"></a><p class="note">以候选标识为主键合并分析结果，绝不按数组位置对应。</p></figure>
+<figure class="card"><figcaption><span class="cap">FUNC-TOPIC-07 确认单条并入库</span><span class="file">19-功能-确认入库.png</span></figcaption><a href="19-功能-确认入库.png" target="_blank"><img src="19-功能-确认入库.png" alt="FUNC-TOPIC-07 确认单条并入库" loading="lazy"></a><p class="note">入库前再校验一次，防止页面状态被绕过。</p></figure></section>
+<section id="5"><h2>五、Dify 落地</h2><p class="desc">在 Dify 里建应用时照这三张</p><figure class="card"><figcaption><span class="cap">90-01 九个接口 → 应用划分与调用顺序</span><span class="file">20-Dify-九接口映射.png</span></figcaption><a href="20-Dify-九接口映射.png" target="_blank"><img src="20-Dify-九接口映射.png" alt="90-01 九个接口 → 应用划分与调用顺序" loading="lazy"></a><p class="note">A 组 3 次固定调用，B 组最多 6 次条件调用。箭头是软件端调用顺序，不是接口互相调用。</p></figure>
+<figure class="card"><figcaption><span class="cap">90-02 单个 Dify 应用节点模板 ★</span><span class="file">21-Dify-单应用节点模板.png</span></figcaption><a href="21-Dify-单应用节点模板.png" target="_blank"><img src="21-Dify-单应用节点模板.png" alt="90-02 单个 Dify 应用节点模板 ★" loading="lazy"></a><p class="note">Start → 代码（组装）→ LLM → 代码（校验）→ End。9 个应用都照这个骨架建。</p></figure>
+<figure class="card"><figcaption><span class="cap">90-03 九个应用 vs 一个统一工作流</span><span class="file">22-Dify-部署方案选择.png</span></figcaption><a href="22-Dify-部署方案选择.png" target="_blank"><img src="22-Dify-部署方案选择.png" alt="90-03 九个应用 vs 一个统一工作流" loading="lazy"></a><p class="note">建议先用九个独立应用起步，输出结构稳定后再评估合并。</p></figure></section>
+</main>
+
+<footer>
+  图可直接点开放大。<code>源文件/</code> 里是同名的 PlantUML 源，改文字后重新渲染即可更新。<br>
+  核心规则一句话：只有人工逐条确认、且该条三项分析完整、关联线索有效的候选，才能进入正式选题库。
+</footer>
+</body>
+</html>

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B1 / B2 推进框架与标准挂载</title>
+<style>
+  :root{
+    --bg:#fdf6f0; --ink:#5d4e6d; --mute:#9a8caf;
+    --card:#fff; --line:#f0e4f0; --head:#fbf5fb;
+    --coral:#ff9aa2; --mint:#b5ead7; --sky:#a0d2ff; --cream:#ffdac1;
+    --green:#6ec49b; --red:#f28a97; --lilac:#c7ceea;
+    --shadow:0 6px 24px rgba(180,160,200,.12);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:15px;line-height:1.8;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1060px;margin:0 auto;padding:34px 26px 64px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);
+    border-radius:20px;padding:26px 32px 22px;box-shadow:var(--shadow);margin-bottom:22px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:8px}
+  h1{font-size:26px;margin:0 0 6px;color:#4b3d5c}
+  .sub{font-size:14px;color:#6b5b7b;margin:0}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .pill{font-size:12.5px;padding:4px 12px;border-radius:999px;background:#fff;color:#6b5b7b}
+  .pill.hot{background:var(--coral);color:#fff}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px 10px;margin:0 0 26px;padding:14px 18px;background:#fff;border-radius:14px;box-shadow:var(--shadow);font-size:13px}
+  .toc a{color:#6b5b7b;text-decoration:none;padding:3px 9px;border-radius:8px;background:#fbf5fb;border:1px solid var(--line)}
+
+  h2{font-size:20px;margin:38px 0 12px;padding-left:13px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  h3{font-size:16px;margin:20px 0 8px;color:#5d4e6d}
+  p{margin:9px 0}
+  strong{color:#4b3d5c}
+  ul,ol{margin:9px 0;padding-left:22px}
+  li{margin:4px 0}
+
+  .card{background:var(--card);border-radius:14px;padding:18px 22px;box-shadow:var(--shadow);margin:14px 0}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .ok{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .tip{background:#f3f6ff;border-left:4px solid var(--sky);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+
+  table{width:100%;border-collapse:collapse;margin:13px 0 6px;font-size:13.5px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+  .j{font-weight:700;color:var(--coral);white-space:nowrap}
+
+  code{font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace;font-size:.86em;background:#f4eef6;color:#5d4e6d;border-radius:5px;padding:.1em .4em}
+  pre{background:#2e2a35;color:#e9e3f2;border-radius:12px;padding:15px 17px;overflow:auto;
+    font-family:ui-monospace,"SF Mono","Cascadia Mono",Consolas,Menlo,monospace;font-size:12.6px;line-height:1.6}
+
+  .lane{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+  @media(max-width:820px){.lane{grid-template-columns:1fr 1fr}}
+  .lane .box{background:#fff;border-radius:12px;box-shadow:var(--shadow);padding:12px 14px;font-size:13px;border-top:4px solid var(--lilac)}
+  .lane .box.in{border-top-color:var(--sky)}
+  .lane .box.judge{border-top-color:var(--coral)}
+  .lane .box.out{border-top-color:var(--green)}
+  .lane .h{font-weight:700;color:#4b3d5c;font-size:13px;margin-bottom:6px}
+  .lane ul{padding-left:16px;margin:0}
+  .lane li{font-size:12.5px;color:#6b5b7b;margin:3px 0}
+
+  .foot{margin-top:42px;padding-top:16px;border-top:1px dashed #e3d5e3;font-size:12.5px;color:var(--mute);line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">推进框架 · 标准怎么挂到流程上</div>
+    <h1>从输入到输出：作业链 + 推进阶段</h1>
+    <p class="sub">标准已定（V2.3），现在要解决两件事：<strong>一次运行里标准挂在哪</strong>，<strong>从标准到上线分几步走</strong>。</p>
+    <div class="pills">
+      <span class="pill hot">9 个判定点</span>
+      <span class="pill">3 层标准呈现</span>
+      <span class="pill">6 个推进阶段</span>
+    </div>
+  </div>
+
+  <nav class="toc">
+    <a href="#c1">1 作业链总图</a>
+    <a href="#c2">2 九个判定点</a>
+    <a href="#c3">3 标准三层呈现</a>
+    <a href="#c4">4 推进六阶段</a>
+    <a href="#c5">5 每阶段清单</a>
+    <a href="#c6">6 最容易回退的地方</a>
+  </nav>
+
+  <h2 id="c1">1 · 作业链总图（一次运行）</h2>
+  <div class="lane">
+    <div class="box in">
+      <div class="h">输入包（B1）</div>
+      <ul>
+        <li>已选线索（类型/内容/剖析）</li>
+        <li>补充内容</li>
+        <li>目标（可空）</li>
+        <li>背景资料（≤1 份，可空）</li>
+      </ul>
+    </div>
+    <div class="box judge">
+      <div class="h">B1 判定（J1–J5）</div>
+      <ul>
+        <li>J1 输入完整吗</li>
+        <li>J2 三问过吗</li>
+        <li>J3 关联真吗</li>
+        <li>J4 重复吗</li>
+        <li>J5 该不该 0 条</li>
+      </ul>
+    </div>
+    <div class="box out">
+      <div class="h">输出包（B1）</div>
+      <ul>
+        <li>0～10 条候选</li>
+        <li>每条：id / content / leadIds</li>
+        <li>0 条 = 正常结束</li>
+      </ul>
+    </div>
+    <div class="box judge">
+      <div class="h">B2 判定（J6–J9）</div>
+      <ul>
+        <li>J6 候选完整吗</li>
+        <li>J7 四段齐吗</li>
+        <li>J8 组合合法吗</li>
+        <li>J9 条数标识对得上吗</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="lane">
+    <div class="box in">
+      <div class="h">输入包（B2）</div>
+      <ul>
+        <li>目标（可空）</li>
+        <li>候选数组（B1 输出）</li>
+      </ul>
+    </div>
+    <div class="box out">
+      <div class="h">输出包（B2）</div>
+      <ul>
+        <li>results[]</li>
+        <li>每条：candidateId / status / verdict / analysis</li>
+      </ul>
+    </div>
+    <div class="box">
+      <div class="h">软件端校验</div>
+      <ul>
+        <li>条数比对 · 组合校验</li>
+        <li>缺失判异常</li>
+      </ul>
+    </div>
+    <div class="box">
+      <div class="h">人工决策</div>
+      <ul>
+        <li>确认 / 调整 / 舍弃</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 id="c2">2 · 九个判定点（标准挂在这里）</h2>
+  <table>
+    <tr><th>点</th><th>在哪</th><th>判什么</th><th>用哪条标准</th><th>不通过怎么办</th><th>谁判</th></tr>
+    <tr><td class="j">J1</td><td>B1 收输入</td><td>线索有标识/类型/正文；背景≤1；目标可空</td><td>3.1</td><td>报错，不用残缺数据</td><td>你</td></tr>
+    <tr><td class="j">J2</td><td>B1 生成</td><td>讲什么 / 对谁讲 / 什么角度</td><td>03 三问</td><td>丢弃该条</td><td>你</td></tr>
+    <tr><td class="j">J3</td><td>B1 生成</td><td>替换测试：换线索后是否实质变化</td><td>04 L0/L1/L2</td><td>L0/L1 丢弃</td><td>你</td></tr>
+    <tr><td class="j">J4</td><td>B1 生成</td><td>四维实质性差异</td><td>05</td><td>保留最具体一条</td><td>你</td></tr>
+    <tr><td class="j">J5</td><td>B1 生成</td><td>信息量够不够，该不该 0 条</td><td>06</td><td>按判据出 0 或必须给</td><td>你</td></tr>
+    <tr><td class="j">J6</td><td>B2 收输入</td><td>候选完整、标识齐全</td><td>4.1</td><td>报错</td><td>你</td></tr>
+    <tr><td class="j">J7</td><td>B2 分析</td><td>四段式齐、判断与 verdict 一致</td><td>4.2</td><td>重写或该条作废</td><td>你</td></tr>
+    <tr><td class="j">J8</td><td>B2 输出</td><td><code>status × verdict</code> 是否合法</td><td>5.1</td><td>该条禁入库</td><td>软件端</td></tr>
+    <tr><td class="j">J9</td><td>B2 输出</td><td>条数=候选数、标识一一对应、无缺失</td><td>4.5 / 5.3</td><td>缺失按异常，禁该条</td><td>软件端</td></tr>
+  </table>
+
+  <div class="tip">
+    <strong>看这张表的顺序</strong>：J1–J7 是<strong>你控制</strong>的（写进提示词就是这部分）；J8–J9 是<strong>软件端控制</strong>的（你保证输出合规，它负责校验拦截）。分工不清就会互相等。
+  </div>
+
+  <h2 id="c3">3 · 标准的三层呈现</h2>
+  <p>同一条标准，要在三个地方说三遍，只是粒度不同：</p>
+  <table>
+    <tr><th>层</th><th>给谁看</th><th>长什么样</th><th>例子（标准 04）</th></tr>
+    <tr><td class="k">① 流程层</td><td>团队对齐</td><td>一张图 + 判定点编号</td><td>B1 生成后有一个「关联检查」点 J3</td></tr>
+    <tr><td class="k">② 判定层</td><td>评审、抽查</td><td>判定问句 + 合格/不合格</td><td>换一条同主题线索，选题要不要改？</td></tr>
+    <tr><td class="k">③ 执行层</td><td>模型（提示词）</td><td>可执行指令 + 反例</td><td>「替换后必须发生实质性变化：人群/场景/问题/观点/结论变化；仅换名称数字措辞仍判不合格」</td></tr>
+  </table>
+
+  <div class="warn">
+    <strong>最常见的失败</strong>：只做了第 ① 层（有流程图），没做第 ③ 层（提示词里只有形容词）。结果标准写在文档里，模型完全不知道。
+  </div>
+
+  <h3>三层如何互相校验</h3>
+  <ul>
+    <li>流程层的每个判定点，必须有且只有一条判定层标准</li>
+    <li>判定层的每条标准，必须能翻译成执行层的一句可执行指令</li>
+    <li>执行层写不出可执行指令 → 说明判定层还停留在标签（回炉）</li>
+  </ul>
+
+  <h2 id="c4">4 · 推进六阶段（每阶段有卡点）</h2>
+  <table>
+    <tr><th>阶段</th><th>做什么</th><th>产出</th><th>卡点（过不了不进下一阶段）</th></tr>
+    <tr>
+      <td class="k">P0 标准冻结</td>
+      <td>V2.3 定稿、接口清单发出、B4 边界确认</td>
+      <td>V2.3 + 变更清单 + B4 回签</td>
+      <td>团队对 9 个判定点无异议；B4 确认单回签</td>
+    </tr>
+    <tr>
+      <td class="k">P1 提示词改写</td>
+      <td>把 J1–J7 翻成提示词（判据 + 反例）</td>
+      <td>B1/B2 各一版提示词</td>
+      <td>对着 7 个反例，能判对 ≥6 个</td>
+    </tr>
+    <tr>
+      <td class="k">P2 手工跑批</td>
+      <td>不上 Dify，用 20 条真实素材手工跑</td>
+      <td>产出 + 判定记录表</td>
+      <td>抽查线达标（合格率 ≥8/10、关联 ≥8/10、重复 ≤1 组）</td>
+    </tr>
+    <tr>
+      <td class="k">P3 搭应用</td>
+      <td>按 P1 提示词在 Dify 里搭 B1/B2</td>
+      <td>两个可运行的应用</td>
+      <td>5 个功能用例全过（U1–U5）</td>
+    </tr>
+    <tr>
+      <td class="k">P4 联调</td>
+      <td>与软件端对接：变量名、条数比对、组合校验</td>
+      <td>联调记录</td>
+      <td>缺失能拦住、非法组合能拦住、B1 0 条不误调 B2</td>
+    </tr>
+    <tr>
+      <td class="k">P5 试运行</td>
+      <td>真实业务跑 1–2 周，人工只用不看标准</td>
+      <td>采纳率记录 + 问题清单</td>
+      <td>人工采纳率达标；问题清单收敛到可维护</td>
+    </tr>
+    <tr>
+      <td class="k">P6 固化</td>
+      <td>写操作手册、定季度复盘（角度清单清理）</td>
+      <td>手册 + 复盘机制</td>
+      <td>新人能照手册独立跑</td>
+    </tr>
+  </table>
+
+  <div class="ok">
+    <strong>为什么 P2 在 P3 之前</strong>：手工跑批能证明「提示词本身行不行」，跟 Dify 搭得对不对无关。先搭后验，出了问题分不清是提示词还是配置。
+  </div>
+
+  <h2 id="c5">5 · 每阶段的具体清单</h2>
+
+  <h3>P1 提示词改写（最容易被跳过的一步）</h3>
+  <ul>
+    <li>[ ] J2 三问 → 三个自检问句写进规则，附 4 个不合格示例</li>
+    <li>[ ] J3 替换测试 → 写清「实质性变化」范围 + 表面变化仍判不合格</li>
+    <li>[ ] J4 差异 → 四维 + 「足以形成不同内容或结论」</li>
+    <li>[ ] J5 0 条 → 三种情况分别怎么处理</li>
+    <li>[ ] J6/J7 → 四段式 + 不适用时的固定写法</li>
+    <li>[ ] 反例库 → 7 条不合格示例贴进 SYSTEM</li>
+  </ul>
+
+  <h3>P2 手工跑批怎么跑</h3>
+  <ul>
+    <li>选 20 条真实线索：5 条信息量足、5 条只够一条、5 条很烂（应出 0 条）、5 条目标为空</li>
+    <li>每条记：出几条候选 / J2–J5 各过了几条 / 哪条被丢弃及原因</li>
+    <li>找一个<strong>没参与搭建的人</strong>盲看 10 条，只问「能不能用」</li>
+  </ul>
+
+  <h3>P4 联调要专门测的三件事</h3>
+  <ul>
+    <li>[ ] 删掉一条结果 → 后端能否按 candidateId 发现缺失并禁该条</li>
+    <li>[ ] 故意给 <code>completed + na</code> → 后端是否拦住</li>
+    <li>[ ] B1 返回 0 条 → 是否<strong>不</strong>调用 B2</li>
+  </ul>
+
+  <h2 id="c6">6 · 最容易回退的地方</h2>
+  <table>
+    <tr><th>回退点</th><th>表现</th><th>防线</th></tr>
+    <tr><td>P1 跳步</td><td>提示词里还是形容词，直接搭 Dify</td><td>P1 卡点：7 个反例判对 ≥6 个</td></tr>
+    <tr><td>P2 用假数据</td><td>拿测试样例跑，结果好看但业务上没用</td><td>必须用 20 条真实线索，含 5 条烂的</td></tr>
+    <tr><td>P3 边搭边改标准</td><td>发现提示词不听话，就改判据迁就模型</td><td>标准冻结后只允许改提示词，改标准要回 P0</td></tr>
+    <tr><td>P4 靠嘴上对齐</td><td>变量名、缺失处理各说各的</td><td>必须有联调记录，三件事逐条实测</td></tr>
+    <tr><td>P5 没人真用</td><td>跑起来但业务方不用</td><td>试运行要算采纳率，不看调用次数</td></tr>
+  </table>
+
+  <div class="foot">
+    <p><strong>依据</strong>：《B1/B2 业务标准 V2.3》《B2 接口变更清单 V2.3》。本框架只做「标准怎么落地」，不含 Dify 具体搭建步骤。</p>
+    <p><strong>一句话</strong>：9 个判定点、3 层呈现、6 个阶段；P1 不写判据、P2 不用真数据，后面全是返工。</p>
+  </div>
+
+</div>
+</body>
+</html>

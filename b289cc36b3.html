@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B1 + B2 操作手册（新手版 · 变量名已改英文）</title>
+<style>
+  :root{
+    --bg:#fdf6f0; --ink:#5d4e6d; --mute:#9a8caf;
+    --card:#fff; --line:#f0e4f0; --head:#fbf5fb;
+    --coral:#ff9aa2; --mint:#b5ead7; --sky:#a0d2ff; --cream:#ffdac1;
+    --green:#6ec49b;
+    --shadow:0 6px 24px rgba(180,160,200,.12);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:15px;line-height:1.8;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1020px;margin:0 auto;padding:34px 26px 64px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);
+    border-radius:20px;padding:26px 32px 22px;box-shadow:var(--shadow);margin-bottom:22px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:8px}
+  h1{font-size:26px;margin:0 0 6px;color:#4b3d5c}
+  .sub{font-size:14px;color:#6b5b7b;margin:0}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .pill{font-size:12.5px;padding:4px 12px;border-radius:999px;background:#fff;color:#6b5b7b}
+  .pill.hot{background:var(--coral);color:#fff}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px 10px;margin:0 0 26px;padding:14px 18px;background:#fff;border-radius:14px;box-shadow:var(--shadow);font-size:13px}
+  .toc a{color:#6b5b7b;text-decoration:none;padding:3px 9px;border-radius:8px;background:#fbf5fb;border:1px solid var(--line)}
+
+  h2{font-size:20px;margin:38px 0 12px;padding-left:13px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  h3{font-size:16px;margin:20px 0 8px;color:#5d4e6d}
+  p{margin:9px 0}
+  strong{color:#4b3d5c}
+  ul,ol{margin:9px 0;padding-left:22px}
+  li{margin:4px 0}
+
+  .card{background:var(--card);border-radius:14px;padding:18px 22px;box-shadow:var(--shadow);margin:14px 0}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .ok{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .tip{background:#f3f6ff;border-left:4px solid var(--sky);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+
+  table{width:100%;border-collapse:collapse;margin:13px 0 6px;font-size:13.5px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+
+  .steps{counter-reset:s;margin:12px 0}
+  .step{position:relative;background:#fff;border-radius:12px;padding:12px 18px 12px 50px;box-shadow:var(--shadow);margin:9px 0}
+  .step::before{counter-increment:s;content:counter(s);position:absolute;left:13px;top:11px;
+    width:23px;height:23px;border-radius:50%;background:#ffe0ec;color:#c0566a;font-weight:700;
+    display:flex;align-items:center;justify-content:center;font-size:12.5px}
+  .step .t{font-weight:600;color:#4b3d5c;font-size:14.5px}
+  .step .d{font-size:13.5px;color:#6b5b7b;margin-top:1px}
+
+  pre{background:#2e2a35;color:#e9e3f2;border-radius:12px;padding:15px 17px;overflow:auto;
+    font-family:ui-monospace,"SF Mono","Cascadia Mono",Consolas,Menlo,monospace;font-size:12.7px;line-height:1.62}
+  code{font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace;font-size:.86em;background:#f4eef6;color:#5d4e6d;border-radius:5px;padding:.1em .4em}
+
+  .check{list-style:none;margin:12px 0;padding:0}
+  .check li{border-top:1px solid var(--line);padding:8px 2px;font-size:14px}
+  .check li:last-child{border-bottom:1px solid var(--line)}
+  .check input{width:15px;height:15px;margin-right:9px;vertical-align:-2px;accent-color:#ff9aa2}
+
+  .foot{margin-top:42px;padding-top:16px;border-top:1px dashed #e3d5e3;font-size:12.5px;color:var(--mute);line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">下午任务 · 只做 B1 + B2 · 变量名已改英文</div>
+    <h1>B1 生成候选选题 + B2 选题目标分析</h1>
+    <p class="sub">两个应用，各「开始 → LLM → 结束」三个节点。变量名用英文，输出 JSON 的字段名用中文。</p>
+    <div class="pills">
+      <span class="pill hot">你只做这 2 个</span>
+      <span class="pill">B3 / B4 不归你</span>
+      <span class="pill">变量名不能中文</span>
+    </div>
+  </div>
+
+  <nav class="toc">
+    <a href="#c0">0 两层名字别混</a>
+    <a href="#c1">1 任务边界</a>
+    <a href="#c2">2 通用操作</a>
+    <a href="#c3">3 B1</a>
+    <a href="#c4">4 B2</a>
+    <a href="#c5">5 串起来测</a>
+    <a href="#c6">6 自测与交接</a>
+    <a href="#c7">7 报错处理</a>
+  </nav>
+
+  <h2 id="c0">0 · 两层名字别混（这是最容易被卡住的地方）</h2>
+  <table>
+    <tr><th></th><th>Dify 变量名</th><th>JSON 字段名</th></tr>
+    <tr><td>长什么样</td><td><code>selected_leads</code>、<code>topic_goal</code></td><td><code>"候选选题标识"</code>、<code>"分析状态"</code></td></tr>
+    <tr><td>写在哪</td><td>开始节点的输入变量、提示词里的 <code>{{}}</code></td><td>AI 输出的 JSON 文本里面</td></tr>
+    <tr><td>能用中文吗</td><td><strong>不能</strong>，只能字母/数字/下划线</td><td><strong>能</strong>，它就是普通文本，按团队约定写</td></tr>
+    <tr><td>谁定的</td><td>你在 Dify 里建的时候自己定（建议照本文档）</td><td>PRD 契约定的，<strong>不能改</strong></td></tr>
+  </table>
+  <div class="warn">
+    <strong>记住一句</strong>：变量名是 Dify 的「变量」，必须英文；字段名是 JSON 的「内容」，照抄中文。两个不要互相搬。
+  </div>
+
+  <h2 id="c1">1 · 你的任务边界</h2>
+  <div class="card">
+    <p><strong>你只做两个应用：</strong></p>
+    <ul>
+      <li><code>B1-生成候选选题</code>：线索进去，出 0～10 条候选选题</li>
+      <li><code>B2-选题目标分析</code>：候选进去，出每条的目标分析</li>
+    </ul>
+    <p><strong>不用管</strong>：B3-1/2/3、B4（别人做）；输入校验、调用顺序、逐条人工决策、入库（软件端做）。</p>
+  </div>
+  <div class="warn">
+    <strong>要交代清楚</strong>：你 B1 输出的候选选题 JSON，就是 B3 那组人的输入。所以 <code>"候选选题标识"</code> 和 <code>"关联线索标识列表"</code> 必须准确——错了后面全对不上。
+  </div>
+
+  <h2 id="c2">2 · 通用操作（两个应用都套用）</h2>
+  <div class="steps">
+    <div class="step"><div class="t">创建应用</div><div class="d">Dify「工作室」→ 创建空白应用 → 类型选「工作流 / Workflow」→ 命名。</div></div>
+    <div class="step"><div class="t">配「开始」节点</div><div class="d">点开开始节点 → 添加输入字段。<strong>变量名填英文</strong>（见各节对照表），类型选「段落」；<strong>只有表里写「是」的才勾必填，其余取消</strong>（默认会全勾上，容易踩）。</div></div>
+    <div class="step"><div class="t">加「LLM」节点</div><div class="d">点开始节点后面的「+」→ 选 LLM → 连线。</div></div>
+    <div class="step"><div class="t">写提示词</div><div class="d">SYSTEM 整段粘贴；USER 里用「插入变量」选变量，<strong>别手打 {{}}</strong>。<br>如果 USER 消息点不进去（光标卡在 SYSTEM），<strong>把变量标签直接写进 SYSTEM 末尾</strong>，效果完全一样，不用纠结。</div></div>
+    <div class="step"><div class="t">选模型、调温度</div><div class="d">有 DeepSeek 就选 DeepSeek；没有就用现有的 chat 模型（gpt 系都能跑，只是要梯子、慢一点）。温度调到 0.2～0.3。</div></div>
+    <div class="step"><div class="t">加「输出」节点</div><div class="d">LLM 右边「+」→ 列表里选「<strong>输出</strong>」（旧版本叫「结束」，新版都叫「输出」）→ 连线。<br>点开输出节点 → <strong>添加输出变量</strong> → 变量值选 LLM 节点的 <code>text</code>。<strong>不配这个，保存会报错。</strong></div></div>
+    <div class="step"><div class="t">发布 → 运行测试</div><div class="d">右上角「发布」→「运行」→ 填测试数据 → 看输出。</div></div>
+  </div>
+  <div class="tip">
+    <strong>新手最常错三处</strong>：① 变量名手打错（一定用「插入变量」选）；② 忘连线；③ 改完没重新「发布」就运行。
+  </div>
+
+  <div class="warn">
+    <strong>变量名以团队约定为准</strong>：本文档里的 <code>selected_leads</code> 等只是示例。你们组如果统一用拼音（如 <code>yixuanxiansuo</code>），就按拼音来——<strong>关键是软件端传参的 key 必须和 Dify 变量名完全一致</strong>，名字写错就传不进值。定完把清单发群里。
+  </div>
+
+  <h2 id="c3">3 · B1：生成候选选题</h2>
+  <p><strong>应用名</strong>：<code>B1-生成候选选题</code></p>
+
+  <h3>开始节点：4 个变量（英文名）</h3>
+  <table>
+    <tr><th>变量名（英文，填这个）</th><th>业务含义</th><th>类型</th><th>必填</th></tr>
+    <tr><td><code>selected_leads</code></td><td>已选线索（每条含线索标识、类型、内容、剖析）</td><td>段落</td><td>是</td></tr>
+    <tr><td><code>extra_content</code></td><td>人工补充内容</td><td>段落</td><td>否</td></tr>
+    <tr><td><code>topic_goal</code></td><td>选题目标</td><td>段落</td><td>否</td></tr>
+    <tr><td><code>background</code></td><td>背景资料</td><td>段落</td><td>否</td></tr>
+  </table>
+
+  <h3>SYSTEM 提示词（整段复制，不要改）</h3>
+<pre>你是自媒体选题助手，负责根据线索生成候选选题。
+
+【输入说明】
+你会收到四部分：已选线索（每条含线索标识、线索类型、线索内容、线索剖析）、人工补充内容、选题目标（可能为空）、背景资料（可能为空）。
+按字段含义理解，不要改写结构，不要编造缺失内容。
+
+【任务】
+基于以上输入生成候选选题，数量 0～10 条。
+
+【规则】
+1. 每条选题要有具体切入点，不能只是换词重复
+2. 每条选题必须给出「关联线索标识列表」，标识必须来自输入里已有的线索标识，至少 1 个，不得编造
+3. 只产出有依据的选题，不编造行业事实、数据或用户经历
+4. 没有足够依据就返回 0 条，不凑数
+5. 用户未填写选题目标时，不要虚构目标
+
+【输出】严格只输出 JSON，不要任何多余文字、不要 markdown 代码块标记。
+格式：
+{"候选选题":[{"候选选题标识":"candidate_01","选题内容":"…","关联线索标识列表":["lead_15"]}]}
+数量为 0 时输出：{"候选选题":[]}</pre>
+
+  <h3>USER 提示词（变量用插入变量选）</h3>
+<pre>已选线索：
+{{selected_leads}}
+
+人工补充内容：
+{{extra_content}}
+
+选题目标：
+{{topic_goal}}
+
+背景资料：
+{{background}}</pre>
+
+  <h3>测试数据（填到运行弹窗对应的变量里）</h3>
+<pre>selected_leads =
+[{"线索标识":"lead_15","线索类型":"观点","线索内容":"低首报不等于低总价，要同时检查项目完整性","线索剖析":"从报价与最终成本的关系提示审查方向"}]
+
+extra_content = 想讲讲报价单里的常见增项坑
+topic_goal = （留空）
+background = （留空）</pre>
+
+  <div class="ok">
+    <strong>B1 验收</strong>：输出是合法 JSON；每条候选都有 <code>候选选题标识</code>、<code>选题内容</code>、<code>关联线索标识列表</code>；关联标识必须是 <code>lead_15</code> 这种输入里真实存在的。
+  </div>
+
+  <h2 id="c4">4 · B2：选题目标分析</h2>
+  <p><strong>应用名</strong>：<code>B2-选题目标分析</code></p>
+
+  <h3>开始节点：2 个变量（英文名）</h3>
+  <table>
+    <tr><th>变量名（英文，填这个）</th><th>业务含义</th><th>类型</th><th>必填</th></tr>
+    <tr><td><code>topic_goal</code></td><td>选题目标</td><td>段落</td><td>否（可空）</td></tr>
+    <tr><td><code>candidates</code></td><td>B1 输出的候选选题 JSON</td><td>段落</td><td>是</td></tr>
+  </table>
+
+  <h3>SYSTEM 提示词（整段复制，不要改）</h3>
+<pre>你是自媒体选题助手，负责「选题目标分析」。
+
+【输入说明】
+你会收到：选题目标（可能为空）、候选选题列表（每条含候选选题标识、选题内容）。
+候选选题是 B1 生成的临时结果，不是正式选题。
+
+【任务】
+对每条候选选题，判断它与选题目标的关联性，说明具体支持点和可能偏差。
+
+【规则】
+1. 用户填写了选题目标：逐条分析关联性强弱、支持点、可能偏差、依据
+2. 用户未填写选题目标：分析状态返回「不适用」，分析内容说明「用户未填写选题目标」，不得自行虚构一个目标
+3. 每条候选独立分析，不能用一个总体结论代替所有候选
+4. 严格只输出 JSON，不要任何多余文字、不要 markdown 代码块标记
+
+【输出格式】必须与下面完全一致：
+{"分析结果":[{"候选选题标识":"candidate_01","分析状态":"已分析","选题目标分析":"…"}]}
+分析状态只能取两个值：已分析 / 不适用</pre>
+
+  <h3>USER 提示词</h3>
+<pre>选题目标：
+{{topic_goal}}
+
+候选选题：
+{{candidates}}</pre>
+
+  <h3>测试数据</h3>
+<pre>topic_goal = （留空）
+
+candidates =
+[{"候选选题标识":"candidate_01","选题内容":"首次装修时，怎样识别报价单里的潜在增项？","关联线索标识列表":["lead_15"]}]</pre>
+
+  <div class="ok">
+    <strong>B2 验收（重点）</strong>：目标留空时输出必须是 <code>"分析状态":"不适用"</code>，不能是「已分析」，也不能编目标。<br>
+    字段名必须正好是：<code>候选选题标识</code>、<code>分析状态</code>、<code>选题目标分析</code>，一字不差。
+  </div>
+
+  <h2 id="c5">5 · 串起来测一次</h2>
+  <div class="steps">
+    <div class="step"><div class="t">跑 B1</div><div class="d">用测试数据跑，把输出的整段 JSON 复制下来。</div></div>
+    <div class="step"><div class="t">粘进 B2</div><div class="d">打开 B2，把 JSON 粘到 <code>candidates</code> 变量里，<code>topic_goal</code> 留空。</div></div>
+    <div class="step"><div class="t">跑 B2</div><div class="d">看是不是每条候选都有分析，候选选题标识原样带回。</div></div>
+  </div>
+  <div class="warn">
+    <strong>为什么要串着测</strong>：单跑都对，串起来不一定通。只有 B1 的输出喂进 B2 还能跑，交接才算真通。
+  </div>
+
+  <h2 id="c6">6 · 自测与交接</h2>
+  <ul class="check">
+    <li><input type="checkbox"> B1 建好，4 个变量都是英文名</li>
+    <li><input type="checkbox"> B2 建好，2 个变量都是英文名</li>
+    <li><input type="checkbox"> 两个都用测试数据跑通过</li>
+    <li><input type="checkbox"> 输出是合法 JSON，没有多余文字</li>
+    <li><input type="checkbox"> 输出字段名是中文且一字不差</li>
+    <li><input type="checkbox"> 目标留空时 B2 输出「不适用」</li>
+    <li><input type="checkbox"> B1 输出粘进 B2 能跑通</li>
+  </ul>
+
+  <h3>交接给组长时要交</h3>
+  <ul>
+    <li>两个应用的<strong>名字</strong>（或链接/ID）</li>
+    <li><strong>变量名清单</strong>（软件端要按这个传参）：B1 是 <code>selected_leads</code> / <code>extra_content</code> / <code>topic_goal</code> / <code>background</code>；B2 是 <code>topic_goal</code> / <code>candidates</code></li>
+    <li>各跑一次的<strong>实际输出 JSON 样例</strong></li>
+    <li>用的<strong>模型和温度</strong></li>
+  </ul>
+
+  <h2 id="c7">7 · 报错处理</h2>
+  <table>
+    <tr><th>现象</th><th>先查什么</th></tr>
+    <tr><td>变量名保存不了 / 报格式错</td><td>八成填了中文，改成英文或拼音（如 <code>selected_leads</code>）</td></tr>
+    <tr><td>找不到「结束」节点</td><td>这个版本叫「输出」，就在节点菜单中部</td></tr>
+    <tr><td>保存时报「输出节点必须有输出变量」</td><td>点开输出节点 → 添加输出变量 → 值选 LLM 的 <code>text</code></td></tr>
+    <tr><td>输出前面带「好的」「以下是」</td><td>「严格只输出 JSON」那段是否被改；温度降到 0.2～0.3</td></tr>
+    <tr><td>输出被 <code>```json</code> 包起来</td><td>验收前先把首尾那行三引号删掉再解析；或提示词里再强调「不要 markdown 代码块标记」</td></tr>
+    <tr><td>USER 消息点不进去</td><td>把变量直接写进 SYSTEM 末尾，一条消息就够</td></tr>
+    <tr><td>提示变量未定义</td><td>用户提示词里的变量是不是「插入变量」选的，名字与开始节点一致</td></tr>
+    <tr><td>B1 关联线索对不上</td><td>输入里有没有这个标识；没有就是模型编的</td></tr>
+    <tr><td>B2 目标留空却给了分析</td><td>加强「不得虚构目标」，或把「不适用」写进输出示例</td></tr>
+    <tr><td>发布后结果没变</td><td>重新「发布」再「运行」</td></tr>
+  </table>
+
+  <div class="foot">
+    <p><strong>口径</strong>：按《PRD V1.7》《Dify 接口对接与调试补充说明 V0.3》编写；Dify 变量名为英文（Dify 不支持中文变量名），JSON 输出字段名保持文档原样为中文。</p>
+    <p><strong>一句话</strong>：变量英文、字段中文，两个别混；你只管 B1、B2。</p>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B1 / B2 / B3 业务标准 V2.4</title>
+<style>
+  :root{
+    --bg:#fdf6f0; --ink:#5d4e6d; --mute:#9a8caf;
+    --card:#fff; --line:#f0e4f0; --head:#fbf5fb;
+    --coral:#ff9aa2; --mint:#b5ead7; --sky:#a0d2ff;
+    --green:#6ec49b; --red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:15px;line-height:1.8;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1040px;margin:0 auto;padding:34px 26px 64px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);
+    border-radius:20px;padding:26px 32px 22px;box-shadow:var(--shadow);margin-bottom:22px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:8px}
+  h1{font-size:26px;margin:0 0 6px;color:#4b3d5c}
+  .sub{font-size:14px;color:#6b5b7b;margin:0}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .pill{font-size:12.5px;padding:4px 12px;border-radius:999px;background:#fff;color:#6b5b7b}
+  .pill.hot{background:var(--coral);color:#fff}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px 10px;margin:0 0 26px;padding:14px 18px;background:#fff;border-radius:14px;box-shadow:var(--shadow);font-size:13px}
+  .toc a{color:#6b5b7b;text-decoration:none;padding:3px 9px;border-radius:8px;background:#fbf5fb;border:1px solid var(--line)}
+
+  h2{font-size:20px;margin:38px 0 12px;padding-left:13px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  h3{font-size:16px;margin:20px 0 8px;color:#5d4e6d}
+  h4{font-size:14.5px;margin:16px 0 6px;color:#5d4e6d}
+  p{margin:9px 0}
+  strong{color:#4b3d5c}
+  ul,ol{margin:9px 0;padding-left:22px}
+  li{margin:4px 0}
+
+  .card{background:var(--card);border-radius:14px;padding:18px 22px;box-shadow:var(--shadow);margin:14px 0}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .ok{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .tip{background:#f3f6ff;border-left:4px solid var(--sky);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+
+  table{width:100%;border-collapse:collapse;margin:13px 0 6px;font-size:13.5px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+  .yes{color:#2f7a5a;font-weight:700}
+  .no{color:#b04a58;font-weight:700}
+
+  code{font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace;font-size:.86em;background:#f4eef6;color:#5d4e6d;border-radius:5px;padding:.1em .4em}
+  pre{background:#2e2a35;color:#e9e3f2;border-radius:12px;padding:15px 17px;overflow:auto;
+    font-family:ui-monospace,"SF Mono","Cascadia Mono",Consolas,Menlo,monospace;font-size:12.6px;line-height:1.6}
+
+  .foot{margin-top:42px;padding-top:16px;border-top:1px dashed #e3d5e3;font-size:12.5px;color:var(--mute);line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">V2.4 · 含 B3 联动契约</div>
+    <h1>B1 / B2 / B3 业务标准</h1>
+    <p class="sub">V2.3 全部内容 + B1 关联说明（linkBasis）+ B2→B3 联动规则 + 防复读探针。B4 保持独立。</p>
+    <div class="pills">
+      <span class="pill hot">B2 结论传给 B3</span>
+      <span class="pill">只传 verdict 不传理由</span>
+      <span class="pill">B4 不串</span>
+    </div>
+  </div>
+
+  <nav class="toc">
+    <a href="#c0">0 变更记录</a>
+    <a href="#c1">1 总则</a>
+    <a href="#c2">2 流程</a>
+    <a href="#c3">3 B1 标准</a>
+    <a href="#c4">4 B2 标准</a>
+    <a href="#c5">5 状态定义</a>
+    <a href="#c10">10 B3 联动契约</a>
+    <a href="#c6">6 例外与失败</a>
+    <a href="#c9">9 拍板记录</a>
+  </nav>
+
+  <h2 id="c0">0 · 变更记录（V2.3 → V2.4）</h2>
+  <table>
+    <tr><th>#</th><th>变更</th><th>为什么</th></tr>
+    <tr><td class="k">1</td><td>B1 输出新增 <code>linkBasis</code>（关联说明）</td><td>B3 判断「关联是否成立」时缺依据，原来只能靠猜</td></tr>
+    <tr><td class="k">2</td><td>B3 输入新增 <code>priorVerdicts</code>（B2 结论，<strong>只传 verdict 不传 analysis</strong>）</td><td>让 B3 知道「B2 认为这条弱」，但不知道理由，被迫自己判断</td></tr>
+    <tr><td class="k">3</td><td>B3 输出新增 <code>relationToPrior</code>（与 B2 结论的关系）</td><td>防复读探针：B3 若只会说「跟 B2 一样」，一眼能看出来</td></tr>
+    <tr><td class="k">4</td><td>B4 不串 B3 结果，保持独立判断</td><td>保留一个独立维度做交叉验证</td></tr>
+  </table>
+
+  <h2 id="c1">1 · 总则</h2>
+
+  <h3>1.1 职责分工（冻结）</h3>
+  <table>
+    <tr><th>环节</th><th>核心职责</th><th>明确不做</th></tr>
+    <tr><td class="k">B1</td><td>发现选题机会</td><td>不判断账号定位匹配，不因定位不符提前淘汰</td></tr>
+    <tr><td class="k">B2</td><td>选题目标分析</td><td>不做账号定位评审、五维价值评审、线索分析</td></tr>
+    <tr><td class="k">B3-1/2/3</td><td>线索分析</td><td>不重复 B2 的目标分析；不因 B2 结论而放弃独立判断</td></tr>
+    <tr><td class="k">B4</td><td>选题与账号定位分析</td><td>不重复 B2 的工作；<strong>不接收 B1/B2/B3 结论</strong></td></tr>
+    <tr><td class="k">软件端</td><td>机械校验、流程控制</td><td>不做业务判断</td></tr>
+    <tr><td class="k">人工</td><td>最终入库决策</td><td>不替 AI 做分析</td></tr>
+  </table>
+
+  <h3>1.2 三条设计原则</h3>
+  <div class="card">
+    <ol>
+      <li><strong>B1 负责发现机会</strong>——不要过早淘汰机会。</li>
+      <li><strong>B2 负责评估机会</strong>——不要把缺少信息当成负面结论。</li>
+      <li><strong>人工负责最终决策</strong>——AI 结论是依据，不是决定。</li>
+    </ol>
+  </div>
+
+  <h2 id="c2">2 · 流程</h2>
+<pre>【上游软件校验】→ ① B1 收输入 → ② B1 生成 → ③ B1 交结果
+                                    ↓
+                            ④ 分流：0 条 → 结束（可换角度重来）
+                                      1～10 条 → B2
+                                    ↓
+⑤ B2 收输入 → ⑥ B2 分析 → ⑦ B2 交结果
+                                    ↓
+                    （把 verdict 传给 B3，analysis 不传）
+                                    ↓
+⑧ B3 收输入 → ⑨ B3 分析 → ⑩ B3 交结果
+                                    ↓
+                            ⑪ 软件端逐条校验
+                                    ↓
+                            ⑫ 人工确认
+
+B4：独立执行，不接收 B1/B2/B3 结论</pre>
+
+  <h2 id="c3">3 · B1 业务标准</h2>
+
+  <h3>3.1 B1 收输入</h3>
+  <ol>
+    <li>每条线索是否有唯一标识</li>
+    <li>每条线索是否有类型和正文</li>
+    <li>背景资料最多一份</li>
+    <li>目标字段是否存在（允许为空）</li>
+    <li>必要字段是否完整</li>
+  </ol>
+  <p>剖析可以为空，但字段结构必须完整。</p>
+  <div class="warn"><strong>不合格处理</strong>：报错。不猜测、不自行补充、不使用残缺数据生成。</div>
+
+  <h3>3.2 B1 生成候选：四条判据</h3>
+
+  <h4>03 选题合格——三问</h4>
+  <table>
+    <tr><th>维度</th><th>判定问句</th><th>不合格示例</th></tr>
+    <tr><td class="k">讲什么</td><td>能用一句判断句或问句明确表达选题核心吗？</td><td>「装修报价」——只有话题</td></tr>
+    <tr><td class="k">对谁讲</td><td>是否明确具体人群或使用场景？删掉限定词，意思会变吗？</td><td>「大家都应该注意健康」——人群不明确</td></tr>
+    <tr><td class="k">什么角度</td><td>是否有清晰的内容切入角度？能归到某一类吗？</td><td>「聊聊装修那些坑」——没有具体切入点</td></tr>
+  </table>
+  <p>三问均须有明确答案，任一答「不能」即判不合格。</p>
+  <p><strong>角度类型管理</strong>：初始六类（案例/反常识/清单/对比/复盘/反问），可扩展，但须登记、可复用（≥3 条）、总数 ≤10 类、季度清理。</p>
+
+  <h4>04 线索关联成立——替换测试（含实质性变化）</h4>
+  <table>
+    <tr><th>等级</th><th>判断</th><th>处理</th></tr>
+    <tr><td class="k">L0</td><td>与线索没有实质关系</td><td>淘汰</td></tr>
+    <tr><td class="k">L1</td><td>只有主题相关，或替换后仅有表面变化</td><td>淘汰</td></tr>
+    <tr><td class="k">L2</td><td>使用了具体需求、场景、问题、观点或证据</td><td>合格</td></tr>
+  </table>
+  <p><strong>替换测试</strong>：换一条同主题线索——</p>
+  <ul>
+    <li>选题完全不用改 → L1，淘汰</li>
+    <li>选题发生<strong>实质性变化</strong> → L2，合格</li>
+  </ul>
+  <div class="warn">
+    <strong>实质性变化的范围</strong>：目标人群、使用场景、核心问题、具体观点、选题结论发生变化。<strong>仅替换名称、数字、措辞等表面信息不算。</strong><br>
+    <em>例外</em>：数字本身构成结论时（「三步法」改「五步法」），视为结论变化。
+  </div>
+
+  <h4>05 选题差异度——四维实质性差异</h4>
+  <div class="ok">
+    四项（目标人群 / 使用场景 / 核心问题 / 内容角度与结论）中<strong>至少一项存在实质性差异，且该差异足以形成不同的内容表达或结论</strong>，才判为不同选题。<br>
+    <strong>仅有文字、标题或措辞差异不算</strong>，判为重复；重复时保留更具体的一条。
+  </div>
+
+  <h4>06 是否应该返回 0 条</h4>
+  <table>
+    <tr><th>情况</th><th>处理</th></tr>
+    <tr><td>线索不足以支撑任何合格选题</td><td>返回 0 条</td></tr>
+    <tr><td>有具体需求、问题或场景</td><td>应充分挖掘</td></tr>
+    <tr><td>只有一条合格选题</td><td>只输出一条</td></tr>
+    <tr><td>多条不同的合格选题</td><td>输出全部</td></tr>
+    <tr><td>为凑数量而生成重复或空泛选题</td><td><span class="no">禁止</span></td></tr>
+  </table>
+  <p><strong>核心原则</strong>：不能因为写不出精彩标题就返回 0 条，也不能为了避免 0 条而降低质量标准。</p>
+  <p><strong>候选上限 10 是天花板，不是目标。</strong></p>
+
+  <h3>3.3 B1 交付标准（含 linkBasis）</h3>
+  <table>
+    <tr><th>要求</th><th>说明</th></tr>
+    <tr><td>候选数量 0～10 条</td><td>合格几条出几条</td></tr>
+    <tr><td>每条有唯一标识</td><td><code>id</code></td></tr>
+    <tr><td>每条有完整正文</td><td><code>content</code></td></tr>
+    <tr><td>每条至少关联一条输入线索</td><td><code>leadIds</code>，且必须真实存在于本次输入</td></tr>
+    <tr><td><strong>每条必须写明关联依据</strong></td><td><code>linkBasis</code>：这条候选用到了线索中的<strong>什么具体信息</strong>（原话、判断、场景或问题）</td></tr>
+    <tr><td>不存在明显重复的候选</td><td>按 05 判定</td></tr>
+  </table>
+  <div class="ok">
+    <strong>linkBasis 的两条硬要求</strong>：<br>
+    ① 必须能对应到 <code>leadIds</code> 中的某条线索，不能泛指；<br>
+    ② 必须具体到「哪句话/哪个判断」，不能写成「与该线索相关」。
+  </div>
+  <p>单条不合格 → 淘汰该条；全部不合格 → 允许返回 0 条。</p>
+
+  <h2 id="c4">4 · B2 业务标准</h2>
+
+  <h3>4.1 B2 收输入</h3>
+  <ol>
+    <li>候选是否完整</li>
+    <li>每条候选是否有唯一标识和正文</li>
+  </ol>
+  <div class="warn">
+    <strong>不检查账号定位</strong>：账号定位是上游硬前置，本环节不设「定位为空」分支，也不得虚构定位。
+  </div>
+
+  <h3>4.2 B2 分析：四段式</h3>
+  <table>
+    <tr><th>段</th><th>内容</th><th>边界</th></tr>
+    <tr><td class="k">第一段 判断</td><td>强匹配 / 弱匹配 / 不适用</td><td>必须与 <code>verdict</code> 一致</td></tr>
+    <tr><td class="k">第二段 依据</td><td>引用选题目标和候选内容中的具体信息</td><td><strong>不得重新开展线索分析</strong></td></tr>
+    <tr><td class="k">第三段 偏差与风险</td><td>影响目标实现的问题</td><td><strong>只分析对目标实现的影响</strong>，不做定位/渠道/商业/专业评审</td></tr>
+    <tr><td class="k">第四段 处理建议</td><td>保留 / 调整 / 不建议（不适用时为「暂不判断」）</td><td>「调整」须说明调什么</td></tr>
+  </table>
+
+  <h3>4.3 强 / 弱 / 不适用的定义</h3>
+  <table>
+    <tr><th>状态</th><th>判定标准</th></tr>
+    <tr><td class="k">强匹配</td><td>候选与目标高度一致，能明确回应目标要求</td></tr>
+    <tr><td class="k">弱匹配</td><td>存在一定关联，但回应不充分，或人群/场景/内容方向有偏差</td></tr>
+    <tr><td class="k">不适用</td><td>缺少选题目标，无法判断匹配关系</td></tr>
+  </table>
+  <div class="ok"><strong>B2 判断「是否符合目标」，不判断「选题好不好」。</strong>弱匹配不等于差选题；不适用不等于没有价值。</div>
+
+  <h3>4.4 目标为空时</h3>
+  <ol>
+    <li>不得虚构目标</li>
+    <li>不得给强/弱结论</li>
+    <li><code>status=not_applicable</code>，<code>verdict=na</code></li>
+    <li>建议写「暂不判断，待补充选题目标」</li>
+    <li>偏差写「缺少目标，无法评估目标实现影响」</li>
+  </ol>
+
+  <h3>4.5 B2 交付标准</h3>
+  <ol>
+    <li>预期输出数量 = 输入候选数量；实际缺失 → 异常，该条禁入库</li>
+    <li>每条对应原候选标识，不串号不重复</li>
+    <li>每条含四段式；<code>not_applicable</code> 也必须四段完整</li>
+    <li><code>status</code> 与 <code>verdict</code> 组合必须合法</li>
+    <li>不得将异常缺失伪装成 <code>not_applicable</code></li>
+    <li>不得编造依据、目标</li>
+  </ol>
+
+  <h2 id="c5">5 · 状态定义</h2>
+  <table>
+    <tr><th>字段</th><th>含义</th><th>取值</th></tr>
+    <tr><td class="k"><code>status</code></td><td>分析适用状态：是否具备判断依据并已完成分析</td><td><code>completed</code> / <code>not_applicable</code></td></tr>
+    <tr><td class="k"><code>verdict</code></td><td>业务判断结果：与目标的匹配结论</td><td><code>strong</code> / <code>weak</code> / <code>na</code></td></tr>
+  </table>
+
+  <h3>5.1 合法组合（只有三种）</h3>
+  <table>
+    <tr><th><code>status</code></th><th><code>verdict</code></th><th>含义</th><th>合法</th></tr>
+    <tr><td><code>completed</code></td><td><code>strong</code></td><td>具备依据，分析完成，强匹配</td><td class="yes">✅</td></tr>
+    <tr><td><code>completed</code></td><td><code>weak</code></td><td>具备依据，分析完成，弱匹配</td><td class="yes">✅</td></tr>
+    <tr><td><code>not_applicable</code></td><td><code>na</code></td><td>缺判断依据，未下结论</td><td class="yes">✅</td></tr>
+    <tr><td><code>completed</code></td><td><code>na</code></td><td>说完成又说不适用</td><td class="no">❌</td></tr>
+    <tr><td><code>not_applicable</code></td><td><code>strong</code>/<code>weak</code></td><td>说不适用却给了结论</td><td class="no">❌</td></tr>
+  </table>
+
+  <h3>5.3 缺失 ≠ 不适用</h3>
+  <table>
+    <tr><th>情况</th><th>性质</th><th>表达</th></tr>
+    <tr><td>缺少目标，无法判断</td><td>正常业务状态</td><td><code>not_applicable</code> + <code>na</code>，四段完整</td></tr>
+    <tr><td>某条整条缺失</td><td>异常</td><td>不带状态标记；后端比对发现 → 该条禁入库</td></tr>
+    <tr><td>整次接口失败</td><td>失败</td><td>接口报错，不返回部分结果</td></tr>
+  </table>
+
+  <h2 id="c10">10 · 与 B3 的联动契约（新增）</h2>
+
+  <h3>10.1 传什么：只传结论，不传理由</h3>
+  <table>
+    <tr><th>内容</th><th>传不传</th><th>说明</th></tr>
+    <tr><td>B2 的 <code>verdict</code>（strong/weak/na）</td><td><strong>传</strong></td><td>让 B3 知道方向</td></tr>
+    <tr><td>B2 的 <code>analysis</code>（四段文本）</td><td><strong>不传</strong></td><td>防止锚定——B3 不能顺着 B2 的理由写</td></tr>
+    <tr><td>B1 的 <code>linkBasis</code>（关联说明）</td><td><strong>传</strong></td><td>B3 核对「关联是否成立」的依据</td></tr>
+  </table>
+
+  <h3>10.2 B3 的「调整」到底调整什么</h3>
+  <table>
+    <tr><th>环节</th><th>回答的问题</th></tr>
+    <tr><td class="k">B2</td><td>这条候选跟<strong>目标</strong>差在哪（差一口气）</td></tr>
+    <tr><td class="k">B3</td><td>这口气差在<strong>线索侧</strong>的哪里——是线索没用对，还是线索本身撑不住</td></tr>
+  </table>
+
+  <h4>联动规则</h4>
+  <table>
+    <tr><th><code>priorVerdict</code></th><th>B3 必须做什么</th></tr>
+    <tr><td class="k">weak</td><td><strong>必须回答「线索使用是否就是弱的原因」</strong>，给出两种结论之一：<br>① 线索用对了，弱在别处 ② 线索只被部分使用 / 根本没用上，弱的原因在这一侧</td></tr>
+    <tr><td class="k">strong</td><td>做常规关联分析，不需要解释强弱</td></tr>
+    <tr><td class="k">na / 缺失</td><td>做常规关联分析，<code>relationToPrior</code> 记 <code>not_applicable</code></td></tr>
+  </table>
+
+  <h3>10.3 防复读：relationToPrior</h3>
+  <table>
+    <tr><th>值</th><th>含义</th></tr>
+    <tr><td class="k"><code>consistent</code></td><td>线索侧结论与 B2 指向同一原因</td></tr>
+    <tr><td class="k"><code>conflicting</code></td><td>线索侧结论与 B2 不同（弱的原因不在线索侧，或在别处）</td></tr>
+    <tr><td class="k"><code>not_applicable</code></td><td>B2 无结论（na），无从对比</td></tr>
+  </table>
+  <div class="warn">
+    <strong>监控信号</strong>：若某批 <code>consistent</code> 占比 <strong>&gt; 90%</strong>，视为疑似复读（B3 只是在重复 B2），必须抽查。<br>
+    <strong>反向要求</strong>：B3 的 analysis 必须给出<strong>线索侧证据</strong>（引用线索原句/具体信息），不能只复述 B2 的结论。
+  </div>
+
+  <h3>10.4 B3 的独立性底线</h3>
+  <div class="ok">
+    <ol>
+      <li>B3 <strong>不得</strong>因 <code>priorVerdict=weak</code> 就给出负面结论；必须自己从线索侧找证据。</li>
+      <li>B3 <strong>不得</strong>引用 B2 的 analysis 原文（因为压根不传）。</li>
+      <li>B3 的结论可以与 B2 冲突——<code>conflicting</code> 是合法且有价值的结果。</li>
+    </ol>
+  </div>
+
+  <h3>10.5 代价（已知并接受）</h3>
+  <table>
+    <tr><th>代价</th><th>缓解</th></tr>
+    <tr><td>独立性下降，B2 判错 B3 可能跟着错</td><td>靠 <code>relationToPrior</code> 监控一致率；不一致要能解释</td></tr>
+    <tr><td>链路变长：B1→B2→B3 串行</td><td>保留每环原始输入，便于单环重跑</td></tr>
+    <tr><td>契约变更，B3 组要同步</td><td>见《B1-B3 接口变更清单 V2.4》</td></tr>
+  </table>
+
+  <h2 id="c6">6 · 例外与失败</h2>
+  <table>
+    <tr><th>情况</th><th>业务处理</th></tr>
+    <tr><td>B1 返回 0 条</td><td>正常结果，结束链路；用户可主动换角度重来</td></tr>
+    <tr><td>B1 超过 10 条</td><td>异常处理</td></tr>
+    <tr><td>目标为空</td><td><code>not_applicable</code> + <code>na</code>，建议「暂不判断」</td></tr>
+    <tr><td>任一接口失败或超时</td><td>本次整体失败，全部禁入库</td></tr>
+    <tr><td>单条缺失/不完整</td><td>该条禁入库，其他完整结果可继续</td></tr>
+    <tr><td>B3 与 B2 结论冲突</td><td><strong>合法</strong>，标记 <code>conflicting</code>，交人工判断，不自动裁决</td></tr>
+    <tr><td>人工不认可</td><td>该条不入库，不影响其他条目</td></tr>
+  </table>
+  <p>不自动重试。保留原始输入，允许人工重新发起。</p>
+
+  <h2 id="c9">9 · 拍板记录</h2>
+  <table>
+    <tr><th>#</th><th>事项</th><th>结论</th></tr>
+    <tr><td class="k">1</td><td>B2 是否扩展为五维价值评审</td><td>否，B2 只做目标分析</td></tr>
+    <tr><td class="k">2</td><td>0 条后是否允许换角度重来</td><td>允许，须用户主动发起，算新操作</td></tr>
+    <tr><td class="k">3</td><td>候选上限是否下调</td><td>不下调，10 是天花板不是目标</td></tr>
+    <tr><td class="k">4</td><td>角度类型是否允许扩展</td><td>允许，须登记、可复用、≤10 类、季度清理</td></tr>
+    <tr><td class="k">5</td><td>账号定位是否进 B1</td><td>不进，定位只用于 B4</td></tr>
+    <tr><td class="k">6</td><td>B2 结论是否传给 B3</td><td>传，但只传 verdict，不传 analysis</td></tr>
+    <tr><td class="k">7</td><td>B1 关联说明是否传给 B3</td><td>传 <code>linkBasis</code>，用于核对关联是否成立</td></tr>
+    <tr><td class="k">8</td><td>B4 是否串接前序结果</td><td>不串，保持独立判断</td></tr>
+  </table>
+
+  <div class="foot">
+    <p><strong>版本</strong>：V2.4，取代 V2.3。</p>
+    <p><strong>接口变更</strong>：见《B1-B3 接口变更清单 V2.4》。</p>
+    <p><strong>一句话</strong>：B2 说「差一口气」，B3 说「这口气差在哪」；只传结论不传理由，用 relationToPrior 监控复读。</p>
+  </div>
+
+</div>
+</body>
+</html>

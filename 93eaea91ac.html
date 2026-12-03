@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>选题系统 · 完整版 9 接口具体做法</title>
+<style>
+  :root{
+    --bg:#fdf6f0; --ink:#5d4e6d; --ink2:#7a6b8a; --mute:#9a8caf;
+    --card:#ffffff; --line:#f0e4f0; --head:#fbf5fb;
+    --coral:#ff9aa2; --mint:#b5ead7; --peach:#ffb7b2; --cream:#ffdac1;
+    --lilac:#c7ceea; --sky:#a0d2ff; --green:#6ec49b; --red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1100px;margin:0 auto;padding:34px 26px 64px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);
+    border-radius:20px;padding:26px 32px 22px;box-shadow:var(--shadow);margin-bottom:22px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:8px}
+  h1{font-size:26px;margin:0 0 6px;color:#4b3d5c}
+  .sub{font-size:14px;color:#6b5b7b;margin:0}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .pill{font-size:12.5px;padding:4px 12px;border-radius:999px;background:#fff;color:#6b5b7b}
+  .pill.hot{background:var(--coral);color:#fff}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px 10px;margin:0 0 26px;padding:14px 18px;background:#fff;border-radius:14px;box-shadow:var(--shadow);font-size:13px}
+  .toc a{color:#6b5b7b;text-decoration:none;padding:3px 9px;border-radius:8px;background:#fbf5fb;border:1px solid var(--line)}
+  .toc a:hover{background:#ffe0ec}
+
+  h2{font-size:20px;margin:40px 0 12px;padding-left:13px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  h3{font-size:16px;margin:20px 0 8px;color:#5d4e6d}
+  p{margin:9px 0}
+  strong{color:#4b3d5c}
+  ul,ol{margin:9px 0;padding-left:22px}
+  li{margin:4px 0}
+
+  .card{background:var(--card);border-radius:14px;padding:18px 22px;box-shadow:var(--shadow);margin:14px 0}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 12px 12px 0;padding:14px 18px;margin:14px 0}
+  .ok{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 12px 12px 0;padding:14px 18px;margin:14px 0}
+  .tip{background:#f3f6ff;border-left:4px solid var(--sky);border-radius:0 12px 12px 0;padding:14px 18px;margin:14px 0}
+
+  table{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:13.5px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .tag{display:inline-block;font-size:11.5px;padding:1px 9px;border-radius:6px;white-space:nowrap}
+  .tag.a{background:var(--mint);color:#3f6b5b}
+  .tag.b{background:var(--sky);color:#2f5f86}
+  .tag.c{background:var(--cream);color:#8a6320}
+
+  pre{background:#2e2a35;color:#e9e3f2;border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:ui-monospace,"SF Mono","Cascadia Mono",Consolas,Menlo,monospace;font-size:12.8px;line-height:1.65}
+  code{font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace;font-size:.86em;background:#f4eef6;color:#5d4e6d;border-radius:5px;padding:.1em .4em}
+
+  .grp{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:820px){.grp{grid-template-columns:1fr}}
+  .gcard{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:16px 16px;border-top:5px solid var(--mint)}
+  .gcard.b{border-top-color:var(--sky)}
+  .gcard.c{border-top-color:var(--cream)}
+  .gcard .gt{font-weight:700;color:#4b3d5c;margin-bottom:6px}
+  .gcard .gd{font-size:12.5px;color:var(--mute);margin-bottom:10px}
+  .gcard .it{font-size:13px;color:#6b5b7b;margin:5px 0}
+
+  .foot{margin-top:44px;padding-top:16px;border-top:1px dashed #e3d5e3;font-size:12.5px;color:var(--mute);line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">完整版 · 9 接口</div>
+    <h1>AI 选题系统 · 9 个接口逐个拆</h1>
+    <p class="sub">9 个接口 = 5 套提示词。两组各 3 个，只改「类型词」。先看第一节。</p>
+    <div class="pills">
+      <span class="pill hot">关键：先读「9=5」这一节</span>
+      <span class="pill">路由规则是完整版最容易搭错的地方</span>
+    </div>
+  </div>
+
+  <nav class="toc">
+    <a href="#c1">1 为什么 9=5</a>
+    <a href="#c2">2 九接口总表</a>
+    <a href="#c2b">2.5 输入输出契约</a>
+    <a href="#c3">3 抽取组 A1/A2/A3</a>
+    <a href="#c4">4 生成组 B1/B2/B3/B4</a>
+    <a href="#c5">5 路由规则（重点）</a>
+    <a href="#c6">6 失败规则</a>
+    <a href="#c7">7 分组建议</a>
+  </nav>
+
+  <h2 id="c1">1 · 为什么说 9 个 = 5 套提示词</h2>
+  <table>
+    <tr><th>接口</th><th>提示词差别</th><th>工作量</th></tr>
+    <tr><td>A1 观点抽取 / A2 问题抽取 / A3 金句抽取</td><td>几乎一样，只换「类型定义」和「输出字段名」</td><td>写 1 套，复制 2 份改词</td></tr>
+    <tr><td>B3-1 观点线索分析 / B3-2 问题线索分析 / B3-3 金句线索分析</td><td>几乎一样，只换「类型」</td><td>写 1 套，复制 2 份改词</td></tr>
+    <tr><td>B1 生成候选</td><td>独立</td><td>写 1 套</td></tr>
+    <tr><td>B2 目标分析</td><td>独立</td><td>写 1 套</td></tr>
+    <tr><td>B4 定位分析</td><td>独立</td><td>写 1 套</td></tr>
+  </table>
+  <p>所以真正的体力活是<strong>写 5 套提示词</strong>，剩下 4 个是复制 + 改词。别被「9 个」吓住。</p>
+
+  <h2 id="c2">2 · 九接口总表</h2>
+  <table>
+    <tr><th>#</th><th>接口</th><th>输入</th><th>输出</th><th>和谁有关</th></tr>
+    <tr><td><span class="tag a">A1</span></td><td>观点抽取</td><td>内容输入</td><td>观点列表 + 剖析</td><td rowspan="3">三个串行，前一个结果不是下一个的输入</td></tr>
+    <tr><td><span class="tag a">A2</span></td><td>问题抽取</td><td>内容输入</td><td>问题列表 + 剖析</td></tr>
+    <tr><td><span class="tag a">A3</span></td><td>金句抽取</td><td>内容输入</td><td>金句列表 + 剖析</td></tr>
+    <tr><td><span class="tag b">B1</span></td><td>生成候选选题</td><td>线索 + 补充内容 + 目标 + 背景</td><td>0~10 条候选 + 关联线索</td><td>整条链的起点</td></tr>
+    <tr><td><span class="tag b">B2</span></td><td>选题目标分析</td><td>目标 + B1 全部候选</td><td>每条的目标分析</td><td>面向全部候选</td></tr>
+    <tr><td><span class="tag c">B3-1</span></td><td>观点线索分析</td><td>关联观点的候选 + 观点线索</td><td>每条的观点线索分析</td><td rowspan="3">按候选实际关联类型路由</td></tr>
+    <tr><td><span class="tag c">B3-2</span></td><td>问题线索分析</td><td>关联问题的候选 + 问题线索</td><td>每条的问题线索分析</td></tr>
+    <tr><td><span class="tag c">B3-3</span></td><td>金句线索分析</td><td>关联金句的候选 + 金句线索</td><td>每条的金句线索分析</td></tr>
+    <tr><td><span class="tag b">B4</span></td><td>选题与账号定位分析</td><td>账号定位 + B1 全部候选</td><td>每条定位分析</td><td>面向全部候选</td></tr>
+  </table>
+
+  <h2 id="c2b">2.5 · 九个接口的输入输出契约（全部固定，不可改）</h2>
+  <p>下面这几张表是从《Dify 接口对接与调试补充说明 V0.3》里逐条抽出来的，<strong>字段就是契约，Dify 侧只读不改</strong>。</p>
+
+  <h3>A1 / A2 / A3 · 输入（三者完全相同）</h3>
+  <table>
+    <tr><th>字段</th><th>必填</th><th>说明</th></tr>
+    <tr><td><code>内容输入</code></td><td>是</td><td>文本类型 JSON 字符串，评论线索 7 个字段 / 自定义线索 4 个字段，结构固定</td></tr>
+  </table>
+
+  <h3>A1 / A2 / A3 · 输出</h3>
+  <table>
+    <tr><th>字段</th><th>说明</th></tr>
+    <tr><td><code>线索类型</code></td><td>由接口类型决定（观点/问题/金句）</td></tr>
+    <tr><td><code>线索内容</code></td><td>提炼后的正文</td></tr>
+    <tr><td><code>线索剖析</code></td><td>对该线索的解释、依据或价值</td></tr>
+    <tr><td>数量</td><td>0～多条；无结果返回空列表，不许虚构一条「无内容」</td></tr>
+  </table>
+
+  <h3>B1 · 生成候选选题 · 输入</h3>
+  <table>
+    <tr><th>字段</th><th>必填</th><th>说明</th></tr>
+    <tr><td><code>人工补充内容</code></td><td>条件选填</td><td>与背景资料至少一项非空</td></tr>
+    <tr><td><code>选题目标</code></td><td>选填</td><td>为空也允许生成</td></tr>
+    <tr><td><code>已选线索</code></td><td>是</td><td>至少 1 条；每条带 <code>线索标识</code> <code>线索类型</code> <code>线索内容</code> <code>线索剖析</code>（剖析可空但字段必须在）</td></tr>
+    <tr><td><code>背景资料</code></td><td>条件选填</td><td>最多一份；与补充内容至少一项非空</td></tr>
+  </table>
+
+  <h3>B1 · 输出</h3>
+  <table>
+    <tr><th>字段</th><th>说明</th></tr>
+    <tr><td><code>候选选题标识</code></td><td>本次唯一且稳定，供后续分析匹配</td></tr>
+    <tr><td><code>选题内容</code></td><td>候选选题正文</td></tr>
+    <tr><td><code>关联线索标识列表</code></td><td><strong>至少 1 个</strong>，且必须来自本次已选线索</td></tr>
+    <tr><td>数量</td><td>0～10 条；0 条时返回空列表，不调用后续分析</td></tr>
+  </table>
+
+  <h3>B2 · 选题目标分析 · 输入 / 输出</h3>
+  <table>
+    <tr><th>方向</th><th>字段</th><th>说明</th></tr>
+    <tr><td>输入</td><td><code>选题目标</code></td><td>可空</td></tr>
+    <tr><td>输入</td><td><code>候选选题</code></td><td>B1 全部候选及临时标识</td></tr>
+    <tr><td>输出</td><td><code>候选标识</code></td><td>与输入一一对应</td></tr>
+    <tr><td>输出</td><td><code>分析状态</code></td><td>已分析 / 不适用（目标未填时）</td></tr>
+    <tr><td>输出</td><td><code>选题目标分析</code></td><td>每条候选独立分析</td></tr>
+  </table>
+
+  <h3>B3-1 / B3-2 / B3-3 · 输入 / 输出</h3>
+  <table>
+    <tr><th>方向</th><th>字段</th><th>说明</th></tr>
+    <tr><td>输入</td><td><code>线索类型</code></td><td>本接口类型：观点 / 问题 / 金句</td></tr>
+    <tr><td>输入</td><td><code>候选选题</code></td><td>仅本批中<strong>实际关联本类型线索</strong>的候选子集，含标识、内容、本类型关联线索标识列表</td></tr>
+    <tr><td>输入</td><td><code>本类型线索</code></td><td>每条候选实际关联的本类型线索：标识、类型、正文、剖析</td></tr>
+    <tr><td>输出</td><td><code>候选标识</code> + <code>线索类型</code></td><td>必须与输入候选一一对应，类型匹配本接口</td></tr>
+    <tr><td>输出</td><td><code>关联线索标识列表</code></td><td>与本候选输入的本类型关联一致</td></tr>
+    <tr><td>输出</td><td><code>分析状态</code> + <code>选题线索分析</code></td><td>每条输入候选一项本类型分析</td></tr>
+  </table>
+
+  <h3>B4 · 选题与账号定位分析 · 输入 / 输出</h3>
+  <table>
+    <tr><th>方向</th><th>字段</th><th>说明</th></tr>
+    <tr><td>输入</td><td><code>账号定位</code></td><td>单账号已保存的有效内容</td></tr>
+    <tr><td>输入</td><td><code>候选选题</code></td><td>B1 全部候选及临时标识</td></tr>
+    <tr><td>输出</td><td><code>候选标识</code> + <code>选题与账号定位分析</code></td><td>每条候选独立分析</td></tr>
+  </table>
+
+  <h3>软件侧最终汇总结构（页面展示用）</h3>
+<pre>{
+  "候选选题": [
+    {
+      "候选选题标识": "candidate_01",
+      "选题内容": "…",
+      "关联线索标识列表": ["lead_12", "lead_15"],
+      "选题目标分析": {"状态": "不适用", "内容": "用户未填写选题目标"},
+      "选题线索分析": {
+        "观点": {"状态": "已分析", "关联线索标识列表": ["lead_15"], "内容": "…"},
+        "问题": {"状态": "已分析", "关联线索标识列表": ["lead_12"], "内容": "…"},
+        "金句": {"状态": "不适用", "关联线索标识列表": [], "内容": ""}
+      },
+      "选题与账号定位分析": "…"
+    }
+  ]
+}</pre>
+
+  <div class="warn">
+    <strong>三条不能破的契约</strong>：① 候选标识必须原样贯穿 B1→B2→B3→B4，不能改、不能丢；② 关联线索标识只能来自本次已选线索，不能凭空造；③ 输出的 <code>线索剖析</code>（线索本身的分析）和 <code>选题线索分析</code>（选题与线索的关系）是两个不同字段，不能互相覆盖。
+  </div>
+
+  <h2 id="c3">3 · 抽取组 A1 / A2 / A3</h2>
+  <p>三个接口结构完全一样：输入都是「内容输入」，输出都是「对应类型列表 + 剖析」。<strong>写一套，复制两份，改红字部分。</strong></p>
+
+  <h3>输入契约（固定，三个接口共用，不可改）</h3>
+  <p>「内容输入」是软件端序列化后的 JSON 字符串，字段固定，<strong>Dify 侧只读、不改字段名、不增删字段</strong>。</p>
+  <table>
+    <tr><th>来源</th><th>固定字段</th></tr>
+    <tr><td>评论线索</td><td><code>来源类型</code> <code>父评论</code> <code>子评论</code> <code>评论点赞数</code> <code>评论盖楼数</code> <code>内容选题</code> <code>内容脚本</code></td></tr>
+    <tr><td>自定义线索</td><td><code>来源类型</code> <code>线索源</code> <code>内容</code> <code>内容来源</code></td></tr>
+  </table>
+<pre>{
+  "来源类型": "评论线索",
+  "父评论": "装修公司报价15万，为什么最后花了20万？",
+  "子评论": "是不是有增项？",
+  "评论点赞数": 126,
+  "评论盖楼数": 18,
+  "内容选题": "装修预算",
+  "内容脚本": "与这条评论相关的内容脚本（如有）"
+}</pre>
+
+  <h3>提示词（以 A1 观点为例，复制时把【观点】换成【问题】或【金句】）</h3>
+<pre>你是自媒体选题助手，负责从原始素材里提炼【观点】。
+
+【输入说明】「内容输入」是一个 JSON 字符串，字段固定（来源类型、父评论、子评论、评论点赞数、评论盖楼数、内容选题、内容脚本）。
+按字段含义理解原文，不要改写结构，不要编造缺失字段。
+
+【任务】从「内容输入」里提炼【观点】类线索：
+【观点】的定义：针对一个现象、问题或行为形成的明确判断、立场或主张。
+（复制为 A2 时，改成）【问题】的定义：某类人群在具体情境下的疑问、困难、需求或差距。
+（复制为 A3 时，改成）【金句】的定义：对观点、经验或情绪的凝练表达，便于记忆和传播。
+
+【规则】
+1. 只从输入里提炼，不编造输入里没有的事实、数据、经历
+2. 可以有 0 条、1 条或多条；没有就返回空列表，不硬凑
+3. 每条线索都要带一句「线索剖析」，说明这条线索的依据或价值
+
+【输出】严格只输出 JSON，不要任何多余文字。
+格式：{"观点":[{"线索内容":"…","线索剖析":"…"}]}
+（复制为 A2/A3 时，把 "观点" 键名换成 "问题" / "金句"）</pre>
+
+  <h2 id="c4">4 · 生成组 B1 / B2 / B3 / B4</h2>
+
+  <h3>B1 · 生成候选选题</h3>
+<pre>你是自媒体选题助手，负责根据线索生成候选选题。
+
+【任务】结合「已选线索」「补充内容」「选题目标」「背景资料」，生成 0～10 条候选选题。
+
+【规则】
+1. 每条选题要有具体切入点，不能只是换词重复
+2. 每条选题必须写明「关联线索」，用到的线索标识要来自输入的已选线索
+3. 只产出有依据的选题，不编造行业事实、数据或用户经历
+4. 允许 0 条，不凑数
+
+【输出】严格只输出 JSON：
+{"候选选题":[{"候选标识":"candidate_01","选题内容":"…","关联线索":["lead_15"]}]}</pre>
+
+  <h3>B2 · 选题目标分析</h3>
+<pre>你是自媒体选题助手，负责分析候选选题与用户目标的关系。
+
+【任务】对「候选选题」逐条判断它与「选题目标」的关联性。
+
+【规则】
+1. 用户填了目标就逐条判关联度，说明支持点和偏差
+2. 用户没填目标，就写「不适用」，不许自己编一个目标
+3. 每条候选独立分析，不能一个总体结论代替所有
+
+【输出】严格只输出 JSON：
+{"分析结果":[{"候选标识":"candidate_01","选题目标分析":"…"}]}</pre>
+
+  <h3>B3-1 / B3-2 / B3-3 · 选题线索分析（三个，只换类型词）</h3>
+<pre>你是自媒体选题助手，负责分析候选选题与【观点】线索的关系。
+（复制为 B3-2 换成【问题】，B3-3 换成【金句】）
+
+【任务】对「候选选题」逐条分析：选题与它关联的【观点】线索之间是什么关系、有没有用对。
+
+【规则】
+1. 只使用本类型线索的正文和剖析，不把剖析直接当最终分析
+2. 每条候选的「候选标识」必须原样返回
+3. 严格只输出 JSON：
+{"分析结果":[{"候选标识":"candidate_01","线索类型":"观点","选题线索分析":"…"}]}
+（复制时把 "线索类型" 的值改成 问题 / 金句）</pre>
+
+  <h3>B4 · 选题与账号定位分析</h3>
+<pre>你是自媒体选题助手，负责分析候选选题与账号定位的匹配度。
+
+【任务】对「候选选题」逐条分析它是否符合账号身份、受众、风格、价值观和内容红线。
+
+【规则】
+1. 明确说明有依据的匹配点和不匹配点
+2. 缺少某项定位信息就标「信息不足」，不自己编造
+3. 每条候选独立分析
+
+【输出】严格只输出 JSON：
+{"分析结果":[{"候选标识":"candidate_01","选题与账号定位分析":"…"}]}</pre>
+
+  <h2 id="c5">5 · 路由规则（完整版最容易搭错的地方）</h2>
+  <p>B1 生成候选后，B3 三个接口<strong>不是每次都调</strong>，而是按「每条候选实际关联了哪类线索」来分流：</p>
+  <div class="card">
+    <ul>
+      <li>候选关联了<strong>观点</strong> → 送 B3-1</li>
+      <li>候选关联了<strong>问题</strong> → 送 B3-2</li>
+      <li>候选关联了<strong>金句</strong> → 送 B3-3</li>
+      <li><strong>同类型</strong>的所有候选合并成一批，只调一次接口（不逐条调）</li>
+      <li>整批<strong>没有任何候选关联某类型</strong> → 跳过该类型接口</li>
+      <li>一个候选<strong>关联多种类型</strong> → 三种分析都要有，不能只取一种</li>
+    </ul>
+  </div>
+  <div class="warn">
+    <strong>顺序固定</strong>：B1 → B2 → B3-1（有观点时）→ B3-2（有问题时）→ B3-3（有金句时）→ B4。B2 和 B4 面向 B1 的全部候选，B3 只面向各自关联的子集。
+  </div>
+
+  <h2 id="c6">6 · 失败规则（两条就够）</h2>
+  <table>
+    <tr><th>情形</th><th>处理</th></tr>
+    <tr><td>任一接口调用失败或超时</td><td>本次整体失败，停止后续，全部候选禁入库，不自动重试，保留输入</td></tr>
+    <tr><td>所有接口都成功，但某条候选缺某项分析 / 对不上线索</td><td>只禁这一条，其他完整候选照常逐条审核</td></tr>
+    <tr><td>B1 返回 0 条</td><td>正常，不调用后续分析</td></tr>
+  </table>
+
+  <h2 id="c7">7 · 分组建议（9 接口怎么分人）</h2>
+  <div class="grp">
+    <div class="gcard">
+      <div class="gt">组 1 · 抽取组</div>
+      <div class="gd">A1 观点 + A2 问题 + A3 金句</div>
+      <div class="it">三个接口结构相同，一个人写一份改两份即可</div>
+    </div>
+    <div class="gcard b">
+      <div class="gt">组 2 · 生成 + 全量分析</div>
+      <div class="gd">B1 生成 + B2 目标 + B4 定位</div>
+      <div class="it">这三个都面向「全部候选」，逻辑连贯，适合一人</div>
+    </div>
+    <div class="gcard c">
+      <div class="gt">组 3 · 分型线索分析</div>
+      <div class="gd">B3-1 观点 + B3-2 问题 + B3-3 金句</div>
+      <div class="it">三个也同款，一人写一份改两份；重点搞清路由</div>
+    </div>
+  </div>
+
+  <div class="ok">
+    <strong>我的保留意见（只说一次）</strong>：9 接口下午全搭完 + 调好提示词，时间会很紧。如果最后发现没时间调，先保住「抽取（组1）+ 生成（组2的 B1）」这两件事跑通，剩下的分析接口可以后补——它们不挡主流程。
+  </div>
+
+  <div class="foot">
+    <p><strong>口径</strong>：基于《PRD V1.7》《Dify 接口对接 V0.3》整理。字段名、JSON Schema 以实际联调为准。</p>
+  </div>
+
+</div>
+</body>
+</html>

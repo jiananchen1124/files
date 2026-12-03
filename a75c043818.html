@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B3 变更请求</title>
+<style>
+  :root{--bg:#fdf6f0;--ink:#5d4e6d;--mute:#9a8caf;--card:#fff;--line:#f0e4f0;--head:#fbf5fb;
+    --coral:#ff9aa2;--green:#6ec49b;--red:#f28a97;--shadow:0 6px 24px rgba(180,160,200,.12)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:15px;line-height:1.8}
+  .wrap{max-width:900px;margin:0 auto;padding:34px 26px 60px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);border-radius:20px;padding:24px 30px 20px;box-shadow:var(--shadow);margin-bottom:20px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:8px}
+  h1{font-size:24px;margin:0 0 6px;color:#4b3d5c}
+  .sub{font-size:14px;color:#6b5b7b;margin:0}
+  h2{font-size:18px;margin:30px 0 10px;padding-left:12px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  p{margin:8px 0} strong{color:#4b3d5c}
+  ul,ol{margin:8px 0;padding-left:22px} li{margin:4px 0}
+  .card{background:var(--card);border-radius:14px;padding:16px 20px;box-shadow:var(--shadow);margin:12px 0}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 12px 12px 0;padding:12px 16px;margin:12px 0}
+  .ok{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 12px 12px 0;padding:12px 16px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;margin:12px 0 6px;font-size:13.5px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+  td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+  code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.86em;background:#f4eef6;color:#5d4e6d;border-radius:5px;padding:.1em .4em}
+  pre{background:#2e2a35;color:#e9e3f2;border-radius:12px;padding:14px 16px;overflow:auto;font-family:ui-monospace,Consolas,Menlo,monospace;font-size:12.6px;line-height:1.6}
+  .foot{margin-top:36px;padding-top:14px;border-top:1px dashed #e3d5e3;font-size:12.5px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">变更请求 · 请 B3 负责人评审</div>
+    <h1>B3 增加「B2 结论」与「与结论的关系」</h1>
+    <p class="sub">输入加一个变量、候选里多一个字段、输出多一个字段。B3 原有的分析逻辑不变。</p>
+  </div>
+
+  <h2>一、变更内容（三处）</h2>
+  <table>
+    <tr><th>#</th><th>位置</th><th>变更</th></tr>
+    <tr><td class="k">1</td><td>输入</td><td>新增 <code>priorVerdicts</code>：B2 对每条候选的结论（<strong>只有 verdict，没有 analysis</strong>）</td></tr>
+    <tr><td class="k">2</td><td>输入 <code>candidates</code></td><td>每条候选带 <code>linkBases</code>（B1 按线索逐条写的关联依据）</td></tr>
+    <tr><td class="k">3</td><td>输出 <code>results</code></td><td>新增 <code>relationToPrior</code>，取值 <code>explained</code> / <code>unexplained</code> / <code>not_applicable</code></td></tr>
+  </table>
+
+  <h2>二、输入结构</h2>
+<pre>{
+  "type": "viewpoint",
+  "candidates": [
+    { "id": "candidate_001",
+      "content": "久坐人群如何缓解腰背不适",
+      "leadIds": ["lead_001", "lead_002"],
+      "linkBases": [
+        { "leadId": "lead_001", "basis": "线索提到久坐人群每天连续坐姿超 6 小时" },
+        { "leadId": "lead_002", "basis": "线索提到腰背僵硬是高频反馈" }
+      ] }
+  ],
+  "leads": [ { "id": "lead_001", "type": "viewpoint", "content": "…", "analysis": "…" } ],
+  "priorVerdicts": [ { "candidateId": "candidate_001", "verdict": "weak" } ]
+}</pre>
+
+  <h2>三、输出结构</h2>
+<pre>{
+  "results": [
+    { "candidateId": "candidate_001",
+      "type": "viewpoint",
+      "leadIds": ["lead_001"],
+      "status": "completed",
+      "analysis": "候选只用到 lead_001 的「久坐 6 小时」场景，没用到「腰背僵硬是高频反馈」这一需求，线索使用不充分。",
+      "relationToPrior": "explained" }
+  ]
+}</pre>
+
+  <h2>四、B3 要做的调整（写进提示词）</h2>
+  <div class="warn">
+    <strong>先理解 relationToPrior 问的是什么</strong>：不是「我和 B2 想的是不是一回事」（B3 拿不到 B2 的理由，判断不了），而是——<br>
+    <strong>「我在线索侧找到的问题，能不能解释这条候选为什么弱？」</strong>
+  </div>
+  <table>
+    <tr><th><code>priorVerdict</code></th><th>B3 必须做什么</th><th>输出</th></tr>
+    <tr><td class="k"><code>weak</code></td><td>先独立判断线索是否支撑候选，再回答「能否解释 weak」：<br>① 线索没被充分使用 / 不足以支撑 → <code>explained</code><br>② 线索使用成立，弱在别处 → <code>unexplained</code></td><td><code>explained</code> / <code>unexplained</code></td></tr>
+    <tr><td class="k"><code>strong</code></td><td>常规关联分析，不解释强弱</td><td><code>not_applicable</code></td></tr>
+    <tr><td class="k"><code>na</code> / 缺省</td><td>常规关联分析</td><td><code>not_applicable</code></td></tr>
+  </table>
+
+  <h2>五、独立性底线（重要）</h2>
+  <div class="warn">
+    <ol>
+      <li><strong>不得</strong>因 <code>priorVerdict=weak</code> 就直接给负面结论——必须先核对线索</li>
+      <li><strong>不得</strong>引用 B2 的分析原文（压根没传给你）</li>
+      <li><strong>不得为了「不和 B2 一样」而故意给 <code>unexplained</code></strong>——结论相同完全可能是正确结果</li>
+      <li>analysis 必须包含<strong>线索侧证据</strong>（引用线索原句/具体信息）</li>
+      <li>按候选 ID 取该候选<strong>全部</strong>关联线索及各自 <code>linkBases</code>，<strong>逐条核对</strong>；不得因一条成立就默认其他成立</li>
+      <li><code>linkBases</code> 是 B1 的声明，不是事实——与原始线索不符时<strong>以线索为准</strong>并记录</li>
+    </ol>
+  </div>
+
+  <h2>六、为什么要做这个变更</h2>
+  <table>
+    <tr><th>分工</th><th>回答什么</th></tr>
+    <tr><td class="k">B2</td><td>这条候选跟<strong>目标</strong>差在哪</td></tr>
+    <tr><td class="k">B3</td><td>这口气差在<strong>线索侧</strong>的哪里——线索没用对，还是线索本身撑不住</td></tr>
+  </table>
+  <p>不做这个变更，B2 和 B3 是两个互不相干的判断，人工拿到两份结论还得自己拼。做了之后，人工能直接看出"问题是出在目标理解，还是线索使用"。</p>
+
+  <h2>七、监控指标（仅信号，不作判错）</h2>
+  <table>
+    <tr><th>指标</th><th>阈值</th><th>处理</th></tr>
+    <tr><td><code>explained</code> 在 weak 样本中的占比</td><td>&gt; 90%</td><td><strong>触发人工抽查</strong>，不自动判错——某批候选可能确实普遍存在弱线索</td></tr>
+    <tr><td>analysis 是否含线索侧证据</td><td>必须 100%</td><td>抽查时重点看是否引用了线索原句</td></tr>
+    <tr><td><code>unexplained</code> 是否给出依据</td><td>抽查</td><td>冲突要能说清原因</td></tr>
+  </table>
+
+  <h2>八、不变的部分</h2>
+  <table>
+    <tr><th>项</th><th>状态</th></tr>
+    <tr><td>输入 <code>type</code> / <code>leads</code></td><td>不变</td></tr>
+    <tr><td>候选按类型裁剪 <code>leadIds</code></td><td>不变</td></tr>
+    <tr><td>原有输出字段 <code>candidateId</code> / <code>type</code> / <code>leadIds</code> / <code>status</code> / <code>analysis</code></td><td>不变</td></tr>
+    <tr><td>本批无该类型候选时不调用</td><td>不变</td></tr>
+  </table>
+
+  <h2>九、回签</h2>
+  <table>
+    <tr><th>项</th><th>填写</th></tr>
+    <tr><td>是否接受</td><td>☐ 接受　☐ 不接受　☐ 需调整（说明：　　　）</td></tr>
+    <tr><td>是否同意「只传 verdict 不传 analysis」</td><td>☐ 同意　☐ 不同意（理由：　　　）</td></tr>
+    <tr><td>预计完成时间</td><td></td></tr>
+    <tr><td>负责人签字</td><td></td></tr>
+    <tr><td>日期</td><td></td></tr>
+  </table>
+
+  <div class="warn">
+    <strong>回签前不生效</strong>：B3 按原契约继续跑；B2 的开发不受影响（B2 只负责输出 verdict，不依赖 B3 是否接收）。
+  </div>
+
+  <div class="foot">
+    <p><strong>依据</strong>：《B1/B2/B3 业务标准 V2.4》第 10 节；《B1-B3 接口变更清单 V2.4》。</p>
+    <p><strong>一句话</strong>：B2 说「差一口气」，B3 说「这口气差在哪」；只给方向不给理由，逼 B3 自己判断。</p>
+  </div>
+
+</div>
+</body>
+</html>

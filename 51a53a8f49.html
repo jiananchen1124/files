@@ -1,0 +1,1574 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>采购预警看板</title>
+    
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+body { background: #f5f7fa; padding: 20px; }
+.dashboard-title { font-size: 24px; font-weight: bold; text-align: center; margin-bottom: 24px; color: #1e293b; }
+.kpi-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.kpi-card { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); padding: 20px; text-align: center; }
+.kpi-label { font-size: 14px; color: #64748b; margin-bottom: 8px; }
+.kpi-value { font-size: 28px; font-weight: bold; color: #1e293b; }
+.chart-container { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); padding: 20px; margin-bottom: 24px; }
+.chart-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; color: #334155; }
+.chart { width: 100%; height: 350px; }
+.table-container { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); padding: 20px; }
+.table-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; color: #334155; display: flex; justify-content: space-between; align-items: center; }
+.export-btn { background: #16a34a; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+.export-btn:hover { background: #15803d; }
+.table-scroll { max-height: 500px; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: #f1f5f9; padding: 12px 8px; text-align: left; font-weight: 600; color: #475569; position: sticky; top: 0; }
+td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; }
+tr:hover { background: #f8fafc; }
+.tag { padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+.tag-red { background: #fef2f2; color: #dc2626; }
+.tag-orange { background: #fff7ed; color: #ea580c; }
+.tag-yellow { background: #fefce8; color: #ca8a04; }
+.tag-green { background: #f0fdf4; color: #16a34a; }
+.tag-gray { background: #f1f5f9; color: #64748b; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+
+</head>
+<body>
+    <h1 class="dashboard-title">⚠️ 采购预警看板</h1>
+    
+    <div class="kpi-container">
+        <div class="kpi-card">
+            <div class="kpi-label">已缺货SKU数</div>
+            <div class="kpi-value" style="color:#dc2626">68个</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">高风险SKU数</div>
+            <div class="kpi-value" style="color:#ea580c">22个</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">建议采购SKU数</div>
+            <div class="kpi-value">47个</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">在途订单数</div>
+            <div class="kpi-value">90个</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">在途采购金额</div>
+            <div class="kpi-value">46.02万</div>
+        </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-bottom:24px;">
+        <div class="chart-container">
+            <div class="chart-title">风险等级分布</div>
+            <div id="p_chart1" class="chart"></div>
+        </div>
+        <div class="chart-container">
+            <div class="chart-title">各产品经理缺货/高风险SKU数</div>
+            <div id="p_chart2" class="chart"></div>
+        </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-bottom:24px;">
+        <div class="chart-container">
+            <div class="chart-title">缓冲天数分布</div>
+            <div id="p_chart3" class="chart"></div>
+        </div>
+        <div class="chart-container">
+            <div class="chart-title">做货周期 vs 可支撑天数（散点）</div>
+            <div id="p_chart4" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <div class="table-title">
+            <span>缺货/高风险SKU明细表（共90条）</span>
+            <button class="export-btn" onclick="window.open('采购预警_缺货高风险明细表_v3.csv')">导出CSV</button>
+        </div>
+        <div class="table-scroll">
+            <table>
+                <thead><tr><th>商家编码</th><th>货品名称</th><th>产品经理</th><th>正品库存</th><th>日均销量</th><th>可支撑天数</th><th>做货周期</th><th>缓冲天数</th><th>采购在途</th><th>采购状态</th><th>供应商</th><th>风险等级</th><th>建议采购量</th></tr></thead>
+                <tbody>
+    <tr>
+        <td>T-bsq-0640-6</td>
+        <td>黄铜筋膜刀</td>
+        <td>赵贝</td>
+        <td>0</td>
+        <td>0.3</td>
+        <td>0.0</td>
+        <td>35</td>
+        <td style="color:#dc2626">-35.0</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>江苏双博运动科技有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>19</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-flkljmq-2471-14</td>
+        <td>黄铜筋膜刀全套五件装</td>
+        <td>赵贝</td>
+        <td>0</td>
+        <td>0.1</td>
+        <td>0.0</td>
+        <td>35</td>
+        <td style="color:#dc2626">-35.0</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>江苏双博运动科技有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>10</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-tld-0380-8</td>
+        <td>反牵引颈椎枕-国内</td>
+        <td>赵贝</td>
+        <td>3</td>
+        <td>0.4</td>
+        <td>7.0</td>
+        <td>40</td>
+        <td style="color:#dc2626">-33.0</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td>江苏宏祺体育用品有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>27</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-flkljmq-2471-1</td>
+        <td>电动按摩轴</td>
+        <td>赵贝</td>
+        <td>4</td>
+        <td>1.6</td>
+        <td>2.5</td>
+        <td>35</td>
+        <td style="color:#dc2626">-32.5</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td>江苏双博运动科技有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>99</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-swylfky-0440</td>
+        <td>普拉提毛毛虫脊柱按摩棍spinefi</td>
+        <td>赵贝</td>
+        <td>4</td>
+        <td>1.0</td>
+        <td>4.0</td>
+        <td>35</td>
+        <td style="color:#dc2626">-31.0</td>
+        <td>20</td>
+        <td>未下单</td>
+        <td>自己制作</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>41</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-xlq-0123-6</td>
+        <td>瑜伽砖</td>
+        <td>赵贝</td>
+        <td>23</td>
+        <td>4.9</td>
+        <td>4.7</td>
+        <td>35</td>
+        <td style="color:#dc2626">-30.3</td>
+        <td>10</td>
+        <td>物流在途</td>
+        <td>江苏双博运动科技有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>283</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-kfrhl-24121-2</td>
+        <td>红光理疗手电筒</td>
+        <td>赵贝</td>
+        <td>3</td>
+        <td>0.6</td>
+        <td>5.2</td>
+        <td>35</td>
+        <td style="color:#dc2626">-29.8</td>
+        <td>20</td>
+        <td>已下单待发货</td>
+        <td>江苏双博运动科技有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>15</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-xlq-0123-7</td>
+        <td>动态迷你彩色脊柱股骨模型</td>
+        <td>赵贝</td>
+        <td>6</td>
+        <td>1.1</td>
+        <td>5.2</td>
+        <td>35</td>
+        <td style="color:#dc2626">-29.8</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td>江苏双博运动科技有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>69</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-bsq-0640-2</td>
+        <td>TRX悬挂训练带</td>
+        <td>赵贝</td>
+        <td>48</td>
+        <td>8.0</td>
+        <td>6.0</td>
+        <td>35</td>
+        <td style="color:#dc2626">-29.0</td>
+        <td>50</td>
+        <td>未下单</td>
+        <td>江苏双博运动科技有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>422</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-jmsftz-24105-3</td>
+        <td>EPP拉筋板深蹲脚踩垫 跟腱及韧带拉</td>
+        <td>赵贝</td>
+        <td>4</td>
+        <td>3.4</td>
+        <td>1.2</td>
+        <td>30</td>
+        <td style="color:#dc2626">-28.8</td>
+        <td>60</td>
+        <td>已下单待发货</td>
+        <td>江苏莱澳材料科技有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>142</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-kqbamy-24143</td>
+        <td>TRX悬挂训练带</td>
+        <td>窦文祥</td>
+        <td>17</td>
+        <td>2.6</td>
+        <td>6.6</td>
+        <td>35</td>
+        <td style="color:#dc2626">-28.4</td>
+        <td>20</td>
+        <td>未下单</td>
+        <td>空气波、腰椎按摩仪、</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>131</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-mnjmd-2447-4</td>
+        <td>空气压力波（升级款单腿）</td>
+        <td>赵贝</td>
+        <td>44</td>
+        <td>13.7</td>
+        <td>3.2</td>
+        <td>30</td>
+        <td style="color:#dc2626">-26.8</td>
+        <td>500</td>
+        <td>未下单</td>
+        <td>自己制作</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>279</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-kqylb24132-1</td>
+        <td>空气压力波（升级款单腿）</td>
+        <td>赵贝</td>
+        <td>149</td>
+        <td>11.3</td>
+        <td>13.2</td>
+        <td>40</td>
+        <td style="color:#dc2626">-26.8</td>
+        <td>200</td>
+        <td>物流在途</td>
+        <td>厦门海斯派森电子有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>441</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-yld-0233-07</td>
+        <td>Theratools不锈钢筋膜刀五件</td>
+        <td>赵贝</td>
+        <td>15</td>
+        <td>1.7</td>
+        <td>8.8</td>
+        <td>35</td>
+        <td style="color:#dc2626">-26.2</td>
+        <td>50</td>
+        <td>未下单</td>
+        <td>海阳市力奔力健身器材</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>47</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-kfzlxb-2471-24A</td>
+        <td>STABILIZER 生物压力反馈仪</td>
+        <td>赵贝</td>
+        <td>10</td>
+        <td>1.1</td>
+        <td>8.8</td>
+        <td>35</td>
+        <td style="color:#dc2626">-26.2</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td>山东抒林木制品有限公</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>65</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-yld-0233-09</td>
+        <td>迷走神经刺激仪睡眠治疗仪</td>
+        <td>赵贝</td>
+        <td>4</td>
+        <td>0.4</td>
+        <td>9.3</td>
+        <td>35</td>
+        <td style="color:#dc2626">-25.7</td>
+        <td>40</td>
+        <td>已下单待发货</td>
+        <td>海阳市力奔力健身器材</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖93.3天）</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-jmdwjt-0435-3</td>
+        <td>手臂康复旋转训练器</td>
+        <td>窦文祥</td>
+        <td>0</td>
+        <td>0.1</td>
+        <td>0.0</td>
+        <td>25</td>
+        <td style="color:#dc2626">-25.0</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>泰州市鑫垚金属制品有</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>8</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-jnxtb-0036-5</td>
+        <td>骨盆修复仪</td>
+        <td>窦文祥</td>
+        <td>0</td>
+        <td>1.0</td>
+        <td>0.0</td>
+        <td>25</td>
+        <td style="color:#dc2626">-25.0</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>杭州高斯博医疗用品</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>55</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-mnxld-0072</td>
+        <td>光学足底镜</td>
+        <td>赵贝</td>
+        <td>7</td>
+        <td>0.4</td>
+        <td>16.3</td>
+        <td>40</td>
+        <td style="color:#dc2626">-23.7</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>江苏宏祺体育用品有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>23</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-yld-0233-08</td>
+        <td>康复训练握力器</td>
+        <td>赵贝</td>
+        <td>18</td>
+        <td>1.6</td>
+        <td>11.5</td>
+        <td>35</td>
+        <td style="color:#dc2626">-23.5</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>海阳市力奔力健身器材</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>85</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-lfbt-25339-2</td>
+        <td>三合一足部训练器</td>
+        <td>赵贝</td>
+        <td>3</td>
+        <td>0.4</td>
+        <td>7.0</td>
+        <td>30</td>
+        <td style="color:#dc2626">-23.0</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td>深圳韦尔泰科科技有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>23</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-jmsftz-24105-4</td>
+        <td>Theratools不锈钢筋膜刀五件</td>
+        <td>赵贝</td>
+        <td>12</td>
+        <td>1.4</td>
+        <td>8.4</td>
+        <td>30</td>
+        <td style="color:#dc2626">-21.6</td>
+        <td>100</td>
+        <td>已下单待发货</td>
+        <td>江苏莱澳材料科技有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖70.0天）</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-rszlq24123-2</td>
+        <td>运动降温冰肌喷雾</td>
+        <td>赵贝</td>
+        <td>2</td>
+        <td>0.1</td>
+        <td>14.0</td>
+        <td>35</td>
+        <td style="color:#dc2626">-21.0</td>
+        <td>0</td>
+        <td>物流在途</td>
+        <td>江苏双博运动科技有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>8</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-yld-0233-6</td>
+        <td>飞力仕棒</td>
+        <td>赵贝</td>
+        <td>25</td>
+        <td>1.7</td>
+        <td>14.6</td>
+        <td>35</td>
+        <td style="color:#dc2626">-20.4</td>
+        <td>0</td>
+        <td>已到货待质检</td>
+        <td>海阳市力奔力健身器材</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>87</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-tld-0380-3</td>
+        <td>Theratools弹力环</td>
+        <td>赵贝</td>
+        <td>326</td>
+        <td>16.6</td>
+        <td>19.7</td>
+        <td>40</td>
+        <td style="color:#dc2626">-20.3</td>
+        <td>1000</td>
+        <td>已下单待发货</td>
+        <td>江苏宏祺体育用品有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖60.3天）</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-kqylb24132-8</td>
+        <td>玻尿酸筋膜膏</td>
+        <td>赵贝</td>
+        <td>441</td>
+        <td>22.4</td>
+        <td>19.7</td>
+        <td>40</td>
+        <td style="color:#dc2626">-20.3</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>衡水冠运医疗器械有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>1129</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-yld-0233-103-2</td>
+        <td>巫毒带</td>
+        <td>赵贝</td>
+        <td>144</td>
+        <td>9.7</td>
+        <td>14.8</td>
+        <td>35</td>
+        <td style="color:#dc2626">-20.2</td>
+        <td>300</td>
+        <td>未下单</td>
+        <td>海阳市力奔力健身器材</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>188</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-crxld-0655-5</td>
+        <td>足弓训练器</td>
+        <td>窦文祥</td>
+        <td>0</td>
+        <td>0.1</td>
+        <td>0.0</td>
+        <td>20</td>
+        <td style="color:#dc2626">-20.0</td>
+        <td>10</td>
+        <td>已下单待发货</td>
+        <td>仪征市天辰实木制品厂</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖70.0天）</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-kfxlb-0481-5</td>
+        <td>棒球训练拉力带</td>
+        <td>赵贝</td>
+        <td>9</td>
+        <td>0.9</td>
+        <td>10.5</td>
+        <td>30</td>
+        <td style="color:#dc2626">-19.5</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td>惠州市浩强橡胶制品厂</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>43</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-crxld-0655-2</td>
+        <td>PT凳</td>
+        <td>窦文祥</td>
+        <td>4</td>
+        <td>2.3</td>
+        <td>1.8</td>
+        <td>20</td>
+        <td style="color:#dc2626">-18.2</td>
+        <td>20</td>
+        <td>已下单待发货</td>
+        <td>仪征市天辰实木制品厂</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>91</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-bfr-0336</td>
+        <td>内外八字矫正带</td>
+        <td>赵贝</td>
+        <td>1</td>
+        <td>0.1</td>
+        <td>7.0</td>
+        <td>25</td>
+        <td style="color:#dc2626">-18.0</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td>东莞市鑫璀智能科技有</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>7</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-tenslly-0625-2</td>
+        <td>针式打气筒</td>
+        <td>赵贝</td>
+        <td>1446</td>
+        <td>120.6</td>
+        <td>12.0</td>
+        <td>30</td>
+        <td style="color:#dc2626">-18.0</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td>深圳市丰之健电子科技</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>5789</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-jrjmg-24168-2</td>
+        <td>骨盆修复仪</td>
+        <td>杨涛</td>
+        <td>1</td>
+        <td>0.1</td>
+        <td>7.0</td>
+        <td>25</td>
+        <td style="color:#dc2626">-18.0</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td>东莞市绿彩硅胶制品有</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>7</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-rxpmz-25205-2</td>
+        <td>sps螺旋绳系列</td>
+        <td>赵贝</td>
+        <td>325</td>
+        <td>19.0</td>
+        <td>17.1</td>
+        <td>35</td>
+        <td style="color:#dc2626">-17.9</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>济南路悦体育用品有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>910</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-flkljmq-2471-7</td>
+        <td>富兰克林筋膜球</td>
+        <td>赵贝</td>
+        <td>102</td>
+        <td>5.9</td>
+        <td>17.4</td>
+        <td>35</td>
+        <td style="color:#dc2626">-17.6</td>
+        <td>1000</td>
+        <td>已下单待发货</td>
+        <td>江苏双博运动科技有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖170.7天）</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-ddglanq-25086-5</td>
+        <td>TRX悬挂训练带</td>
+        <td>赵贝</td>
+        <td>2</td>
+        <td>0.7</td>
+        <td>2.8</td>
+        <td>20</td>
+        <td style="color:#dc2626">-17.2</td>
+        <td>30</td>
+        <td>已下单待发货</td>
+        <td>浙江一康智能科技有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>4</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-jmdwjt-0436-3</td>
+        <td>肌肉筋膜罐</td>
+        <td>窦文祥</td>
+        <td>29</td>
+        <td>3.4</td>
+        <td>8.5</td>
+        <td>25</td>
+        <td style="color:#dc2626">-16.5</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td>泰州市鑫垚金属制品有</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>160</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-rszlq24123-5</td>
+        <td>半圆迷你电动筋膜刀</td>
+        <td>赵贝</td>
+        <td>11</td>
+        <td>0.6</td>
+        <td>19.2</td>
+        <td>35</td>
+        <td style="color:#dc2626">-15.8</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>江苏双博运动科技有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>27</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-qy-24229-1</td>
+        <td>小波速球</td>
+        <td>赵贝</td>
+        <td>0</td>
+        <td>0.4</td>
+        <td>0.0</td>
+        <td>15</td>
+        <td style="color:#dc2626">-15.0</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td>佛山市东精盈模具实业</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>20</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-tenslly-0625-5</td>
+        <td>梨状肌按摩器</td>
+        <td>赵贝</td>
+        <td>3</td>
+        <td>0.6</td>
+        <td>5.2</td>
+        <td>20</td>
+        <td style="color:#dc2626">-14.8</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>东莞市鑫汇箱包有限公</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>26</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-bfr-0334</td>
+        <td>髌骨分离器</td>
+        <td>赵贝</td>
+        <td>195</td>
+        <td>17.1</td>
+        <td>11.4</td>
+        <td>25</td>
+        <td style="color:#dc2626">-13.6</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td>东莞市鑫璀智能科技有</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>748</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-kqylb24132-11</td>
+        <td>脊柱侧弯训练棒</td>
+        <td>赵贝</td>
+        <td>129</td>
+        <td>4.9</td>
+        <td>26.6</td>
+        <td>40</td>
+        <td style="color:#dc2626">-13.4</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>厦门海斯派森电子有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>211</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-kqylb24132-6</td>
+        <td>巫毒带</td>
+        <td>赵贝</td>
+        <td>92</td>
+        <td>3.4</td>
+        <td>26.8</td>
+        <td>40</td>
+        <td style="color:#dc2626">-13.2</td>
+        <td>200</td>
+        <td>未下单</td>
+        <td>厦门海斯派森电子有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖58.3天）</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-kfn-0367</td>
+        <td>巫毒带</td>
+        <td>窦文祥</td>
+        <td>243</td>
+        <td>13.4</td>
+        <td>18.1</td>
+        <td>30</td>
+        <td style="color:#dc2626">-11.9</td>
+        <td>1500</td>
+        <td>未下单</td>
+        <td>义乌聚邦玩具有限公司</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖111.7天）</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-kqylb24132-4</td>
+        <td>电动按摩轴</td>
+        <td>赵贝</td>
+        <td>98</td>
+        <td>3.4</td>
+        <td>28.6</td>
+        <td>40</td>
+        <td style="color:#dc2626">-11.4</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td>衡水冠运医疗器械有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>142</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-yld-0233-103-2</td>
+        <td>巫毒带</td>
+        <td>赵贝</td>
+        <td>123</td>
+        <td>5.1</td>
+        <td>23.9</td>
+        <td>35</td>
+        <td style="color:#dc2626">-11.1</td>
+        <td>200</td>
+        <td>未下单</td>
+        <td>海阳市力奔力健身器材</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>12</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-phxld-0392-14-1</td>
+        <td>电子脉冲筋膜罐</td>
+        <td>赵贝</td>
+        <td>7</td>
+        <td>0.3</td>
+        <td>24.5</td>
+        <td>35</td>
+        <td style="color:#dc2626">-10.5</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td>江苏双博运动科技有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>12</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-jzcwxlb-0390-2</td>
+        <td>彩虹板</td>
+        <td>窦文祥</td>
+        <td>3</td>
+        <td>0.3</td>
+        <td>10.5</td>
+        <td>20</td>
+        <td style="color:#dc2626">-9.5</td>
+        <td>0</td>
+        <td>物流在途</td>
+        <td>宏盛家居工厂自营店</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>12</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-jrjmg-24168-2</td>
+        <td>肌肉筋膜罐</td>
+        <td>杨涛</td>
+        <td>108</td>
+        <td>6.9</td>
+        <td>15.8</td>
+        <td>25</td>
+        <td style="color:#dc2626">-9.2</td>
+        <td>500</td>
+        <td>已下单待发货</td>
+        <td>东莞市绿彩硅胶制品有</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖72.9天）</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-jmdwjt-0436-2</td>
+        <td>悬挂训练带-TRX</td>
+        <td>窦文祥</td>
+        <td>41</td>
+        <td>2.3</td>
+        <td>17.9</td>
+        <td>25</td>
+        <td style="color:#dc2626">-7.1</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td>泰州市鑫垚金属制品有</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>85</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-flkljmq-2471-17</td>
+        <td>沙袋</td>
+        <td>赵贝</td>
+        <td>33</td>
+        <td>1.4</td>
+        <td>23.1</td>
+        <td>30</td>
+        <td style="color:#dc2626">-6.9</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>南通金宸腾健身用品有</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>53</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-bsq-0640-8</td>
+        <td>BFR训练带血流限制</td>
+        <td>赵贝</td>
+        <td>167</td>
+        <td>5.9</td>
+        <td>28.5</td>
+        <td>35</td>
+        <td style="color:#dc2626">-6.5</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>江苏双博运动科技有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>214</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-tld-0380-1</td>
+        <td>弹力带</td>
+        <td>赵贝</td>
+        <td>1037</td>
+        <td>31.0</td>
+        <td>33.5</td>
+        <td>40</td>
+        <td style="color:#dc2626">-6.5</td>
+        <td>1000</td>
+        <td>已下单待发货</td>
+        <td>江苏宏祺体育用品有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>133</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-zbxlq24135-1</td>
+        <td>康复训练哑铃</td>
+        <td>赵贝</td>
+        <td>10</td>
+        <td>0.7</td>
+        <td>14.0</td>
+        <td>20</td>
+        <td style="color:#dc2626">-6.0</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>曹县北山工艺品有限公</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>26</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-yxd-23090102-5</td>
+        <td>电动滚轮按摩器、电动按摩轴</td>
+        <td>窦文祥</td>
+        <td>14</td>
+        <td>0.7</td>
+        <td>19.6</td>
+        <td>25</td>
+        <td style="color:#dc2626">-5.4</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td>泰州市鑫垚金属制品有</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>26</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-xlq-0123-9</td>
+        <td>Theratools动态足踝模型</td>
+        <td>赵贝</td>
+        <td>38</td>
+        <td>1.3</td>
+        <td>29.6</td>
+        <td>35</td>
+        <td style="color:#dc2626">-5.4</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>江苏双博运动科技有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>46</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-phxld-0392-12</td>
+        <td>TRX悬挂训练带</td>
+        <td>赵贝</td>
+        <td>17</td>
+        <td>0.6</td>
+        <td>29.8</td>
+        <td>35</td>
+        <td style="color:#dc2626">-5.2</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td>江苏双博运动科技有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>21</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-crxld-0655-2</td>
+        <td>禅柔凳花瓣垫</td>
+        <td>窦文祥</td>
+        <td>37</td>
+        <td>2.4</td>
+        <td>15.2</td>
+        <td>20</td>
+        <td style="color:#dc2626">-4.8</td>
+        <td>60</td>
+        <td>已下单待发货</td>
+        <td>仪征市天辰实木制品厂</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>25</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-phxld-0392-15-1</td>
+        <td>EMS/TENS三合一训练仪</td>
+        <td>赵贝</td>
+        <td>44</td>
+        <td>1.4</td>
+        <td>30.8</td>
+        <td>35</td>
+        <td style="color:#dc2626">-4.2</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>江苏双博运动科技有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>49</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-lfbt-25339-2</td>
+        <td>运动冷敷冰桶冷疗桶</td>
+        <td>赵贝</td>
+        <td>26</td>
+        <td>1.0</td>
+        <td>26.0</td>
+        <td>30</td>
+        <td style="color:#dc2626">-4.0</td>
+        <td>50</td>
+        <td>已下单待发货</td>
+        <td>深圳韦尔泰科科技有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖50.0天）</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-zbxlq24135-4</td>
+        <td>呼吸训练器-进阶款</td>
+        <td>赵贝</td>
+        <td>17</td>
+        <td>1.0</td>
+        <td>17.0</td>
+        <td>20</td>
+        <td style="color:#dc2626">-3.0</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td>曹县北山工艺品有限公</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>33</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-dmzwfjxq-2443-2</td>
+        <td>巴氏瑜伽球</td>
+        <td>杨涛</td>
+        <td>16</td>
+        <td>2.1</td>
+        <td>7.5</td>
+        <td>10</td>
+        <td style="color:#dc2626">-2.5</td>
+        <td>300</td>
+        <td>未下单</td>
+        <td>东莞市虎门沃康源运动</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖140.0天）</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-kqylb24132-5</td>
+        <td>艾草精油</td>
+        <td>赵贝</td>
+        <td>868</td>
+        <td>22.7</td>
+        <td>38.2</td>
+        <td>40</td>
+        <td style="color:#dc2626">-1.8</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td>厦门海斯派森电子有限</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>722</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-jrjmg-24168-6</td>
+        <td>红光理疗腰带</td>
+        <td>杨涛</td>
+        <td>21</td>
+        <td>1.1</td>
+        <td>18.4</td>
+        <td>20</td>
+        <td style="color:#dc2626">-1.6</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>东莞市魅澄工贸有限公</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>37</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-RRT-2321-16-1</td>
+        <td>巴氏瑜伽球</td>
+        <td>赵贝</td>
+        <td>102</td>
+        <td>3.6</td>
+        <td>28.6</td>
+        <td>30</td>
+        <td style="color:#dc2626">-1.4</td>
+        <td>300</td>
+        <td>已下单待发货</td>
+        <td>佛山市新唯肌健康科技</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖84.0天）</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-bfr-0345</td>
+        <td>TENS/EMS多功能低频电刺激康复</td>
+        <td>赵贝</td>
+        <td>367</td>
+        <td>15.4</td>
+        <td>23.8</td>
+        <td>25</td>
+        <td style="color:#dc2626">-1.2</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>东莞市鑫璀智能科技有</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>482</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-yld-0233-103-1</td>
+        <td>靶向放松仪RRT三维聚能仪（全）</td>
+        <td>赵贝</td>
+        <td>208</td>
+        <td>6.1</td>
+        <td>33.9</td>
+        <td>35</td>
+        <td style="color:#dc2626">-1.1</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>海阳市力奔力健身器材</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>192</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-yld-0233-10</td>
+        <td>筋膜膏</td>
+        <td>赵贝</td>
+        <td>548</td>
+        <td>15.7</td>
+        <td>34.9</td>
+        <td>35</td>
+        <td style="color:#dc2626">-0.1</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td>海阳市力奔力健身器材</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>474</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-kfrhl-24121-3</td>
+        <td>肌贴剪刀</td>
+        <td>赵贝</td>
+        <td>35</td>
+        <td>1.0</td>
+        <td>35.0</td>
+        <td>35</td>
+        <td style="color:">0.0</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>江苏双博运动科技有限</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>30</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-rszlq24123-1</td>
+        <td>Theratools 镜像疗法镜</td>
+        <td>赵贝</td>
+        <td>46</td>
+        <td>1.3</td>
+        <td>35.8</td>
+        <td>35</td>
+        <td style="color:">0.8</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td>江苏双博运动科技有限</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>38</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-yld-0233-4</td>
+        <td>Theratools弹力环</td>
+        <td>赵贝</td>
+        <td>241</td>
+        <td>6.6</td>
+        <td>36.7</td>
+        <td>35</td>
+        <td style="color:">1.7</td>
+        <td>500</td>
+        <td>已下单待发货</td>
+        <td>海阳市力奔力健身器材</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>0（在途覆盖76.1天）</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-kqylb24132-11</td>
+        <td>空气压力波（升级款单腿）</td>
+        <td>赵贝</td>
+        <td>78</td>
+        <td>1.9</td>
+        <td>42.0</td>
+        <td>40</td>
+        <td style="color:">2.0</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>厦门海斯派森电子有限</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>52</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-kqylb24132-7</td>
+        <td>红光理疗腰带</td>
+        <td>赵贝</td>
+        <td>18</td>
+        <td>0.4</td>
+        <td>42.0</td>
+        <td>40</td>
+        <td style="color:">2.0</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>衡水冠运医疗器械有限</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>12</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-jnxtb-0036-3</td>
+        <td>足部训练器</td>
+        <td>窦文祥</td>
+        <td>115</td>
+        <td>4.1</td>
+        <td>27.8</td>
+        <td>25</td>
+        <td style="color:">2.8</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td>杭州高斯博医疗用品</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>113</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-bsq-0640-3</td>
+        <td>弹力带</td>
+        <td>赵贝</td>
+        <td>1362</td>
+        <td>35.6</td>
+        <td>38.3</td>
+        <td>35</td>
+        <td style="color:">3.3</td>
+        <td>1000</td>
+        <td>已下单待发货</td>
+        <td>江苏双博运动科技有限</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>0（在途覆盖28.1天）</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-phxld-0392-11</td>
+        <td>训练踏车</td>
+        <td>赵贝</td>
+        <td>5</td>
+        <td>0.1</td>
+        <td>35.0</td>
+        <td>30</td>
+        <td style="color:">5.0</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>合肥佰斯塔橡胶制品有</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>4</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-puphrt-2485-1</td>
+        <td>筋膜释放EPP</td>
+        <td>赵贝 </td>
+        <td>295</td>
+        <td>7.3</td>
+        <td>40.5</td>
+        <td>35</td>
+        <td style="color:">5.5</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>江苏双博运动科技有限</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>179</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-rxpmz-25205-2</td>
+        <td>柔性泡沫轴</td>
+        <td>赵贝</td>
+        <td>35</td>
+        <td>0.9</td>
+        <td>40.8</td>
+        <td>35</td>
+        <td style="color:">5.8</td>
+        <td>10</td>
+        <td>未下单</td>
+        <td>济南路悦体育用品有限</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>11</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-kqylb24132-9</td>
+        <td>空气压力波（升级款单腿）</td>
+        <td>赵贝</td>
+        <td>201</td>
+        <td>4.3</td>
+        <td>46.9</td>
+        <td>40</td>
+        <td style="color:">6.9</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>衡水冠运医疗器械有限</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>99</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-PTd-0346-2</td>
+        <td>专业版波速球</td>
+        <td>窦文祥</td>
+        <td>50</td>
+        <td>2.1</td>
+        <td>23.3</td>
+        <td>15</td>
+        <td style="color:">8.3</td>
+        <td>200</td>
+        <td>已下单待发货</td>
+        <td>PT凳制作沟通</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>0（在途覆盖93.3天）</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-tld-0380-13</td>
+        <td>扭力棒</td>
+        <td>赵贝</td>
+        <td>146</td>
+        <td>3.0</td>
+        <td>48.7</td>
+        <td>40</td>
+        <td style="color:">8.7</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td>江苏宏祺体育用品有限</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>64</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-zbxlq24135-3</td>
+        <td>Theratools异形筋膜刀</td>
+        <td>赵贝</td>
+        <td>374</td>
+        <td>12.7</td>
+        <td>29.4</td>
+        <td>20</td>
+        <td style="color:">9.4</td>
+        <td>500</td>
+        <td>已下单待发货</td>
+        <td>曹县北山工艺品有限公</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>0（在途覆盖39.3天）</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-yxd-23090102-2</td>
+        <td>空气压力波（升级款单腿）</td>
+        <td>窦文祥</td>
+        <td>202</td>
+        <td>5.9</td>
+        <td>34.5</td>
+        <td>25</td>
+        <td style="color:">9.5</td>
+        <td>300</td>
+        <td>已下单待发货</td>
+        <td>泰州市鑫垚金属制品有</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>0（在途覆盖51.2天）</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-jmdwjt-0434-1</td>
+        <td>靶向放松仪RRT三维聚能仪（全）</td>
+        <td>窦文祥</td>
+        <td>5</td>
+        <td>0.1</td>
+        <td>35.0</td>
+        <td>25</td>
+        <td style="color:">10.0</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>泰州市鑫垚金属制品有</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>3</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-kfn-0367-1</td>
+        <td>沙袋</td>
+        <td>窦文祥</td>
+        <td>29</td>
+        <td>0.7</td>
+        <td>40.6</td>
+        <td>30</td>
+        <td style="color:">10.6</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>义乌聚邦玩具有限公司</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>14</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-kfn-0367</td>
+        <td>Theratools康复泥手部力量抓</td>
+        <td>窦文祥</td>
+        <td>122</td>
+        <td>3.0</td>
+        <td>40.7</td>
+        <td>30</td>
+        <td style="color:">10.7</td>
+        <td>500</td>
+        <td>未下单</td>
+        <td>义乌聚邦玩具有限公司</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>0（在途覆盖166.7天）</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-ljb-2455-2</td>
+        <td>精英款-肌肉筋膜拔罐器</td>
+        <td>高广银</td>
+        <td>655</td>
+        <td>29.1</td>
+        <td>22.5</td>
+        <td>10</td>
+        <td style="color:">12.5</td>
+        <td>56</td>
+        <td>物流在途</td>
+        <td>永康市欣群五金制品有</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>455</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-kfxxq-2337-2</td>
+        <td>木质可调式垂直站立斜板</td>
+        <td>赵贝</td>
+        <td>109</td>
+        <td>2.3</td>
+        <td>47.7</td>
+        <td>35</td>
+        <td style="color:">12.7</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td>江苏双博运动科技有限</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>40</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-flkljmq-2471-24-6</td>
+        <td>富兰克林筋膜球</td>
+        <td>赵贝</td>
+        <td>155</td>
+        <td>3.6</td>
+        <td>43.4</td>
+        <td>30</td>
+        <td style="color:">13.4</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td>南通金宸腾健身用品有</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>60</b></td>
+    </tr>
+    
+    <tr>
+        <td>T-kqylb24132-9</td>
+        <td>空气压力波（升级款单腿）</td>
+        <td>赵贝</td>
+        <td>237</td>
+        <td>4.4</td>
+        <td>53.5</td>
+        <td>40</td>
+        <td style="color:">13.5</td>
+        <td>500</td>
+        <td>未下单</td>
+        <td>衡水冠运医疗器械有限</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>0（在途覆盖112.9天）</b></td>
+    </tr>
+    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        var p1 = echarts.init(document.getElementById('p_chart1'));
+        p1.setOption({tooltip:{trigger:'item'}, series:[{type:'pie', radius:['40%','70%'], data:[{"value": 109, "name": "无风险", "itemStyle": {"color": "#16a34a"}}, {"value": 68, "name": "已缺货", "itemStyle": {"color": "#dc2626"}}, {"value": 22, "name": "高风险", "itemStyle": {"color": "#ea580c"}}, {"value": 9, "name": "低风险", "itemStyle": {"color": "#ca8a04"}}], label:{formatter:'{b}: {c}个'}}]});
+
+        var p2 = echarts.init(document.getElementById('p_chart2'));
+        p2.setOption({
+            tooltip:{trigger:'axis'},
+            legend:{data:['已缺货','高风险']},
+            xAxis:{type:'category', data:["杨涛", "窦文祥", "赵贝", "赵贝 ", "高广银"]},
+            yAxis:{type:'value'},
+            series:[
+                {name:'已缺货', type:'bar', stack:'risk', data:[4, 11, 53, 0, 0], itemStyle:{color:'#dc2626'}},
+                {name:'高风险', type:'bar', stack:'risk', data:[0, 6, 14, 1, 1], itemStyle:{color:'#ea580c'}}
+            ]
+        });
+
+        var p3 = echarts.init(document.getElementById('p_chart3'));
+        p3.setOption({
+            tooltip:{trigger:'axis'},
+            xAxis:{type:'category', data:["<0(已缺货)", "0-15(高风险)", "15-30(低风险)", "30-60", ">60"]},
+            yAxis:{type:'value'},
+            series:[{type:'bar', data:[{"value": 69, "itemStyle": {"color": "#dc2626"}}, {"value": 21, "itemStyle": {"color": "#ea580c"}}, {"value": 10, "itemStyle": {"color": "#ca8a04"}}, {"value": 17, "itemStyle": {"color": "#16a34a"}}, {"value": 90, "itemStyle": {"color": "#94a3b8"}}], label:{show:true, position:'top'}}]
+        });
+
+        var p4 = echarts.init(document.getElementById('p_chart4'));
+        p4.setOption({
+            tooltip:{formatter: function(p){return p.data.name + '<br/>做货周期: ' + p.value[0] + '天<br/>可支撑天数: ' + p.value[1] + '天'}},
+            xAxis:{type:'value', name:'做货周期(天)'},
+            yAxis:{type:'value', name:'可支撑天数(天)'},
+            series:[{"name": "已缺货", "type": "scatter", "data": [{"value": [40, 28.6], "name": "电动按摩轴"}, {"value": [40, 13.2], "name": "空气压力波（升级款单腿）"}, {"value": [40, 38.2], "name": "艾草精油"}, {"value": [40, 19.7], "name": "玻尿酸筋膜膏"}, {"value": [30, 28.6], "name": "巴氏瑜伽球"}, {"value": [40, 26.8], "name": "巫毒带"}, {"value": [30, 7.0], "name": "三合一足部训练器"}, {"value": [30, 12.0], "name": "针式打气筒"}, {"value": [20, 0.0], "name": "足弓训练器"}, {"value": [30, 3.2], "name": "空气压力波（升级款单腿）"}, {"value": [25, 19.6], "name": "电动滚轮按摩器、电动按摩轴"}, {"value": [25, 23.8], "name": "TENS/EMS多功能低频电刺"}, {"value": [35, 6.6], "name": "TRX悬挂训练带"}, {"value": [40, 26.6], "name": "脊柱侧弯训练棒"}, {"value": [35, 2.5], "name": "电动按摩轴"}, {"value": [35, 0.0], "name": "黄铜筋膜刀"}, {"value": [20, 2.8], "name": "TRX悬挂训练带"}, {"value": [25, 11.4], "name": "髌骨分离器"}, {"value": [35, 4.0], "name": "普拉提毛毛虫脊柱按摩棍spin"}, {"value": [20, 1.8], "name": "PT凳"}, {"value": [35, 34.9], "name": "筋膜膏"}, {"value": [35, 8.8], "name": "STABILIZER 生物压力"}, {"value": [40, 19.7], "name": "Theratools弹力环"}, {"value": [35, 17.4], "name": "富兰克林筋膜球"}, {"value": [35, 5.2], "name": "动态迷你彩色脊柱股骨模型"}, {"value": [40, 33.5], "name": "弹力带"}, {"value": [20, 17.0], "name": "呼吸训练器-进阶款"}, {"value": [20, 5.2], "name": "梨状肌按摩器"}, {"value": [30, 18.1], "name": "巫毒带"}, {"value": [30, 10.5], "name": "棒球训练拉力带"}, {"value": [35, 6.0], "name": "TRX悬挂训练带"}, {"value": [15, 0.0], "name": "小波速球"}, {"value": [35, 4.7], "name": "瑜伽砖"}, {"value": [35, 17.1], "name": "sps螺旋绳系列"}, {"value": [35, 29.6], "name": "Theratools动态足踝模"}, {"value": [20, 10.5], "name": "彩虹板"}, {"value": [20, 14.0], "name": "康复训练哑铃"}, {"value": [35, 14.6], "name": "飞力仕棒"}, {"value": [35, 14.8], "name": "巫毒带"}, {"value": [35, 33.9], "name": "靶向放松仪RRT三维聚能仪（全"}, {"value": [30, 23.1], "name": "沙袋"}, {"value": [25, 17.9], "name": "悬挂训练带-TRX"}, {"value": [25, 7.0], "name": "内外八字矫正带"}, {"value": [20, 18.4], "name": "红光理疗腰带"}, {"value": [35, 28.5], "name": "BFR训练带血流限制"}, {"value": [35, 5.2], "name": "红光理疗手电筒"}, {"value": [35, 24.5], "name": "电子脉冲筋膜罐"}, {"value": [35, 9.3], "name": "迷走神经刺激仪睡眠治疗仪"}, {"value": [35, 29.8], "name": "TRX悬挂训练带"}, {"value": [35, 8.8], "name": "Theratools不锈钢筋膜"}, {"value": [35, 11.5], "name": "康复训练握力器"}, {"value": [30, 8.4], "name": "Theratools不锈钢筋膜"}, {"value": [25, 8.5], "name": "肌肉筋膜罐"}, {"value": [35, 14.0], "name": "运动降温冰肌喷雾"}, {"value": [30, 1.2], "name": "EPP拉筋板深蹲脚踩垫 跟腱及"}, {"value": [35, 19.2], "name": "半圆迷你电动筋膜刀"}, {"value": [35, 0.0], "name": "黄铜筋膜刀全套五件装"}, {"value": [10, 7.5], "name": "巴氏瑜伽球"}, {"value": [40, 7.0], "name": "反牵引颈椎枕-国内"}, {"value": [40, 16.3], "name": "光学足底镜"}, {"value": [25, 0.0], "name": "骨盆修复仪"}, {"value": [25, 7.0], "name": "骨盆修复仪"}, {"value": [25, 0.0], "name": "手臂康复旋转训练器"}, {"value": [35, 30.8], "name": "EMS/TENS三合一训练仪"}, {"value": [25, 15.8], "name": "肌肉筋膜罐"}, {"value": [20, 15.2], "name": "禅柔凳花瓣垫"}, {"value": [35, 23.9], "name": "巫毒带"}, {"value": [30, 26.0], "name": "运动冷敷冰桶冷疗桶"}], "itemStyle": {"color": "#dc2626"}, "symbolSize": 8}, {"name": "高风险", "type": "scatter", "data": [{"value": [40, 53.5], "name": "空气压力波（升级款单腿）"}, {"value": [25, 34.5], "name": "空气压力波（升级款单腿）"}, {"value": [10, 22.5], "name": "精英款-肌肉筋膜拔罐器"}, {"value": [35, 38.3], "name": "弹力带"}, {"value": [15, 23.3], "name": "专业版波速球"}, {"value": [20, 29.4], "name": "Theratools异形筋膜刀"}, {"value": [35, 36.7], "name": "Theratools弹力环"}, {"value": [25, 35.0], "name": "靶向放松仪RRT三维聚能仪（全"}, {"value": [35, 40.5], "name": "筋膜释放EPP"}, {"value": [35, 47.7], "name": "木质可调式垂直站立斜板"}, {"value": [25, 27.8], "name": "足部训练器"}, {"value": [40, 48.7], "name": "扭力棒"}, {"value": [30, 40.6], "name": "沙袋"}, {"value": [40, 42.0], "name": "红光理疗腰带"}, {"value": [35, 35.8], "name": "Theratools 镜像疗法"}, {"value": [35, 35.0], "name": "肌贴剪刀"}, {"value": [30, 35.0], "name": "训练踏车"}, {"value": [30, 40.7], "name": "Theratools康复泥手部"}, {"value": [40, 46.9], "name": "空气压力波（升级款单腿）"}, {"value": [40, 42.0], "name": "空气压力波（升级款单腿）"}, {"value": [35, 40.8], "name": "柔性泡沫轴"}, {"value": [30, 43.4], "name": "富兰克林筋膜球"}], "itemStyle": {"color": "#ea580c"}, "symbolSize": 8}, {"name": "低风险", "type": "scatter", "data": [{"value": [25, 46.6], "name": "加热电动筋膜刀"}, {"value": [35, 59.4], "name": "康复训练球"}, {"value": [30, 52.9], "name": "富兰克林筋膜球"}, {"value": [20, 37.4], "name": "富兰克林筋膜球"}, {"value": [10, 31.5], "name": "手腕握力网"}, {"value": [25, 54.8], "name": "Theratools康复用尺肢"}, {"value": [20, 37.2], "name": "巴氏瑜伽球"}, {"value": [35, 51.3], "name": "平衡软踏"}, {"value": [30, 53.5], "name": "富兰克林筋膜球"}], "itemStyle": {"color": "#ca8a04"}, "symbolSize": 8}, {"name": "无风险", "type": "scatter", "data": [{"value": [40, 999.0], "name": "电动筋膜刀"}, {"value": [25, 999.0], "name": "力臂训练器"}, {"value": [30, 999.0], "name": "绳流"}, {"value": [35, 65.0], "name": "弹力带"}, {"value": [25, 356.0], "name": "空气压力波（升级款单腿）"}, {"value": [30, 157.5], "name": "空气压力波（升级款单腿）"}, {"value": [35, 161.4], "name": "富兰克林筋膜球"}, {"value": [30, 62.4], "name": "TENS/EMS多功能低频电刺"}, {"value": [30, 257.6], "name": "EMS/TENS三合一训练仪"}, {"value": [35, 999.0], "name": "EVA迷彩菱形浮点泡沫轴"}, {"value": [20, 152.9], "name": "足部训练器"}, {"value": [20, 999.0], "name": "足弓支撑减震鞋垫"}, {"value": [15, 48.3], "name": "脊柱侧弯训练棒"}, {"value": [35, 71.9], "name": "Theratools拇指保护器"}, {"value": [40, 999.0], "name": "手指固定带"}, {"value": [20, 320.0], "name": "Theratools弹力环"}, {"value": [35, 88.4], "name": "弹力带"}, {"value": [35, 196.0], "name": "软壶铃"}, {"value": [20, 74.8], "name": "软式重力球"}, {"value": [15, 182.9], "name": "Mulligan动态关节松动带"}, {"value": [30, 60.8], "name": "弹力带"}, {"value": [10, 999.0], "name": "人体运动轨迹康复中心诊所挂图人"}, {"value": [40, 165.0], "name": "弹力带"}, {"value": [35, 253.4], "name": "弹力带"}, {"value": [35, 89.6], "name": "筋膜释放EPP"}, {"value": [30, 133.5], "name": "Theratools弹力环"}, {"value": [30, 169.8], "name": "Theratools不锈钢筋膜"}, {"value": [20, 131.2], "name": "Theratools不锈钢筋膜"}, {"value": [30, 119.0], "name": "Theratools不锈钢筋膜"}, {"value": [20, 63.0], "name": "TRX悬挂训练带"}, {"value": [25, 999.0], "name": "Theratools动态足踝模"}, {"value": [40, 999.0], "name": "颈椎牵引按摩仪"}, {"value": [35, 999.0], "name": "小波速球"}, {"value": [20, 973.0], "name": "针织弹力环"}, {"value": [35, 623.0], "name": "针织弹力环"}, {"value": [7, 1260.0], "name": "巫毒带"}, {"value": [15, 70.0], "name": "颈椎释压按摩枕"}, {"value": [25, 116.7], "name": "Theratools功能性拉力"}, {"value": [15, 999.0], "name": "下肢骨动态模型"}, {"value": [25, 999.0], "name": "环形夹腿器"}, {"value": [10, 123.4], "name": "肌贴"}, {"value": [25, 241.5], "name": "肌贴"}, {"value": [25, 999.0], "name": "多功能伸展握力球"}, {"value": [20, 66.0], "name": "木质平衡板"}, {"value": [40, 686.0], "name": "肌贴"}, {"value": [40, 72.3], "name": "弹力带"}, {"value": [35, 999.0], "name": "冥想坐垫"}, {"value": [35, 102.3], "name": "Mulligan动态关节松动带"}, {"value": [20, 147.0], "name": "专业版波速球"}, {"value": [25, 999.0], "name": "靶向放松仪RRT三维聚能仪（全"}, {"value": [40, 114.3], "name": "颈椎按摩枕EMS"}, {"value": [25, 999.0], "name": "红光毯光疗垫360颗--遥控"}, {"value": [20, 999.0], "name": "真空吸盘按摩器"}, {"value": [10, 999.0], "name": "红光生发帽"}, {"value": [40, 999.0], "name": "PU康复多功能训练垫"}, {"value": [35, 78.4], "name": "筋膜释放球"}, {"value": [40, 224.8], "name": "电动筋膜球"}, {"value": [30, 999.0], "name": "头部按摩仪"}, {"value": [40, 999.0], "name": "颈托"}, {"value": [25, 999.0], "name": "智能矫姿精灵"}, {"value": [30, 999.0], "name": "训练踏车"}, {"value": [35, 147.0], "name": "呼吸哑铃"}, {"value": [40, 999.0], "name": "防抖手环"}, {"value": [35, 999.0], "name": "实木指压板"}, {"value": [40, 999.0], "name": "腰椎牵引仪"}, {"value": [20, 999.0], "name": "舌肌康复训练器"}, {"value": [35, 999.0], "name": "电刺激眼贴"}, {"value": [40, 999.0], "name": "电刺激眼贴"}, {"value": [20, 999.0], "name": "加热枕-颈椎专用枕"}, {"value": [30, 999.0], "name": "加热枕-颈椎专用枕"}, {"value": [30, 999.0], "name": "红外线康复烤灯"}, {"value": [30, 999.0], "name": "二合一指压板"}, {"value": [25, 999.0], "name": "防抖手环"}, {"value": [30, 999.0], "name": "震动减脂带"}, {"value": [20, 999.0], "name": "震动减脂带"}, {"value": [25, 999.0], "name": "手指弯曲矫正器"}, {"value": [25, 999.0], "name": "颈椎按摩枕"}, {"value": [30, 999.0], "name": "空气波按摩器"}, {"value": [30, 999.0], "name": "脚蹬拉力器"}, {"value": [30, 999.0], "name": "电动辅助起立床"}, {"value": [30, 999.0], "name": "瑜伽平衡训练板"}, {"value": [30, 999.0], "name": "真空拔罐器"}, {"value": [30, 999.0], "name": "产康整骨尺"}, {"value": [30, 999.0], "name": "国产智能变频整脊枪"}, {"value": [25, 999.0], "name": "微电流加热拔罐仪"}, {"value": [25, 999.0], "name": "迷走神经助眠耳机"}, {"value": [30, 999.0], "name": "脊柱侧弯矫正固定支具"}, {"value": [30, 999.0], "name": "膝关节训练器"}, {"value": [30, 999.0], "name": "篮球足球比赛奖品"}, {"value": [40, 999.0], "name": "Theratools智能脉冲电"}, {"value": [30, 999.0], "name": "狗狗髌骨带"}, {"value": [35, 999.0], "name": "伸缩筋膜放松轴"}, {"value": [20, 999.0], "name": "电动滚轮按摩器、电动按摩轴"}, {"value": [30, 999.0], "name": "脑神经图"}, {"value": [30, 999.0], "name": "指压板"}, {"value": [35, 999.0], "name": "Theratools颈椎牵引器"}, {"value": [25, 777.0], "name": "肢体角度尺大圆尺康复器材关节测"}, {"value": [35, 999.0], "name": "便携治疗床"}, {"value": [25, 999.0], "name": "肌贴"}, {"value": [20, 54.2], "name": "电动滚轮按摩器、电动按摩轴"}, {"value": [25, 234.5], "name": "龟背训练器"}, {"value": [30, 166.2], "name": "靶向放松仪RRT三维聚能仪（全"}, {"value": [35, 116.7], "name": "巫毒带"}, {"value": [30, 62.1], "name": "富兰克林筋膜球"}, {"value": [30, 70.9], "name": "富兰克林筋膜球"}, {"value": [30, 455.0], "name": "富兰克林筋膜球"}, {"value": [30, 189.0], "name": "富兰克林筋膜球"}, {"value": [30, 75.0], "name": "富兰克林筋膜球"}, {"value": [30, 65.3], "name": "富兰克林筋膜球"}], "itemStyle": {"color": "#16a34a"}, "symbolSize": 8}]
+        });
+
+        window.addEventListener('resize', function(){p1.resize();p2.resize();p3.resize();p4.resize();});
+    </script>
+</body>
+</html>

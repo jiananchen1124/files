@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>选题智脑 · 可点击产品原型</title>
+<style>
+:root{
+  --bg:#f5f6fa; --panel:#fff; --ink:#1a2233; --muted:#6b7280; --line:#e6e8ef;
+  --brand:#4f46e5; --brand-deep:#3730a3; --brand-soft:#eef2ff;
+  --green:#059669; --green-soft:#ecfdf5; --amber:#d97706; --amber-soft:#fffbeb;
+  --rose:#e11d48; --rose-soft:#fff1f2; --sky:#0ea5e9; --sky-soft:#e0f2fe;
+  --radius:14px; --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.65}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer}
+
+/* ---------- login ---------- */
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e1b4b,#4338ca 55%,#0ea5e9)}
+.login-card{width:380px;background:#fff;border-radius:20px;padding:38px 34px;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.login-card .logo{font-size:24px;font-weight:800;color:var(--brand-deep)}
+.login-card .logo span{color:var(--brand)}
+.login-card .sub{color:var(--muted);font-size:13px;margin:4px 0 26px}
+.login-card label{display:block;font-size:13px;color:#374151;margin:14px 0 6px;font-weight:600}
+.login-card input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-size:14px;outline:none}
+.login-card input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:none;border-radius:9px;padding:9px 16px;font-size:13.5px;font-weight:600;transition:.15s}
+.btn-primary{background:var(--brand);color:#fff}
+.btn-primary:hover{background:var(--brand-deep)}
+.btn-ghost{background:#fff;border:1px solid var(--line);color:#374151}
+.btn-ghost:hover{background:#f8fafc}
+.btn-green{background:var(--green);color:#fff}
+.btn-amber{background:var(--amber);color:#fff}
+.btn-rose{background:var(--rose);color:#fff}
+.btn-sm{padding:6px 12px;font-size:12.5px}
+.btn-block{width:100%;justify-content:center;margin-top:26px;padding:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* ---------- shell ---------- */
+.shell{display:flex;min-height:100vh}
+.sidebar{width:230px;flex:0 0 230px;background:linear-gradient(180deg,#1e1b4b,#312e81 65%,#3730a3);color:#e0e7ff;padding:22px 14px;display:flex;flex-direction:column}
+.sidebar .brand{font-size:17px;font-weight:800;color:#fff;padding:0 10px}
+.sidebar .brand span{color:#a5b4fc}
+.sidebar .brand-en{font-size:10.5px;letter-spacing:1.4px;color:#818cf8;padding:2px 10px 18px;border-bottom:1px solid rgba(255,255,255,.14);margin-bottom:14px}
+.nav a{display:flex;align-items:center;gap:9px;color:#c7d2fe;text-decoration:none;padding:9px 12px;border-radius:9px;font-size:13.5px;margin-bottom:3px}
+.nav a:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav a.active{background:rgba(255,255,255,.18);color:#fff;font-weight:600}
+.sidebar .spacer{flex:1}
+.sidebar .userbox{background:rgba(255,255,255,.08);border-radius:10px;padding:10px 12px;font-size:12.5px;color:#c7d2fe}
+.sidebar .userbox b{color:#fff;display:block;font-size:13px}
+
+.main{flex:1;padding:26px 34px 60px;max-width:1200px}
+
+/* ---------- common ---------- */
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.page-head h1{margin:0;font-size:21px}
+.page-head .sub{color:var(--muted);font-size:13px;margin-top:3px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);margin-bottom:16px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:980px){.g2,.g3,.g4{grid-template-columns:1fr}}
+
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:2px 10px;border-radius:999px;font-weight:600}
+.b-green{background:var(--green-soft);color:var(--green)}
+.b-amber{background:var(--amber-soft);color:var(--amber)}
+.b-rose{background:var(--rose-soft);color:var(--rose)}
+.b-sky{background:var(--sky-soft);color:#0369a1}
+.b-purple{background:var(--brand-soft);color:var(--brand-deep)}
+.b-gray{background:#f1f3f9;color:#475569}
+
+.chip{display:inline-block;background:#f1f3f9;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;color:#374151;margin:2px}
+.tag{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:7px;padding:2px 9px;font-size:12px;color:#475569;margin:2px}
+
+.stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px 18px;box-shadow:var(--shadow)}
+.stat .label{color:var(--muted);font-size:12.5px}
+.stat .num{font-size:26px;font-weight:800;margin-top:2px}
+.stat .num small{font-size:13px;font-weight:600;color:var(--muted)}
+
+.sec-title{font-size:15.5px;font-weight:700;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.sec-title .dot{width:8px;height:8px;border-radius:3px;background:var(--brand)}
+
+.table{width:100%;border-collapse:collapse;font-size:13px}
+.table th{background:#f8fafc;color:#475569;text-align:left;font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line);font-size:12.5px;white-space:nowrap}
+.table td{padding:10px 12px;border-bottom:1px solid #eef0f6;vertical-align:middle}
+.table tr:last-child td{border-bottom:none}
+.table tbody tr{cursor:pointer;transition:.12s}
+.table tbody tr:hover{background:#fafbff}
+
+.field-row{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed #eef0f6;font-size:13.5px}
+.field-row:last-child{border-bottom:none}
+.field-row .k{width:110px;flex:0 0 110px;color:var(--muted)}
+.field-row .v{flex:1;color:#1f2937}
+
+.bar-wrap{height:8px;background:#eef0f6;border-radius:999px;overflow:hidden}
+.bar{height:100%;border-radius:999px;background:linear-gradient(90deg,#6366f1,#0ea5e9)}
+.score-row{display:flex;align-items:center;gap:10px;margin:9px 0}
+.score-row .name{width:92px;flex:0 0 92px;font-size:12.5px;color:#374151}
+.score-row .bar-wrap{flex:1}
+.score-row .val{width:34px;text-align:right;font-weight:700;font-size:12.5px;font-variant-numeric:tabular-nums}
+
+.alert{border-left:4px solid var(--rose);background:var(--rose-soft);color:#9f1239;padding:11px 14px;border-radius:9px;font-size:13.5px;margin-bottom:16px}
+.alert b{display:block;margin-bottom:2px}
+
+.timeline{position:relative;padding-left:18px}
+.timeline::before{content:"";position:absolute;left:5px;top:4px;bottom:4px;width:2px;background:#e5e7eb}
+.tl-item{position:relative;margin-bottom:14px}
+.tl-item::before{content:"";position:absolute;left:-17px;top:4px;width:9px;height:9px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 3px #eef2ff}
+.tl-item .tl-head{font-size:12.5px;color:var(--muted);margin-bottom:2px}
+.tl-item .tl-body{background:#fafbff;border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:13px}
+
+.src-card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fff}
+.src-card .src-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.src-card .src-title{font-weight:700;font-size:13.5px}
+.src-card .src-meta{color:var(--muted);font-size:12px;margin-top:2px}
+.mini-chart{margin-top:10px;background:#fbfcff;border:1px dashed #e5e7eb;border-radius:9px;padding:8px}
+
+/* ---------- detail ---------- */
+.back-link{display:inline-flex;align-items:center;gap:5px;color:var(--brand);text-decoration:none;font-size:13px;font-weight:600;margin-bottom:10px}
+.back-link:hover{text-decoration:underline}
+.detail-title{font-size:23px;font-weight:800;margin:0 0 6px;line-height:1.35}
+.detail-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;color:var(--muted)}
+.detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+
+/* ---------- modal ---------- */
+.modal-mask{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:520px;max-height:88vh;overflow:auto;box-shadow:0 24px 80px rgba(0,0,0,.3)}
+.modal h3{margin:0;padding:18px 22px;border-bottom:1px solid var(--line);font-size:16px}
+.modal .body{padding:20px 22px}
+.modal .foot{padding:14px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:12.5px;font-weight:600;color:#374151;margin-bottom:5px}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:13.5px;outline:none;font-family:inherit}
+.form-group textarea{min-height:80px;resize:vertical}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.radio-row{display:flex;gap:8px;flex-wrap:wrap}
+.radio-row label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:7px 12px;font-size:13px;cursor:pointer;font-weight:500;background:#fff}
+.radio-row input{display:none}
+.radio-row input:checked + span{color:var(--brand-deep);font-weight:700}
+.radio-row label:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}
+
+.empty{color:var(--muted);font-size:13px;padding:14px;text-align:center;background:#fafbff;border:1px dashed #e5e7eb;border-radius:10px}
+
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 20px;border-radius:999px;font-size:13px;z-index:200;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1}
+.fav-btn{background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 13px;font-size:13px;color:#374151}
+.fav-btn.on{background:var(--amber-soft);border-color:#fcd34d;color:var(--amber);font-weight:700}
+.hint{font-size:12px;color:var(--muted)}
+.section-h{margin:26px 0 10px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.section-h .n{width:24px;height:24px;border-radius:7px;background:var(--brand);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div class="login" id="loginView">
+  <div class="login-card">
+    <div class="logo">选题智脑<span> · AI 内容智能</span></div>
+    <div class="sub">AI 自媒体选题管理 SaaS · 产品原型演示</div>
+    <label>账号</label>
+    <input id="loginAccount" value="demo@xuanti.com" />
+    <label>密码</label>
+    <input id="loginPwd" type="password" value="123456" />
+    <button class="btn btn-primary btn-block" onclick="doLogin()">进入系统</button>
+    <div class="hint" style="margin-top:14px;text-align:center">演示账号已预填，直接点「进入系统」即可</div>
+  </div>
+</div>
+
+<!-- ============ SHELL ============ -->
+<div class="shell hidden" id="shell">
+  <aside class="sidebar">
+    <div class="brand">选题智脑<span> · 演示</span></div>
+    <div class="brand-en">AI CONTENT INTELLIGENCE</div>
+    <div class="nav">
+      <a href="javascript:;" class="nav-dashboard" onclick="go('dashboard')">📊 首页驾驶舱</a>
+      <a href="javascript:;" class="nav-list" onclick="go('list')">🗂️ 选题列表</a>
+      <a href="javascript:;" class="nav-detail" onclick="go('detail')">📄 选题详情</a>
+    </div>
+    <div class="spacer"></div>
+    <div class="userbox">
+      <b>运营负责人 · 小李</b>
+      康复 / 运动户外 · 管理员
+    </div>
+    <a href="javascript:;" onclick="logout()" style="color:#a5b4fc;text-decoration:none;font-size:12.5px;padding:10px 10px 0;display:block">退出登录</a>
+  </aside>
+
+  <main class="main">
+    <div id="viewDashboard" class="view"></div>
+    <div id="viewList" class="view hidden"></div>
+    <div id="viewDetail" class="view hidden"></div>
+  </main>
+</div>
+
+<div id="modalRoot"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   数据层（演示用，保存在 localStorage，刷新不丢）
+   ========================================================= */
+const WEIGHTS = { demand:25, match:25, trend:15, diff:15, platform:10, execution:10 };
+
+function calcTotal(t){
+  const d=t.scores;
+  const sum = d.demand*25 + d.match*25 + d.trend*15 + d.diff*15 + d.platform*10 + d.execution*10;
+  return Math.round(sum/100*100)/100;
+}
+function gradeOf(total){
+  if(total>=90) return {label:'S 级 · 优先推荐', cls:'b-green'};
+  if(total>=80) return {label:'A 级 · 值得关注', cls:'b-sky'};
+  if(total>=70) return {label:'B 级 · 可以考虑', cls:'b-amber'};
+  if(total>=60) return {label:'C 级 · 观察', cls:'b-gray'};
+  return {label:'暂不推荐', cls:'b-rose'};
+}
+function statusBadge(s){
+  const map={'已确定':'b-green','待审核':'b-amber','待研究':'b-sky','暂缓':'b-gray','已放弃':'b-rose'};
+  return map[s]||'b-gray';
+}
+function confBadge(c){
+  const map={'高':'b-green','中':'b-sky','低':'b-amber','待核实':'b-rose'};
+  return map[c]||'b-gray';
+}
+
+const SEED = {
+  topics: [
+    {
+      id:'t1', code:'TOPIC-000128',
+      title:'久坐人群为什么总觉得肩颈僵硬？',
+      coreQuestion:'每天在办公室坐 8 小时以上的人，为什么肩颈总是僵硬酸痛？有哪些简单有效的缓解方法？',
+      category:'康复知识', subCategories:['肩颈健康','久坐办公'],
+      topicType:'用户需求型', keywords:['肩颈僵硬','久坐','办公室','康复'],
+      audience:['办公室上班族','久坐人群'], platforms:['抖音','小红书','视频号'],
+      contentFormats:['短视频','图文'], status:'已确定',
+      createdAt:'2026-11-03 09:20', updatedAt:'2026-11-06 10:15',
+      analysis:{
+        userNeed:'久坐人群希望在不离开工位、不花太多时间的前提下，缓解肩颈僵硬与酸痛。',
+        userPainPoints:'长时间保持同一姿势导致肌肉紧张；没有时间做系统康复训练；不知道哪些动作安全有效。',
+        scenes:'办公室午休、下班通勤、居家睡前。',
+        audienceAnalysis:'25—40 岁办公室人群，长期伏案，健康意识强但执行时间少。',
+        value:'高度贴近真实需求，容易引发共鸣，适合做系列内容。',
+        angles:'用「3 个碎片时间动作」切入，强调不占地方、不流汗、办公室可做。',
+        differentiation:'多数内容讲原理，本选题强调「可执行的动作清单」，差异化明显。',
+        reason:'用户需求强、领域匹配度高、平台适配好，且可延伸为系列。',
+        risk:'涉及身体训练动作，需避免绝对化表述，建议标注「如有不适请就医」。',
+        competitorAnalysis:'竞品多集中在「拉伸教程」，少数讲「久坐危害」。我们可从「办公室 3 分钟」角度切入，避开同质化。',
+        formatSuggestions:'抖音→短视频（场景演示）；小红书→图文（步骤清单）；视频号→短视频（专业讲解）。',
+        personaMatch:'适合「专业康复科普」与「个人经验分享」两类人设；不建议用纯带货人设。'
+      },
+      scores:{ demand:92, match:95, trend:78, diff:82, platform:88, execution:85,
+               confidence:'中', compLevel:'中等竞争', compCount:120, compAccounts:35,
+               trendStatus:'热度上升', trendWindow:'约 5 天' },
+      reviews:[
+        { result:'确定选题', status:'已确定', reviewer:'小李', time:'2026-11-05 14:20', comment:'需求真实、可执行性强，排入本周选题。' }
+      ],
+      assignment:{ owner:'阿May', collaborators:['小王'], planned:'2026-11-09', status:'已接收', note:'优先做小红书图文版。' },
+      comments:[
+        { type:'执行反馈', text:'已确认小红书图文脚本方向，明天出初稿。', user:'阿May', time:'2026-11-06 09:40', important:true },
+        { type:'普通备注', text:'建议封面突出「办公室」场景。', user:'小李', time:'2026-11-05 16:10', important:false }
+      ],
+      sources:[
+        { id:'s1', title:'久坐 8 小时，你的肩颈正在发生什么？', platform:'小红书', account:'康复科普小站',
+          url:'https://xiaohongshu.com/example/1', published:'2026-10-28', type:'第三方数据', confidence:'中',
+          snapshots:[ {t:'10-29', likes:1200, comments:86, favorites:540}, {t:'11-01', likes:2400, comments:142, favorites:980}, {t:'11-05', likes:4100, comments:230, favorites:1620} ] },
+        { id:'s2', title:'办公室 3 分钟肩颈放松动作', platform:'抖音', account:'运动康复阿杰',
+          url:'https://douyin.com/example/2', published:'2026-11-01', type:'人工导入', confidence:'待核实',
+          snapshots:[ {t:'11-02', likes:8600, comments:410, favorites:2300} ] }
+      ]
+    },
+    {
+      id:'t2', code:'TOPIC-000131',
+      title:'运动护膝到底怎么选？3 个参数讲清楚',
+      coreQuestion:'跑步和打球时膝盖不适，护膝应该按什么标准选？',
+      category:'康复电商', subCategories:['运动防护','护具选购'],
+      topicType:'竞品型', keywords:['护膝','运动防护','选购'], audience:['跑步爱好者','球类爱好者'],
+      platforms:['抖音','小红书'], contentFormats:['短视频'], status:'待审核',
+      createdAt:'2026-11-05 11:00', updatedAt:'2026-11-05 11:00',
+      analysis:{
+        userNeed:'用户想买护膝但不知道如何选择，怕买错。', userPainPoints:'参数看不懂；价格差异大；担心买到不合适的。',
+        scenes:'运动前选购、膝盖不适后。', audienceAnalysis:'20—35 岁运动人群，有一定消费能力。',
+        value:'强电商属性，转化路径清晰。', angles:'用「3 个参数」结构化讲清楚，降低决策成本。',
+        differentiation:'同类内容偏软广，本选题可做「中立选购指南」。', reason:'竞品内容热度高，且与康复电商业务强相关。',
+        risk:'涉及产品推荐，需标注非医疗建议。', competitorAnalysis:'竞品多用「实测」，缺少参数科普。',
+        formatSuggestions:'抖音→短视频；小红书→图文对比。', personaMatch:'适合「运动装备测评」人设。'
+      },
+      scores:{ demand:82, match:90, trend:85, diff:70, platform:86, execution:80,
+               confidence:'低', compLevel:'高竞争', compCount:310, compAccounts:88,
+               trendStatus:'热度高峰', trendWindow:'约 2 天' },
+      reviews:[], assignment:null,
+      comments:[{ type:'普通备注', text:'需要补充真实价格区间再决定。', user:'小李', time:'2026-11-05 15:00', important:false }],
+      sources:[
+        { id:'s3', title:'护膝选购避坑指南', platform:'抖音', account:'装备测评老王',
+          url:'https://douyin.com/example/3', published:'2026-11-03', type:'人工导入', confidence:'待核实',
+          snapshots:[ {t:'11-04', likes:5200, comments:310, favorites:1200} ] }
+      ]
+    },
+    {
+      id:'t3', code:'TOPIC-000119',
+      title:'康复训练一周做几次才有效？',
+      coreQuestion:'康复训练频率到底怎么安排，做多了会不会适得其反？',
+      category:'康复知识', subCategories:['康复训练'], topicType:'热点型',
+      keywords:['康复训练','频率'], audience:['康复人群','健身人群'],
+      platforms:['视频号','小红书'], contentFormats:['短视频','合集'], status:'待研究',
+      createdAt:'2026-10-30 16:40', updatedAt:'2026-11-02 09:10',
+      analysis:{
+        userNeed:'用户不清楚训练频率，担心过度或不足。', userPainPoints:'网上说法不一；缺乏专业指导。',
+        scenes:'康复初期、居家训练。', audienceAnalysis:'康复期人群及家属。', value:'专业科普价值高。',
+        angles:'用「周计划表」形式呈现。', differentiation:'把频率讲成可执行计划。',
+        reason:'搜索需求稳定，适合长期内容。', risk:'需注明个体差异，建议遵医嘱。',
+        competitorAnalysis:'竞品偏碎片，缺少系统计划。', formatSuggestions:'视频号→短视频+直播答疑；小红书→图文计划表。',
+        personaMatch:'适合「专业康复师」人设。'
+      },
+      scores:{ demand:88, match:92, trend:70, diff:75, platform:80, execution:78,
+               confidence:'中', compLevel:'中等竞争', compCount:96, compAccounts:24,
+               trendStatus:'长期趋势', trendWindow:null },
+      reviews:[{ result:'进一步研究', status:'待研究', reviewer:'小李', time:'2026-11-02 09:10', comment:'需要补充权威来源。' }],
+      assignment:null,
+      comments:[], sources:[]
+    },
+    {
+      id:'t4', code:'TOPIC-000107',
+      title:'跑步膝盖疼，是继续跑还是休息？',
+      coreQuestion:'跑步后膝盖疼痛，该停跑还是调整跑量？',
+      category:'运动户外', subCategories:['跑步','运动损伤'], topicType:'用户需求型',
+      keywords:['跑步','膝盖疼'], audience:['跑步爱好者'], platforms:['抖音','小红书'],
+      contentFormats:['短视频'], status:'已放弃',
+      createdAt:'2026-10-25 10:00', updatedAt:'2026-10-28 11:00',
+      analysis:{
+        userNeed:'跑步人群想判断膝盖疼痛是否需要停跑。', userPainPoints:'怕受伤又不想停训。',
+        scenes:'跑步后不适时。', audienceAnalysis:'跑步爱好者。', value:'需求真实。',
+        angles:'按疼痛位置分类判断。', differentiation:'偏医疗判断，风险高。',
+        reason:'需求强但专业风险高。', risk:'涉及医疗判断，不建议自行判断。',
+        competitorAnalysis:'竞品多为经验分享。', formatSuggestions:'短视频。', personaMatch:'需专业医疗人设。'
+      },
+      scores:{ demand:86, match:75, trend:72, diff:60, platform:70, execution:55,
+               confidence:'低', compLevel:'高竞争', compCount:260, compAccounts:70,
+               trendStatus:'热度下降', trendWindow:'已过峰' },
+      reviews:[{ result:'放弃选题', status:'已放弃', reviewer:'小李', time:'2026-10-28 11:00', comment:'医疗风险高，放弃。' }],
+      assignment:null, comments:[], sources:[]
+    },
+    {
+      id:'t5', code:'TOPIC-000140',
+      title:'居家办公，一张椅子就能做的 5 个拉伸',
+      coreQuestion:'没有器械、空间小，怎么用一把椅子完成有效的肩颈拉伸？',
+      category:'运动户外', subCategories:['居家训练'], topicType:'行业趋势型',
+      keywords:['居家','拉伸','椅子'], audience:['居家办公人群'], platforms:['小红书','视频号'],
+      contentFormats:['图文','短视频'], status:'待审核',
+      createdAt:'2026-11-06 08:30', updatedAt:'2026-11-06 08:30',
+      analysis:{
+        userNeed:'居家办公人群想要低门槛、零器械的放松方式。', userPainPoints:'没空间、没器械、没时间。',
+        scenes:'居家办公间隙。', audienceAnalysis:'居家办公白领。', value:'强场景、易传播。',
+        angles:'「一张椅子」作为记忆点。', differentiation:'强调零器械，避开器械教学同质化。',
+        reason:'与久坐选题互补，可做系列。', risk:'动作需标注安全提示。',
+        competitorAnalysis:'竞品多用瑜伽垫，椅子场景少。', formatSuggestions:'小红书→图文；视频号→短视频。',
+        personaMatch:'适合「居家健身」人设。'
+      },
+      scores:{ demand:84, match:88, trend:88, diff:86, platform:84, execution:90,
+               confidence:'中', compLevel:'低竞争', compCount:42, compAccounts:12,
+               trendStatus:'热度上升', trendWindow:'约 7 天' },
+      reviews:[], assignment:null, comments:[], sources:[]
+    },
+    {
+      id:'t6', code:'TOPIC-000096',
+      title:'恢复期到底能不能热敷？',
+      coreQuestion:'康复恢复期热敷和冷敷应该怎么选？',
+      category:'康复知识', subCategories:['物理因子'], topicType:'热点型',
+      keywords:['热敷','冷敷','恢复'], audience:['康复人群'], platforms:['小红书'],
+      contentFormats:['图文'], status:'暂缓',
+      createdAt:'2026-10-20 09:00', updatedAt:'2026-10-26 14:00',
+      analysis:{
+        userNeed:'用户分不清热敷与冷敷的适用场景。', userPainPoints:'信息矛盾。',
+        scenes:'运动后恢复。', audienceAnalysis:'运动与康复人群。', value:'科普价值高。',
+        angles:'用对照表讲清冷热差异。', differentiation:'表格化，易传播。',
+        reason:'需求稳定但竞争充分。', risk:'涉及处置建议，需谨慎。',
+        competitorAnalysis:'竞品多，需找新角度。', formatSuggestions:'小红书→图文。', personaMatch:'专业康复人设。'
+      },
+      scores:{ demand:80, match:85, trend:65, diff:68, platform:75, execution:70,
+               confidence:'中', compLevel:'高竞争', compCount:200, compAccounts:60,
+               trendStatus:'热度下降', trendWindow:'已过峰' },
+      reviews:[{ result:'暂时搁置', status:'暂缓', reviewer:'小李', time:'2026-10-26 14:00', comment:'等待更差异化角度。' }],
+      assignment:null, comments:[], sources:[]
+    }
+  ],
+  favorites: {}
+};
+
+const STORE_KEY = 'xuanti_demo_v1';
+let state = null;
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return JSON.parse(JSON.stringify(SEED));
+}
+function saveState(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+}
+function resetDemo(){
+  localStorage.removeItem(STORE_KEY);
+  state = loadState();
+  toast('演示数据已重置');
+  go('dashboard');
+}
+
+/* =========================================================
+   基础工具
+   ========================================================= */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(msg){
+  const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._timer); t._timer=setTimeout(()=>t.classList.remove('show'),1800);
+}
+function nowStr(){
+  const d=new Date();
+  const p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function todayStr(){
+  const d=new Date(); const p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+}
+
+/* =========================================================
+   路由
+   ========================================================= */
+function doLogin(){
+  $('loginView').classList.add('hidden');
+  $('shell').classList.remove('hidden');
+  go('dashboard');
+}
+function logout(){
+  $('shell').classList.add('hidden');
+  $('loginView').classList.remove('hidden');
+}
+function go(view, id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));
+  document.querySelectorAll('.nav a').forEach(a=>a.classList.remove('active'));
+  if(view==='dashboard'){
+    renderDashboard(); $('viewDashboard').classList.remove('hidden');
+    document.querySelector('.nav-dashboard').classList.add('active');
+  }else if(view==='list'){
+    renderList(); $('viewList').classList.remove('hidden');
+    document.querySelector('.nav-list').classList.add('active');
+  }else if(view==='detail'){
+    const tid = id || state.currentTopicId || 't1';
+    state.currentTopicId = tid;
+    renderDetail(tid); $('viewDetail').classList.remove('hidden');
+    document.querySelector('.nav-detail').classList.add('active');
+  }
+  window.scrollTo(0,0);
+}
+
+/* =========================================================
+   首页驾驶舱
+   ========================================================= */
+function renderDashboard(){
+  const ts = state.topics;
+  const pending = ts.filter(t=>t.status==='待审核');
+  const high = ts.filter(t=>calcTotal(t)>=80);
+  const recent = [...ts].sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,4);
+  const stats = [
+    { label:'今日新增选题', num:3, unit:'条' },
+    { label:'累计选题', num:ts.length, unit:'条' },
+    { label:'待审核选题', num:pending.length, unit:'条' },
+    { label:'高潜力选题（≥80）', num:high.length, unit:'条' },
+  ];
+  const byStatus = {};
+  ts.forEach(t=>byStatus[t.status]=(byStatus[t.status]||0)+1);
+
+  $('viewDashboard').innerHTML = `
+    <div class="page-head">
+      <div>
+        <h1>首页驾驶舱</h1>
+        <div class="sub">康复 · 康复电商 · 运动户外 ｜ 抖音 / 小红书 / 视频号 ｜ 数据更新：${nowStr()}</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="resetDemo()">重置演示数据</button>
+    </div>
+
+    <div class="grid g4" style="margin-bottom:18px">
+      ${stats.map(s=>`<div class="stat"><div class="label">${s.label}</div><div class="num">${s.num}<small> ${s.unit}</small></div></div>`).join('')}
+    </div>
+
+    <div class="grid g2">
+      <div class="card">
+        <div class="sec-title"><span class="dot"></span>选题状态分布</div>
+        ${Object.keys(byStatus).map(k=>`
+          <div class="score-row">
+            <div class="name"><span class="badge ${statusBadge(k)}">${k}</span></div>
+            <div class="bar-wrap"><div class="bar" style="width:${Math.round(byStatus[k]/ts.length*100)}%"></div></div>
+            <div class="val">${byStatus[k]}</div>
+          </div>`).join('')}
+      </div>
+      <div class="card">
+        <div class="sec-title"><span class="dot"></span>AI 今日机会分析</div>
+        <p style="margin:0 0 8px;font-size:13.5px;color:#374151">当前「居家办公拉伸」类选题竞争较低、需求上升，建议优先产出；「运动护膝选购」热度高但同质化严重，建议做参数科普差异化切入。</p>
+        <div>
+          <span class="badge b-green">低竞争机会 ×1</span>
+          <span class="badge b-amber">高竞争提醒 ×1</span>
+          <span class="badge b-sky">上升趋势 ×2</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title"><span class="dot"></span>最新发现选题</div>
+      <table class="table">
+        <thead><tr><th>选题</th><th>领域</th><th>状态</th><th>评分</th><th>创建时间</th></tr></thead>
+        <tbody>
+          ${recent.map(t=>{
+            const total=calcTotal(t);
+            return `<tr onclick="go('detail','${t.id}')">
+              <td><b>${esc(t.title)}</b></td>
+              <td>${esc(t.category)}</td>
+              <td><span class="badge ${statusBadge(t.status)}">${t.status}</span></td>
+              <td><b>${total}</b> <span class="badge ${gradeOf(total).cls}">${gradeOf(total).label.split(' ')[0]}</span></td>
+              <td class="hint">${t.createdAt}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+/* =========================================================
+   选题列表
+   ========================================================= */
+let listFilter = { status:'全部', keyword:'' };
+function renderList(){
+  const ts = state.topics.filter(t=>{
+    const okStatus = listFilter.status==='全部' || t.status===listFilter.status;
+    const okKw = !listFilter.keyword || (t.title+t.category).includes(listFilter.keyword);
+    return okStatus && okKw;
+  });
+  const statuses = ['全部','待审核','待研究','已确定','暂缓','已放弃'];
+  $('viewList').innerHTML = `
+    <div class="page-head">
+      <div>
+        <h1>选题列表</h1>
+        <div class="sub">共 ${state.topics.length} 条选题，当前筛选 ${ts.length} 条</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <input id="kwInput" placeholder="搜索选题标题 / 领域" value="${esc(listFilter.keyword)}"
+          style="padding:8px 12px;border:1px solid var(--line);border-radius:9px;font-size:13px;width:220px"
+          onkeydown="if(event.key==='Enter'){listFilter.keyword=this.value;renderList();}">
+        <button class="btn btn-ghost btn-sm" onclick="listFilter.keyword=document.getElementById('kwInput').value;renderList()">搜索</button>
+      </div>
+    </div>
+
+    <div class="card" style="padding:12px 14px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${statuses.map(s=>`<button class="btn ${listFilter.status===s?'btn-primary':'btn-ghost'} btn-sm" onclick="listFilter.status='${s}';renderList()">${s}</button>`).join('')}
+      </div>
+    </div>
+
+    <div class="card" style="padding:6px 0">
+      <table class="table">
+        <thead>
+          <tr><th style="width:32px"></th><th>选题标题</th><th>领域</th><th>类型</th><th>平台</th><th>评分</th><th>可信度</th><th>状态</th><th>负责人</th></tr>
+        </thead>
+        <tbody>
+          ${ts.length? ts.map(t=>{
+            const total=calcTotal(t);
+            const g=gradeOf(total);
+            const fav = !!state.favorites[t.id];
+            const owner = t.assignment ? t.assignment.owner : '—';
+            return `<tr>
+              <td onclick="event.stopPropagation();toggleFav('${t.id}')" style="cursor:pointer" title="收藏">
+                ${fav?'⭐':'☆'}
+              </td>
+              <td onclick="go('detail','${t.id}')"><b>${esc(t.title)}</b><div class="hint">${t.code}</div></td>
+              <td onclick="go('detail','${t.id}')">${esc(t.category)}</td>
+              <td onclick="go('detail','${t.id}')">${esc(t.topicType)}</td>
+              <td onclick="go('detail','${t.id}')">${t.platforms.map(p=>`<span class="tag">${p}</span>`).join('')}</td>
+              <td onclick="go('detail','${t.id}')"><b>${total}</b> <span class="badge ${g.cls}">${g.label.split(' ')[0]}</span></td>
+              <td onclick="go('detail','${t.id}')"><span class="badge ${confBadge(t.scores.confidence)}">${t.scores.confidence}</span></td>
+              <td onclick="go('detail','${t.id}')"><span class="badge ${statusBadge(t.status)}">${t.status}</span></td>
+              <td onclick="go('detail','${t.id}')">${esc(owner)}</td>
+            </tr>`;
+          }).join('') : `<tr><td colspan="9"><div class="empty">没有符合条件的选题</div></td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+/* =========================================================
+   选题详情
+   ========================================================= */
+function getTopic(id){ return state.topics.find(t=>t.id===id); }
+
+function renderDetail(id){
+  const t = getTopic(id);
+  if(!t){ $('viewDetail').innerHTML='<div class="empty">选题不存在</div>'; return; }
+  const total = calcTotal(t);
+  const g = gradeOf(total);
+  const fav = !!state.favorites[t.id];
+  const riskAlert = total>=80 && (t.scores.confidence==='低'||t.scores.confidence==='待核实');
+
+  const dims = [
+    ['用户需求强度', t.scores.demand],
+    ['领域匹配度', t.scores.match],
+    ['热度与趋势', t.scores.trend],
+    ['内容差异化', t.scores.diff],
+    ['平台适配度', t.scores.platform],
+    ['执行价值', t.scores.execution],
+  ];
+
+  $('viewDetail').innerHTML = `
+    <a class="back-link" href="javascript:;" onclick="go('list')">← 返回选题列表</a>
+
+    ${riskAlert?`<div class="alert"><b>⚠ 建议先核实来源数据</b>当前选题评分较高（${total} 分），但来源数据可信度为「${t.scores.confidence}」。建议核实原始内容与互动数据后，再决定是否安排执行。</div>`:''}
+
+    <div class="card">
+      <div class="detail-title">${esc(t.title)}</div>
+      <div class="detail-meta">
+        <span>${t.code}</span><span>·</span>
+        <span class="badge ${statusBadge(t.status)}">${t.status}</span>
+        <span class="badge b-purple">${esc(t.category)}</span>
+        <span class="badge b-gray">${esc(t.topicType)}</span>
+        ${fav?'<span class="badge b-amber">已收藏</span>':''}
+        <span class="hint">更新于 ${t.updatedAt}</span>
+      </div>
+      <div class="detail-actions">
+        <button class="fav-btn ${fav?'on':''}" onclick="toggleFav('${t.id}')">${fav?'★ 已收藏':'☆ 收藏'}</button>
+        <button class="btn btn-ghost btn-sm" onclick="openEdit('${t.id}')">编辑</button>
+        <button class="btn btn-primary btn-sm" onclick="openReview('${t.id}')">人工审核</button>
+        <button class="btn btn-ghost btn-sm" onclick="openAssign('${t.id}')">分配负责人</button>
+        <button class="btn btn-ghost btn-sm" onclick="go('list')">更多</button>
+      </div>
+    </div>
+
+    <!-- 1. 基础信息 -->
+    <div class="section-h"><span class="n">1</span>选题基础信息</div>
+    <div class="card">
+      <div class="grid g2">
+        <div>
+          <div class="field-row"><div class="k">选题 ID</div><div class="v">${t.id.toUpperCase()}</div></div>
+          <div class="field-row"><div class="k">选题编号</div><div class="v">${t.code}</div></div>
+          <div class="field-row"><div class="k">选题名称</div><div class="v"><b>${esc(t.title)}</b></div></div>
+          <div class="field-row"><div class="k">核心问题</div><div class="v">${esc(t.coreQuestion)}</div></div>
+          <div class="field-row"><div class="k">一级领域</div><div class="v">${esc(t.category)}</div></div>
+          <div class="field-row"><div class="k">二级分类</div><div class="v">${t.subCategories.map(x=>`<span class="tag">${x}</span>`).join('')||'—'}</div></div>
+        </div>
+        <div>
+          <div class="field-row"><div class="k">选题类型</div><div class="v">${esc(t.topicType)}</div></div>
+          <div class="field-row"><div class="k">关键词</div><div class="v">${t.keywords.map(x=>`<span class="tag">${x}</span>`).join('')||'—'}</div></div>
+          <div class="field-row"><div class="k">目标人群</div><div class="v">${t.audience.map(x=>`<span class="tag">${x}</span>`).join('')||'—'}</div></div>
+          <div class="field-row"><div class="k">适合平台</div><div class="v">${t.platforms.map(x=>`<span class="tag">${x}</span>`).join('')||'—'}</div></div>
+          <div class="field-row"><div class="k">内容形式</div><div class="v">${t.contentFormats.map(x=>`<span class="tag">${x}</span>`).join('')||'—'}</div></div>
+          <div class="field-row"><div class="k">创建时间</div><div class="v">${t.createdAt}</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. AI 分析 -->
+    <div class="section-h"><span class="n">2</span>AI 分析结果</div>
+    <div class="card">
+      <div class="grid g2">
+        ${field('用户需求', t.analysis.userNeed)}
+        ${field('用户痛点', t.analysis.userPainPoints)}
+        ${field('需求场景', t.analysis.scenes)}
+        ${field('目标人群分析', t.analysis.audienceAnalysis)}
+        ${field('选题价值', t.analysis.value)}
+        ${field('推荐切入角度', t.analysis.angles)}
+        ${field('差异化建议', t.analysis.differentiation)}
+        ${field('推荐理由', t.analysis.reason)}
+        ${field('风险提示', t.analysis.risk)}
+      </div>
+      <div style="margin-top:12px;padding-top:12px;border-top:1px dashed #e5e7eb">
+        <div class="grid g3">
+          ${field('竞品对标分析', t.analysis.competitorAnalysis)}
+          ${field('内容形式建议', t.analysis.formatSuggestions)}
+          ${field('账号人设匹配度', t.analysis.personaMatch)}
+        </div>
+      </div>
+      <div class="hint" style="margin-top:10px">以上为 AI 最近一次分析结果。分析版本会保留，可重新分析而不覆盖旧版本。</div>
+    </div>
+
+    <!-- 3. AI 评分 -->
+    <div class="section-h"><span class="n">3</span>AI 评分与推荐</div>
+    <div class="card">
+      <div class="grid g2">
+        <div>
+          ${dims.map(([name,val])=>`
+            <div class="score-row">
+              <div class="name">${name}</div>
+              <div class="bar-wrap"><div class="bar" style="width:${val}%"></div></div>
+              <div class="val">${val}</div>
+            </div>`).join('')}
+        </div>
+        <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;background:#fafbff;border:1px dashed #e5e7eb;border-radius:12px;padding:18px">
+          <div style="font-size:12.5px;color:var(--muted)">综合评分</div>
+          <div style="font-size:44px;font-weight:800;color:var(--brand-deep);line-height:1.1">${total}</div>
+          <div class="badge ${g.cls}" style="margin-top:6px">${g.label}</div>
+          <div style="margin-top:12px;text-align:center">
+            <div class="hint">证据可信度</div>
+            <span class="badge ${confBadge(t.scores.confidence)}" style="margin-top:4px">${t.scores.confidence}</span>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+        <span class="badge b-gray">竞争激烈度：${t.scores.compLevel}（同类 ${t.scores.compCount} 条 / 账号 ${t.scores.compAccounts} 个）</span>
+        <span class="badge b-gray">趋势阶段：${t.scores.trendStatus}</span>
+        <span class="badge b-gray">时效窗口：${t.scores.trendWindow || '暂无数据'}</span>
+      </div>
+      <div class="hint" style="margin-top:10px">综合评分只表示选题机会价值，不代表数据真实性；竞争与趋势为参考值，不改变六维权重。</div>
+    </div>
+
+    <!-- 4. 人工审核 -->
+    <div class="section-h"><span class="n">4</span>人工审核</div>
+    <div class="card">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+        <button class="btn btn-green btn-sm" onclick="openReview('${t.id}')">确定选题</button>
+        <button class="btn btn-amber btn-sm" onclick="openReview('${t.id}')">进一步研究</button>
+        <button class="btn btn-ghost btn-sm" onclick="openReview('${t.id}')">暂时搁置</button>
+        <button class="btn btn-rose btn-sm" onclick="openReview('${t.id}')">放弃选题</button>
+      </div>
+      <div class="sec-title" style="font-size:13.5px"><span class="dot"></span>审核历史</div>
+      ${t.reviews.length? `<div class="timeline">${t.reviews.map(r=>`
+        <div class="tl-item">
+          <div class="tl-head">${r.time} · ${esc(r.reviewer)} · ${r.result} → <b>${r.status}</b></div>
+          <div class="tl-body">${esc(r.comment)||'（无审核意见）'}</div>
+        </div>`).join('')}</div>` : '<div class="empty">暂无审核记录，点击上方按钮进行审核</div>'}
+    </div>
+
+    <!-- 5. 收藏 -->
+    <div class="section-h"><span class="n">5</span>收藏管理</div>
+    <div class="card">
+      <div class="field-row"><div class="k">收藏状态</div><div class="v">${fav?'<span class="badge b-amber">已收藏</span>':'<span class="badge b-gray">未收藏</span>'}</div></div>
+      <div class="field-row"><div class="k">收藏夹</div><div class="v">${fav?(state.favorites[t.id].collection||'未分类'):'—'}</div></div>
+      <div class="field-row"><div class="k">收藏时间</div><div class="v">${fav?state.favorites[t.id].time:'—'}</div></div>
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button class="fav-btn ${fav?'on':''}" onclick="toggleFav('${t.id}')">${fav?'★ 取消收藏':'☆ 加入收藏'}</button>
+        <button class="btn btn-ghost btn-sm" onclick="openFavCategory('${t.id}')">设置收藏夹分类</button>
+      </div>
+      <div class="hint" style="margin-top:8px">收藏不影响审核状态；取消收藏不会删除选题。</div>
+    </div>
+
+    <!-- 6. 负责人 -->
+    <div class="section-h"><span class="n">6</span>负责人分配</div>
+    <div class="card">
+      ${t.assignment? `
+        <div class="grid g2">
+          <div>
+            <div class="field-row"><div class="k">主负责人</div><div class="v"><b>${esc(t.assignment.owner)}</b></div></div>
+            <div class="field-row"><div class="k">协作人员</div><div class="v">${t.assignment.collaborators.map(x=>`<span class="tag">${x}</span>`).join('')||'—'}</div></div>
+            <div class="field-row"><div class="k">分配说明</div><div class="v">${esc(t.assignment.note)}</div></div>
+          </div>
+          <div>
+            <div class="field-row"><div class="k">计划完成时间</div><div class="v">${t.assignment.planned}</div></div>
+            <div class="field-row"><div class="k">分配状态</div><div class="v"><span class="badge ${t.assignment.status==='已完成'?'b-green':t.assignment.status==='已接收'?'b-sky':'b-amber'}">${t.assignment.status}</span></div></div>
+            <div class="field-row"><div class="k">逾期提醒</div><div class="v">${overdueText(t.assignment)}</div></div>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="openAssign('${t.id}')">更换负责人</button>
+      ` : `<div class="empty">尚未分配负责人</div><button class="btn btn-primary btn-sm" style="margin-top:10px" onclick="openAssign('${t.id}')">分配负责人</button>`}
+    </div>
+
+    <!-- 7. 运营备注 -->
+    <div class="section-h"><span class="n">7</span>运营备注</div>
+    <div class="card">
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        <input id="commentInput" placeholder="输入备注内容…" style="flex:1;padding:9px 12px;border:1px solid var(--line);border-radius:9px;font-size:13.5px"
+          onkeydown="if(event.key==='Enter'){addComment('${t.id}')}">
+        <select id="commentType" style="padding:9px 10px;border:1px solid var(--line);border-radius:9px;font-size:13px">
+          <option>普通备注</option><option>审核意见</option><option>执行反馈</option>
+        </select>
+        <button class="btn btn-primary btn-sm" onclick="addComment('${t.id}')">添加</button>
+      </div>
+      ${t.comments.length? `<div class="timeline">${t.comments.map(c=>`
+        <div class="tl-item">
+          <div class="tl-head">${c.time} · ${esc(c.user)} · ${c.type} ${c.important?'<span class="badge b-rose">重要</span>':''}</div>
+          <div class="tl-body">${esc(c.text)}</div>
+        </div>`).join('')}</div>` : '<div class="empty">暂无备注</div>'}
+    </div>
+
+    <!-- 8. 来源证据 -->
+    <div class="section-h"><span class="n">8</span>来源证据</div>
+    <div class="card">
+      ${t.sources.length? t.sources.map(s=>`
+        <div class="src-card">
+          <div class="src-head">
+            <div>
+              <div class="src-title">${esc(s.title)}</div>
+              <div class="src-meta">${s.platform} · ${esc(s.account)} · 发布 ${s.published} · <a href="${esc(s.url)}" target="_blank" style="color:var(--brand)">原始链接</a></div>
+            </div>
+            <div style="text-align:right">
+              <div><span class="badge b-purple">${s.type}</span> <span class="badge ${confBadge(s.confidence)}">可信度 ${s.confidence}</span></div>
+            </div>
+          </div>
+          ${s.snapshots.length>1? `
+            <div class="mini-chart">
+              <div class="hint" style="margin-bottom:4px">互动数据快照（真实采集，非推测）</div>
+              ${sparkline(s.snapshots, 'likes')}
+              <div class="hint" style="margin-top:4px">${s.snapshots.map(x=>`${x.t}：赞 ${x.likes} / 评 ${x.comments} / 藏 ${x.favorites}`).join('　')}</div>
+            </div>` : `<div class="mini-chart"><div class="hint">仅有单个时间点快照：赞 ${s.snapshots[0].likes} / 评 ${s.snapshots[0].comments} / 藏 ${s.snapshots[0].favorites}（数据不足，不生成趋势曲线）</div></div>`}
+        </div>`).join('') : '<div class="empty">暂无来源证据，真实数据未接通时显示「暂无数据」，不填充虚构数据</div>'}
+    </div>
+  `;
+}
+
+function field(name, value){
+  return `<div class="field-row" style="display:block;border-bottom:1px dashed #eef0f6">
+    <div class="k" style="width:auto;flex:none;font-weight:600;color:#374151;margin-bottom:3px">${name}</div>
+    <div class="v" style="color:#4b5563">${esc(value)||'—'}</div>
+  </div>`;
+}
+
+function overdueText(a){
+  if(!a || !a.planned) return '—';
+  if(a.status==='已完成') return '<span class="badge b-green">已完成</span>';
+  const today = new Date(todayStr());
+  const plan = new Date(a.planned);
+  if(plan < today){
+    const days = Math.round((today-plan)/86400000);
+    return `<span class="badge b-rose">已逾期 ${days} 天</span>`;
+  }
+  return '<span class="badge b-gray">未逾期</span>';
+}
+
+function sparkline(snaps){
+  const w=460,h=70,pad=8;
+  const vals = snaps.map(s=>s.likes);
+  const max = Math.max(...vals), min = Math.min(...vals);
+  const span = Math.max(1, max-min);
+  const pts = snaps.map((s,i)=>{
+    const x = pad + (w-pad*2)*i/(snaps.length-1||1);
+    const y = h-pad - (h-pad*2)*(s.likes-min)/span;
+    return x.toFixed(1)+','+y.toFixed(1);
+  }).join(' ');
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:70px">
+    <polyline points="${pts}" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linejoin="round"/>
+    ${snaps.map((s,i)=>{
+      const x = pad + (w-pad*2)*i/(snaps.length-1||1);
+      const y = h-pad - (h-pad*2)*(s.likes-min)/span;
+      return `<circle cx="${x}" cy="${y}" r="3.5" fill="#fff" stroke="#4f46e5" stroke-width="2"/>`;
+    }).join('')}
+  </svg>`;
+}
+
+/* =========================================================
+   交互
+   ========================================================= */
+function toggleFav(id){
+  if(state.favorites[id]){
+    delete state.favorites[id];
+    toast('已取消收藏');
+  }else{
+    state.favorites[id] = { time: nowStr(), collection:'未分类' };
+    toast('已加入收藏');
+  }
+  saveState();
+  if(!$('viewList').classList.contains('hidden')) renderList();
+  if(!$('viewDetail').classList.contains('hidden')) renderDetail(state.currentTopicId);
+}
+
+function openFavCategory(id){
+  const cur = state.favorites[id] ? state.favorites[id].collection : '未分类';
+  const cats = ['热点灵感','用户需求','竞品参考','产品机会','长期选题','未分类'];
+  openModal('设置收藏夹分类',
+    `<div class="form-group"><label>选择收藏夹</label>
+      <select id="favCat">${cats.map(c=>`<option ${c===cur?'selected':''}>${c}</option>`).join('')}</select>
+    </div>`,
+    ()=>{
+      if(!state.favorites[id]) state.favorites[id]={time:nowStr(),collection:'未分类'};
+      state.favorites[id].collection = $('favCat').value;
+      saveState();
+      closeModal();
+      renderDetail(id);
+      toast('收藏夹已更新');
+    }, '保存');
+}
+
+function addComment(id){
+  const input = $('commentInput');
+  const text = input.value.trim();
+  if(!text){ toast('备注内容不能为空'); return; }
+  const t = getTopic(id);
+  t.comments.unshift({ type:$('commentType').value, text, user:'小李', time:nowStr(), important:false });
+  saveState();
+  renderDetail(id);
+  toast('备注已添加');
+}
+
+/* ---------- 审核 ---------- */
+function openReview(id){
+  const t = getTopic(id);
+  const opts = [
+    {v:'确定选题', label:'确定选题（已确定）', cls:'green'},
+    {v:'进一步研究', label:'进一步研究（待研究）', cls:'amber'},
+    {v:'暂时搁置', label:'暂时搁置（暂缓）', cls:'gray'},
+    {v:'放弃选题', label:'放弃选题（已放弃）', cls:'rose'},
+  ];
+  openModal('人工审核 · ' + t.title,
+    `<div class="form-group"><label>审核结果</label>
+      <div class="radio-row">
+        ${opts.map((o,i)=>`<label><input type="radio" name="reviewResult" value="${o.v}" ${i===0?'checked':''}><span>${o.label}</span></label>`).join('')}
+      </div>
+    </div>
+    <div class="form-group"><label>审核意见 <span class="hint">（放弃选题时必填）</span></label>
+      <textarea id="reviewComment" placeholder="填写审核意见或放弃原因…"></textarea>
+    </div>`,
+    ()=>{
+      const r = document.querySelector('input[name="reviewResult"]:checked').value;
+      const c = $('reviewComment').value.trim();
+      if(r==='放弃选题' && !c){ toast('放弃选题必须填写原因'); return; }
+      if((r==='进一步研究'||r==='暂时搁置') && !c){ toast('请填写原因或需补充的证据'); return; }
+      submitReview(id, r, c);
+    }, '确认审核');
+}
+
+function submitReview(id, result, comment){
+  const t = getTopic(id);
+  const map = { '确定选题':'已确定', '进一步研究':'待研究', '暂时搁置':'暂缓', '放弃选题':'已放弃' };
+  const newStatus = map[result];
+  t.status = newStatus;
+  t.updatedAt = nowStr();
+  t.reviews.unshift({ result, status:newStatus, reviewer:'小李', time:nowStr(), comment });
+  saveState();
+  closeModal();
+  renderDetail(id);
+  toast('审核已提交：' + result);
+}
+
+/* ---------- 负责人 ---------- */
+function openAssign(id){
+  const t = getTopic(id);
+  const a = t.assignment || {owner:'', collaborators:[], planned:'', note:'', status:'待接收'};
+  openModal('分配负责人',
+    `<div class="form-group"><label>主负责人</label>
+      <select id="assignOwner">
+        ${['阿May','小王','小李','阿杰','小陈'].map(u=>`<option ${u===a.owner?'selected':''}>${u}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group"><label>协作人员（逗号分隔，可留空）</label>
+      <input id="assignCollab" value="${a.collaborators.join(',')}" placeholder="如：小王,小陈">
+    </div>
+    <div class="form-group"><label>计划完成时间</label>
+      <input id="assignPlanned" type="date" value="${a.planned||''}">
+    </div>
+    <div class="form-group"><label>分配说明</label>
+      <textarea id="assignNote" placeholder="补充说明…">${a.note||''}</textarea>
+    </div>`,
+    ()=>{
+      const owner = $('assignOwner').value;
+      const collabRaw = $('assignCollab').value.trim();
+      const collaborators = collabRaw? collabRaw.split(/[,，]/).map(s=>s.trim()).filter(Boolean):[];
+      t.assignment = {
+        owner, collaborators,
+        planned: $('assignPlanned').value,
+        note: $('assignNote').value.trim(),
+        status: '待接收'
+      };
+      t.updatedAt = nowStr();
+      saveState();
+      closeModal();
+      renderDetail(id);
+      toast('负责人已分配');
+    }, '确认分配');
+}
+
+/* ---------- 编辑 ---------- */
+function openEdit(id){
+  const t = getTopic(id);
+  openModal('编辑选题信息',
+    `<div class="form-group"><label>选题名称</label><input id="editTitle" value="${esc(t.title)}"></div>
+    <div class="form-group"><label>核心问题</label><textarea id="editCore">${esc(t.coreQuestion)}</textarea></div>
+    <div class="form-group"><label>一级领域</label>
+      <select id="editCategory">${['康复知识','康复电商','运动户外'].map(c=>`<option ${c===t.category?'selected':''}>${c}</option>`).join('')}</select>
+    </div>
+    <div class="form-group"><label>选题类型</label>
+      <select id="editType">${['热点型','用户需求型','竞品型','行业趋势型'].map(c=>`<option ${c===t.topicType?'selected':''}>${c}</option>`).join('')}</select>
+    </div>
+    <div class="form-group"><label>内容形式（逗号分隔）</label>
+      <input id="editFormats" value="${t.contentFormats.join(',')}">
+    </div>`,
+    ()=>{
+      t.title = $('editTitle').value.trim() || t.title;
+      t.coreQuestion = $('editCore').value.trim();
+      t.category = $('editCategory').value;
+      t.topicType = $('editType').value;
+      t.contentFormats = $('editFormats').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean);
+      t.updatedAt = nowStr();
+      saveState();
+      closeModal();
+      renderDetail(id);
+      toast('选题信息已保存');
+    }, '保存');
+}
+
+/* ---------- 通用弹窗 ---------- */
+let modalSubmit = null;
+function openModal(title, bodyHTML, onSubmit, submitText){
+  modalSubmit = onSubmit;
+  $('modalRoot').innerHTML = `
+    <div class="modal-mask" onclick="if(event.target.classList.contains('modal-mask'))closeModal()">
+      <div class="modal">
+        <h3>${title}</h3>
+        <div class="body">${bodyHTML}</div>
+        <div class="foot">
+          <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+          <button class="btn btn-primary" onclick="modalSubmit && modalSubmit()">${submitText||'确认'}</button>
+        </div>
+      </div>
+    </div>`;
+}
+function closeModal(){ $('modalRoot').innerHTML=''; modalSubmit=null; }
+
+/* =========================================================
+   启动
+   ========================================================= */
+state = loadState();
+// 绑定键盘 ESC 关闭弹窗
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+</script>
+</body>
+</html>

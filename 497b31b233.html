@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B1 → B2 → B3 流程图 · V2.6.1 冻结版</title>
+<style>
+  :root{
+    --bg:#fdf6f0; --ink:#5d4e6d; --mute:#9a8caf; --line:#eaddf0;
+    --card:#fff; --head:#fbf5fb;
+    --coral:#ff9aa2; --mint:#b5ead7; --sky:#a0d2ff; --cream:#ffdac1;
+    --lilac:#c7ceea; --green:#6ec49b; --red:#f28a97; --grey:#efeaf2;
+    --shadow:0 6px 24px rgba(180,160,200,.12);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:14.5px;line-height:1.7;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1000px;margin:0 auto;padding:32px 24px 64px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);
+    border-radius:20px;padding:24px 30px 20px;box-shadow:var(--shadow);margin-bottom:22px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:8px}
+  h1{font-size:25px;margin:0 0 6px;color:#4b3d5c}
+  .sub{font-size:13.5px;color:#6b5b7b;margin:0}
+
+  .flow{display:flex;flex-direction:column;align-items:center;gap:0;margin:8px 0 4px}
+  .node{width:100%;max-width:640px;background:#fff;border-radius:12px;padding:11px 16px;
+    box-shadow:var(--shadow);border-left:6px solid var(--lilac);font-size:13.5px}
+  .node .t{font-weight:700;color:#4b3d5c;font-size:14px}
+  .node .d{color:#6b5b7b;font-size:12.5px;margin-top:1px}
+  .node .tags{margin-top:5px;display:flex;flex-wrap:wrap;gap:5px}
+  .tag{font-size:11px;padding:1px 8px;border-radius:5px;background:var(--grey);color:#6b5b7b}
+
+  .node.sys{border-left-color:#b9b0c4;background:#fbfafc}
+  .node.b1{border-left-color:var(--mint)}
+  .node.b2{border-left-color:var(--sky)}
+  .node.b3{border-left-color:var(--cream)}
+  .node.human{border-left-color:var(--coral)}
+  .node.b4{border-left-color:#ded8e4;background:#fbfafc}
+
+  .dec{width:100%;max-width:640px;background:#fff;border:2px dashed var(--coral);border-radius:12px;
+    padding:10px 16px;font-size:13.5px;text-align:center;box-shadow:var(--shadow)}
+  .dec .t{font-weight:700;color:#a94a55}
+
+  .arrow{width:2px;height:20px;background:#d9cfe4;position:relative}
+  .arrow::after{content:"";position:absolute;left:-4px;bottom:0;
+    border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid #d9cfe4}
+
+  .split{width:100%;max-width:760px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:0}
+  @media(max-width:760px){.split{grid-template-columns:1fr}}
+  .split .node{max-width:none;font-size:12.5px}
+  .stay{background:#fff;border-radius:12px;padding:10px 14px;font-size:12.5px;box-shadow:var(--shadow);border-left:6px solid var(--lilac)}
+
+  .aside{width:100%;max-width:760px;margin:14px 0 0;background:#fbfafc;border:1px dashed #d6cde0;
+    border-radius:12px;padding:12px 16px;font-size:13px;color:#6b5b7b}
+  .aside b{color:#4b3d5c}
+
+  .legend{margin:26px 0 0;display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:#7a6b8a}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+
+  .rules{margin-top:30px}
+  .rules h2{font-size:17px;margin:24px 0 8px;padding-left:11px;border-left:4px solid #ffb5c5;color:#4b3d5c}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:8px 11px;border-bottom:1px solid var(--line)}
+  td{padding:8px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.85em;background:#f4eef6;color:#5d4e6d;border-radius:4px;padding:.1em .35em}
+  .foot{margin-top:34px;padding-top:14px;border-top:1px dashed #e3d5e3;font-size:12px;color:var(--mute);line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">流程图 · 对齐 V2.5 + V2.6.1</div>
+    <h1>B1 → B2 → B3 全链路</h1>
+    <p class="sub">实线为必经路径，虚线框为判定点，右侧分支为异常或结束。B4 独立并行，不接收前序结论。</p>
+  </div>
+
+  <div class="flow">
+
+    <div class="node sys">
+      <div class="t">① 上游校验（软件端）</div>
+      <div class="d">账号定位已保存 · 线索 ≥1 · 补充内容或背景至少一项非空</div>
+      <div class="tags"><span class="tag">不过 → 不调用 B1</span></div>
+    </div>
+    <div class="arrow"></div>
+
+    <div class="node b1">
+      <div class="t">② B1 收输入</div>
+      <div class="d">线索含 id / type / content；背景 ≤1 份；目标可空</div>
+      <div class="tags"><span class="tag">J1 输入完整</span><span class="tag">不合格 → 报错，不用残缺数据</span></div>
+    </div>
+    <div class="arrow"></div>
+
+    <div class="node b1">
+      <div class="t">③ B1 生成候选（四条判据依次过）</div>
+      <div class="d">03 三问 → 04 替换测试（含实质性变化）→ 05 四维差异 → 06 该不该 0 条</div>
+      <div class="tags"><span class="tag">J2</span><span class="tag">J3</span><span class="tag">J4</span><span class="tag">J5</span><span class="tag">不过 → 丢弃该条</span></div>
+    </div>
+    <div class="arrow"></div>
+
+    <div class="node b1">
+      <div class="t">④ B1 交结果</div>
+      <div class="d">candidates：id / content / leadIds / linkBases（按 leadId 逐条，集合必须一致）</div>
+      <div class="tags"><span class="tag">0～10 条</span><span class="tag">10 是天花板不是目标</span></div>
+    </div>
+    <div class="arrow"></div>
+
+    <div class="dec"><div class="t">⑤ 分流：条数？</div></div>
+
+    <div class="split">
+      <div class="stay"><b>0 条</b><br>正常结束（不是失败）<br>用户可主动换角度重来<br><span style="color:#9a8caf">禁止系统自动重试</span></div>
+      <div class="stay" style="border-left-color:var(--green)"><b>1～10 条</b><br>进入 B2</div>
+      <div class="stay" style="border-left-color:var(--red)"><b>&gt; 10 条</b><br>异常处理</div>
+    </div>
+
+    <div class="arrow"></div>
+
+    <div class="node b2">
+      <div class="t">⑥ B2 收输入</div>
+      <div class="d">goal + candidates</div>
+      <div class="tags"><span class="tag">J6 候选完整</span><span class="tag">忽略 linkBases（不越界做线索分析）</span><span class="tag">不检查账号定位</span></div>
+    </div>
+    <div class="arrow"></div>
+
+    <div class="node b2">
+      <div class="t">⑦ B2 分析（四段式）</div>
+      <div class="d">判断 / 依据（只引目标与候选）/ 偏差（只谈对目标的影响）/ 建议</div>
+      <div class="tags"><span class="tag">目标为空 → not_applicable + na + 暂不判断</span></div>
+    </div>
+    <div class="arrow"></div>
+
+    <div class="node b2">
+      <div class="t">⑧ B2 交结果</div>
+      <div class="d">results：candidateId / status / verdict / analysis</div>
+      <div class="tags"><span class="tag">合法组合仅 3 种</span><span class="tag">缺失 ≠ 不适用</span></div>
+    </div>
+    <div class="arrow"></div>
+
+    <div class="node sys">
+      <div class="t">⑨ 交接：只传 verdict，按候选 ID 映射</div>
+      <div class="d">analysis 不传（防照抄理由）｜ 不得依赖数组顺序 ｜ 缺失/重复/对不上 → 单条异常</div>
+    </div>
+    <div class="arrow"></div>
+
+    <div class="node b3">
+      <div class="t">⑩ B3 收输入（四样必须齐）</div>
+      <div class="d">候选正文 + 原始线索 + 逐条 linkBases + 按 ID 的 priorVerdict</div>
+      <div class="tags"><span class="tag">缺原始线索 → 无法核对</span></div>
+    </div>
+    <div class="arrow"></div>
+
+    <div class="node b3">
+      <div class="t">⑪ B3 逐条核验（按类型分别做）</div>
+      <div class="d">每条线索只判「它声明的那个信息点」是否成立 → sufficient / insufficient + evidence</div>
+      <div class="tags"><span class="tag">B3-1 观点 · B3-2 问题 · B3-3 金句</span><span class="tag">不得跨类型汇总</span></div>
+    </div>
+    <div class="arrow"></div>
+
+    <div class="node b3">
+      <div class="t">⑫ B3 汇总（本类型范围内）</div>
+      <div class="d">全部 sufficient → sufficient ｜ 任一 insufficient → insufficient（取最弱）｜ 无线索 → not_applicable</div>
+      <div class="tags"><span class="tag">结果不齐 → 标「分析不完整」，不得伪装成 not_applicable</span></div>
+    </div>
+    <div class="arrow"></div>
+
+    <div class="node sys">
+      <div class="t">⑬ 软件端逐条校验</div>
+      <div class="d">条数比对 · 组合合法性 · 标识对应 · 证据可定位</div>
+      <div class="tags"><span class="tag">J8</span><span class="tag">J9</span></div>
+    </div>
+    <div class="arrow"></div>
+
+    <div class="node human">
+      <div class="t">⑭ 人工决策</div>
+      <div class="d">确认入库 / 调整后重确认 / 舍弃（仅该条失效）</div>
+      <div class="tags"><span class="tag">AI 结论是依据，不是决定</span></div>
+    </div>
+
+  </div>
+
+  <div class="aside">
+    <b>B4 独立并行</b>：只接收原始选题内容 + 账号定位；<b>不接收</b> B1/B2/B3 的任何分析结论。<br>
+    目的：保留一个独立维度做交叉验证。如果全链路串起来，一个环节错，后面全错。
+  </div>
+
+  <div class="legend">
+    <span><i style="background:#b9b0c4"></i>软件端</span>
+    <span><i style="background:#6ec49b"></i>B1</span>
+    <span><i style="background:#a0d2ff"></i>B2</span>
+    <span><i style="background:#ffdac1"></i>B3</span>
+    <span><i style="background:#ff9aa2"></i>人工</span>
+    <span><i style="background:#ded8e4"></i>B4（独立）</span>
+  </div>
+
+  <div class="rules">
+    <h2>异常走哪条道</h2>
+    <table>
+      <tr><th>层级</th><th>情形</th><th>结果</th></tr>
+      <tr><td>接口级</td><td>任一接口失败/超时；B3-1/2/3 任一失败</td><td>该环节整体失败，全部禁入库，不自动重试</td></tr>
+      <tr><td>单条级</td><td>某条结果缺失/不完整；标识对不上；证据不可定位</td><td>仅该条禁入库，其他照常</td></tr>
+      <tr><td>业务不适用</td><td>某类型没有对应线索</td><td>正常 <code>not_applicable</code>，<b>不算失败</b></td></tr>
+      <tr><td>合法分歧</td><td>B3 结论与 B2 方向不同</td><td>照实输出，交人工，不自动裁决</td></tr>
+    </table>
+
+    <h2>三个判定点最容易被做错</h2>
+    <table>
+      <tr><th>位置</th><th>错法</th><th>正确</th></tr>
+      <tr><td>B1 关联</td><td>挂个 leadId 就算关联</td><td>替换测试：换同主题线索，选题必须实质变化</td></tr>
+      <tr><td>B2 分析</td><td>顺着 B3 的活干（评线索）或评内容好坏</td><td>只判「是否符合目标」</td></tr>
+      <tr><td>B3 核验</td><td>看到 weak 就判 insufficient</td><td>先核线索，最后才看 verdict；改 verdict 结果应不变</td></tr>
+    </table>
+  </div>
+
+  <div class="foot">
+    <p><strong>依据</strong>：《B1/B2/B3 业务标准 V2.5》+《V2.6.1 修订补丁》（替换 3.3、第 7 节、第 8 节）。</p>
+    <p><strong>一句话</strong>：B1 发现、B2 评目标、B3 核线索、人工拍板；每个接口只判自己拿得到的东西。</p>
+  </div>
+
+</div>
+</body>
+</html>

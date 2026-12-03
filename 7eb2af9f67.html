@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B1 + B2 方案与标准（对齐 PRD V1.7 / Dify V0.3）</title>
+<style>
+  :root{
+    --bg:#fdf6f0; --ink:#5d4e6d; --mute:#9a8caf;
+    --card:#fff; --line:#f0e4f0; --head:#fbf5fb;
+    --coral:#ff9aa2; --mint:#b5ead7; --sky:#a0d2ff; --cream:#ffdac1;
+    --green:#6ec49b; --lilac:#c7ceea; --red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:15px;line-height:1.8;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1060px;margin:0 auto;padding:34px 26px 64px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);
+    border-radius:20px;padding:26px 32px 22px;box-shadow:var(--shadow);margin-bottom:22px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:8px}
+  h1{font-size:26px;margin:0 0 6px;color:#4b3d5c}
+  .sub{font-size:14px;color:#6b5b7b;margin:0}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .pill{font-size:12.5px;padding:4px 12px;border-radius:999px;background:#fff;color:#6b5b7b}
+  .pill.hot{background:var(--coral);color:#fff}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px 10px;margin:0 0 26px;padding:14px 18px;background:#fff;border-radius:14px;box-shadow:var(--shadow);font-size:13px}
+  .toc a{color:#6b5b7b;text-decoration:none;padding:3px 9px;border-radius:8px;background:#fbf5fb;border:1px solid var(--line)}
+
+  h2{font-size:20px;margin:38px 0 12px;padding-left:13px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  h3{font-size:16px;margin:20px 0 8px;color:#5d4e6d}
+  p{margin:9px 0}
+  strong{color:#4b3d5c}
+  ul,ol{margin:9px 0;padding-left:22px}
+  li{margin:4px 0}
+
+  .card{background:var(--card);border-radius:14px;padding:18px 22px;box-shadow:var(--shadow);margin:14px 0}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .ok{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .tip{background:#f3f6ff;border-left:4px solid var(--sky);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .todo{background:#fffdf2;border-left:4px solid var(--cream);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+
+  table{width:100%;border-collapse:collapse;margin:13px 0 6px;font-size:13.5px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+
+  pre{background:#2e2a35;color:#e9e3f2;border-radius:12px;padding:15px 17px;overflow:auto;
+    font-family:ui-monospace,"SF Mono","Cascadia Mono",Consolas,Menlo,monospace;font-size:12.7px;line-height:1.62}
+  code{font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace;font-size:.86em;background:#f4eef6;color:#5d4e6d;border-radius:5px;padding:.1em .4em}
+
+  .check{list-style:none;margin:12px 0;padding:0}
+  .check li{border-top:1px solid var(--line);padding:8px 2px;font-size:14px}
+  .check li:last-child{border-bottom:1px solid var(--line)}
+  .check input{width:15px;height:15px;margin-right:9px;vertical-align:-2px;accent-color:#ff9aa2}
+
+  .flow{display:flex;flex-wrap:wrap;gap:0;margin:16px 0}
+  .node{flex:1 1 110px;background:#fff;border-radius:12px;padding:11px 12px;box-shadow:var(--shadow);
+    border-top:4px solid var(--lilac);font-size:12.8px;min-width:104px}
+  .node .t{font-weight:600;color:#4b3d5c}
+  .node .d{color:var(--mute);font-size:11.5px;margin-top:2px}
+  .node.me{border-top-color:var(--coral)}
+  .node.other{border-top-color:#dcd6e2;opacity:.75}
+  .arrow{align-self:center;color:#c3b6c9;font-size:16px;padding:0 5px}
+  @media(max-width:760px){.flow{flex-direction:column}.arrow{transform:rotate(90deg)}}
+
+  .foot{margin-top:42px;padding-top:16px;border-top:1px dashed #e3d5e3;font-size:12.5px;color:var(--mute);line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">方案先行 · B1 + B2</div>
+    <h1>B1 生成候选选题 · B2 选题目标分析</h1>
+    <p class="sub">先捋流程 → 定标准 → 手工验证 → 再搭建。字段名与规则全部对齐 PRD V1.7 / Dify V0.3。</p>
+    <div class="pills">
+      <span class="pill hot">你的范围：B1 + B2</span>
+      <span class="pill">上游：软件端校验</span>
+      <span class="pill">下游：B3 / B4（别人）</span>
+    </div>
+  </div>
+
+  <nav class="toc">
+    <a href="#c1">1 范围与上下游</a>
+    <a href="#c2">2 流程</a>
+    <a href="#c3">3 B1 标准</a>
+    <a href="#c4">4 B2 标准</a>
+    <a href="#c5">5 衔接标准</a>
+    <a href="#c6">6 责任边界</a>
+    <a href="#c7">7 先验证（不搭 Dify）</a>
+    <a href="#c8">8 待联调确认</a>
+  </nav>
+
+  <h2 id="c1">1 · 你负责什么，不负责什么</h2>
+  <div class="card">
+    <p><strong>你负责</strong>：B1、B2 两个接口的<strong>AI 处理</strong>——给定输入，按固定 JSON 输出。</p>
+    <p><strong>上游（软件端）负责</strong>：输入校验、调用顺序、失败处理、结果汇总。</p>
+    <p><strong>下游（别人）负责</strong>：B3-1/2/3（三类线索分析）、B4（定位分析）。</p>
+  </div>
+
+  <div class="flow">
+    <div class="node other"><div class="t">软件端校验</div><div class="d">定位/线索/内容</div></div><span class="arrow">→</span>
+    <div class="node me"><div class="t">B1 生成候选</div><div class="d">0~10 条</div></div><span class="arrow">→</span>
+    <div class="node me"><div class="t">B2 目标分析</div><div class="d">逐条目标分析</div></div><span class="arrow">→</span>
+    <div class="node other"><div class="t">B3-1/2/3</div><div class="d">按类型路由</div></div><span class="arrow">→</span>
+    <div class="node other"><div class="t">B4 定位分析</div><div class="d">账号匹配</div></div>
+  </div>
+
+  <h2 id="c2">2 · 流程（你这一段）</h2>
+  <div class="steps" style="counter-reset:none">
+    <p>① 软件端校验通过后，把「已选线索 + 补充内容 + 目标（可空）+ 背景（可空）」交给 <strong>B1</strong>。</p>
+    <p>② B1 返回 <strong>0~10 条候选</strong>，每条带：候选选题标识、选题内容、关联线索标识列表。</p>
+    <p>③ <strong>B1 返回 0 条就到此结束</strong>——不调 B2，不生成正式选题（这是正常结果，不是失败）。</p>
+    <p>④ B1 返回 1~10 条时，把「选题目标（可空）+ B1 全部候选」交给 <strong>B2</strong>。</p>
+    <p>⑤ B2 按候选<strong>逐条</strong>返回目标分析，与你传进去的候选一一对应。</p>
+    <p>⑥ 你的部分到此结束，结果交给软件端汇总，再进 B3/B4。</p>
+  </div>
+
+  <h2 id="c3">3 · B1 标准</h2>
+
+  <h3>3.1 输入标准</h3>
+  <table>
+    <tr><th>输入</th><th>必填</th><th>标准</th></tr>
+    <tr><td class="k">已选线索</td><td>是</td><td>至少 1 条；每条必须带 <code>线索标识</code>、<code>线索类型</code>、<code>线索内容</code>、<code>线索剖析</code>（剖析可为空，但字段要在）</td></tr>
+    <tr><td class="k">人工补充内容</td><td>条件</td><td>与背景资料<strong>至少一项非空</strong></td></tr>
+    <tr><td class="k">选题目标</td><td>否</td><td>可为空；为空不影响 B1 运行</td></tr>
+    <tr><td class="k">背景资料</td><td>条件</td><td>最多一份；与补充内容至少一项非空</td></tr>
+  </table>
+  <p><strong>注意</strong>：账号定位不传给 B1（它在软件端校验、在 B4 使用）。</p>
+
+  <h3>3.2 处理标准（对 AI 的要求）</h3>
+  <ul>
+    <li>先理解线索表达的核心信息，再结合补充内容/背景/目标形成方向</li>
+    <li>区分「线索直接支持的事实」和「模型推断的方向」，<strong>不编造行业事实、数据或用户经历</strong></li>
+    <li>每条选题要有<strong>可区分的具体切入点</strong>，不能只换词重复</li>
+    <li>只产出有依据的结果，<strong>允许 0 条，不凑数</strong></li>
+    <li>产出的是<strong>选题</strong>，不是标题优化列表</li>
+  </ul>
+
+  <h3>3.3 输出标准</h3>
+  <table>
+    <tr><th>字段</th><th>要求</th></tr>
+    <tr><td class="k">候选选题标识</td><td>本次生成内唯一且稳定，供 B2/B3 匹配；<strong>不代表正式入库</strong></td></tr>
+    <tr><td class="k">选题内容</td><td>候选选题正文，非空</td></tr>
+    <tr><td class="k">关联线索标识列表</td><td><strong>至少 1 个</strong>，且必须来自本次输入的线索标识；不得编造、不得用未选线索</td></tr>
+    <tr><td class="k">数量</td><td>0～10 条；超过 10 视为不符合输出约定</td></tr>
+    <tr><td class="k">0 条时</td><td>返回 <code>{"候选选题":[]}</code>，不返回 null、不返回空字符串</td></tr>
+  </table>
+
+  <h3>3.4 异常与边界</h3>
+  <table>
+    <tr><th>情形</th><th>应有表现</th></tr>
+    <tr><td>正常返回 0 条</td><td>合法结果，软件显示「无候选」并结束链路，<strong>不能当作失败</strong></td></tr>
+    <tr><td>接口调用失败/超时</td><td>本次整体失败，不产出部分结果（由软件端处理，你只需如实报错）</td></tr>
+    <tr><td>返回了不存在的线索标识</td><td>软件端校验失败，该候选禁止入库</td></tr>
+  </table>
+
+  <h3>3.5 验收标准</h3>
+  <ul class="check">
+    <li><input type="checkbox"> 未选线索时无法发起（软件端拦）</li>
+    <li><input type="checkbox"> 补充内容与背景都为空时无法发起（软件端拦）</li>
+    <li><input type="checkbox"> 目标为空仍能正常生成候选</li>
+    <li><input type="checkbox"> 输出条数在 0～10 之间</li>
+    <li><input type="checkbox"> 每条非空候选都至少关联 1 条本次已选线索，且标识真实存在</li>
+    <li><input type="checkbox"> 0 条时返回空数组，不报错、不编造</li>
+  </ul>
+
+  <h2 id="c4">4 · B2 标准</h2>
+
+  <h3>4.1 输入标准</h3>
+  <table>
+    <tr><th>输入</th><th>必填</th><th>标准</th></tr>
+    <tr><td class="k">选题目标</td><td>否</td><td>可为空</td></tr>
+    <tr><td class="k">候选选题</td><td>是</td><td>B1 的<strong>全部</strong>候选（含候选选题标识、选题内容）</td></tr>
+  </table>
+
+  <h3>4.2 处理标准</h3>
+  <ul>
+    <li>填了目标：逐条判断关联性，说明<strong>具体支持点、可能偏差、依据</strong></li>
+    <li>没填目标：<strong>返回「不适用」，不得虚构用户目标</strong></li>
+    <li>每条候选<strong>独立</strong>分析，不能用一个总体结论代替所有候选</li>
+  </ul>
+
+  <h3>4.3 输出标准</h3>
+  <table>
+    <tr><th>字段</th><th>要求</th></tr>
+    <tr><td class="k">候选选题标识</td><td>与输入一一对应，<strong>原样返回</strong>，不能改、不能漏、不能串</td></tr>
+    <tr><td class="k">分析状态</td><td>只能取 <code>已分析</code> / <code>不适用</code> 两个值</td></tr>
+    <tr><td class="k">选题目标分析</td><td>该候选的目标分析正文；「不适用」时说明未提供目标</td></tr>
+    <tr><td class="k">条数</td><td>输出条数 = 输入候选条数</td></tr>
+  </table>
+
+  <h3>4.4 异常与边界</h3>
+  <table>
+    <tr><th>情形</th><th>应有表现</th></tr>
+    <tr><td>B1 返回 0 条</td><td>B2 <strong>根本不会被调用</strong></td></tr>
+    <tr><td>目标为空</td><td>仍按约定调用，返回「不适用」（是否优化成跳过调用属联调待定）</td></tr>
+    <tr><td>某条候选漏了分析</td><td>该条禁止入库；其余完整候选不受影响</td></tr>
+  </table>
+
+  <h3>4.5 验收标准</h3>
+  <ul class="check">
+    <li><input type="checkbox"> 输出条数与输入候选条数一致</li>
+    <li><input type="checkbox"> 每条都带原样的候选选题标识</li>
+    <li><input type="checkbox"> 目标为空时全部为「不适用」，且没有虚构目标</li>
+    <li><input type="checkbox"> 目标非空时逐条给出关联性、支持点、偏差</li>
+    <li><input type="checkbox"> 三条候选不会串成一条结论</li>
+  </ul>
+
+  <h2 id="c5">5 · 衔接标准（B1 → B2）</h2>
+  <div class="card">
+    <p><strong>唯一要求</strong>：B2 的输入里，每条候选的 <code>候选选题标识</code> 必须与 B1 输出完全一致，一一对应；B2 返回时原样带回。</p>
+    <p><strong>为什么强调</strong>：后面 B3-1/2/3 和 B4 都是按「候选选题标识」汇总的。你这里串了一条，后面三个接口全部对错人。</p>
+  </div>
+  <div class="tip">
+    <strong>衔接格式</strong>：B2 接收的是 B1 输出里的「候选选题」数组（含标识与内容）。传整个 B1 输出也可以，但要保证 B2 能读到候选数组，不要把单个候选拆开传。
+  </div>
+
+  <h2 id="c6">6 · 责任边界（谁保证什么）</h2>
+  <table>
+    <tr><th>事项</th><th>软件端</th><th>你的 Dify 接口</th></tr>
+    <tr><td>输入校验（定位/线索/内容非空）</td><td><strong>负责</strong></td><td>不做</td></tr>
+    <tr><td>调用顺序、失败停止、不自动重试</td><td><strong>负责</strong></td><td>返错即可</td></tr>
+    <tr><td>候选数量与关联关系是否合法</td><td><strong>负责校验</strong></td><td>负责<strong>产出</strong>合规结果</td></tr>
+    <tr><td>是否入库、人工决策</td><td><strong>负责</strong></td><td>不参与</td></tr>
+    <tr><td>按候选逐条返回分析</td><td>负责匹配</td><td><strong>负责产出</strong></td></tr>
+  </table>
+
+  <h2 id="c7">7 · 先验证，再搭建（这一步别跳）</h2>
+  <p><strong>验证方式</strong>：先不上 Dify，用任意聊天窗口，把 B1 提示词 + 测试数据手打进去，看产出达不达标；达标再搭。</p>
+  <table>
+    <tr><th>用例</th><th>输入</th><th>通过标准</th></tr>
+    <tr><td>用例 1 · 最小输入</td><td>1 条线索 + 1 句补充内容，目标/背景空</td><td>出 1～3 条候选，每条关联该线索标识，JSON 干净</td></tr>
+    <tr><td>用例 2 · 目标为空</td><td>同上，直接接 B2</td><td>B2 全部返回「不适用」，无虚构目标</td></tr>
+    <tr><td>用例 3 · 目标非空</td><td>加一句目标</td><td>B2 逐条给出关联性/支持点/偏差</td></tr>
+    <tr><td>用例 4 · 多条线索</td><td>观点+问题各 1 条</td><td>候选只关联真实存在的标识，不凭空造</td></tr>
+    <tr><td>用例 5 · 无依据输入</td><td>线索内容为空泛的一句话</td><td>允许返回 0 条，不硬凑</td></tr>
+  </table>
+  <div class="ok">
+    <strong>全部 5 个用例通过 = 提示词可用，可以进 Dify 搭建。</strong>有任何一个不通过，改提示词，别急着搭。
+  </div>
+
+  <h2 id="c8">8 · 待联调确认项（文档明确留白的部分）</h2>
+  <div class="todo">
+    <ul>
+      <li><strong>变量名</strong>：文档写「技术键名待联调统一」→ 组内必须定一套（英文或拼音），软件端传参要一致</li>
+      <li><strong>部署形式</strong>：9 个独立应用，还是 1 个应用内多节点 → 待定，不影响你的接口逻辑</li>
+      <li><strong>B2 空目标是否跳过远程调用</strong>：文档说属联调可优化项，当前按「照常调用、返回不适用」执行</li>
+      <li><strong>超时阈值、错误码、重试策略</strong>：待联调</li>
+      <li><strong>最终 JSON Schema 与字段类型</strong>：待联调统一</li>
+    </ul>
+  </div>
+
+  <div class="foot">
+    <p><strong>来源</strong>：《AI 自媒体选题决策系统产品需求文档 V1.7》《Dify 接口对接与调试补充说明 V0.3》。本文件只做「抽取 + 编排」，未新增或修改任何业务规则。</p>
+    <p><strong>用法</strong>：这份用于对齐；对齐后按《B1-B2-操作手册》搭建。</p>
+  </div>
+
+</div>
+</body>
+</html>

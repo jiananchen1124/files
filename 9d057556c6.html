@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B1 / B2 业务方案 · 流程与判断标准</title>
+<style>
+  :root{
+    --bg:#fdf6f0; --ink:#5d4e6d; --mute:#9a8caf;
+    --card:#fff; --line:#f0e4f0; --head:#fbf5fb;
+    --coral:#ff9aa2; --mint:#b5ead7; --sky:#a0d2ff; --cream:#ffdac1;
+    --green:#6ec49b; --red:#f28a97; --lilac:#c7ceea;
+    --shadow:0 6px 24px rgba(180,160,200,.12);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:15px;line-height:1.8;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1060px;margin:0 auto;padding:34px 26px 64px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);
+    border-radius:20px;padding:26px 32px 22px;box-shadow:var(--shadow);margin-bottom:22px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:8px}
+  h1{font-size:26px;margin:0 0 6px;color:#4b3d5c}
+  .sub{font-size:14px;color:#6b5b7b;margin:0}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .pill{font-size:12.5px;padding:4px 12px;border-radius:999px;background:#fff;color:#6b5b7b}
+  .pill.hot{background:var(--coral);color:#fff}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px 10px;margin:0 0 26px;padding:14px 18px;background:#fff;border-radius:14px;box-shadow:var(--shadow);font-size:13px}
+  .toc a{color:#6b5b7b;text-decoration:none;padding:3px 9px;border-radius:8px;background:#fbf5fb;border:1px solid var(--line)}
+
+  h2{font-size:20px;margin:38px 0 12px;padding-left:13px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  h3{font-size:16px;margin:20px 0 8px;color:#5d4e6d}
+  p{margin:9px 0}
+  strong{color:#4b3d5c}
+  ul,ol{margin:9px 0;padding-left:22px}
+  li{margin:4px 0}
+
+  .card{background:var(--card);border-radius:14px;padding:18px 22px;box-shadow:var(--shadow);margin:14px 0}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .ok{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .tip{background:#f3f6ff;border-left:4px solid var(--sky);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+
+  table{width:100%;border-collapse:collapse;margin:13px 0 6px;font-size:13.5px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+
+  /* 流程 */
+  .step{display:grid;grid-template-columns:2.2rem 1fr;gap:14px;background:#fff;border-radius:14px;
+    box-shadow:var(--shadow);padding:16px 18px;margin:12px 0}
+  .step__n{width:2.2rem;height:2.2rem;border-radius:50%;background:#ffe0ec;color:#c0566a;
+    font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .step__t{font-weight:700;color:#4b3d5c;font-size:15.5px;margin-bottom:2px}
+  .step__who{font-size:11.5px;color:var(--mute);margin-bottom:8px}
+  .step__b{font-size:13.8px;color:#5d4e6d}
+  .step.mine{border-left:4px solid var(--coral)}
+  .step.other{border-left:4px solid #ded8e4;opacity:.9}
+
+  code{font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace;font-size:.86em;background:#f4eef6;color:#5d4e6d;border-radius:5px;padding:.1em .4em}
+  pre{background:#2e2a35;color:#e9e3f2;border-radius:12px;padding:15px 17px;overflow:auto;
+    font-family:ui-monospace,"SF Mono","Cascadia Mono",Consolas,Menlo,monospace;font-size:12.7px;line-height:1.62}
+
+  .foot{margin-top:42px;padding-top:16px;border-top:1px dashed #e3d5e3;font-size:12.5px;color:var(--mute);line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">业务方案 · 只谈流程与判据，不谈实现</div>
+    <h1>B1 / B2 环节完整方案</h1>
+    <p class="sub">9 个环节，每环节写清：谁做、判什么、怎么判、不过怎么办。技术实施另行讨论。</p>
+    <div class="pills">
+      <span class="pill hot">9 环节</span>
+      <span class="pill">6 处判断点</span>
+      <span class="pill">4 条 B1 判据 + 1 条 B2 判据</span>
+    </div>
+  </div>
+
+  <nav class="toc">
+    <a href="#c1">1 流程总览</a>
+    <a href="#c2">2 逐环节</a>
+    <a href="#c3">3 判断点汇总</a>
+    <a href="#c4">4 四条判据</a>
+    <a href="#c5">5 例外与失败</a>
+    <a href="#c6">6 待定（业务）</a>
+    <a href="#c7">7 不在本方案内</a>
+  </nav>
+
+  <h2 id="c1">1 · 流程总览</h2>
+<pre>【上游】软件端校验
+     ↓ 通过
+① B1 收输入 → ② B1 生成候选 → ③ B1 交结果
+                                ↓
+                         ④ 分流：0 条？ 
+                          ├─ 是 → 结束（正常结果，不进 B2）
+                          └─ 否 → ⑤ B2 收输入 → ⑥ B2 分析 → ⑦ B2 交结果
+                                                              ↓
+                                                        ⑧ 软件端按条校验 → ⑨ 可入库 / 禁入库</pre>
+  <p>其中 <strong>①②③⑤⑥⑦ 是你的范围内</strong>；④⑧⑨ 在软件端。</p>
+
+  <h2 id="c2">2 · 逐环节（判什么、怎么判）</h2>
+
+  <div class="step other">
+    <div class="step__n">0</div>
+    <div>
+      <div class="step__t">上游校验</div>
+      <div class="step__who">软件端 · 你的前置条件</div>
+      <div class="step__b">
+        <strong>判三项</strong>：① 账号定位是否已保存且有效；② 线索是否 ≥1 条；③ 补充内容与背景资料是否至少一项非空。<br>
+        <strong>判据</strong>：机械可判（存在 / 非空 / 计数）。<br>
+        <strong>不过怎么办</strong>：不调用 B1，直接提示用户补齐。这一层不归你，但你要知道"进到 B1 的输入一定是这三项都过了的"。
+      </div>
+    </div>
+  </div>
+
+  <div class="step mine">
+    <div class="step__n">1</div>
+    <div>
+      <div class="step__t">B1 收输入</div>
+      <div class="step__who">你 · 输入确认</div>
+      <div class="step__b">
+        <strong>判什么</strong>：进来的东西是不是"完整的"——线索有没有标识、类型、正文；背景最多一份；目标是空还是非空。<br>
+        <strong>判据</strong>：字段在不在、数量对不对。剖析可以为空，但字段必须存在。<br>
+        <strong>不过怎么办</strong>：如实报错，不猜、不补、不用空值硬跑。
+      </div>
+    </div>
+  </div>
+
+  <div class="step mine">
+    <div class="step__n">2</div>
+    <div>
+      <div class="step__t">B1 生成候选</div>
+      <div class="step__who">你 · 核心环节，四条判据</div>
+      <div class="step__b">
+        <strong>判什么</strong>：每条候选是否满足 <strong>03 三问</strong>（讲什么/对谁讲/什么角度）+ <strong>04 关联成立</strong>（替换测试）+ <strong>05 差异度</strong>（人群/角度/结论至少一项不同）。<br>
+        <strong>另外判</strong>：<strong>06 该不该出 0 条</strong>——线索信息量不足才出 0，够就必须给。<br>
+        <strong>不过怎么办</strong>：单条不合格就丢弃该条；全部不合格则返回 0 条（属于合法结果）。
+      </div>
+    </div>
+  </div>
+
+  <div class="step mine">
+    <div class="step__n">3</div>
+    <div>
+      <div class="step__t">B1 交结果</div>
+      <div class="step__who">你 · 输出自检</div>
+      <div class="step__b">
+        <strong>判什么</strong>：① 条数是否在 0～10；② 每条是否都有唯一标识、正文、至少 1 个关联线索；③ 关联的线索是否都在本次输入里（没编造）。<br>
+        <strong>不过怎么办</strong>：不合格的条直接不输出，不能带着硬伤交出去。
+      </div>
+    </div>
+  </div>
+
+  <div class="step other">
+    <div class="step__n">4</div>
+    <div>
+      <div class="step__t">分流：0 条还是 1～10 条</div>
+      <div class="step__who">软件端</div>
+      <div class="step__b">
+        <strong>判什么</strong>：0 条 = <strong>正常结果</strong>，结束链路，不进 B2；1～10 条 = 继续。<br>
+        <strong>注意</strong>：0 条不能当成失败，也不能当成"再试一次"的理由。超过 10 条视为不符合约定。
+      </div>
+    </div>
+  </div>
+
+  <div class="step mine">
+    <div class="step__n">5</div>
+    <div>
+      <div class="step__t">B2 收输入</div>
+      <div class="step__who">你 · 输入确认</div>
+      <div class="step__b">
+        <strong>判什么</strong>：候选是否完整（每条有标识、有正文）；目标是否为空（决定后面输出状态）。<br>
+        <strong>不过怎么办</strong>：候选缺失就报错，不要用残缺数据凑分析。
+      </div>
+    </div>
+  </div>
+
+  <div class="step mine">
+    <div class="step__n">6</div>
+    <div>
+      <div class="step__t">B2 分析</div>
+      <div class="step__who">你 · 核心环节，一条判据</div>
+      <div class="step__b">
+        <strong>判什么（07）</strong>：每条分析是否含三段 —— <strong>判断</strong>（强/弱/不适用）+ <strong>依据</strong>（引用目标或候选的具体点）+ <strong>偏差或风险</strong>。<br>
+        <strong>另外判</strong>：是否逐条独立（不能一个总论代替全部）；目标为空时是否虚构了目标。<br>
+        <strong>不过怎么办</strong>：缺段的重写；虚构目标的直接作废。
+      </div>
+    </div>
+  </div>
+
+  <div class="step mine">
+    <div class="step__n">7</div>
+    <div>
+      <div class="step__t">B2 交结果</div>
+      <div class="step__who">你 · 输出自检</div>
+      <div class="step__b">
+        <strong>判什么</strong>：① 条数 = 输入候选条数；② 每条都能对上原候选标识；③ 状态只有「已分析 / 不适用」两种；④ 标「不适用」的都写了原因。<br>
+        <strong>不过怎么办</strong>：对不上的条不交，宁可少一条也不能串。
+      </div>
+    </div>
+  </div>
+
+  <div class="step other">
+    <div class="step__n">8</div>
+    <div>
+      <div class="step__t">软件端逐条校验</div>
+      <div class="step__who">软件端</div>
+      <div class="step__b">
+        <strong>判什么</strong>：所有接口是否都成功；每条候选的必要分析是否齐、关联是否有效。<br>
+        <strong>规则</strong>：整体失败 → 全部禁入库；全部成功后单条缺项 → 只禁该条，其余照常。
+      </div>
+    </div>
+  </div>
+
+  <div class="step other">
+    <div class="step__n">9</div>
+    <div>
+      <div class="step__t">可入库 / 禁入库</div>
+      <div class="step__who">软件端 + 人工</div>
+      <div class="step__b">
+        <strong>判什么</strong>：人工逐条确认；确认才入库，舍弃只让该条失效。<br>
+        <strong>注意</strong>：这一步的判据是"人觉得能不能用"，不是你的接口能决定的。
+      </div>
+    </div>
+  </div>
+
+  <h2 id="c3">3 · 判断点汇总（一张表看全）</h2>
+  <table>
+    <tr><th>环节</th><th>判什么</th><th>怎么判</th><th>不过怎么办</th><th>谁判</th></tr>
+    <tr><td class="k">0 上游</td><td>定位/线索/内容</td><td>存在·非空·计数</td><td>不进 B1</td><td>软件端</td></tr>
+    <tr><td class="k">1 收输入</td><td>字段完整性</td><td>字段在不在</td><td>报错</td><td>你</td></tr>
+    <tr><td class="k">2 生成</td><td>候选合格</td><td>03 三问</td><td>丢弃该条</td><td>你</td></tr>
+    <tr><td class="k">2 生成</td><td>关联成立</td><td>04 替换测试</td><td>丢弃该条</td><td>你</td></tr>
+    <tr><td class="k">2 生成</td><td>不重复</td><td>05 差异度</td><td>保留最具体一条</td><td>你</td></tr>
+    <tr><td class="k">2 生成</td><td>该不该 0 条</td><td>06 信息量</td><td>该出就出</td><td>你</td></tr>
+    <tr><td class="k">3 交结果</td><td>条数·标识·关联</td><td>计数·比对</td><td>不输出该条</td><td>你</td></tr>
+    <tr><td class="k">4 分流</td><td>0 条 vs 1-10 条</td><td>计数</td><td>0 条结束</td><td>软件端</td></tr>
+    <tr><td class="k">5 B2 收</td><td>候选完整·目标空否</td><td>字段在不在</td><td>报错</td><td>你</td></tr>
+    <tr><td class="k">6 分析</td><td>三段齐不齐</td><td>07 判据</td><td>重写/作废</td><td>你</td></tr>
+    <tr><td class="k">7 B2 交</td><td>条数·标识·状态</td><td>计数·比对</td><td>不交该条</td><td>你</td></tr>
+    <tr><td class="k">8 校验</td><td>分析齐不齐</td><td>逐条检查</td><td>禁该条</td><td>软件端</td></tr>
+    <tr><td class="k">9 入库</td><td>能不能用</td><td>人工判断</td><td>禁该条</td><td>人工</td></tr>
+  </table>
+
+  <h2 id="c4">4 · 五条判据的完整表述</h2>
+
+  <h3>03 候选合格（三问）</h3>
+  <table>
+    <tr><th>维度</th><th>判定问句</th><th>不合格示例</th></tr>
+    <tr><td class="k">讲什么</td><td>能用一句判断句或问句说出结论吗？</td><td>「装修报价」——只是话题词</td></tr>
+    <tr><td class="k">对谁讲</td><td>删掉人群/场景限定词，意思会变吗？</td><td>「大家」「很多人」——等于没限定</td></tr>
+    <tr><td class="k">什么角度</td><td>能归到 案例/反常识/清单/对比/复盘/反问 之一吗？</td><td>「聊聊装修那些坑」——归不进任何一类</td></tr>
+  </table>
+  <p><strong>三问全过才算合格</strong>，任一答「不能」直接丢。</p>
+
+  <h3>04 关联成立（替换测试）</h3>
+  <table>
+    <tr><th>级别</th><th>判定</th><th>结论</th></tr>
+    <tr><td class="k">L0</td><td>选题完全用不到线索内容</td><td>不合格</td></tr>
+    <tr><td class="k">L1</td><td>换成同主题另一条线索，选题一个字不用改</td><td>不合格</td></tr>
+    <tr><td class="k">L2</td><td>换成另一条线索，选题必须改；能指出用了哪句话</td><td>合格</td></tr>
+  </table>
+
+  <h3>05 不重复</h3>
+  <p>任意两条之间，<strong>人群 / 角度 / 结论</strong>至少一项不同；三项全同 = 重复，只保留最具体的一条。</p>
+
+  <h3>06 该不该出 0 条</h3>
+  <table>
+    <tr><th>情况</th><th>判定</th></tr>
+    <tr><td>线索信息量不足以支撑任何具体角度</td><td>出 0 条（正确）</td></tr>
+    <tr><td>线索有具体信息，只是写不出彩</td><td>必须给（出 0 条是偷懒）</td></tr>
+    <tr><td>凑数硬出三条</td><td>错，宁可少给</td></tr>
+  </table>
+
+  <h3>07 分析合格（三段）</h3>
+  <table>
+    <tr><th>段</th><th>判定问句</th><th>缺了会怎样</th></tr>
+    <tr><td class="k">判断</td><td>有没有明确说关联强/弱/不适用？</td><td>读不出结论</td></tr>
+    <tr><td class="k">依据</td><td>有没有引用目标或候选里的具体点？</td><td>等于没分析</td></tr>
+    <tr><td class="k">偏差</td><td>有没有说这条选题哪里可能不对？</td><td>变成吹捧</td></tr>
+  </table>
+
+  <h2 id="c5">5 · 例外与失败（业务层面怎么算）</h2>
+  <table>
+    <tr><th>情形</th><th>怎么算</th></tr>
+    <tr><td>B1 返回 0 条</td><td>正常结果，链路结束；<strong>不是失败，也不重试</strong></td></tr>
+    <tr><td>B1 超过 10 条</td><td>不符合约定，按异常处理</td></tr>
+    <tr><td>目标为空</td><td>照常进 B2，全部输出「不适用」，<strong>不虚构目标</strong></td></tr>
+    <tr><td>任一接口失败/超时</td><td>本次整体失败，全部禁入库，保留输入供人工重发；不自动重试</td></tr>
+    <tr><td>接口都成功但某条缺分析</td><td>只禁这一条，其余照常</td></tr>
+    <tr><td>「不适用」</td><td>是正常状态，<strong>不能</strong>用来掩盖失败或缺失</td></tr>
+  </table>
+
+  <h2 id="c6">6 · 待定（业务决策，非技术）</h2>
+  <div class="card">
+    <ol>
+      <li><strong>账号定位要不要进 B1</strong>：本方案按 PRD 定为「不进，只在 B2 之后的定位分析用」。若进，B1 会拿定位当生成依据，跟设计冲突——需拍板。</li>
+      <li><strong>0 条之后是否允许"再生成一次"</strong>：当前设计是结束，由用户重新发起。是否要给用户一次"换个角度再来"的入口，属产品决策。</li>
+      <li><strong>候选上限为什么是 10</strong>：10 条是文档约定，实际可用性可能 3 条就够。是否下调，属产品决策。</li>
+      <li><strong>「角度」的类型清单是否定死</strong>：我给了 6 类（案例/反常识/清单/对比/复盘/反问），团队可增删，但定了就要写进判据。</li>
+    </ol>
+  </div>
+
+  <h2 id="c7">7 · 明确不在本方案内</h2>
+  <div class="tip">
+    <p>以下属技术实施，<strong>单独讨论</strong>：</p>
+    <ul>
+      <li>Dify 里建几个应用、节点怎么连</li>
+      <li>变量类型选什么（文本/段落）、怎么序列化</li>
+      <li>用哪个模型、温度、提示词具体措辞</li>
+      <li>输出变量名怎么对应、后端怎么解析</li>
+      <li>超时、错误码、重试策略</li>
+    </ul>
+  </div>
+
+  <div class="foot">
+    <p><strong>依据</strong>：PRD V1.7 / Dify V0.3 的流程与契约，加《判定标准表》《标准 03/04 判据》。本方案只做业务层整合。</p>
+    <p><strong>一句话</strong>：流程 9 步，真正的判断只有 5 条——3 个问句、1 个替换测试、1 个三段检查。</p>
+  </div>
+
+</div>
+</body>
+</html>

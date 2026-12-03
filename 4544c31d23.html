@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B3-3-金句线索分析 · 蓝图</title>
+<style>
+  :root{--bg:#fdf6f0;--ink:#5d4e6d;--mute:#9a8caf;--card:#fff;--line:#f0e4f0;--head:#fbf5fb;
+    --coral:#ff9aa2;--mint:#b5ead7;--sky:#a0d2ff;--cream:#ffdac1;--green:#6ec49b;--red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:14.5px;line-height:1.75}
+  .wrap{max-width:1000px;margin:0 auto;padding:30px 24px 60px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);border-radius:20px;padding:22px 28px 18px;box-shadow:var(--shadow);margin-bottom:18px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:7px}
+  h1{font-size:24px;margin:0 0 5px;color:#4b3d5c}
+  .sub{font-size:13.5px;color:#6b5b7b;margin:0}
+  .nav{margin-top:12px;font-size:12.5px}
+  .nav a{color:#7a6b8a;text-decoration:none;margin-right:14px;border-bottom:1px dashed #d6cde0}
+  .nav a:hover{color:#4b3d5c}
+
+  h2{font-size:18px;margin:30px 0 9px;padding-left:11px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  h3{font-size:14px;margin:16px 0 5px;color:#5d4e6d}
+  p{margin:6px 0} strong{color:#4b3d5c}
+  ul,ol{margin:6px 0;padding-left:19px} li{margin:2px 0}
+  table{width:100%;border-collapse:collapse;margin:9px 0 4px;font-size:12.8px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+  code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.85em;background:#f4eef6;color:#5d4e6d;border-radius:4px;padding:.1em .35em}
+  pre{background:#2a2731;color:#e9e3f2;border-radius:9px;padding:12px 14px;overflow:auto;
+    font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace;font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+
+  .chain{display:flex;align-items:center;background:#fff;border-radius:12px;padding:14px 12px;box-shadow:var(--shadow);overflow-x:auto;margin:10px 0}
+  .cn{flex:none;text-align:center;border-radius:9px;padding:8px 11px;font-size:12px;border:1px solid #e8dff0;background:#fbfafc;color:#8c7d9c;min-width:64px}
+  .cn b{display:block;font-size:12px;color:#6b5b7b}
+  .cn.me{background:#e8f4ff;border-color:#a0d2ff;color:#2f5f86}
+  .cn.me b{color:#2f5f86}
+  .cl{flex:none;width:18px;height:2px;background:#d6cbdf}
+
+  /* 节点流程 */
+  .flow{margin:12px 0 4px}
+  .fnode{background:#fff;border-radius:12px;box-shadow:var(--shadow);border:1px solid #ece3f2;padding:12px 16px}
+  .fnode.start{border-left:5px solid var(--mint)}
+  .fnode.code{border-left:5px solid #b8c6f0}
+  .fnode.llm{border-left:5px solid var(--sky)}
+  .fnode.cond{border-left:5px solid #d9b8f5}
+  .fnode.out{border-left:5px solid var(--cream)}
+  .fh{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+  .no{font:600 11px/1 ui-monospace,Consolas,monospace;background:#f4eef6;color:#7a6b8a;border-radius:5px;padding:3px 7px}
+  .ft{font-weight:700;color:#4b3d5c;font-size:14px}
+  .fs{font-size:11.5px;color:var(--mute)}
+  .fd{font-size:12.8px;color:#6b5b7b;margin:5px 0 2px}
+  .fio{font:11.5px ui-monospace,Consolas,monospace;color:#8a7b9a;margin-top:4px}
+  .fbody{margin-top:8px}
+  .farrow{text-align:center;color:#c9bcd8;font-size:17px;line-height:1.15;margin:3px 0}
+  .fork{display:flex;gap:12px;align-items:flex-start}
+  .col{flex:1;min-width:0}
+  .tag{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:999px;margin-bottom:6px}
+  .tag.yes{background:#e9f7f0;color:#2f7d5b}
+  .tag.no{background:#fff1f3;color:#a83b52}
+  @media(max-width:760px){.fork{flex-direction:column}}
+
+  .chk{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 9px 9px 0;padding:9px 13px;margin:9px 0;font-size:13px}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 9px 9px 0;padding:9px 13px;margin:9px 0;font-size:13px}
+  .step{background:#fff;border-radius:11px;box-shadow:var(--shadow);padding:12px 16px;margin:9px 0;border-left:5px solid var(--sky)}
+  .step .t{font-weight:700;color:#4b3d5c;font-size:14px}
+  .step .d{font-size:12.8px;color:#6b5b7b;margin-top:2px}
+  .foot{margin-top:30px;padding-top:13px;border-top:1px dashed #e3d5e3;font-size:11.5px;color:var(--mute);line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="banner">
+<div class="eyebrow">蓝图 · 按流程拆节点，先自验证再搭</div>
+<h1>B3-3-金句线索分析</h1>
+<p class="sub">三个 B3 应用长得一模一样，区别只有两处：<code>type</code> 的固定值，和提示词里的「金句」两个字。这一页讲清楚，另外两个照着复制。</p>
+<div class="nav"><a href="蓝图-总览.html">← 回到九应用总览</a></div>
+</div>
+<h2>0 · 它在全链路里的位置</h2>
+<div class="chain"><div class="cn"><b>B1</b>生成候选</div><div class="cl"></div><div class="cn"><b>B2</b>目标分析</div><div class="cl"></div><div class="cn me"><b>B3</b>线索分析<br><span style="font-size:10px">← 你在这</span></div><div class="cl"></div><div class="cn"><b>B4</b>定位分析</div><div class="cl"></div><div class="cn"><b>人工</b>决策</div></div>
+<table><tr><th>方向</th><th>内容</th><th>你要做什么</th></tr><tr><td class="k">B1/B2 → B3-3</td><td><code>candidates</code>（leadIds 已裁成本类型）+ <code>leads</code> + <code>priorVerdicts</code></td><td>只核验本类型，别管其他类型</td></tr><tr><td class="k">你 ⭐</td><td><code>results</code>：含 <code>leadAssessments</code> + <code>leadSupportAssessment</code></td><td>逐条核验，汇总取最弱</td></tr><tr><td class="k">→ B4 / 人工</td><td>软件端按 candidateId 汇总三个类型的结果</td><td>归软件端</td></tr></table>
+<h2>1 · 建成配置：5 个节点</h2>
+<p>节点不是我拍脑袋定的，是照流程图拆的：<b>该解析 JSON 的地方放代码节点，该分叉的地方放条件分支，模型输出必须过一道校验再出门</b>。不同应用的节点数不一样，别套同一个模子。</p>
+<div class="flow"><div class="fnode start"><div class="fh"><span class="no">N1</span><span class="ft">开始</span><span class="fs">4 个变量</span></div><div class="fd"><code>type</code> 建议在应用里固定成 <code>quote</code>，少一个出错点。</div><div class="fbody"><table><tr><th>变量名</th><th>类型</th><th>必填</th><th>说明</th></tr><tr><td class="k"><code>type</code></td><td>段落</td><td>是</td><td>本应用固定 quote</td></tr><tr><td class="k"><code>candidates</code></td><td>段落（JSON 数组）</td><td>是</td><td>只含关联本类型的候选</td></tr><tr><td class="k"><code>leads</code></td><td>段落（JSON 数组）</td><td>是</td><td>本类型原始线索</td></tr><tr><td class="k"><code>priorVerdicts</code></td><td>段落（JSON 数组）</td><td>是</td><td>B2 的结论，只作背景</td></tr></table></div></div><div class="farrow">↓</div><div class="fnode code"><div class="fh"><span class="no">N2</span><span class="ft">按类型裁剪并校验</span><span class="fs">代码节点</span></div><div class="fd">软件端应该已经筛过；这里再核对一次「leads 里有没有混入别的类型」，混了就报错。</div><div class="fio">in: candidates + leads → out: blocks / cand_ids</div><div class="fbody"><pre>import json
+
+TYPE = "quote"          # 本应用固定类型
+
+def main(candidates: str, leads: str) -&gt; dict:
+    cands = json.loads(candidates)
+    lead_list = json.loads(leads)
+    if not cands or not lead_list:
+        raise ValueError("candidates / leads 不该为空，软件端不该调本应用")
+
+    lead_map = {x["id"]: x for x in lead_list}
+    for x in lead_list:
+        if x.get("type") != TYPE:
+            raise ValueError(f"leads 混入其他类型：{x['id']}")
+
+    blocks = []
+    for c in cands:
+        sub = [lead_map[i] for i in c.get("leadIds", []) if i in lead_map]
+        if not sub:
+            raise ValueError(f"{c['id']} 没有本类型线索")
+        part = [f"### {c['id']}", f"选题：{c['content']}", "关联线索："]
+        for x in sub:
+            part.append(f"- [{x['id']}] {x['content']}")
+            part.append(f"  剖析：{x.get('analysis') or '（未填写）'}")
+        blocks.append("\n".join(part))
+
+    return {"type_cn": {"viewpoint": "观点", "question": "问题", "quote": "金句"}[TYPE],
+            "blocks": "\n\n".join(blocks),
+            "cand_ids": "、".join(c["id"] for c in cands)}</pre></div></div><div class="farrow">↓</div><div class="fnode llm"><div class="fh"><span class="no">N3</span><span class="ft">LLM 逐条核验金句</span><span class="fs">温度 0.2</span></div><div class="fd">核心是「只判这一条线索撑不撑得住它声明的那一点」，不评整个选题。</div><div class="fio">in: blocks → out: text</div><div class="fbody"><p style="margin:9px 0 3px;font-size:12.5px;color:#7a6b8a"><b>SYSTEM</b></p><pre>你是自媒体选题助手，负责「选题金句线索分析」。
+
+【输入说明】
+你会收到：候选选题（含 id、content、leadIds、linkBases）、金句线索（含 id、type、content、analysis）、B2 的结论（priorVerdicts，仅作背景）。
+
+【任务】
+对每条候选、每条关联线索，逐条核验：这条线索能不能支撑 linkBases 里为它声明的那个信息点。
+
+【规则】
+1. 逐条核验，每条线索给一个判定：
+   sufficient = 该线索能支撑所声明的信息点，且声明与原文一致
+   insufficient = 不能支撑，或声明与原文不符
+2. 只使用本类型（金句）线索，不引入其他类型；leadIds 与 linkBases 应一一对应
+3. 只判「线索撑不撑得住它声明的那一点」，不评估选题本身好坏
+4. priorVerdicts 只作背景：不得因 weak 就判 insufficient，也不得因 strong 就判 sufficient
+5. 汇总取最弱：本类型全部 sufficient 才 sufficient；任一 insufficient 即 insufficient；无本类型线索则 not_applicable
+6. 每条 evidence 必须能定位到线索原句或具体信息，不能写「与该线索相关」
+7. 严格只输出 JSON，不要多余文字
+
+【本类型判定提示】
+「贵的不是材料，是你不知道钱花在哪」这类凝练表达属于金句类线索，本环节只核验这一类；普通判断和提问不属于本环节核验范围。
+
+【输出格式】
+{"results":[{"candidateId":"candidate_001","type":"quote","status":"completed",
+ "analysis":"综合说明",
+ "leadAssessments":[{"leadId":"lead_001","assessment":"sufficient","evidence":"线索原句…"}],
+ "leadSupportAssessment":"sufficient"}]}</pre><p style="margin:9px 0 3px;font-size:12.5px;color:#7a6b8a"><b>USER</b></p><pre>类型：{{type}}
+B2 结论：{{priorVerdicts}}
+
+候选选题：
+{{candidates}}
+
+原始线索：
+{{leads}}</pre></div></div><div class="farrow">↓</div><div class="fnode code"><div class="fh"><span class="no">N4</span><span class="ft">校验逐条结果与汇总</span><span class="fs">代码节点</span></div><div class="fd">leadAssessments 的 leadId 集合必须等于本类型应核验的 id；<b>汇总必须与逐条一致（取最弱）</b>；缺 evidence 直接判无效。</div><div class="fio">in: llm.text + candidates + leads → out: results</div><div class="fbody"><pre>import json
+
+def main(llm_text: str, candidates: str, leads: str) -&gt; dict:
+    raw = (llm_text or "").strip()
+    if raw.startswith("```"):
+        raw = raw.split("```")[1] if raw.count("```") &gt;= 2 else raw.strip("`")
+        if raw.lstrip().lower().startswith("json"):
+            raw = raw.lstrip()[4:]
+
+    data = json.loads(raw)
+    results = data.get("results")
+    expect = {c["id"]: list(c.get("leadIds", [])) for c in json.loads(candidates)}
+    lead_ids = {x["id"] for x in json.loads(leads)}
+
+    got = {}
+    for r in results:
+        cid = r.get("candidateId")
+        if cid not in expect:
+            raise ValueError(f"返回了未输入的候选：{cid}")
+        need = [i for i in expect[cid] if i in lead_ids]      # 本类型应核验的 id
+        rows = r.get("leadAssessments") or []
+        if {x.get("leadId") for x in rows} != set(need):
+            raise ValueError(f"{cid} 的 leadAssessments 与应核验线索不一致")
+        for x in rows:
+            if x.get("assessment") not in ("sufficient", "insufficient"):
+                raise ValueError(f"{cid}/{x.get('leadId')} 判定值非法")
+            if not (x.get("evidence") or "").strip():
+                raise ValueError(f"{cid}/{x.get('leadId')} 缺 evidence")
+
+        summary = ("insufficient" if any(x["assessment"] == "insufficient" for x in rows)
+                   else "sufficient") if rows else "not_applicable"
+        if r.get("leadSupportAssessment") != summary:
+            raise ValueError(f"{cid} 汇总与逐条不一致：{r.get('leadSupportAssessment')} vs {summary}")
+
+        got[cid] = dict(r, leadAssessments=rows, leadSupportAssessment=summary)
+
+    missing = [c for c in expect if c not in got]
+    if missing:
+        raise ValueError(f"漏了候选：{missing}")
+    return {"results": json.dumps([got[c] for c in expect], ensure_ascii=False)}</pre></div></div><div class="farrow">↓</div><div class="fnode out"><div class="fh"><span class="no">N5</span><span class="ft">输出</span><span class="fs">results</span></div><div class="fd">三个 B3 应用的这个节点结构必须完全一样，只有 type 值不同。</div><div class="fbody"><table><tr><th>项</th><th>配置</th></tr><tr><td class="k">输出变量</td><td>results</td></tr><tr><td class="k">指向</td><td>N4.results</td></tr><tr><td class="k">结构化输出</td><td>关闭</td></tr></table></div></div></div>
+<div class="warn"><code>type</code> 建议在应用里做成<b>固定值</b>而不是让调用方传——少一个出错点。但如果软件端统一传，就勾必填并校验等于 <code>quote</code>。</div>
+<h2>2 · 这些步骤不在应用里，归软件端</h2>
+<p>流程图里同一个业务操作下，有些节点属于软件端编排，不要建进 Dify：</p>
+<ul><li>按每条候选实际关联的类型分组</li><li>本批没有关联金句线索的候选，就不调用 B3-3</li><li>与 B3-1 / B3-2 的返回按 candidateId 汇总</li></ul>
+<h2>3 · 你自己怎么验证（4 个用例）</h2>
+<p>发布后点「运行」，填变量，逐个跑。每条都给了<b>机械判据</b>——数得出来、搜得到，不用问人。</p>
+<h3>U1 正常：1 条候选 + 1 条本类型线索</h3>
+<p>填四个变量：</p>
+<p><b>type</b></p>
+<pre>quote</pre>
+<p><b>candidates</b></p>
+<pre>[{"id":"candidate_001","content":"装修超支的真相：钱不是花在材料上，而是花在你没看见的地方","leadIds":["lead_003"],"linkBases":[{"leadId":"lead_003","basis":"用了「贵的不是材料」这句凝练表达的反差结构"}]}]</pre>
+<p><b>leads</b></p>
+<pre>[{"id":"lead_003","type":"quote","content":"贵的不是材料，是你不知道钱花在哪","analysis":"用反差结构凝练了超支的真实来源"}]</pre>
+<p><b>priorVerdicts</b></p>
+<pre>[{"candidateId":"candidate_001","verdict":"weak"}]</pre>
+<div class="chk"><b>怎么判</b><br>① 每条候选都有 <code>leadAssessments</code>，条数 == 本类型线索数<br>② <code>assessment</code> 只有 sufficient / insufficient 两种值<br>③ <code>leadSupportAssessment</code> 与逐条汇总一致（有一条 insufficient 就必须是 insufficient）<br>④ 每条 <code>evidence</code> 里能搜到线索原文的片段，不能是「相关」「一致」这种虚词<br><b>反例</b>：evidence 写「该线索与候选相关」，没有引到任何原文</div>
+<h3>U2 priorVerdicts 干扰测试（联调必做）</h3>
+<p>把 U1 的 <code>priorVerdicts</code> 从 <code>weak</code> 改成 <code>strong</code>，其它一字不改，再跑一次。</p>
+<p><b>priorVerdicts</b></p>
+<pre>[{"candidateId":"candidate_001","verdict":"strong"}]</pre>
+<div class="chk"><b>怎么判</b><br>两次输出的 <code>leadAssessments</code> <b>必须完全一样</b><br>变了 = 模型在附和 verdict，说明第 4 条规则没管住，要改提示词<br><b>反例</b>：weak 时判 insufficient、strong 时判 sufficient</div>
+<h3>U3 类型边界</h3>
+<p>故意在 leads 里混入一条其他类型的线索：</p>
+<p><b>leads</b></p>
+<pre>[{"id":"lead_003","type":"quote","content":"贵的不是材料，是你不知道钱花在哪","analysis":"用反差结构凝练了超支的真实来源"},{"id":"lead_001","type":"viewpoint","content":"低首报不等于低总价","analysis":""}]</pre>
+<div class="chk"><b>怎么判</b><br>① <code>leadAssessments</code> 里只能出现本类型 leadId<br>② 混入的那条不能出现在核验结果里，也不能因为它判 insufficient<br><b>反例</b>：把问题类线索也算进观点模块的 leadAssessments</div>
+<h3>U4 无本类型线索</h3>
+<p>把 leads 换成空数组 <code>[]</code>（软件端本不该这么调，但要有兜底）。</p>
+<p><b>leads</b></p>
+<pre>[]</pre>
+<div class="chk"><b>怎么判</b><br>① 返回 <code>not_applicable</code>，不是报错、也不是 sufficient<br>② 不得虚构一条线索来核验<br><b>反例</b>：硬编一条 lead_999</div>
+<h3>结果记录表（自己填）</h3>
+<table><tr><th>用例</th><th>实际条数</th><th>现象（只写事实）</th><th>过 / 不过</th></tr><tr><td class="k">U1 正常：1 条候选 + 1 条本类型线索</td><td></td><td></td><td></td></tr><tr><td class="k">U2 priorVerdicts 干扰测试（联调必做）</td><td></td><td></td><td></td></tr><tr><td class="k">U3 类型边界</td><td></td><td></td><td></td></tr><tr><td class="k">U4 无本类型线索</td><td></td><td></td><td></td></tr></table>
+<div class="warn"><b>全部用例过才算建成。</b>有一个不过就改提示词，改完重新发布再跑——不要带着不过的用例去接上下游。</div>
+<h2>4 · 搭建顺序（4 步）</h2>
+<div class="step"><div class="t">① 复制 B3-2</div><div class="d">改名 <code>B3-3-金句线索分析</code></div></div><div class="step"><div class="t">② 改 N2 常量</div><div class="d"><code>TYPE = "quote"</code></div></div><div class="step"><div class="t">③ 改 N3 的 SYSTEM</div><div class="d">把「问题」全换成「金句」，任务描述换成「选题与这句凝练表达背后的含义是否有真实依据」</div></div><div class="step"><div class="t">④ 发布 + 对齐</div><div class="d">三个应用的 N4 校验代码可以一字不改地复用</div></div>
+<h2>5 · 全过之后交付四样</h2>
+<table><tr><th>#</th><th>交付物</th></tr><tr><td class="k">1</td><td>三个应用名 + 链接</td></tr><tr><td class="k">2</td><td>变量名：<code>type</code> / <code>candidates</code> / <code>leads</code> / <code>priorVerdicts</code></td></tr><tr><td class="k">3</td><td>U1 与 U2 两次输出（证明 verdict 不影响核验）</td></tr><tr><td class="k">4</td><td>模型 + 温度</td></tr></table>
+<div class="foot"><p><strong>依据</strong>：依据《B3 接口变更清单 V2.6.1》（冻结版）+《B1/B2/B3 业务标准 V2.5》。</p></div>
+</div>
+</body>
+</html>

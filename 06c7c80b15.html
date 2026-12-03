@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>内容生产工作台 · 业务流程图 v1.0（定版）</title>
+<style>
+  :root{--paper:#fbfaf7;--card:#fff;--ink:#1b1a17;--muted:#77716a;--line:#e6e0d6;--yes:#15803d;--no:#b91c1c;--warn:#b45309;--accent:#0f766e;--human:#b45309;--sys:#0f766e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:14.3px/1.72 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1120px;margin:0 auto;padding:30px 22px 90px}
+  h1{font-size:23px;margin:0 0 6px}
+  .lede{color:var(--muted);font-size:13.4px;margin:0 0 18px;max-width:80ch}
+  h2{font-size:16.5px;margin:34px 0 9px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+  h2 .no{color:#b8b2a8;font-weight:400;margin-right:8px}
+  h3{font-size:14px;margin:18px 0 6px}
+  p{margin:8px 0}
+  blockquote{margin:13px 0;padding:10px 14px;background:#fdf7ec;border-left:3px solid var(--warn);font-size:13px;color:#5b4a2f}
+  blockquote b{color:#7c4a03}
+  .note{font-size:12.4px;color:var(--muted);margin-top:8px}
+  table{width:100%;border-collapse:collapse;font-size:12.7px;margin:10px 0;background:var(--card)}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#f6f3ee;font-weight:600;font-size:12.2px;white-space:nowrap}
+  td.s{font-weight:700;white-space:nowrap;font-size:12.5px}
+
+  /* 泳道 */
+  .lane{display:grid;grid-template-columns:104px 1fr 1fr 210px;gap:0;border:1px solid var(--line);border-radius:11px;overflow:hidden;font-size:12.5px;margin:12px 0;background:var(--card)}
+  .lane > div{padding:9px 11px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+  .lane > div:nth-child(4n){border-right:0}
+  .lane .hd{background:#f6f3ee;font-weight:600;font-size:12.1px}
+  .lane .step{background:#faf8f4;font-weight:700;font-size:12.4px;white-space:nowrap}
+  .lane .step small{display:block;font-weight:400;color:#a8a29a;font-size:11px}
+  .h{color:var(--human)}
+  .s{color:var(--sys)}
+  .hand{background:#fbf9f5;font-size:12.2px}
+  .hand b{color:#3d3832}
+  .dec{color:#7c4a03}
+  .dim{opacity:.62}
+  .dash{border-style:dashed}
+
+  .flowline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0;font-size:12.2px}
+  .pl{padding:4px 10px;border-radius:999px;background:#f0ede7;border:1px solid #e0d9cd;white-space:nowrap}
+  .pl.h{background:#fdf8ef;border-color:#f0d9b5;color:#8a5a11}
+  .pl.s{background:#f2faf8;border-color:#cfe6e0;color:#0f766e}
+  .pl.d{background:#1b1a17;color:#fff;border-color:#1b1a17}
+  .ar{color:#b8b2a8}
+
+  /* 时间轴 */
+  .tl{margin:14px 0}
+  .tl .bar{height:34px;display:flex;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+  .tl .seg{display:grid;place-items:center;font-size:11px;color:#4a453f;border-right:1px solid rgba(0,0,0,.06)}
+  .tl .lb{display:flex;justify-content:space-between;font-size:11px;color:#a8a29a;margin-top:4px}
+  .k-h{background:#f7e7c9}
+  .k-s{background:#dff0ec}
+  .k-e{background:#ece7de}
+  @media (max-width:860px){
+    .lane{grid-template-columns:1fr}
+    .lane > div{border-right:0}
+    .lane .hd{display:none}
+    .lane .step{background:#f0ebe2}
+  }
+  @media print{.lane,table,blockquote{break-inside:avoid} body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>业务流程图：谁在哪一步动手，卡住了找谁</h1>
+<p class="lede">第二层。它不画判定分支（那是第三层），只画三件事：<b>人和系统的分工线、每一步的交接物、人会在哪里返工。</b>看完这张图应该能回答一个问题：这套东西到底替人省了哪几分钟，又把人卡在哪。</p>
+
+<div style="border:1.5px solid #1b1a17;border-radius:10px;padding:12px 16px;margin:0 0 18px;background:#fff;font-size:12.8px">
+  <b style="font-size:13.5px">定版 v1.0 · 2026-11-11</b><br>
+  七步（A1–A7）· 两次人机交接 · <b>四条</b>返工回路 · 一个专题维度 · 五个异常口径已闭<br>
+  <span style="color:#77716a">本层已定。要改，先记一条变更：改哪条、为什么、影响哪一步，再动。</span>
+</div>
+
+<div class="flowline">
+  <span class="pl h">橙色 = 人做</span>
+  <span class="pl s">绿色 = 系统做</span>
+  <span class="pl d">深色 = 人必须做决定的地方</span>
+  <span class="pl">虚线 = L0 不做，留给后面</span>
+</div>
+
+<h2><span class="no">1</span>泳道：七个动作，两次交接</h2>
+
+<div class="lane">
+  <div class="hd">步骤</div><div class="hd h">运营者做什么</div><div class="hd s">系统做什么</div><div class="hd">交接物 / 人的决定</div>
+
+  <div class="step">A1 建号<small>一次性 · 5 分</small></div>
+  <div>填四个字段：赛道、受众、目的、语气；填账号名</div>
+  <div>存起来，改一次留一次历史（24 小时）</div>
+  <div class="hand"><b>→ 账号简报</b><br><span class="dec">人决定：受众写得够不够具体</span></div>
+
+  <div class="step">A2 提单<small>每单 · 30 秒</small></div>
+  <div>写一句话主题（给谁、讲什么）；<b>如果是系列，标一下专题名和第几篇</b></div>
+  <div>挡住空主题；超过 60 字提示，不硬截；记住专题</div>
+  <div class="hand"><b>→ 提单：主题（+ 专题，可选）</b><br><span class="dec">人决定：让系统给 5 条，还是我自己有角度</span></div>
+
+  <div class="step">A3 选题<small>每单 · 1–2 分</small></div>
+  <div>读五栏：<b>主张 → 给谁 → 需要什么 → 标题</b>；填一句话（给谁 / 用什么料 / 讲什么主张）；也可以不出新的，从候选池挑一条</div>
+  <div>生成五条（五原型各一），每条带五栏；全部入候选池；同一专题下避开前篇角度；同主题最多 2 批</div>
+  <div class="hand"><b>→ 选题单：5 选 1（或池中挑 1）+ 那句填空</b><br><span class="dec">人决定：全流程唯一必须的判断题</span></div>
+
+  <div class="step">A4 出稿<small>每单 · 3–8 分</small></div>
+  <div>读五段，改到「愿意用自己号发出去」；<b>顺手勾 1–2 条依据</b>（<b>「找依据」不是一步，是这个动作里的勾选</b>）</div>
+  <div>按选中的角度 + 简报生成五段；勾了依据就带进稿；改一句存一次草稿</div>
+  <div class="hand"><b>→ 五段文案 + 依据（可空）</b><br><span class="dec">人决定：定稿。系统不判断能不能发</span></div>
+
+  <div class="step">A5 封面<small>每单 · 1 分钟</small></div>
+  <div>对标题、改「收益」那一行、挑模板、下载</div>
+  <div>本地画出 1080×1440；改字即重画</div>
+  <div class="hand"><b>→ 封面 PNG</b><br><span class="dec">人决定：哪套配色配这篇</span></div>
+
+  <div class="step">A6 交付<small>每单 · 2 分钟</small></div>
+  <div>复制全文、查格式、传首图、<b>人工点发布</b></div>
+  <div>什么都不做——<b>系统不代发</b></div>
+  <div class="hand"><b>→ 已发布笔记</b><br><span class="dec">人决定：发不发、什么时候发</span></div>
+
+  <div class="step dim">A7 留痕<small>随时补 · L5 才做</small></div>
+  <div class="dim">有空时补录，<b>不必每单都做</b>：填笔记链接与发布时间</div>
+  <div class="dim">建档，把链接挂回当时的文案与封面</div>
+  <div class="hand dim"><b>→ 笔记档案</b><br><span class="dec dim">人决定：核对能不能查回去</span></div>
+</div>
+
+<blockquote><b>两次交接</b>：A3 之前，人给系统一句话；A3 之后，系统还给人五条。再往后（A4~A6），系统只负责「生成」和「画图」，<b>所有「能不能发」的判断都在人手里</b>。这条分工线一旦挪动，产品就变成了别的东西。</blockquote>
+
+<h2><span class="no">2</span>时间预算：3 分钟是怎么花掉的</h2>
+<div class="tl">
+  <div class="bar">
+    <div class="seg k-h" style="width:7%">提单</div>
+    <div class="seg k-e" style="width:22%">等候选</div>
+    <div class="seg k-h" style="width:11%">选题</div>
+    <div class="seg k-e" style="width:22%">等文案</div>
+    <div class="seg k-h" style="width:25%">改稿</div>
+    <div class="seg k-e" style="width:8%">封面</div>
+    <div class="seg k-h" style="width:5%">发布</div>
+  </div>
+  <div class="lb"><span>0:00</span><span>0:30</span><span>1:00</span><span>1:30</span><span>约 3:00</span></div>
+</div>
+<table>
+  <tr><th style="width:130px">段</th><th style="width:90px">预算</th><th>真实发生的事</th></tr>
+  <tr><td>提单 → 候选</td><td>15–25 秒</td><td>人写一句话，然后等。这段是<b>纯等待</b>，最容易被放弃</td></tr>
+  <tr><td>选题</td><td>1–2 分钟</td><td>读五栏（主张 → 给谁 → 需要什么 → 标题），再填一句话。<b>超过 2 分钟还没定，说明五条主张不够分明</b></td></tr>
+  <tr><td>候选 → 文案</td><td>15–25 秒</td><td>又一次等待。两次等待加起来接近 40 秒，是「3 分钟」里最容易被质疑的部分</td></tr>
+  <tr><td>改稿</td><td>1–3 分钟</td><td>这一步花得越多，说明包的质量越差——理想状态是「只改两句」</td></tr>
+  <tr><td>封面 + 发布</td><td>≤1 分钟</td><td>纯操作，不需要判断</td></tr>
+</table>
+<p class="note">所以「3 分钟」里有两段是等待，合计 40 秒左右。这也是为什么我建议分块渲染：不是让它更快，是让那 40 秒不像卡死。</p>
+
+<h2><span class="no">3</span>四条返工回路：人真正会卡住的地方</h2>
+<table>
+  <tr><th style="width:120px">回路</th><th style="width:26%">人为什么退回</th><th style="width:200px">退回到哪</th><th>代价 / 该怎么接</th></tr>
+  <tr><td><b>回路一</b><br>选题不满意</td><td>五条都不对味：要么太泛，要么跑偏</td><td>A2 改主题重出</td><td>整单重来，40 秒白等。<b>所以要允许改一句话就重出</b>，不要让人重新填简报</td></tr>
+  <tr><td><b>回路二</b><br>角度对、写歪了</td><td>选题是对的方向，但文案写成了另一个调子</td><td>A4 就地改，或换个候选</td><td>最常见的返工。<b>接法是「标出哪一段跑偏」，不是整篇重写</b></td></tr>
+  <tr><td><b>回路三</b><br>图不对味</td><td>字太多、配色不搭、标题太长</td><td>A5 换模板 / 改副标题</td><td>最便宜的一次返工，1 分钟内。<b>别让人为了换配色回去改文案</b></td></tr>
+  <tr><td><b>回路四</b><br>改字量超一半</td><td>改到一半发现「这篇不是我想说的」</td><td><b>A4 退回 A3 重选</b></td><td>大多数人写不出来，毛病在选题不在句子。<b>硬改 50% 以上，等于用写作掩盖选题错</b></td></tr>
+</table>
+<blockquote><b>返工次数是这类产品最诚实的指标。</b>一单如果平均回退 2 次以上，说明前面某一层的标准没定清楚——不是人挑剔，是系统没接住。</blockquote>
+
+<h2><span class="no">4</span>三个决定点，为什么必须留在人手里</h2>
+<table>
+  <tr><th style="width:110px">决定点</th><th style="width:34%">为什么不能自动化</th><th>自动化的后果</th></tr>
+  <tr><td>A3 选题</td><td>选题就是运营者对「这个号要说什么」的判断，让系统选等于让系统替你定位</td><td>号会越做越像别人，越做越平</td></tr>
+  <tr><td>A4 定稿</td><td>「能不能发」包含账号风险、人际关系、时机，这些系统不知道</td><td>发出去一篇得罪人的稿，赔的是人的信誉</td></tr>
+  <tr><td>A6 发布</td><td>发不发、什么时候发，是账号所有者的权利</td><td>一旦代发，就要背账号安全、平台规则、内容责任三件事</td></tr>
+</table>
+<p class="note">这三条不是技术限制，是产品定位。它们决定了这套东西永远是「帮你想、帮你写」，不是「替你发」。</p>
+
+<h2><span class="no">5</span>专题：一个主题出三篇怎么走</h2>
+<p>真实运营里「一个主题出三篇」是常态——选品、起步、避坑，一次讲不完。所以流程要认这个维度，但不能把它变成「一张单出三个包」，那样每次都得重新选三遍。</p>
+<table>
+  <tr><th style="width:140px">定义</th><th>说明</th></tr>
+  <tr><td><b>专题</b></td><td>一个主题下的多篇。它不是单据，是一个标签，用来让后面的篇知道前面写过什么</td></tr>
+  <tr><td><b>一单</b></td><td>一篇的一次完整交付。<b>三篇 = 三单，同一个专题</b></td></tr>
+  <tr><td>为什么不合成一单</td><td>三篇的选题、改稿、封面各是三次人工判断，合成一单等于把三次判断塞进一次操作，反而更慢</td></tr>
+</table>
+<h3>流程上的三处变化</h3>
+<table>
+  <tr><th style="width:90px">步骤</th><th>多了什么</th><th>为什么</th></tr>
+  <tr><td>A2 提单</td><td>可以标「专题名 + 第几篇」</td><td>不标，第二篇就是一张孤立的单，系统不知道它和第一篇的关系</td></tr>
+  <tr><td>A3 选题</td><td>出候选时<b>避开前篇写过的角度</b>；如果撞上，标「第 1 篇用过」</td><td>第二篇再写「三步法」，读者会觉得你在重复自己</td></tr>
+  <tr><td>A6 / A7</td><td>按专题能翻出全部篇目</td><td>系列发完之后，你得能一眼看到「这个专题写了哪几篇」</td></tr>
+</table>
+<blockquote>一条标准：<b>第二篇的五条候选里，如果出现第一篇写过的角度，要标出来。</b>标了不阻断——有时故意重复也是策略——但必须让人看见，而不是系统替他决定。</blockquote>
+
+<h2><span class="no">6</span>五个异常口径（已定，不再讨论）</h2>
+<p class="note">这五条原来都是「异常时这单算什么」的空白。现在钉死了：</p>
+<table>
+  <tr><th style="width:120px">缺口</th><th style="width:24%">原状</th><th style="width:24%">不定会怎样</th><th>定版规定</th></tr>
+  <tr><td><b>① 废单</b><br>提单后没选候选就走了</td><td>没处理——单子凭空消失</td><td>第二天想找回「昨天那个主题」，找不到；也算不清「提了多少单、成了多少单」</td><td>记为<b>未完成单</b>，留在提单历史里；不算失败、不催人</td></tr>
+  <tr><td><b>② 返工上限</b><br>一单允许退回几次</td><td>没有上限</td><td>一个不适合的主题会被反复重出，钱花了、人烦了、还是出不来</td><td>同一单回退 ≥3 次 → 提示「这个主题可能不适合现在的写法」，给「换主题 / 换角度」两条路</td></tr>
+  <tr><td><b>③ 草稿属于哪一步</b></td><td>挂在 A4 底下，自动存</td><td>如果被当成独立一步，人就会以为「还得多点一下保存」</td><td>明确是 <b>A4 的副产物</b>，没有「保存」按钮，也不需要人管</td></tr>
+  <tr><td><b>④ 发布后改错</b><br>发出去发现错别字</td><td>流程不管</td><td>如果流程要管，就得接平台改笔记的接口——做不到</td><td><b>流程外</b>：在平台里改，回来在留痕里标一句「改过」。L0 不做</td></tr>
+  <tr><td><b>⑤ 团队审</b><br>发之前有人看一眼</td><td>L0 没有审核角色</td><td>团队用时一定会问「审核在哪」</td><td>流程上<b>留一个虚线位置</b>：插在 A4 与 A6 之间，L3 再补实</td></tr>
+</table>
+<blockquote>这五条已闭。<b>①②决定「这单算什么」</b>，③④⑤决定「流程边界在哪」。从这一刻起，流程不再接受口头修改——要改，先记一条变更：改哪条、为什么、影响哪一步，再往下走。</blockquote>
+
+<h2><span class="no">7</span>这张图不画什么</h2>
+<table>
+  <tr><th style="width:170px">不画</th><th>由哪一层画</th></tr>
+  <tr><td>某一步失败弹什么、分支怎么走</td><td>第三层 · 判定流程图（已有 33 道门）</td></tr>
+  <tr><td>页面长什么样、字段叫什么</td><td>第四层 · 需求图</td></tr>
+  <tr><td>谁先做、几天</td><td>第五层 · 开发图</td></tr>
+</table>
+
+<p class="note" style="margin-top:26px">配套：业务流与作业标准（第一层标准）· 判定流程图（第三层判定）· 开发任务卡（第五层排期）</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>接口字段规范 · 变量名校对清单</title>
+<style>
+  :root{
+    --bg:#fdf6f0; --ink:#5d4e6d; --mute:#9a8caf;
+    --card:#fff; --line:#f0e4f0; --head:#fbf5fb;
+    --coral:#ff9aa2; --mint:#b5ead7; --sky:#a0d2ff; --cream:#ffdac1;
+    --green:#6ec49b; --red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:15px;line-height:1.8;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1040px;margin:0 auto;padding:34px 26px 64px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);
+    border-radius:20px;padding:26px 32px 22px;box-shadow:var(--shadow);margin-bottom:22px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:8px}
+  h1{font-size:26px;margin:0 0 6px;color:#4b3d5c}
+  .sub{font-size:14px;color:#6b5b7b;margin:0}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .pill{font-size:12.5px;padding:4px 12px;border-radius:999px;background:#fff;color:#6b5b7b}
+  .pill.hot{background:var(--coral);color:#fff}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px 10px;margin:0 0 26px;padding:14px 18px;background:#fff;border-radius:14px;box-shadow:var(--shadow);font-size:13px}
+  .toc a{color:#6b5b7b;text-decoration:none;padding:3px 9px;border-radius:8px;background:#fbf5fb;border:1px solid var(--line)}
+
+  h2{font-size:20px;margin:38px 0 12px;padding-left:13px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  h3{font-size:16px;margin:20px 0 8px;color:#5d4e6d}
+  p{margin:9px 0}
+  strong{color:#4b3d5c}
+  ul,ol{margin:9px 0;padding-left:22px}
+  li{margin:4px 0}
+
+  .card{background:var(--card);border-radius:14px;padding:18px 22px;box-shadow:var(--shadow);margin:14px 0}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .ok{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .tip{background:#f3f6ff;border-left:4px solid var(--sky);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+
+  table{width:100%;border-collapse:collapse;margin:13px 0 6px;font-size:13.5px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+
+  .item{background:#fff;border-radius:14px;box-shadow:var(--shadow);margin:14px 0;overflow:hidden}
+  .item__h{display:flex;align-items:center;gap:10px;padding:12px 18px;background:var(--head);border-bottom:1px solid var(--line)}
+  .lv{font-size:11.5px;font-weight:700;padding:1px 9px;border-radius:6px;color:#fff}
+  .lv.p0{background:var(--red)}
+  .lv.p1{background:#e0a04a}
+  .lv.ok{background:var(--green)}
+  .item__t{font-weight:700;color:#4b3d5c;font-size:15px}
+  .item__b{padding:14px 18px 16px;font-size:14px}
+  .kv{display:grid;grid-template-columns:4.5rem 1fr;gap:4px 10px;margin:6px 0}
+  .kv .k{color:var(--mute);font-size:12.5px}
+  .kv .v{color:#5d4e6d}
+
+  code{font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace;font-size:.86em;background:#f4eef6;color:#5d4e6d;border-radius:5px;padding:.1em .4em}
+  pre{background:#2e2a35;color:#e9e3f2;border-radius:12px;padding:15px 17px;overflow:auto;
+    font-family:ui-monospace,"SF Mono","Cascadia Mono",Consolas,Menlo,monospace;font-size:12.7px;line-height:1.62}
+
+  .check{list-style:none;margin:12px 0;padding:0}
+  .check li{border-top:1px solid var(--line);padding:8px 2px;font-size:14px}
+  .check li:last-child{border-bottom:1px solid var(--line)}
+  .check input{width:15px;height:15px;margin-right:9px;vertical-align:-2px;accent-color:#ff9aa2}
+
+  .foot{margin-top:42px;padding-top:16px;border-top:1px dashed #e3d5e3;font-size:12.5px;color:var(--mute);line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">校对 · 只校对，不改文档</div>
+    <h1>接口字段规范 · 变量名校对清单</h1>
+    <p class="sub">9 个接口的变量名可以统一，这套英文字段名可以直接用。5 处会串数据，2 处要拍板。</p>
+    <div class="pills">
+      <span class="pill hot">结论：能统一</span>
+      <span class="pill">P0 = 会出错</span>
+      <span class="pill">P1 = 要拍板</span>
+    </div>
+  </div>
+
+  <nav class="toc">
+    <a href="#c0">0 结论</a>
+    <a href="#c1">1 P0 会出错（5）</a>
+    <a href="#c2">2 P1 要拍板（2）</a>
+    <a href="#c3">3 不用改（3）</a>
+    <a href="#c4">4 变量名总表</a>
+    <a href="#c5">5 中文↔英文对照</a>
+    <a href="#c6">6 落地检查</a>
+  </nav>
+
+  <h2 id="c0">0 · 结论</h2>
+  <div class="card">
+    <p><strong>这套英文字段名可以用，而且应该作为唯一标准</strong>——它把 PRD 里的中文业务字段落成了技术字段，之前“变量名怎么统一”的疑问在这里解决了。</p>
+    <p>校对出 <strong>5 处会串数据</strong>（P0）、<strong>2 处要拍板</strong>（P1）。P0 建议改，P1 必须有人定，其余可照用。</p>
+  </div>
+
+  <div class="ok">
+    <strong>一句话</strong>：名字统一了，但「同一个名字在不同接口指不同东西」是这套规范最大的风险——A 组、B1、B2 的 <code>content</code> 就是典型。
+  </div>
+
+  <h2 id="c1">1 · P0：会出错的 5 处</h2>
+
+  <div class="item">
+    <div class="item__h"><span class="lv p0">P0</span><span class="item__t">① content 一词多义</span></div>
+    <div class="item__b">
+      <div class="kv"><span class="k">现状</span><span class="v">A1-A3 的 <code>content</code> = 线索正文；B1 的 <code>content</code> = 选题正文；B2/B3/B4 的 <code>content</code> = 分析正文</span></div>
+      <div class="kv"><span class="k">影响</span><span class="v">后端/前端拼装时极易张冠李戴；日志排查分不清是正文还是分析</span></div>
+      <div class="kv"><span class="k">建议</span><span class="v">分析类字段改名 <code>analysis</code>（B2/B3/B4 输出），B1 保持 <code>content</code>（选题正文）</span></div>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item__h"><span class="lv p0">P0</span><span class="item__t">② 数组容器名三套并存</span></div>
+    <div class="item__b">
+      <div class="kv"><span class="k">现状</span><span class="v">A 组用 <code>items</code>，B1 用 <code>candidates</code>，B2/B3/B4 用 <code>results</code></span></div>
+      <div class="kv"><span class="k">影响</span><span class="v">同一套链路上三种外层键，解析代码要写三个分支</span></div>
+      <div class="kv"><span class="k">建议</span><span class="v">统一用 <code>results</code>（A 组也改），或至少 A 组对齐</span></div>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item__h"><span class="lv p0">P0</span><span class="item__t">③ B1 输出到 B2 要“剥一层”</span></div>
+    <div class="item__b">
+      <div class="kv"><span class="k">现状</span><span class="v">B1 返回对象 <code>{"candidates":[...]}</code>；B2 的输入 <code>candidates</code> 要的是<strong>数组本身</strong></span></div>
+      <div class="kv"><span class="k">影响</span><span class="v">整个对象塞进去，模型可能多包一层，导致 B2 输出对不上候选</span></div>
+      <div class="kv"><span class="k">建议</span><span class="v">文档写明：后端取 <code>resp.candidates</code> 数组再序列化传入；B2 提示词里也说明输入是数组</span></div>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item__h"><span class="lv p0">P0</span><span class="item__t">④ A 组输出不带 type，靠后端标记</span></div>
+    <div class="item__b">
+      <div class="kv"><span class="k">现状</span><span class="v">A1-A3 输出 <code>items[{content, analysis}]</code>，类型由后端“标记为 viewpoint/question/quote”</span></div>
+      <div class="kv"><span class="k">影响</span><span class="v">线索类型在传输中被隐式加工，后端漏标/标错就污染整个线索库</span></div>
+      <div class="kv"><span class="k">建议</span><span class="v">A 组输出直接带 <code>type</code>，与 B3 的枚举对齐（viewpoint/question/quote）</span></div>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item__h"><span class="lv p0">P0</span><span class="item__t">⑤ background 用字符串 "null" 表示未选</span></div>
+    <div class="item__b">
+      <div class="kv"><span class="k">现状</span><span class="v">未选背景时，传四个字符的 <code>null</code></span></div>
+      <div class="kv"><span class="k">影响</span><span class="v">模型可能当成字面文字「null」或直接忽略；一旦某处传成空字符串，行为不一致</span></div>
+      <div class="kv"><span class="k">建议</span><span class="v">改成“未选即空字符串”，并在提示词里写明「background 为空表示本次未选背景资料」；或用单独布尔 <code>hasBackground</code></span></div>
+    </div>
+  </div>
+
+  <h2 id="c2">2 · P1：要人拍板的 2 处</h2>
+
+  <div class="item">
+    <div class="item__h"><span class="lv p1">P1</span><span class="item__t">⑥ profile 到底传不传 B1</span></div>
+    <div class="item__b">
+      <div class="kv"><span class="k">现状</span><span class="v">规范最后一句自己写着「当前代码上下文额外携带的 profile，尚需明确是否正式发送给 B1」</span></div>
+      <div class="kv"><span class="k">影响</span><span class="v">传了：B1 会拿账号定位当依据，与「B1 不看定位、只有 B4 看定位」的设计冲突；不传：代码要改</span></div>
+      <div class="kv"><span class="k">建议</span><span class="v">按 PRD 原设计：<strong>B1 不传 profile</strong>，账号定位只在 B4 使用</span></div>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item__h"><span class="lv p1">P1</span><span class="item__t">⑦ ID 格式不统一</span></div>
+    <div class="item__b">
+      <div class="kv"><span class="k">现状</span><span class="v">规范：<code>candidate_001</code> / <code>lead_001</code>；PRD 示例：<code>candidate_01</code> / <code>lead_15</code></span></div>
+      <div class="kv"><span class="k">影响</span><span class="v">位数不同，拼接、排序、校验规则会不一致；后期改格式要迁数据</span></div>
+      <div class="kv"><span class="k">建议</span><span class="v">定死一种（建议三位补零 <code>candidate_001</code>），写进规范</span></div>
+    </div>
+  </div>
+
+  <h2 id="c3">3 · 不用改的 3 处</h2>
+  <div class="card">
+    <ul>
+      <li><strong>B3 输入的 <code>leadIds</code> 只保留本类型线索</strong>——规范注明了，是同名字段的值裁剪，不是新字段</li>
+      <li><strong>B3 输入 <code>type</code> 固定值</strong>——用来告诉模型本次是哪种类型，合理</li>
+      <li><strong>输出变量名可自定义</strong>——规范写了「实际输出变量名另行对应」，Dify 结束节点输出变量名不是契约，只有<strong>输入</strong>变量名是</li>
+    </ul>
+  </div>
+
+  <h2 id="c4">4 · 变量名总表（9 接口）</h2>
+  <table>
+    <tr><th>接口</th><th>输入变量</th><th>输出</th></tr>
+    <tr><td class="k">A1-A3</td><td><code>contentInput</code></td><td><code>items[{content, analysis}]</code></td></tr>
+    <tr><td class="k">B1</td><td><code>goal</code> <code>supplement</code> <code>leads</code> <code>background</code></td><td><code>candidates[{id, content, leadIds}]</code></td></tr>
+    <tr><td class="k">B2</td><td><code>goal</code> <code>candidates</code></td><td><code>results[{candidateId, status, content}]</code></td></tr>
+    <tr><td class="k">B3-1</td><td><code>type</code> <code>candidates</code> <code>leads</code></td><td><code>results[{candidateId, type, leadIds, status, content}]</code></td></tr>
+    <tr><td class="k">B3-2</td><td>同上（type=question）</td><td>同上</td></tr>
+    <tr><td class="k">B3-3</td><td>同上（type=quote）</td><td>同上</td></tr>
+    <tr><td class="k">B4</td><td><code>profile</code> <code>candidates</code></td><td><code>results[{candidateId, status, content}]</code></td></tr>
+  </table>
+  <p><strong>枚举</strong>：<code>status</code> = completed / not_applicable；<code>type</code> = viewpoint / question / quote；<code>sourceType</code> = comment / custom；<code>sourceKind</code> = news / inspiration / other。</p>
+
+  <h2 id="c5">5 · 中文 ↔ 英文对照（B1 / B2 重点）</h2>
+  <table>
+    <tr><th>PRD 业务字段（中文）</th><th>规范字段（英文）</th><th>备注</th></tr>
+    <tr><td>已选线索</td><td><code>leads</code></td><td>JSON 数组字符串</td></tr>
+    <tr><td>人工补充内容</td><td><code>supplement</code></td><td>普通文本</td></tr>
+    <tr><td>选题目标</td><td><code>goal</code></td><td>普通文本，可空</td></tr>
+    <tr><td>背景资料</td><td><code>background</code></td><td>JSON 对象字符串 / null</td></tr>
+    <tr><td>候选选题标识</td><td><code>id</code>（B1）/ <code>candidateId</code>（B2-B4）</td><td>值是同一个</td></tr>
+    <tr><td>选题内容</td><td><code>content</code></td><td>B1 输出</td></tr>
+    <tr><td>关联线索标识列表</td><td><code>leadIds</code></td><td>≥1，来自本次输入</td></tr>
+    <tr><td>分析状态（已分析 / 不适用）</td><td><code>status</code>（completed / not_applicable）</td><td>枚举</td></tr>
+    <tr><td>选题目标分析</td><td><code>content</code></td><td><span style="color:#b04a58">建议改 analysis（见 P0-①）</span></td></tr>
+    <tr><td>线索内容 / 线索剖析</td><td><code>content</code> / <code>analysis</code></td><td>在 <code>leads</code> 数组内部</td></tr>
+  </table>
+
+  <h2 id="c6">6 · 落地检查（改完后逐条对）</h2>
+  <ul class="check">
+    <li><input type="checkbox"> 所有输入变量名与规范完全一致（拼错一个就传不进值）</li>
+    <li><input type="checkbox"> <code>leads</code> / <code>candidates</code> 在 Dify 里是<strong>文本</strong>类型，不是数组</li>
+    <li><input type="checkbox"> <code>background</code> 未选时的传值方式已统一（空串 or null）</li>
+    <li><input type="checkbox"> B2 接收的是数组，不是 B1 的整个返回对象</li>
+    <li><input type="checkbox"> 输出枚举只出现 completed / not_applicable</li>
+    <li><input type="checkbox"> <code>candidateId</code> 与 B1 的 <code>id</code> 一一对应</li>
+    <li><input type="checkbox"> 输出里没有中文键（若后端按字段解析）</li>
+  </ul>
+
+  <div class="foot">
+    <p><strong>性质</strong>：对《接口字段规范》的校对意见，未修改任何原文档。P0 建议由规范维护人确认后统一修改；P1 需团队拍板。</p>
+    <p><strong>一句话</strong>：名字已经能统一，剩下的风险是「同名不同义」和「传参少剥一层」——这两类错的代价最高。</p>
+  </div>
+
+</div>
+</body>
+</html>

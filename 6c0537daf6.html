@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B2 标准流程图（含代码校验节点）</title>
+<style>
+  :root{--bg:#fdf6f0;--ink:#5d4e6d;--mute:#9a8caf;
+    --coral:#ff9aa2;--mint:#b5ead7;--sky:#a0d2ff;--cream:#ffdac1;--green:#6ec49b;--red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:14px;line-height:1.65}
+  .wrap{max-width:1000px;margin:0 auto;padding:28px 20px 56px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);border-radius:18px;padding:20px 26px 16px;box-shadow:var(--shadow);margin-bottom:14px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:6px}
+  h1{font-size:22px;margin:0 0 4px;color:#4b3d5c}
+  .sub{font-size:13px;color:#6b5b7b;margin:0}
+  .board{background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:10px;overflow-x:auto}
+  svg{display:block;margin:0 auto;max-width:100%;height:auto}
+  .legend{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;font-size:12px;color:#7a6b8a;margin:12px 0 0}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .legend i{display:inline-block;width:26px;height:15px;border:1.5px solid #c9bede;background:#fbfafc}
+  .legend i.ell{border-radius:999px}
+  .legend i.rect{border-radius:3px}
+  .legend i.dia{transform:rotate(45deg);width:14px;height:14px}
+  .legend i.par{transform:skewX(-18deg)}
+  h2{font-size:17px;margin:24px 0 6px;padding-left:11px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  table{width:100%;border-collapse:collapse;margin:9px 0 4px;font-size:12.6px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:#fbf5fb;color:#6b5b7b;font-weight:600;text-align:left;padding:7px 10px;border-bottom:1px solid #f0e4f0}
+  td{padding:7px 10px;border-bottom:1px solid #f0e4f0;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+  code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.85em;background:#f4eef6;color:#5d4e6d;border-radius:4px;padding:.1em .35em}
+  .foot{margin-top:22px;padding-top:12px;border-top:1px dashed #e3d5e3;font-size:11.5px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">标准流程图 · 含代码校验节点</div>
+    <h1>B2 选题目标分析</h1>
+    <p class="sub">入口加代码节点做解析与数量校验，不通过直接返回错误；通过后进 LLM，出口再验一次。</p>
+  </div>
+
+  <div class="board">
+    <svg viewBox="0 0 940 930" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="B2 标准流程图">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#b9aac9"/>
+        </marker>
+        <marker id="arR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#e79aa5"/>
+        </marker>
+      </defs>
+
+      <!-- 开始 -->
+      <ellipse cx="420" cy="36" rx="66" ry="24" fill="#ffeef2" stroke="#ffb5c5" stroke-width="2"/>
+      <text x="420" y="41" text-anchor="middle" font-size="13.5" fill="#a94a55" font-weight="700">开始</text>
+      <line x1="420" y1="60" x2="420" y2="94" stroke="#b9aac9" stroke-width="2" marker-end="url(#ar)"/>
+
+      <!-- 接收输入 -->
+      <rect x="258" y="96" width="324" height="54" rx="6" fill="#f4fbf8" stroke="#8fd3b8" stroke-width="2"/>
+      <text x="420" y="118" text-anchor="middle" font-size="12.5" fill="#3f6b5b" font-weight="700">接收输入</text>
+      <text x="420" y="137" text-anchor="middle" font-size="11.5" fill="#5d8a7a">goal（可空）　+　candidates（JSON 字符串）</text>
+      <line x1="420" y1="150" x2="420" y2="186" stroke="#b9aac9" stroke-width="2" marker-end="url(#ar)"/>
+
+      <!-- 代码执行 -->
+      <rect x="222" y="188" width="396" height="122" rx="6" fill="#eef2ff" stroke="#b8c6f0" stroke-width="2"/>
+      <text x="420" y="209" text-anchor="middle" font-size="13" fill="#4a5680" font-weight="700">代码执行（解析 + 校验）</text>
+      <text x="238" y="231" font-size="11.4" fill="#5d6788">① 剥掉 ```json 包裹</text>
+      <text x="238" y="249" font-size="11.4" fill="#5d6788">② json.loads 解析</text>
+      <text x="238" y="267" font-size="11.4" fill="#5d6788">③ 条数必须 1～10</text>
+      <text x="238" y="285" font-size="11.4" fill="#5d6788">④ 每条有 id / content，id 不重复</text>
+      <text x="452" y="285" font-size="11.4" fill="#5d6788">⑤ 输出规范化 JSON</text>
+      <line x1="420" y1="310" x2="420" y2="340" stroke="#b9aac9" stroke-width="2" marker-end="url(#ar)"/>
+
+      <!-- 判定 1 -->
+      <polygon points="420,342 552,388 420,434 288,388" fill="#fff0f3" stroke="#ff9aa2" stroke-width="2"/>
+      <text x="420" y="384" text-anchor="middle" font-size="12.5" fill="#a94a55" font-weight="700">校验通过？</text>
+      <text x="420" y="401" text-anchor="middle" font-size="10.8" fill="#b06a75">JSON 合法 · 条数对 · 字段齐</text>
+
+      <!-- 判定1 否 → 错误 -->
+      <line x1="552" y1="388" x2="706" y2="388" stroke="#e79aa5" stroke-width="2" marker-end="url(#arR)"/>
+      <rect x="720" y="360" width="196" height="56" rx="6" fill="#fff6f6" stroke="#f28a97" stroke-width="2"/>
+      <text x="818" y="382" text-anchor="middle" font-size="12" fill="#b04a58" font-weight="700">返回错误</text>
+      <text x="818" y="400" text-anchor="middle" font-size="10.8" fill="#b04a58">ok=false + message</text>
+      <line x1="818" y1="416" x2="818" y2="444" stroke="#e79aa5" stroke-width="2" marker-end="url(#arR)"/>
+      <ellipse cx="818" cy="468" rx="62" ry="22" fill="#fff6f6" stroke="#f28a97" stroke-width="2"/>
+      <text x="818" y="473" text-anchor="middle" font-size="12" fill="#b04a58">结束 · 失败</text>
+
+      <!-- 判定1 是 → LLM -->
+      <text x="430" y="450" font-size="11.5" fill="#5d8a7a" font-weight="700">是</text>
+      <line x1="420" y1="434" x2="420" y2="468" stroke="#b9aac9" stroke-width="2" marker-end="url(#ar)"/>
+
+      <!-- LLM -->
+      <rect x="222" y="470" width="396" height="104" rx="6" fill="#e8f4ff" stroke="#a0d2ff" stroke-width="2"/>
+      <text x="420" y="491" text-anchor="middle" font-size="13" fill="#2f5f86" font-weight="700">LLM：逐条判匹配</text>
+      <text x="420" y="511" text-anchor="middle" font-size="11.4" fill="#4a6b85">只读 goal 与 candidate.content（不看 leadIds / linkBases）</text>
+      <text x="420" y="529" text-anchor="middle" font-size="11.4" fill="#4a6b85">四维比对：受众 / 场景 / 核心诉求 / 覆盖范围</text>
+      <text x="420" y="547" text-anchor="middle" font-size="11.4" fill="#4a6b85">汇总 → strong / weak；目标为空 → not_applicable + na</text>
+      <text x="420" y="565" text-anchor="middle" font-size="11.4" fill="#4a6b85">输出四段：【判断】【依据】【偏差】【建议】</text>
+      <line x1="420" y1="574" x2="420" y2="606" stroke="#b9aac9" stroke-width="2" marker-end="url(#ar)"/>
+
+      <!-- 判定 2 -->
+      <polygon points="420,608 552,654 420,700 288,654" fill="#fff0f3" stroke="#ff9aa2" stroke-width="2"/>
+      <text x="420" y="650" text-anchor="middle" font-size="12.5" fill="#a94a55" font-weight="700">输出合规？</text>
+      <text x="420" y="667" text-anchor="middle" font-size="10.8" fill="#b06a75">条数=候选数 · 组合合法 · 四段齐</text>
+
+      <!-- 判定2 否 -->
+      <line x1="552" y1="654" x2="706" y2="654" stroke="#e79aa5" stroke-width="2" marker-end="url(#arR)"/>
+      <rect x="720" y="626" width="196" height="56" rx="6" fill="#fff6f6" stroke="#f28a97" stroke-width="2"/>
+      <text x="818" y="648" text-anchor="middle" font-size="12" fill="#b04a58" font-weight="700">该条剔除 / 整体报错</text>
+      <text x="818" y="666" text-anchor="middle" font-size="10.8" fill="#b04a58">不伪装成 not_applicable</text>
+      <line x1="818" y1="682" x2="818" y2="710" stroke="#e79aa5" stroke-width="2" marker-end="url(#arR)"/>
+      <ellipse cx="818" cy="734" rx="62" ry="22" fill="#fff6f6" stroke="#f28a97" stroke-width="2"/>
+      <text x="818" y="739" text-anchor="middle" font-size="12" fill="#b04a58">结束 · 异常</text>
+
+      <!-- 判定2 是 → 输出 -->
+      <text x="430" y="716" font-size="11.5" fill="#5d8a7a" font-weight="700">是</text>
+      <line x1="420" y1="700" x2="420" y2="734" stroke="#b9aac9" stroke-width="2" marker-end="url(#ar)"/>
+
+      <!-- 输出（平行四边形） -->
+      <polygon points="250,736 600,736 570,800 220,800" fill="#fff6e8" stroke="#e8b96a" stroke-width="2"/>
+      <text x="410" y="758" text-anchor="middle" font-size="12.5" fill="#8a6320" font-weight="700">输出 results</text>
+      <text x="410" y="778" text-anchor="middle" font-size="11" fill="#8a6320">candidateId · status · verdict · analysis</text>
+      <line x1="410" y1="800" x2="410" y2="834" stroke="#b9aac9" stroke-width="2" marker-end="url(#ar)"/>
+
+      <!-- 结束 -->
+      <ellipse cx="410" cy="858" rx="66" ry="24" fill="#ffeef2" stroke="#ffb5c5" stroke-width="2"/>
+      <text x="410" y="863" text-anchor="middle" font-size="13.5" fill="#a94a55" font-weight="700">结束</text>
+
+      <!-- 侧注：两个校验点 -->
+      <text x="60" y="200" font-size="11" fill="#9a8caf">校验点 ①</text>
+      <text x="60" y="216" font-size="10.5" fill="#b4a7c4">拦脏输入</text>
+      <line x1="96" y1="206" x2="216" y2="230" stroke="#ded4ea" stroke-width="1.4" stroke-dasharray="4 3"/>
+
+      <text x="60" y="500" font-size="11" fill="#9a8caf">校验点 ②</text>
+      <text x="60" y="516" font-size="10.5" fill="#b4a7c4">拦模型漏条</text>
+      <line x1="96" y1="506" x2="216" y2="520" stroke="#ded4ea" stroke-width="1.4" stroke-dasharray="4 3"/>
+    </svg>
+
+    <div class="legend">
+      <span><i class="ell"></i>起止</span>
+      <span><i class="rect"></i>处理</span>
+      <span><i class="dia"></i>判断</span>
+      <span><i class="par"></i>输出</span>
+      <span>→ 流向</span>
+    </div>
+  </div>
+
+  <h2>两条错误路径的区别</h2>
+  <table>
+    <tr><th>校验点</th><th>拦什么</th><th>结果</th></tr>
+    <tr><td class="k">① 代码执行后</td><td>输入不是合法 JSON、条数不在 1～10、缺 id/content、id 重复</td><td>不调 LLM，直接返回 <code>ok=false</code> + <code>message</code></td></tr>
+    <tr><td class="k">② LLM 之后</td><td>输出条数≠候选数、组合非法、四段缺失</td><td>该条剔除或整体报错，<b>不伪装成 not_applicable</b></td></tr>
+  </table>
+
+  <h2>关键设计点</h2>
+  <table>
+    <tr><td class="k">为什么入口先校验</td><td>脏数据进 LLM 只会得到更脏的输出；先拦住，错误信息还准确</td></tr>
+    <tr><td class="k">为什么不用 raise</td><td>抛异常时用户只看到红框；返回 <code>message</code> 能说清"第 3 条缺 id"</td></tr>
+    <tr><td class="k">为什么出口还要再验</td><td>模型会漏条、会串号；入口干净不代表出口干净</td></tr>
+    <tr><td class="k">not_applicable 的地位</td><td>是<b>业务结论</b>（目标为空），不是异常兜底；异常不许往这里塞</td></tr>
+  </table>
+
+  <div class="foot">
+    <p><strong>对应节点</strong>：代码执行（校验点①）→ 条件分支 → LLM → 代码执行/条件分支（校验点②）→ 输出。</p>
+    <p><strong>一句话</strong>：入口拦脏数据，出口拦漏条；两条错误路都返回原因，不抛异常。</p>
+  </div>
+
+</div>
+</body>
+</html>

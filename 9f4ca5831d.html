@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B1 变更请求</title>
+<style>
+  :root{--bg:#fdf6f0;--ink:#5d4e6d;--mute:#9a8caf;--card:#fff;--line:#f0e4f0;--head:#fbf5fb;
+    --coral:#ff9aa2;--green:#6ec49b;--shadow:0 6px 24px rgba(180,160,200,.12)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:15px;line-height:1.8}
+  .wrap{max-width:880px;margin:0 auto;padding:34px 26px 60px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);border-radius:20px;padding:24px 30px 20px;box-shadow:var(--shadow);margin-bottom:20px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:8px}
+  h1{font-size:24px;margin:0 0 6px;color:#4b3d5c}
+  .sub{font-size:14px;color:#6b5b7b;margin:0}
+  h2{font-size:18px;margin:30px 0 10px;padding-left:12px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  p{margin:8px 0} strong{color:#4b3d5c}
+  ul,ol{margin:8px 0;padding-left:22px} li{margin:4px 0}
+  .card{background:var(--card);border-radius:14px;padding:16px 20px;box-shadow:var(--shadow);margin:12px 0}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 12px 12px 0;padding:12px 16px;margin:12px 0}
+  .ok{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 12px 12px 0;padding:12px 16px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;margin:12px 0 6px;font-size:13.5px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+  td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+  code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.86em;background:#f4eef6;color:#5d4e6d;border-radius:5px;padding:.1em .4em}
+  pre{background:#2e2a35;color:#e9e3f2;border-radius:12px;padding:14px 16px;overflow:auto;font-family:ui-monospace,Consolas,Menlo,monospace;font-size:12.6px;line-height:1.6}
+  .foot{margin-top:36px;padding-top:14px;border-top:1px dashed #e3d5e3;font-size:12.5px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">变更请求 · 请 B1 负责人评审</div>
+    <h1>B1 输出增加「关联说明」</h1>
+    <p class="sub">只增加一个字段，不改任何现有逻辑。回签后生效。</p>
+  </div>
+
+  <h2>一、请求内容</h2>
+  <div class="card">
+    <p>B1 输出的每条候选，<strong>增加一个 <code>linkBases</code> 数组</strong>：<strong>按线索逐条</strong>说明这条候选用到了该线索中的什么具体信息。</p>
+    <p>不采用「一段话说明」的形式——一条候选常关联多条线索，一段话无法对应到具体是哪条。</p>
+  </div>
+<pre>{
+  "candidates": [
+    {
+      "id": "candidate_001",
+      "content": "久坐人群如何缓解腰背不适",
+      "leadIds": ["lead_001", "lead_002"],
+      "linkBases": [
+        { "leadId": "lead_001", "basis": "线索提到久坐办公人群每天连续坐姿超过 6 小时" },
+        { "leadId": "lead_002", "basis": "线索提到腰背僵硬是用户反复反馈的问题" }
+      ]
+    }
+  ]
+}</pre>
+
+  <h2>二、为什么需要</h2>
+  <table>
+    <tr><th>问题</th><th>说明</th></tr>
+    <tr><td class="k">现状</td><td>B3 要判断「这条候选和它关联的线索，关系成不成立」，但它只拿到 <code>leadIds</code>（一串标识），不知道 B1 凭什么说用到了这条线索，只能靠猜</td></tr>
+    <tr><td class="k">加了之后</td><td>B3 可以核对「B1 说用到了这句话，是不是真的用到了」，判断才有依据</td></tr>
+    <tr><td class="k">顺带好处</td><td>B1 自己的"关联成立"判据（替换测试）也变得更可验证</td></tr>
+  </table>
+
+  <h2>三、字段要求</h2>
+  <table>
+    <tr><th>要求</th><th>说明</th></tr>
+    <tr><td class="k">必须逐条</td><td><code>linkBases</code> 的 <code>leadId</code> 集合必须与 <code>leadIds</code> 完全一致，不多不少</td></tr>
+    <tr><td class="k">必须具体</td><td>每条 <code>basis</code> 说清用到了「哪句话 / 哪个判断 / 哪个场景」，不能写「与该线索相关」</td></tr>
+    <tr><td class="k">单条也要写</td><td>只关联一条线索时也必须写，不能因为只有一条就省略</td></tr>
+    <tr><td class="k">不是结论</td><td>它是 B1 的「声明」，B3 仍会回原始线索核对；以线索为准</td></tr>
+  </table>
+
+  <h2>四、影响范围</h2>
+  <table>
+    <tr><th>项</th><th>是否变化</th></tr>
+    <tr><td>B1 输入（goal / supplement / leads / background）</td><td>不变</td></tr>
+    <tr><td>B1 原有输出字段（id / content / leadIds）</td><td>不变</td></tr>
+    <tr><td>B1 新增字段</td><td><code>linkBases</code>（数组，按 leadId 逐条）</td></tr>
+    <tr><td>B1 生成逻辑</td><td>不变，只是多写一句说明</td></tr>
+    <tr><td>对 B2 的影响</td><td>无（B2 会忽略该字段）</td></tr>
+    <tr><td>对 B3 的影响</td><td>B3 会用该字段核对关联</td></tr>
+  </table>
+
+  <div class="ok">
+    <strong>工作量估计</strong>：提示词里加一条输出要求 + 输出结构加一个键，不涉及流程改动。
+  </div>
+
+  <h2>五、回签</h2>
+  <table>
+    <tr><th>项</th><th>填写</th></tr>
+    <tr><td>是否接受</td><td>☐ 接受　☐ 不接受　☐ 需调整（说明：　　　）</td></tr>
+    <tr><td>预计完成时间</td><td></td></tr>
+    <tr><td>负责人签字</td><td></td></tr>
+    <tr><td>日期</td><td></td></tr>
+  </table>
+
+  <div class="warn">
+    <strong>回签前不生效</strong>：B2 的开发不受影响；B3 的联动方案等本单回签后才启用。
+  </div>
+
+  <div class="foot">
+    <p><strong>依据</strong>：《B1/B2/B3 业务标准 V2.4》第 3.3、10.2 节；《B1-B3 接口变更清单 V2.4》。</p>
+  </div>
+
+</div>
+</body>
+</html>

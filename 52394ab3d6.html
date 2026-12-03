@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B1 标准流程图</title>
+<style>
+  :root{--bg:#fdf6f0;--ink:#5d4e6d;--mute:#9a8caf;
+    --coral:#ff9aa2;--mint:#b5ead7;--sky:#a0d2ff;--cream:#ffdac1;--green:#6ec49b;--red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:14px;line-height:1.65}
+  .wrap{max-width:1000px;margin:0 auto;padding:28px 20px 56px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);border-radius:18px;padding:20px 26px 16px;box-shadow:var(--shadow);margin-bottom:14px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:6px}
+  h1{font-size:22px;margin:0 0 4px;color:#4b3d5c}
+  .sub{font-size:13px;color:#6b5b7b;margin:0}
+  .board{background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:10px;overflow-x:auto}
+  svg{display:block;margin:0 auto;max-width:100%;height:auto}
+  .legend{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;font-size:12px;color:#7a6b8a;margin:12px 0 0}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .legend i{display:inline-block;width:26px;height:15px;border:1.5px solid #c9bede;background:#fbfafc}
+  .legend i.ell{border-radius:999px}
+  .legend i.rect{border-radius:3px}
+  .legend i.dia{transform:rotate(45deg);width:14px;height:14px}
+  .legend i.par{transform:skewX(-18deg)}
+  h2{font-size:17px;margin:24px 0 6px;padding-left:11px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  table{width:100%;border-collapse:collapse;margin:9px 0 4px;font-size:12.6px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:#fbf5fb;color:#6b5b7b;font-weight:600;text-align:left;padding:7px 10px;border-bottom:1px solid #f0e4f0}
+  td{padding:7px 10px;border-bottom:1px solid #f0e4f0;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+  code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.85em;background:#f4eef6;color:#5d4e6d;border-radius:4px;padding:.1em .35em}
+  .foot{margin-top:22px;padding-top:12px;border-top:1px dashed #e3d5e3;font-size:11.5px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">标准流程图 · B1</div>
+    <h1>B1 生成候选选题</h1>
+    <p class="sub">入口校验输入、中间四条判据生成、出口验合规。注意：<b>0 条是正常结果，不是失败</b>。</p>
+  </div>
+
+  <div class="board">
+    <svg viewBox="0 0 940 1060" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="B1 标准流程图">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#b9aac9"/>
+        </marker>
+        <marker id="arR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#e79aa5"/>
+        </marker>
+        <marker id="arG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#8fd3b8"/>
+        </marker>
+      </defs>
+
+      <!-- 开始 -->
+      <ellipse cx="420" cy="36" rx="66" ry="24" fill="#ffeef2" stroke="#ffb5c5" stroke-width="2"/>
+      <text x="420" y="41" text-anchor="middle" font-size="13.5" fill="#a94a55" font-weight="700">开始</text>
+      <line x1="420" y1="60" x2="420" y2="94" stroke="#b9aac9" stroke-width="2" marker-end="url(#ar)"/>
+
+      <!-- 接收输入 -->
+      <rect x="240" y="96" width="360" height="60" rx="6" fill="#f4fbf8" stroke="#8fd3b8" stroke-width="2"/>
+      <text x="420" y="118" text-anchor="middle" font-size="12.5" fill="#3f6b5b" font-weight="700">接收输入</text>
+      <text x="420" y="137" text-anchor="middle" font-size="11.4" fill="#5d8a7a">goal（可空） · supplement · leads · background</text>
+      <text x="420" y="151" text-anchor="middle" font-size="10.6" fill="#7ba394">leads 与 background 是 JSON 字符串</text>
+      <line x1="420" y1="156" x2="420" y2="192" stroke="#b9aac9" stroke-width="2" marker-end="url(#ar)"/>
+
+      <!-- 代码执行 -->
+      <rect x="222" y="194" width="396" height="124" rx="6" fill="#eef2ff" stroke="#b8c6f0" stroke-width="2"/>
+      <text x="420" y="215" text-anchor="middle" font-size="13" fill="#4a5680" font-weight="700">代码执行（解析 + 输入校验）</text>
+      <text x="238" y="237" font-size="11.3" fill="#5d6788">① 剥掉 ```json 包裹，json.loads 解析</text>
+      <text x="238" y="255" font-size="11.3" fill="#5d6788">② leads 至少 1 条</text>
+      <text x="238" y="273" font-size="11.3" fill="#5d6788">③ background 最多 1 份（可空串）</text>
+      <text x="238" y="291" font-size="11.3" fill="#5d6788">④ 线索都有 id / type / content（剖析可空）</text>
+      <text x="238" y="309" font-size="11.3" fill="#5d6788">⑤ 通过后输出规范化 JSON，供 LLM 使用</text>
+      <line x1="420" y1="318" x2="420" y2="346" stroke="#b9aac9" stroke-width="2" marker-end="url(#ar)"/>
+
+      <!-- 判定 1 -->
+      <polygon points="420,348 556,392 420,436 284,392" fill="#fff0f3" stroke="#ff9aa2" stroke-width="2"/>
+      <text x="420" y="388" text-anchor="middle" font-size="12.5" fill="#a94a55" font-weight="700">输入校验通过？</text>
+      <text x="420" y="405" text-anchor="middle" font-size="10.6" fill="#b06a75">JSON 合法 · 字段齐 · 数量对</text>
+
+      <!-- 否 → 错误 -->
+      <line x1="556" y1="392" x2="704" y2="392" stroke="#e79aa5" stroke-width="2" marker-end="url(#arR)"/>
+      <rect x="718" y="364" width="198" height="56" rx="6" fill="#fff6f6" stroke="#f28a97" stroke-width="2"/>
+      <text x="817" y="386" text-anchor="middle" font-size="12" fill="#b04a58" font-weight="700">返回错误</text>
+      <text x="817" y="404" text-anchor="middle" font-size="10.6" fill="#b04a58">ok=false + message</text>
+      <line x1="817" y1="420" x2="817" y2="446" stroke="#e79aa5" stroke-width="2" marker-end="url(#arR)"/>
+      <ellipse cx="817" cy="470" rx="62" ry="22" fill="#fff6f6" stroke="#f28a97" stroke-width="2"/>
+      <text x="817" y="475" text-anchor="middle" font-size="12" fill="#b04a58">结束 · 失败</text>
+
+      <!-- 是 → LLM -->
+      <text x="430" y="452" font-size="11.5" fill="#5d8a7a" font-weight="700">是</text>
+      <line x1="420" y1="436" x2="420" y2="470" stroke="#b9aac9" stroke-width="2" marker-end="url(#ar)"/>
+
+      <!-- LLM -->
+      <rect x="212" y="472" width="416" height="130" rx="6" fill="#e8f4ff" stroke="#a0d2ff" stroke-width="2"/>
+      <text x="420" y="493" text-anchor="middle" font-size="13" fill="#2f5f86" font-weight="700">LLM：生成候选（0～10 条）</text>
+      <text x="228" y="515" font-size="11.3" fill="#4a6b85">① 三问：讲什么 / 对谁讲 / 什么角度（任一不过 → 丢弃该条）</text>
+      <text x="228" y="533" font-size="11.3" fill="#4a6b85">② 替换测试：换同主题线索，选题须实质变化（L1/L0 → 丢弃）</text>
+      <text x="228" y="551" font-size="11.3" fill="#4a6b85">③ 差异：人群/场景/问题/角度至少一项实质不同，否则合并</text>
+      <text x="228" y="569" font-size="11.3" fill="#4a6b85">④ 每条写 linkBases：用到了线索的哪句话（逐条、具体）</text>
+      <text x="228" y="589" font-size="11.3" fill="#4a6b85">⑤ 无依据就返回 0 条；不编造、不凑数</text>
+      <line x1="420" y1="602" x2="420" y2="632" stroke="#b9aac9" stroke-width="2" marker-end="url(#ar)"/>
+
+      <!-- 判定 2：有合格候选？ -->
+      <polygon points="420,634 552,676 420,718 288,676" fill="#fff0f3" stroke="#ff9aa2" stroke-width="2"/>
+      <text x="420" y="672" text-anchor="middle" font-size="12.5" fill="#a94a55" font-weight="700">有合格候选？</text>
+      <text x="420" y="689" text-anchor="middle" font-size="10.6" fill="#b06a75">通过 三问 + 关联 + 差异 的条数 ≥ 1</text>
+
+      <!-- 否（0 条）→ 正常零结果（绿） -->
+      <line x1="552" y1="676" x2="704" y2="676" stroke="#8fd3b8" stroke-width="2" marker-end="url(#arG)"/>
+      <rect x="718" y="648" width="198" height="58" rx="6" fill="#f2fbf6" stroke="#8fd3b8" stroke-width="2"/>
+      <text x="817" y="669" text-anchor="middle" font-size="12" fill="#2f7a5a" font-weight="700">输出 {"candidates":[]}</text>
+      <text x="817" y="687" text-anchor="middle" font-size="10.6" fill="#2f7a5a">0 条是正常结果，不是失败</text>
+      <line x1="817" y1="706" x2="817" y2="732" stroke="#8fd3b8" stroke-width="2" marker-end="url(#arG)"/>
+      <ellipse cx="817" cy="756" rx="72" ry="22" fill="#f2fbf6" stroke="#8fd3b8" stroke-width="2"/>
+      <text x="817" y="761" text-anchor="middle" font-size="12" fill="#2f7a5a">结束 · 正常零结果</text>
+
+      <!-- 是（≥1 条）→ 判定 3 -->
+      <text x="430" y="734" font-size="11.5" fill="#5d8a7a" font-weight="700">是</text>
+      <line x1="420" y1="718" x2="420" y2="752" stroke="#b9aac9" stroke-width="2" marker-end="url(#ar)"/>
+
+      <!-- 判定 3 -->
+      <polygon points="420,754 560,800 420,846 280,800" fill="#fff0f3" stroke="#ff9aa2" stroke-width="2"/>
+      <text x="420" y="795" text-anchor="middle" font-size="12.5" fill="#a94a55" font-weight="700">输出合规？</text>
+      <text x="420" y="812" text-anchor="middle" font-size="10.6" fill="#b06a75">1～10 条 · id 唯一 · leadIds = linkBases · 均来自输入</text>
+
+      <!-- 否 → 剔除 / 异常 -->
+      <line x1="560" y1="800" x2="704" y2="800" stroke="#e79aa5" stroke-width="2" marker-end="url(#arR)"/>
+      <rect x="718" y="772" width="198" height="58" rx="6" fill="#fff6f6" stroke="#f28a97" stroke-width="2"/>
+      <text x="817" y="793" text-anchor="middle" font-size="12" fill="#b04a58" font-weight="700">剔除不合格条</text>
+      <text x="817" y="811" text-anchor="middle" font-size="10.6" fill="#b04a58">剔后仍超 10 条 → 整体报错</text>
+      <line x1="817" y1="830" x2="817" y2="856" stroke="#e79aa5" stroke-width="2" marker-end="url(#arR)"/>
+      <ellipse cx="817" cy="880" rx="62" ry="22" fill="#fff6f6" stroke="#f28a97" stroke-width="2"/>
+      <text x="817" y="885" text-anchor="middle" font-size="12" fill="#b04a58">结束 · 异常</text>
+
+      <!-- 是 → 输出 -->
+      <text x="430" y="862" font-size="11.5" fill="#5d8a7a" font-weight="700">是</text>
+      <line x1="420" y1="846" x2="420" y2="880" stroke="#b9aac9" stroke-width="2" marker-end="url(#ar)"/>
+
+      <!-- 输出 -->
+      <polygon points="248,882 600,882 570,946 218,946" fill="#fff6e8" stroke="#e8b96a" stroke-width="2"/>
+      <text x="409" y="905" text-anchor="middle" font-size="12.5" fill="#8a6320" font-weight="700">输出 candidates</text>
+      <text x="409" y="925" text-anchor="middle" font-size="11" fill="#8a6320">id · content · leadIds · linkBases</text>
+      <line x1="409" y1="946" x2="409" y2="980" stroke="#b9aac9" stroke-width="2" marker-end="url(#ar)"/>
+
+      <!-- 结束 -->
+      <ellipse cx="409" cy="1004" rx="66" ry="24" fill="#ffeef2" stroke="#ffb5c5" stroke-width="2"/>
+      <text x="409" y="1009" text-anchor="middle" font-size="13.5" fill="#a94a55" font-weight="700">结束</text>
+
+      <!-- 侧注 -->
+      <text x="52" y="206" font-size="11" fill="#9a8caf">校验点 ①</text>
+      <text x="52" y="222" font-size="10.5" fill="#b4a7c4">拦脏输入</text>
+      <line x1="88" y1="212" x2="216" y2="236" stroke="#ded4ea" stroke-width="1.4" stroke-dasharray="4 3"/>
+
+      <text x="52" y="800" font-size="11" fill="#9a8caf">校验点 ②</text>
+      <text x="52" y="816" font-size="10.5" fill="#b4a7c4">拦不合格候选</text>
+      <line x1="96" y1="806" x2="214" y2="800" stroke="#ded4ea" stroke-width="1.4" stroke-dasharray="4 3"/>
+    </svg>
+
+    <div class="legend">
+      <span><i class="ell"></i>起止</span>
+      <span><i class="rect"></i>处理</span>
+      <span><i class="dia"></i>判断</span>
+      <span><i class="par"></i>输出</span>
+      <span>→ 流向</span>
+    </div>
+  </div>
+
+  <h2>三条出路的区别</h2>
+  <table>
+    <tr><th>分支</th><th>触发条件</th><th>结果</th></tr>
+    <tr><td class="k">失败</td><td>输入不合法：JSON 坏、leads 空、字段缺、背景超 1 份</td><td>不调 LLM，返回 <code>ok=false</code> + 原因</td></tr>
+    <tr><td class="k">正常零结果</td><td>线索撑不起任何合格选题</td><td>输出 <code>{"candidates":[]}</code>，链路正常结束</td></tr>
+    <tr><td class="k">异常</td><td>输出不合规：id 重复、leadIds 与 linkBases 不一致、超过 10 条</td><td>剔除不合格条；剔完仍超限则整体报错</td></tr>
+  </table>
+
+  <h2>关键设计点</h2>
+  <table>
+    <tr><td class="k">0 条 ≠ 失败</td><td>这是 B1 最容易被做错的地方。0 条是"线索撑不住"的正常结论，不能报警、不能重试、不能硬凑。</td></tr>
+    <tr><td class="k">淘汰发生在模型内部</td><td>三问不过、关联不成立、重复，都是在生成阶段逐条丢弃，不进入输出。</td></tr>
+    <tr><td class="k">出口还要再验一次</td><td>模型可能给出 id 重复、leadIds 与 linkBases 数量对不上的结果——这一步必须由代码卡住。</td></tr>
+    <tr><td class="k">B1 不看账号定位</td><td>定位匹配是 B4 的活。B1 提前按定位筛，会把本来合格的选题误杀。</td></tr>
+    <tr><td class="k">上限 10 是天花板</td><td>不是目标。合格几条出几条，凑数属于不合格表现。</td></tr>
+  </table>
+
+  <div class="foot">
+    <p><strong>对应节点</strong>：代码执行（校验点①）→ 条件分支 → LLM → 条件分支（0 条 / ≥1 条）→ 代码校验（校验点②）→ 输出。</p>
+    <p><strong>一句话</strong>：输入不合格拦在门口，撑不住就干脆给 0 条，给了就要能自证关联。</p>
+  </div>
+
+</div>
+</body>
+</html>

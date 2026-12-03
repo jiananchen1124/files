@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>标准 03 / 04 操作化定义（判据版）</title>
+<style>
+  :root{
+    --bg:#fdf6f0; --ink:#5d4e6d; --mute:#9a8caf;
+    --card:#fff; --line:#f0e4f0; --head:#fbf5fb;
+    --coral:#ff9aa2; --mint:#b5ead7; --sky:#a0d2ff; --cream:#ffdac1;
+    --green:#6ec49b; --red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:15px;line-height:1.8;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1040px;margin:0 auto;padding:34px 26px 64px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);
+    border-radius:20px;padding:26px 32px 22px;box-shadow:var(--shadow);margin-bottom:22px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:8px}
+  h1{font-size:26px;margin:0 0 6px;color:#4b3d5c}
+  .sub{font-size:14px;color:#6b5b7b;margin:0}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .pill{font-size:12.5px;padding:4px 12px;border-radius:999px;background:#fff;color:#6b5b7b}
+  .pill.hot{background:var(--coral);color:#fff}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px 10px;margin:0 0 26px;padding:14px 18px;background:#fff;border-radius:14px;box-shadow:var(--shadow);font-size:13px}
+  .toc a{color:#6b5b7b;text-decoration:none;padding:3px 9px;border-radius:8px;background:#fbf5fb;border:1px solid var(--line)}
+
+  h2{font-size:20px;margin:36px 0 12px;padding-left:13px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  h3{font-size:16px;margin:20px 0 8px;color:#5d4e6d}
+  p{margin:9px 0}
+  strong{color:#4b3d5c}
+  ul,ol{margin:9px 0;padding-left:22px}
+  li{margin:4px 0}
+
+  .card{background:var(--card);border-radius:14px;padding:18px 22px;box-shadow:var(--shadow);margin:14px 0}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .ok{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .tip{background:#f3f6ff;border-left:4px solid var(--sky);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+
+  table{width:100%;border-collapse:collapse;margin:13px 0 6px;font-size:13.5px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+
+  code{font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace;font-size:.86em;background:#f4eef6;color:#5d4e6d;border-radius:5px;padding:.1em .4em}
+  pre{background:#2e2a35;color:#e9e3f2;border-radius:12px;padding:15px 17px;overflow:auto;
+    font-family:ui-monospace,"SF Mono","Cascadia Mono",Consolas,Menlo,monospace;font-size:12.7px;line-height:1.62}
+
+  .dim{background:#fff;border-radius:14px;box-shadow:var(--shadow);margin:16px 0;overflow:hidden}
+  .dim__h{padding:13px 18px;background:var(--head);border-bottom:1px solid var(--line);font-weight:700;color:#4b3d5c}
+  .dim__b{padding:15px 18px 17px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+  @media(max-width:760px){.row2{grid-template-columns:1fr}}
+  .good{background:#f2fbf6;border:1px solid #cfeadd;border-radius:10px;padding:10px 13px;font-size:13.5px}
+  .bad{background:#fff6f6;border:1px solid #f6d8dc;border-radius:10px;padding:10px 13px;font-size:13.5px}
+  .good b{color:#2f7a5a}
+  .bad b{color:#b04a58}
+  .q{background:#f7f4ff;border-left:3px solid #b9a6e6;padding:9px 14px;margin:10px 0;font-size:14px}
+
+  .foot{margin-top:42px;padding-top:16px;border-top:1px dashed #e3d5e3;font-size:12.5px;color:var(--mute);line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">补判据 · 标准 03 / 04</div>
+    <h1>「合格」到底怎么判</h1>
+    <p class="sub">原来给的是标签（讲什么/对谁讲/什么角度、关联成立），评审时用不了。这份把两条拆成可问、可答、可复现的判据。</p>
+    <div class="pills">
+      <span class="pill hot">3 个判定问句</span>
+      <span class="pill">关联用「替换测试」</span>
+      <span class="pill">附可直接进提示词的原句</span>
+    </div>
+  </div>
+
+  <nav class="toc">
+    <a href="#c1">1 问题在哪</a>
+    <a href="#c2">2 标准 03 三问</a>
+    <a href="#c3">3 标准 04 三级强度</a>
+    <a href="#c4">4 对照案例</a>
+    <a href="#c5">5 写进提示词</a>
+    <a href="#c6">6 评审卡</a>
+  </nav>
+
+  <h2 id="c1">1 · 问题在哪：标签 ≠ 判据</h2>
+  <div class="card">
+    <p>「讲什么、对谁讲、什么角度」是<strong>三个标签</strong>，不是判据。</p>
+    <p>判据必须满足三条：<strong>能问成一句话、答案是二值（过/不过）、两个人问出一样的答案</strong>。</p>
+    <table>
+      <tr><th>标签</th><th>为什么不能用</th></tr>
+      <tr><td>「要有具体切入点」</td><td>多具体算具体？没有答案</td></tr>
+      <tr><td>「关联要成立」</td><td>成立的标准是什么？挂个 ID 算不算？</td></tr>
+      <tr><td>「不能重复」</td><td>换了个词算不算重复？</td></tr>
+    </table>
+    <p>下面把 03、04 重新拆成「可问的句子」。</p>
+  </div>
+
+  <h2 id="c2">2 · 标准 03：三个判定问句</h2>
+
+  <div class="dim">
+    <div class="dim__h">03-A「讲什么」</div>
+    <div class="dim__b">
+      <div class="q"><strong>判定问句</strong>：<em>能用一句判断句或问句说出这条选题的结论吗？</em>（不是话题词）</div>
+      <div class="row2">
+        <div class="good"><b>合格</b><br>「首次装修的人，怎样在签约前核出报价单的漏项」→ 答案是问句，具体<br>「低首报≠低总价，要看项目完整性」→ 答案是判断句</div>
+        <div class="bad"><b>不合格</b><br>「装修报价」——话题词，不是判断/问题<br>「聊聊装修那些坑」——无法说出结论</div>
+      </div>
+      <p><strong>边界</strong>：如果这句话必须加「以及」才能说完整（结论有两三个），说明是两条选题拼在一起，应拆开。</p>
+    </div>
+  </div>
+
+  <div class="dim">
+    <div class="dim__h">03-B「对谁讲」</div>
+    <div class="dim__b">
+      <div class="q"><strong>判定问句</strong>：<em>这条选题有没有限定人群或场景？把限定词删掉，意思会变吗？</em></div>
+      <div class="row2">
+        <div class="good"><b>合格</b><br>「<u>首次装修的</u>人」「<u>预算 20 万以内的</u>家庭」「<u>签合同前</u>」——删掉限定词，选题就不成立了</div>
+        <div class="bad"><b>不合格</b><br>「大家」「很多人」「所有人」——等于没限定<br>限定词写上去但删掉也不影响（如「关于装修，我想说」）</div>
+      </div>
+      <p><strong>边界</strong>：限定词可以是隐性的（在场景里），但必须能在句子里找到依据。找不到 = 没有限定。</p>
+    </div>
+  </div>
+
+  <div class="dim">
+    <div class="dim__h">03-C「什么角度」</div>
+    <div class="dim__b">
+      <div class="q"><strong>判定问句</strong>：<em>这条选题的切入方式，能不能归到下面某一类？</em></div>
+      <table>
+        <tr><th>角度类型</th><th>特征</th></tr>
+        <tr><td>案例切入</td><td>从一个具体事件/数据讲起（「报价 15 万花 20 万」）</td></tr>
+        <tr><td>反常识切入</td><td>先否定一个普遍做法（「低首报不等于低总价」）</td></tr>
+        <tr><td>清单切入</td><td>给出可核对的项目列表（「签合同前核这 5 项」）</td></tr>
+        <tr><td>对比切入</td><td>两种做法/两类人对照</td></tr>
+        <tr><td>复盘切入</td><td>从一次失败倒推原因</td></tr>
+        <tr><td>反问切入</td><td>用一个问题逼出判断</td></tr>
+      </table>
+      <p><strong>不合格</strong>：归不进任何一类，且只是"介绍一下/聊一聊"——说明没有角度，只是话题。</p>
+      <p><strong>允许新增类型</strong>：只要能说清「从哪儿切进去」，且团队认这个类型，可以加。关键是<strong>可枚举、可复用</strong>，不是每次重新描述。</p>
+    </div>
+  </div>
+
+  <div class="warn">
+    <strong>三问的用法</strong>：三个都答「能/有」才算合格。<strong>任一答「不能」直接判不合格，不进下一步讨论</strong>——这样两个人判出来的结果才会一致。
+  </div>
+
+  <h2 id="c3">3 · 标准 04：关联成立的三级强度</h2>
+  <p>「关联成立」原来没法判，是因为没分层。实际有三种状态，只有第三级算合格：</p>
+
+  <table>
+    <tr><th>级别</th><th>状态</th><th>判定方法</th><th>结论</th></tr>
+    <tr><td class="k">L0 假关联</td><td>ID 在列表里，但选题跟线索无关</td><td>做这条选题时完全不用提线索的任何内容</td><td><strong>不合格</strong></td></tr>
+    <tr><td class="k">L1 弱关联</td><td>主题相同，但没用线索的具体判断</td><td><strong>替换测试</strong>：换成同主题另一条线索，选题<strong>完全不用改</strong> → 说明没用到它</td><td><strong>不合格</strong></td></tr>
+    <tr><td class="k">L2 强关联</td><td>选题直接建立在线的具体判断/问题上</td><td>替换测试：换成同主题另一条线索，选题<strong>必须改</strong>；且能指出用了哪句话</td><td><strong>合格</strong></td></tr>
+  </table>
+
+  <div class="tip">
+    <strong>「替换测试」是核心判据</strong>：找一条同主题的不同线索，把候选里的这条换掉。<br>
+    · 选题一个字都不用改 → <strong>关联是假的</strong>（L1）<br>
+    · 选题必须跟着改 → <strong>关联是真的</strong>（L2）
+  </div>
+
+  <h3>三种合法的关联方式（不是必须照抄原文）</h3>
+  <table>
+    <tr><th>方式</th><th>说明</th><th>例子</th></tr>
+    <tr><td class="k">支撑</td><td>用观点的判断当论据</td><td>线索「低首报≠低总价」→ 选题「为什么报价要按项目完整性看」</td></tr>
+    <tr><td class="k">回应</td><td>回答问题的困惑</td><td>线索「怎样判断会不会超支」→ 选题「签合同前核这 5 项」</td></tr>
+    <tr><td class="k">引用</td><td>把金句当开头或结论</td><td>线索「报价单上的每一行都可能是下一笔增项」→ 选题以此开篇</td></tr>
+  </table>
+
+  <h2 id="c4">4 · 对照案例（同一素材，6 种写法）</h2>
+  <p>素材：评论「装修公司报价 15 万，为什么最后花了 20 万？」，线索：观点「低首报不等于低总价，要同时检查项目完整性」（lead_001）。</p>
+  <table>
+    <tr><th>写法</th><th>03 三问</th><th>04 替换测试</th><th>判定</th></tr>
+    <tr><td>「聊聊装修报价」</td><td>讲什么 ✗（话题词）</td><td>不用测</td><td><strong>不合格</strong></td></tr>
+    <tr><td>「装修报价那些事，你知道多少」</td><td>对谁讲 ✗（无条件）</td><td>不用测</td><td><strong>不合格</strong></td></tr>
+    <tr><td>「首次装修的人，怎么看报价单」</td><td>角度 ✗（归不进任一类）</td><td>换成「材料涨价」线索，选题不用改 → L1</td><td><strong>不合格</strong></td></tr>
+    <tr><td>「首次装修的人，签合同前要核的 5 项」</td><td>三问全过</td><td>换成「材料涨价」线索，选题不用改 → L1</td><td><strong>不合格</strong>（关联弱）</td></tr>
+    <tr><td>「低首报不代表低总价：报价单要看哪三栏」</td><td>三问全过</td><td>换成「材料涨价」，选题必须改 → L2</td><td><strong>合格</strong></td></tr>
+    <tr><td>「报价 15 万最后花 20 万，差在哪：一份完整报价该有的 3 个部分」</td><td>三问全过</td><td>换成「材料涨价」，选题必须改 → L2</td><td><strong>合格</strong></td></tr>
+  </table>
+  <div class="ok">
+    <strong>看出来了吗</strong>：前四条里有两条三问全过，但关联是假的。所以 <strong>03 过了不等于合格，必须再过 04</strong>。
+  </div>
+
+  <h2 id="c5">5 · 写进提示词的原句（可直接复制）</h2>
+<pre>【候选选题的合格判据】
+每条候选必须同时满足以下四条，任一不满足则丢弃该条：
+
+1. 讲什么：能用一句判断句或问句说出这条选题的结论；若只是话题词（如「聊聊装修报价」）则不合格。
+2. 对谁讲：必须有限定人群或场景，且去掉限定词后选题不成立；只写「大家」「很多人」视为没有限定。
+3. 什么角度：切入方式必须属于以下之一——案例、反常识、清单、对比、复盘、反问；归不进任一类则不合格。
+4. 关联成立：选题必须直接建立在其 leadIds 对应线索的具体判断或问题上。
+   自检方法：假设把这条线索换成同主题的另一条线索，如果选题一个字都不用改，说明没真正用到它，该候选不合格。
+
+【不合格示例（禁止输出）】
+· 聊聊装修报价
+· 装修报价那些事，你知道多少
+· 首次装修的人，怎么看报价单（没有角度）
+· 一条选题挂 3 个线索，其实只用到 1 个</pre>
+
+  <h2 id="c6">6 · 评审卡（打印/贴群，抽查看这张）</h2>
+  <table>
+    <tr><th>问</th><th>答案</th></tr>
+    <tr><td>① 能用一句话说出这条选题的结论吗？</td><td>能 / 不能</td></tr>
+    <tr><td>② 有没有人群或场景限定？删掉会变吗？</td><td>有且会变 / 没有或不变</td></tr>
+    <tr><td>③ 角度能归到案例/反常识/清单/对比/复盘/反问之一吗？</td><td>能 / 不能</td></tr>
+    <tr><td>④ 把关联线索换成同主题另一条，选题会变吗？</td><td>会变（合格）/ 不变（关联是假的）</td></tr>
+  </table>
+  <p><strong>四个「能/会变」= 合格；任一个否定 = 不合格。</strong>不需要讨论「好不好」，只判「过不过」。</p>
+
+  <div class="foot">
+    <p><strong>用途</strong>：补《B1/B2 判定标准表》里标准 03、04 的操作化定义。评审、提示词、抽查三处共用这一套判据，避免各人各判。</p>
+    <p><strong>一句话</strong>：三个问句 + 一个替换测试，四个人看同一条候选，答案应该一样。</p>
+  </div>
+
+</div>
+</body>
+</html>

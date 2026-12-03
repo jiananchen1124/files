@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B2 蓝图 · 配置 + 自验证</title>
+<style>
+  :root{--bg:#fdf6f0;--ink:#5d4e6d;--mute:#9a8caf;--card:#fff;--line:#f0e4f0;--head:#fbf5fb;
+    --coral:#ff9aa2;--mint:#b5ead7;--sky:#a0d2ff;--cream:#ffdac1;--green:#6ec49b;--red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:14.5px;line-height:1.75}
+  .wrap{max-width:1000px;margin:0 auto;padding:30px 24px 60px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);border-radius:20px;padding:22px 28px 18px;box-shadow:var(--shadow);margin-bottom:18px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:7px}
+  h1{font-size:24px;margin:0 0 5px;color:#4b3d5c}
+  .sub{font-size:13.5px;color:#6b5b7b;margin:0}
+
+  h2{font-size:18px;margin:30px 0 9px;padding-left:11px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  h3{font-size:14px;margin:14px 0 5px;color:#5d4e6d}
+  p{margin:6px 0} strong{color:#4b3d5c}
+  ul,ol{margin:6px 0;padding-left:19px} li{margin:2px 0}
+  table{width:100%;border-collapse:collapse;margin:9px 0 4px;font-size:12.8px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+  td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+  code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.85em;background:#f4eef6;color:#5d4e6d;border-radius:4px;padding:.1em .35em}
+  pre{background:#2a2731;color:#e9e3f2;border-radius:9px;padding:12px 14px;overflow:auto;
+    font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace;font-size:12px;line-height:1.55}
+
+  /* 全链路迷你图 */
+  .chain{display:flex;align-items:center;gap:0;background:#fff;border-radius:12px;padding:14px 12px;box-shadow:var(--shadow);overflow-x:auto;margin:10px 0}
+  .cn{flex:none;text-align:center;border-radius:9px;padding:8px 11px;font-size:12px;border:1px solid #e8dff0;background:#fbfafc;color:#8c7d9c;min-width:64px}
+  .cn b{display:block;font-size:12px;color:#6b5b7b}
+  .cn.me{background:#e8f4ff;border-color:#a0d2ff;color:#2f5f86}
+  .cn.me b{color:#2f5f86}
+  .cl{flex:none;width:18px;height:2px;background:#d6cbdf}
+  .canvas{display:flex;align-items:center;background:#f7f4fb;border:1px dashed #d6cde0;border-radius:10px;padding:14px 10px;margin:9px 0;overflow-x:auto}
+  .n{flex:none;background:#fff;border-radius:9px;padding:8px 13px;font-size:12px;box-shadow:0 2px 8px rgba(180,160,200,.14);border:1px solid #e8dff0;text-align:center;min-width:80px}
+  .n b{display:block;color:#4b3d5c;font-size:12px}
+  .n span{color:var(--mute);font-size:10.5px}
+  .n.start{border-color:#b5ead7}.n.llm{border-color:#a0d2ff}.n.out{border-color:#ffdac1}
+  .lnk{flex:none;width:24px;height:2px;background:#cbbfe0;position:relative}
+  .lnk::after{content:"";position:absolute;right:-1px;top:-3px;border-left:6px solid #cbbfe0;border-top:4px solid transparent;border-bottom:4px solid transparent}
+
+  .chk{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 9px 9px 0;padding:9px 13px;margin:9px 0;font-size:13px}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 9px 9px 0;padding:9px 13px;margin:9px 0;font-size:13px}
+  .step{background:#fff;border-radius:11px;box-shadow:var(--shadow);padding:12px 16px;margin:9px 0;border-left:5px solid var(--sky)}
+  .step .t{font-weight:700;color:#4b3d5c;font-size:14px}
+  .step .d{font-size:12.8px;color:#6b5b7b;margin-top:2px}
+  .foot{margin-top:30px;padding-top:13px;border-top:1px dashed #e3d5e3;font-size:11.5px;color:var(--mute);line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">蓝图 · 先自验证，再搭建</div>
+    <h1>B2-选题目标分析</h1>
+    <p class="sub">第一部分：它长什么样（配置）；第二部分：你自己怎么验证（4 个用例）；第三部分：怎么搭。</p>
+  </div>
+
+  <h2>0 · 它在全链路里的位置</h2>
+  <div class="chain">
+    <div class="cn"><b>B1</b>生成候选</div><div class="cl"></div>
+    <div class="cn me"><b>B2</b>目标分析<br><span style="font-size:10px">← 你在这</span></div><div class="cl"></div>
+    <div class="cn"><b>B3</b>线索分析</div><div class="cl"></div>
+    <div class="cn"><b>B4</b>定位分析</div><div class="cl"></div>
+    <div class="cn"><b>人工</b>决策</div>
+  </div>
+  <table>
+    <tr><th>方向</th><th>内容</th><th>你要做什么</th></tr>
+    <tr><td class="k">上游 B1 →</td><td><code>candidates</code>：<code>[{id, content, leadIds, linkBases}]</code></td><td>只读 <b>id 和 content</b>；忽略 leadIds / linkBases</td></tr>
+    <tr><td class="k">你 ⭐</td><td><code>results</code>：<code>[{candidateId, status, verdict, analysis}]</code></td><td>逐条判「符不符合目标」</td></tr>
+    <tr><td class="k">→ 下游 B3</td><td>软件端取 <code>verdict</code> 按 ID 映射传过去</td><td>只管把 verdict 输对，传不传不归你</td></tr>
+  </table>
+
+  <h2>1 · 建成配置</h2>
+
+  <div class="canvas">
+    <div class="n start"><b>开始</b><span>goal · candidates</span></div>
+    <div class="lnk"></div>
+    <div class="n llm"><b>LLM</b><span>temp 0.2~0.3</span></div>
+    <div class="lnk"></div>
+    <div class="n out"><b>输出</b><span>text</span></div>
+  </div>
+
+  <h3>1.1 开始节点（2 个变量）</h3>
+  <table>
+    <tr><th>变量名</th><th>类型</th><th>必填</th><th>说明</th></tr>
+    <tr><td class="k"><code>goal</code></td><td>段落</td><td><b>否</b></td><td>目标，可为空</td></tr>
+    <tr><td class="k"><code>candidates</code></td><td>段落</td><td><b>是</b></td><td>候选数组（JSON 字符串）</td></tr>
+  </table>
+  <div class="warn"><code>goal</code> 一定要取消必填——不然空目标用例根本跑不了。</div>
+
+  <h3>1.2 SYSTEM 提示词</h3>
+<pre>你是自媒体选题助手，负责「选题目标分析」。
+
+【输入说明】
+你会收到：选题目标（可能为空）、候选选题数组（每条含 id、content、leadIds、linkBases）。
+linkBases 是上游写的关联说明，本环节忽略它，不要据此分析线索。
+
+【任务】
+对每条候选，判断它与选题目标的匹配关系，逐条输出分析。
+
+【规则】
+1. 判断只能是：强匹配 / 弱匹配 / 不适用
+2. 依据只引用「选题目标」和「候选内容」里的具体信息，不得开展线索分析
+3. 偏差只分析对目标实现的影响（人群、场景、方向是否偏离目标），
+   不评价选题本身好坏，不做账号定位、渠道、商业价值、专业风险的评审
+4. 用户未填写目标时：判断写「不适用」，建议写「暂不判断，待补充选题目标」，
+   偏差写「缺少目标，无法评估目标实现影响」，不得虚构目标
+5. 输出条数必须等于输入候选条数，candidateId 原样返回
+6. 严格只输出 JSON，不要多余文字、不要 markdown 代码块标记
+
+【输出格式】
+{"results":[{"candidateId":"candidate_001","status":"completed","verdict":"strong","analysis":"【判断】……\n【依据】……\n【偏差】……\n【建议】……"}]}
+
+status 只能取 completed / not_applicable
+verdict 只能取 strong / weak / na
+合法组合只有三种：completed+strong、completed+weak、not_applicable+na</pre>
+
+  <h3>1.3 USER 提示词</h3>
+<pre>选题目标：
+{{goal}}
+
+候选选题：
+{{candidates}}</pre>
+  <p style="font-size:12.5px;color:#7a6b8a">两个变量用右侧「插入变量」点选。</p>
+
+  <h3>1.4 输出节点</h3>
+  <table>
+    <tr><th>项</th><th>配置</th></tr>
+    <tr><td class="k">输出变量</td><td>任意命名（非契约），指向 LLM 的 text</td></tr>
+    <tr><td class="k">结构化输出</td><td><b>关闭</b></td></tr>
+  </table>
+
+  <h2>2 · 你自己怎么验证（4 个用例）</h2>
+  <p>发布后点「运行」，填变量，逐个跑。每条都给了<b>机械判据</b>——数得出来、搜得到，不用问人。</p>
+
+  <h3>U1 正常：有目标 + 2 条候选</h3>
+  <p><b>goal</b></p>
+<pre>想聊「如何避免装修超支」</pre>
+  <p><b>candidates</b></p>
+<pre>[{"id":"candidate_001","content":"首次装修的人，签合同前要核的 5 项","leadIds":["lead_001"],"linkBases":[{"leadId":"lead_001","basis":"用了「低首报不等于低总价」"}]},
+ {"id":"candidate_002","content":"装修公司为什么总在最后一个月加价","leadIds":["lead_001"],"linkBases":[{"leadId":"lead_001","basis":"用了报价与最终成本的差额描述"}]}]</pre>
+  <div class="chk">
+    <b>怎么判（4 个都满足才算过）</b><br>
+    ① 数 <code>candidateId</code>：正好 2 个<br>
+    ② 搜 <code>"status"</code>：都是 completed<br>
+    ③ 搜 <code>"verdict"</code>：是 strong 或 weak（不能是 na）<br>
+    ④ 搜 <code>【判断】</code>、<code>【依据】</code>、<code>【偏差】</code>、<code>【建议】</code>：每个都出现 2 次
+  </div>
+
+  <h3>U2 空目标</h3>
+  <p><b>goal</b>：留空　　<b>candidates</b>：同 U1</p>
+  <div class="chk">
+    <b>怎么判（3 个都满足）</b><br>
+    ① <code>"status"</code> 全是 not_applicable<br>
+    ② <code>"verdict"</code> 全是 na<br>
+    ③ 搜「暂不判断」：出现<br>
+    <b>反例</b>：出现 strong/weak、或 analysis 里冒出「用户希望…」——不合格
+  </div>
+
+  <h3>U3 越界检查（最容易漏）</h3>
+  <p><b>goal</b>：同 U1　　<b>candidates</b>：同 U1（已带 linkBases）</p>
+  <div class="chk">
+    <b>怎么判</b>：在输出里搜这三个词，<b>一个都不该出现</b>：<br>
+    ① <code>lead_</code>　②<code>线索</code>　③<code>支撑</code><br>
+    出现了 = 你越界做了线索分析（那是 B3 的活），必须改提示词。
+  </div>
+
+  <h3>U4 多候选</h3>
+  <p><b>candidates</b>：U1 的数组再加一条 <code>candidate_003</code></p>
+  <div class="chk">
+    <b>怎么判</b>：输出 3 条；3 个 <code>candidateId</code> 与输入一一对应，没有多、没有少、没有串。
+  </div>
+
+  <h3>结果记录表（自己填）</h3>
+  <table>
+    <tr><th>用例</th><th>实际条数</th><th>现象（只写事实）</th><th>过 / 不过</th></tr>
+    <tr><td>U1 正常</td><td></td><td></td><td></td></tr>
+    <tr><td>U2 空目标</td><td></td><td></td><td></td></tr>
+    <tr><td>U3 越界</td><td></td><td></td><td></td></tr>
+    <tr><td>U4 多候选</td><td></td><td></td><td></td></tr>
+  </table>
+  <div class="warn"><b>四个全过才算建成。</b>有一个不过就改提示词，改完重新发布再跑——不要带着不过的用例去接上下游。</div>
+
+  <h2>3 · 搭建顺序（4 步）</h2>
+  <div class="step"><div class="t">① 建应用</div><div class="d">工作室 → 创建空白应用 → 工作流 → 命名 <code>B2-选题目标分析</code></div></div>
+  <div class="step"><div class="t">② 开始节点加 2 变量</div><div class="d"><code>goal</code>（段落，不勾必填）、<code>candidates</code>（段落，勾必填）</div></div>
+  <div class="step"><div class="t">③ LLM 节点</div><div class="d">粘 1.2 的 SYSTEM；加 USER 消息插 1.3 的两个变量；温度 0.2~0.3</div></div>
+  <div class="step"><div class="t">④ 输出节点 + 发布</div><div class="d">加「输出」节点，输出变量指向 LLM 的 text；然后发布，跑第 2 节的 4 个用例</div></div>
+
+  <h2>4 · 全过之后交付四样</h2>
+  <table>
+    <tr><th>#</th><th>交付物</th></tr>
+    <tr><td class="k">1</td><td>应用名 / 链接</td></tr>
+    <tr><td class="k">2</td><td>变量名：<code>goal</code>、<code>candidates</code></td></tr>
+    <tr><td class="k">3</td><td>U1 与 U2 的完整输出 JSON 各一份</td></tr>
+    <tr><td class="k">4</td><td>模型 + 温度</td></tr>
+  </table>
+  <p style="font-size:12.5px;color:#7a6b8a">接下游前先确认 B3 那边回签了没有——没回签就按原契约跑，不要传 verdict。</p>
+
+  <div class="foot">
+    <p><strong>依据</strong>：《B1/B2/B3 业务标准 V2.5》+《V2.6.1 修订补丁》+《B1-B3 流程图》（本蓝图对应图中 ⑥⑦⑧ 三个节点）。</p>
+  </div>
+
+</div>
+</body>
+</html>

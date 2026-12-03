@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B2 整体流程图</title>
+<style>
+  :root{--bg:#fdf6f0;--ink:#5d4e6d;--mute:#9a8caf;--line:#f0e4f0;
+    --coral:#ff9aa2;--mint:#b5ead7;--sky:#a0d2ff;--cream:#ffdac1;--green:#6ec49b;--red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:14px;line-height:1.65}
+  .wrap{max-width:1000px;margin:0 auto;padding:28px 20px 56px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);border-radius:18px;padding:20px 26px 16px;box-shadow:var(--shadow);margin-bottom:14px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:6px}
+  h1{font-size:22px;margin:0 0 4px;color:#4b3d5c}
+  .sub{font-size:13px;color:#6b5b7b;margin:0}
+  h2{font-size:17px;margin:24px 0 6px;padding-left:11px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+
+  .board{background:#f7f4fb;background-image:radial-gradient(#ded4ea 1px,transparent 1px);background-size:16px 16px;
+    border-radius:16px;padding:22px 16px;box-shadow:var(--shadow);overflow-x:auto}
+
+  /* 主链路 */
+  .chain{display:flex;align-items:center;min-width:max-content;justify-content:center}
+  .cbox{flex:none;width:120px;background:#fff;border-radius:11px;padding:9px 8px;text-align:center;
+    border:1.5px solid #e8dff0;box-shadow:0 3px 10px rgba(170,150,190,.14);font-size:11.5px;color:#8c7d9c}
+  .cbox b{display:block;font-size:12.5px;color:#6b5b7b;margin-bottom:1px}
+  .cbox.me{background:#e8f4ff;border-color:#7fb6e0;color:#2f5f86;box-shadow:0 4px 14px rgba(90,168,216,.28);transform:scale(1.06)}
+  .cbox.me b{color:#22506f;font-size:13px}
+  .cbox.human{background:#fff3f5;border-color:#ffc2cc}
+  .cbox.human b{color:#a94a55}
+  .cbox.b4{background:#fbfafc;border-style:dashed}
+  .arp{flex:none;width:30px;height:2px;background:#cbbfe0;position:relative}
+  .arp::after{content:"";position:absolute;right:-1px;top:-4px;border-left:7px solid #cbbfe0;border-top:5px solid transparent;border-bottom:5px solid transparent}
+  .arp .lb{position:absolute;left:50%;top:-17px;transform:translateX(-50%);font-size:10px;color:#9a8caf;white-space:nowrap}
+
+  .side{margin-top:14px;display:flex;justify-content:center}
+  .side .cbox{width:150px;font-size:11px}
+
+  /* 竖向流程 */
+  .vflow{display:flex;flex-direction:column;align-items:center;min-width:max-content}
+  .io{width:520px;max-width:100%;background:#fff;border:1.5px solid #e8dff0;border-radius:10px;padding:9px 14px;font-size:12.3px;text-align:center;color:#5d4e6d}
+  .io b{color:#4b3d5c}
+  .vd{width:2px;height:16px;background:#d3c7e2;position:relative}
+  .vd::after{content:"";position:absolute;left:-4px;bottom:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #d3c7e2}
+
+  .decrow{display:flex;align-items:stretch;gap:10px}
+  .dbox{width:360px;background:#fffdfd;border:2px solid #ffb5c5;border-radius:11px;padding:9px 13px;font-size:12.3px;text-align:center}
+  .dbox .dq{font-weight:700;color:#a94a55;font-size:12.8px}
+  .dbox .dr{font-size:11.3px;color:#7a6b8a;margin-top:2px;line-height:1.45}
+  .out{aidth:0}
+  .ob{width:200px;background:#fff;border:1.5px solid #f3dcc4;border-radius:10px;padding:8px 11px;font-size:11.5px;color:#6b5b7b;display:flex;align-items:center}
+  .ob b{color:#8a6320}
+  .ob.no{background:#fff6f6;border-color:#f6d8dc;color:#a94a55}
+  .ob.no b{color:#b04a58}
+  .obar{width:26px;display:flex;align-items:center;justify-content:center;color:#c3b6c9;font-size:14px;position:relative}
+  .obar::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#e0d5ea}
+  .obar span{position:relative;background:#f7f4fb;padding:0 3px;font-size:10px;color:#9a8caf}
+
+  table{width:100%;border-collapse:collapse;margin:9px 0 4px;font-size:12.6px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:#fbf5fb;color:#6b5b7b;font-weight:600;text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+  td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+  code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.85em;background:#f4eef6;color:#5d4e6d;border-radius:4px;padding:.1em .35em}
+  .foot{margin-top:24px;padding-top:12px;border-top:1px dashed #e3d5e3;font-size:11.5px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">流程图 · B2 在链路中的位置 + 内部展开</div>
+    <h1>B2 选题目标分析</h1>
+    <p class="sub">上半张看它在哪，下半张看它内部怎么走。</p>
+  </div>
+
+  <h2>一、全链路里，你在第 2 环</h2>
+  <div class="board">
+    <div class="chain">
+      <div class="cbox"><b>B1</b>生成候选<br>0~10 条</div>
+      <div class="arp"><span class="lb">candidates</span></div>
+      <div class="cbox me"><b>B2 ★</b>目标分析<br>strong / weak</div>
+      <div class="arp"><span class="lb">只传 verdict</span></div>
+      <div class="cbox"><b>B3</b>线索分析<br>支撑是否充分</div>
+      <div class="arp"></div>
+      <div class="cbox human"><b>人工</b>决策<br>做 / 改 / 弃</div>
+    </div>
+    <div class="side">
+      <div class="cbox b4"><b>B4</b>账号定位分析<br><span style="font-size:10px">独立并行，不接收前序结论</span></div>
+    </div>
+  </div>
+
+  <h2>二、B2 内部：4 个判定</h2>
+  <div class="board">
+    <div class="vflow">
+
+      <div class="io"><b>输入</b>　goal（可空）　+　candidates（含 id / content / leadIds / linkBases）</div>
+      <div class="vd"></div>
+
+      <div class="decrow">
+        <div class="dbox">
+          <div class="dq">K1 · 候选完整吗？</div>
+          <div class="dr">每条有 id 和 content；数组非空</div>
+        </div>
+        <div class="obar"><span>否</span></div>
+        <div class="ob no"><div><b>报错停止</b><br>不用残缺数据</div></div>
+      </div>
+      <div class="vd"></div>
+
+      <div class="decrow">
+        <div class="dbox">
+          <div class="dq">K2 · goal 是空的吗？</div>
+          <div class="dr">去首尾空白后为空</div>
+        </div>
+        <div class="obar"><span>是</span></div>
+        <div class="ob"><div><b>整批走「不适用」</b><br>not_applicable + na<br>建议写「暂不判断」<br><span style="color:#a94a55">不虚构目标</span></div></div>
+      </div>
+      <div class="vd"></div>
+
+      <div class="decrow">
+        <div class="dbox">
+          <div class="dq">K3 · 逐条判：能明确回应目标吗？</div>
+          <div class="dr">只比「目标」和「候选内容」<br>依据引这两处；偏差只谈对目标的影响</div>
+        </div>
+        <div class="obar"><span>分两路</span></div>
+        <div class="ob" style="flex-direction:column;align-items:flex-start;gap:4px">
+          <div><b>能</b> → completed + strong</div>
+          <div><b>不够</b> → completed + weak</div>
+        </div>
+      </div>
+      <div class="vd"></div>
+
+      <div class="decrow">
+        <div class="dbox">
+          <div class="dq">K4 · 输出合规吗？</div>
+          <div class="dr">条数 = 候选数；candidateId 对应；<br>四段齐；组合合法</div>
+        </div>
+        <div class="obar"><span>不合规</span></div>
+        <div class="ob no"><div><b>该条重写或剔除</b><br>不伪装成 not_applicable</div></div>
+      </div>
+      <div class="vd"></div>
+
+      <div class="io" style="background:#e8f4ff;border-color:#7fb6e0">
+        <b>输出</b>　results[{candidateId, status, verdict, analysis}]
+      </div>
+    </div>
+  </div>
+
+  <h2>三、四个判定的判据速查</h2>
+  <table>
+    <tr><th>判定</th><th>判据</th><th>过了</th><th>不过</th></tr>
+    <tr><td class="k">K1</td><td>每条候选有 id、content；数组非空</td><td>继续</td><td>报错停止</td></tr>
+    <tr><td class="k">K2</td><td>goal 去空白后是否为空</td><td>空 → 整批 not_applicable + na</td><td>非空 → 进 K3</td></tr>
+    <tr><td class="k">K3</td><td>候选内容能否明确回应目标要求</td><td>能 → strong</td><td>不能 → weak（都保留）</td></tr>
+    <tr><td class="k">K4</td><td>条数 / candidateId / 四段 / 组合</td><td>合规 → 输出</td><td>该条重写或剔除</td></tr>
+  </table>
+
+  <h2>四、B2 明确不碰的边界</h2>
+  <table>
+    <tr><td class="k">不看</td><td><code>leadIds</code> / <code>linkBases</code>（那是 B3）</td></tr>
+    <tr><td class="k">不评</td><td>选题内容好不好（只评「符不符合目标」）</td></tr>
+    <tr><td class="k">不评</td><td>账号定位、渠道适配、商业价值（定位是 B4）</td></tr>
+    <tr><td class="k">不淘汰</td><td>strong / weak 都交出去，去留由人工定</td></tr>
+    <tr><td class="k">不重试</td><td>错了就报，不自动再跑一次</td></tr>
+  </table>
+
+  <div class="foot">
+    <p><strong>一句话</strong>：B2 是链路里唯一「只判目标、不做淘汰」的一环——B1 会丢，B3 会核，只有它把全部候选原样交给人工。</p>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dify 搭建 Runbook · B2</title>
+<style>
+  :root{--bg:#fdf6f0;--ink:#5d4e6d;--mute:#9a8caf;--card:#fff;--line:#f0e4f0;--head:#fbf5fb;
+    --coral:#ff9aa2;--mint:#b5ead7;--sky:#a0d2ff;--cream:#ffdac1;--green:#6ec49b;--red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:14.5px;line-height:1.75}
+  .wrap{max-width:1000px;margin:0 auto;padding:32px 24px 64px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);border-radius:20px;padding:24px 30px 20px;box-shadow:var(--shadow);margin-bottom:20px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:8px}
+  h1{font-size:25px;margin:0 0 6px;color:#4b3d5c}
+  .sub{font-size:13.5px;color:#6b5b7b;margin:0}
+
+  .step{background:#fff;border-radius:14px;box-shadow:var(--shadow);margin:16px 0;overflow:hidden;border-top:4px solid var(--lilac,#c7ceea)}
+  .step.b2{border-top-color:var(--sky)}
+  .step.sys{border-top-color:#c9bee0}
+  .step.test{border-top-color:var(--cream)}
+  .step.done{border-top-color:var(--green)}
+  .step__h{display:flex;align-items:baseline;gap:10px;padding:13px 20px;background:#fbfafc;border-bottom:1px solid var(--line)}
+  .num{font-size:12px;font-weight:700;color:var(--coral);letter-spacing:.06em}
+  .step__t{font-size:15.5px;font-weight:700;color:#4b3d5c}
+  .step__b{padding:14px 20px 16px}
+
+  h3{font-size:14.5px;margin:16px 0 6px;color:#5d4e6d}
+  p{margin:7px 0} strong{color:#4b3d5c}
+  ul,ol{margin:7px 0;padding-left:20px} li{margin:3px 0}
+  table{width:100%;border-collapse:collapse;margin:10px 0 6px;font-size:13px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+  code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.85em;background:#f4eef6;color:#5d4e6d;border-radius:4px;padding:.1em .35em}
+  pre{background:#2a2731;color:#e9e3f2;border-radius:10px;padding:13px 15px;overflow:auto;
+    font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace;font-size:12.3px;line-height:1.6}
+  pre .c{color:#8f89a3}
+  .check{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0;font-size:13.5px}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0;font-size:13.5px}
+  .tip{background:#f3f6ff;border-left:4px solid var(--sky);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0;font-size:13.5px}
+  .foot{margin-top:32px;padding-top:14px;border-top:1px dashed #e3d5e3;font-size:12px;color:var(--mute);line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">Runbook · 照着点，跑一遍</div>
+    <h1>Dify 搭建：B2 选题目标分析</h1>
+    <p class="sub">10 步。每步都有「做完怎么确认」。跑完 4 个用例都对，就可以接上下游。</p>
+  </div>
+
+  <div class="step sys">
+    <div class="step__h"><span class="num">STEP 0</span><span class="step__t">开工前确认（3 分钟）</span></div>
+    <div class="step__b">
+      <table>
+        <tr><th>项</th><th>确认什么</th></tr>
+        <tr><td class="k">模型</td><td>模型下拉里至少有一个可用（DeepSeek 优先；没有就用现有 chat 模型）</td></tr>
+        <tr><td class="k">账号</td><td>能在「工作室」创建应用</td></tr>
+        <tr><td class="k">测试数据</td><td>下面 Step 6 的 4 组数据先复制到记事本</td></tr>
+      </table>
+      <div class="warn"><strong>别在这步纠结模型选型</strong>。先用能跑通的，调优放到用例全过之后。</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step__h"><span class="num">STEP 1</span><span class="step__t">建应用</span></div>
+    <div class="step__b">
+      <ol>
+        <li>工作室 → <b>创建空白应用</b></li>
+        <li>类型选 <b>工作流 / Workflow</b>（不是对话流）</li>
+        <li>命名：<code>B2-选题目标分析</code></li>
+      </ol>
+      <div class="check"><strong>确认</strong>：画布上出现「开始」节点，右上角有「发布」。</div>
+    </div>
+  </div>
+
+  <div class="step b2">
+    <div class="step__h"><span class="num">STEP 2</span><span class="step__t">开始节点：只加 2 个变量</span></div>
+    <div class="step__b">
+      <table>
+        <tr><th>变量名（英文）</th><th>类型</th><th>必填</th><th>含义</th></tr>
+        <tr><td class="k"><code>goal</code></td><td>段落</td><td><b>否</b></td><td>选题目标，可为空</td></tr>
+        <tr><td class="k"><code>candidates</code></td><td>段落</td><td><b>是</b></td><td>B1 输出的候选数组</td></tr>
+      </table>
+      <div class="warn">
+        <strong>两个坑</strong>：<br>
+        ① 默认会全勾「必填」，<b>goal 一定要取消</b>——否则空目标场景测不了；<br>
+        ② 变量名只能用英文/数字/下划线，中文存不进去。
+      </div>
+      <div class="check"><strong>确认</strong>：变量列表里是 <code>goal</code>、<code>candidates</code>，只有 candidates 带必填标记。</div>
+    </div>
+  </div>
+
+  <div class="step b2">
+    <div class="step__h"><span class="num">STEP 3</span><span class="step__t">加 LLM 节点：写 SYSTEM</span></div>
+    <div class="step__b">
+      <ol>
+        <li>开始节点右侧「+」→ 选 <b>LLM</b> → 连线</li>
+        <li>模型：有 DeepSeek 选 DeepSeek；温度 <b>0.2～0.3</b></li>
+        <li>SYSTEM 消息里整段粘贴下面内容</li>
+      </ol>
+<pre>你是自媒体选题助手，负责「选题目标分析」。
+
+【输入说明】
+你会收到：选题目标（可能为空）、候选选题数组（每条含 id、content、leadIds、linkBases）。
+linkBases 是上游写的关联说明，本环节忽略它，不要据此分析线索。
+
+【任务】
+对每条候选，判断它与选题目标的匹配关系，逐条输出分析。
+
+【规则】
+1. 判断只能是：强匹配 / 弱匹配 / 不适用
+2. 依据只引用「选题目标」和「候选内容」里的具体信息，不得开展线索分析
+3. 偏差只分析对目标实现的影响（人群、场景、方向是否偏离目标），
+   不评价选题本身好坏，不做账号定位、渠道、商业价值、专业风险的评审
+4. 用户未填写目标时：判断写「不适用」，建议写「暂不判断，待补充选题目标」，
+   偏差写「缺少目标，无法评估目标实现影响」，不得虚构目标
+5. 输出条数必须等于输入候选条数，candidateId 原样返回
+6. 严格只输出 JSON，不要任何多余文字、不要 markdown 代码块标记
+
+【输出格式】
+{"results":[{"candidateId":"candidate_001","status":"completed","verdict":"strong","analysis":"【判断】强匹配。\n【依据】……\n【偏差】……\n【建议】保留。"}]}
+
+字段取值：
+status 只能取 completed / not_applicable
+verdict 只能取 strong / weak / na
+合法组合只有三种：completed+strong、completed+weak、not_applicable+na</pre>
+      <div class="check"><strong>确认</strong>：模型显示、提示词保存成功（画布无红点）。</div>
+    </div>
+  </div>
+
+  <div class="step b2">
+    <div class="step__h"><span class="num">STEP 4</span><span class="step__t">加 USER 消息：插入变量</span></div>
+    <div class="step__b">
+      <ol>
+        <li>在 SYSTEM 块下面点 <b>+ 添加消息</b> → 选 <b>用户 / USER</b></li>
+        <li>输入两行标签，然后用右侧变量面板<b>点选</b>插入变量：</li>
+      </ol>
+<pre>选题目标：
+{{goal}}
+
+候选选题：
+{{candidates}}</pre>
+      <div class="warn">
+        <strong>如果 USER 消息点不进去</strong>（光标卡在 SYSTEM）：把这两行连同变量直接写进 SYSTEM 末尾，效果一样，别卡住。
+      </div>
+      <div class="check"><strong>确认</strong>：看到两个蓝色变量块，不是手打的 <code>{{}}</code> 文本。</div>
+    </div>
+  </div>
+
+  <div class="step b2">
+    <div class="step__h"><span class="num">STEP 5</span><span class="step__t">加输出节点</span></div>
+    <div class="step__b">
+      <ol>
+        <li>LLM 节点右侧「+」→ 选 <b>输出</b>（旧版本叫「结束」）</li>
+        <li>连线：LLM → 输出</li>
+        <li>点开输出节点 → <b>添加输出变量</b> → 值选 LLM 的 <code>text</code></li>
+      </ol>
+      <div class="warn"><strong>不配输出变量会保存报错</strong>，这是新手最常见卡点。</div>
+      <div class="check"><strong>确认</strong>：节点链是 开始 → LLM → 输出，三段全连通。</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step__h"><span class="num">STEP 6</span><span class="step__t">发布，然后跑 4 个用例</span></div>
+    <div class="step__b">
+      <p>右上角 <b>发布</b> → <b>运行</b> → 填变量 → 看输出。</p>
+
+      <h3>U1 正常：有目标 + 2 条候选</h3>
+      <p><b>goal</b>：</p>
+<pre>想聊「如何避免装修超支」</pre>
+      <p><b>candidates</b>：</p>
+<pre>[{"id":"candidate_001","content":"首次装修的人，签合同前要核的 5 项","leadIds":["lead_001"],"linkBases":[{"leadId":"lead_001","basis":"用了「低首报不等于低总价」这一判断"}]},{"id":"candidate_002","content":"装修公司为什么总在最后一个月加价","leadIds":["lead_001"],"linkBases":[{"leadId":"lead_001","basis":"用了报价与最终成本的差额描述"}]}]</pre>
+      <div class="check">
+        <strong>判据</strong>：输出 2 条；<code>candidateId</code> 与输入一致；status=completed；verdict 是 strong 或 weak；analysis 四段齐（【判断】【依据】【偏差】【建议】）。
+      </div>
+
+      <h3>U2 空目标</h3>
+      <p><b>goal</b>：留空　<b>candidates</b>：用 U1 的</p>
+      <div class="check">
+        <strong>判据</strong>：全部 <code>status=not_applicable</code> + <code>verdict=na</code>；建议写「暂不判断」；<b>没有编造目标</b>。
+      </div>
+
+      <h3>U3 候选里带 linkBases（验证不越界）</h3>
+      <p><b>goal</b>：同上 U1　<b>candidates</b>：U1 里已经带 linkBases</p>
+      <div class="check">
+        <strong>判据</strong>：analysis 里<b>不出现</b> <code>lead_001</code> 这类线索标识，<b>不出现</b>「这条线索支撑/不支撑」这类线索分析。出现了就是越界。
+      </div>
+
+      <h3>U4 多条候选</h3>
+      <p><b>candidates</b>：复制 U1 的数组，把 candidate_002 再加一条 <code>candidate_003</code>（内容随便写一条合格的）</p>
+      <div class="check">
+        <strong>判据</strong>：输出 3 条，条数一致，无串号、无遗漏。
+      </div>
+    </div>
+  </div>
+
+  <div class="step test">
+    <div class="step__h"><span class="num">STEP 7</span><span class="step__t">记录结果（把这张表填了）</span></div>
+    <div class="step__b">
+      <table>
+        <tr><th>用例</th><th>通过？</th><th>实际条数</th><th>问题现象</th><th>处理</th></tr>
+        <tr><td>U1 正常</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>U2 空目标</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>U3 不越界</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>U4 多候选</td><td></td><td></td><td></td><td></td></tr>
+      </table>
+      <div class="tip"><strong>只记现象，不猜原因</strong>。比如「U2 输出了 strong」「U1 只有 1 条结果」，写事实，回头一起判断。</div>
+    </div>
+  </div>
+
+  <div class="step done">
+    <div class="step__h"><span class="num">STEP 8</span><span class="step__t">4 个用例全过 → 固化交付信息</span></div>
+    <div class="step__b">
+      <table>
+        <tr><th>要交的东西</th><th>怎么拿</th></tr>
+        <tr><td class="k">应用名 / ID</td><td>应用详情页</td></tr>
+        <tr><td class="k">变量名清单</td><td><code>goal</code>、<code>candidates</code>（软件端按这个传参）</td></tr>
+        <tr><td class="k">输出样例</td><td>U1 和 U2 各存一份完整 JSON</td></tr>
+        <tr><td class="k">模型 + 温度</td><td>截图或记一行字</td></tr>
+      </table>
+      <div class="check"><strong>确认</strong>：把上面四样发给对接人，他那边就能接。</div>
+    </div>
+  </div>
+
+  <div class="step sys">
+    <div class="step__h"><span class="num">STEP 9</span><span class="step__t">接上下游（等回签再做）</span></div>
+    <div class="step__b">
+      <table>
+        <tr><th>上游 B1</th><th>你要确认什么</th></tr>
+        <tr><td>输出格式</td><td>是否为 <code>{"candidates":[{"id","content","leadIds","linkBases"}]}</code></td></tr>
+        <tr><td>多了字段怎么办</td><td>直接透传，B2 忽略未知字段即可</td></tr>
+      </table>
+      <table>
+        <tr><th>下游 B3</th><th>你要提供什么</th></tr>
+        <tr><td>verdict</td><td>从你的 <code>results[].verdict</code> 按 <code>candidateId</code> 映射过去</td></tr>
+        <tr><td>analysis</td><td><b>不提供</b>（防 B3 照抄理由）</td></tr>
+      </table>
+      <div class="warn">B3 那边没回签之前，<b>不要把 verdict 传过去</b>——先按原契约跑。</div>
+    </div>
+  </div>
+
+  <div class="step test">
+    <div class="step__h"><span class="num">STEP 10</span><span class="step__t">卡住了查这张表</span></div>
+    <div class="step__b">
+      <table>
+        <tr><th>现象</th><th>先查</th></tr>
+        <tr><td>变量保存不了</td><td>是不是填了中文变量名</td></tr>
+        <tr><td>保存报「输出节点必须有输出变量」</td><td>Step 5 没配输出变量</td></tr>
+        <tr><td>找不到「结束」节点</td><td>这版叫「输出」</td></tr>
+        <tr><td>输出前面带「好的」</td><td>温度降到 0.2；检查「严格只输出 JSON」那段</td></tr>
+        <tr><td>输出被 ```` ```json ```` 包住</td><td>先剥掉首尾三引号再解析</td></tr>
+        <tr><td>U2 空目标给了 strong/weak</td><td>规则第 4 条没生效，把「不适用」写进输出示例</td></tr>
+        <tr><td>输出条数比输入少</td><td>候选太多或 JSON 太长被截断；先减到 2 条试</td></tr>
+        <tr><td>改完没生效</td><td>重新「发布」再「运行」</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="foot">
+    <p><strong>来源</strong>：《B1/B2/B3 业务标准 V2.5》+《V2.6.1 修订补丁》+《B2 开发清单》。</p>
+    <p><strong>一句话</strong>：2 个变量、1 个 LLM 节点、4 个用例；全过就交，卡住查表。</p>
+  </div>
+
+</div>
+</body>
+</html>

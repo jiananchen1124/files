@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在途跟单 v4</title>
+    <style>
+* {margin:0;padding:0;box-sizing:border-box;font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;}
+body {background:#f5f7fa;padding:20px;}
+.dashboard-title {text-align:center;font-size:24px;font-weight:bold;margin-bottom:24px;color:#1e293b;}
+.kpi-grid {display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:24px;}
+.kpi-card {background:white;border-radius:8px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.08);text-align:center;}
+.kpi-value {font-size:28px;font-weight:bold;color:#1e293b;margin:8px 0;}
+.kpi-label {font-size:14px;color:#64748b;}
+.chart-grid {display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+.chart-card {background:white;border-radius:8px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,0.08);}
+.chart-title {font-size:16px;font-weight:600;margin-bottom:12px;color:#334155;}
+.chart {width:100%;height:320px;}
+.full-width {grid-column:1/-1;}
+.table-card {background:white;border-radius:8px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,0.08);margin-bottom:24px;}
+.table-header {display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.export-btn {background:#3b82f6;color:white;border:none;padding:8px 16px;border-radius:4px;cursor:pointer;font-size:14px;}
+.export-btn:hover {opacity:0.9;}
+table {width:100%;border-collapse:collapse;}
+th {background:#f1f5f9;padding:10px;text-align:left;font-size:13px;color:#475569;font-weight:600;position:sticky;top:0;}
+td {padding:10px;border-bottom:1px solid #f1f5f9;font-size:13px;color:#334155;}
+tr:hover {background:#f8fafc;}
+.tag {display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:500;}
+.table-scroll {max-height:500px;overflow-y:auto;}
+.tip {text-align:center;padding:40px;color:#94a3b8;font-size:14px;}
+
+    .tab-group {display:flex;gap:8px;margin-bottom:12px;}
+    .tab {padding:6px 16px;border-radius:4px;cursor:pointer;background:#f1f5f9;font-size:14px;}
+    .tab.active {background:#3b82f6;color:white;}
+    </style>
+</head>
+<body>
+    <h1 class="dashboard-title">🚚 在途跟单 v4</h1>
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-label">在途订单数</div>
+            <div class="kpi-value" style="color:#ea580c">173单</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">在途采购金额</div>
+            <div class="kpi-value" style="color:#3b82f6">160.87万</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">本周预计到货</div>
+            <div class="kpi-value">0单</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">本月预计到货</div>
+            <div class="kpi-value">0单</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">延迟未入库</div>
+            <div class="kpi-value" style="color:#dc2626">6单</div>
+        </div>
+    </div>
+    <div class="chart-grid">
+        <div class="chart-card">
+            <div class="chart-title">采购单状态分布</div>
+            <div id="statusPie" class="chart"></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-title">到货日历</div>
+            <div class="tab-group">
+                <div class="tab active" onclick="switchView('month')">月视图</div>
+                <div class="tab" onclick="switchView('week')">周视图</div>
+                <div class="tab" onclick="switchView('day')">日视图</div>
+            </div>
+            <div id="arriveChart" class="chart" style="height:260px;"></div>
+        </div>
+        <div class="chart-card full-width">
+            <div class="chart-title">延迟订单TOP10（延迟天数）</div>
+            <div id="delayTop" class="chart"></div>
+        </div>
+    </div>
+    <div class="table-card">
+        <div class="table-header">
+            <div class="chart-title">在途订单明细表（共173条，159条未填预计到货时间）</div>
+            <button class="export-btn" onclick="exportCSV('在途跟单_v4.csv')">导出CSV</button>
+        </div>
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr><th>采购单号</th><th>供应商</th><th>采购时间</th><th>预计到货时间</th><th>采购数量</th><th>采购金额</th><th>采购单状态</th><th>采购员</th><th>延迟天数</th></tr>
+                </thead>
+                <tbody><tr style="background:#fef2f2;">
+        <td>CG2606290201</td>
+        <td>佛山市赛优家具有限公司</td>
+        <td>2025-12-26</td>
+        <td style="color:#dc2626">2025-12-26</td>
+        <td>10</td>
+        <td>¥2.66万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:#dc2626">235天</td>
+    </tr><tr style="background:#fef2f2;">
+        <td>CG2606240306</td>
+        <td>厦门海斯派森电子有限公司</td>
+        <td>2025-12-26</td>
+        <td style="color:#dc2626">2025-12-26</td>
+        <td>500</td>
+        <td>¥17.76万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:#dc2626">235天</td>
+    </tr><tr style="background:#fef2f2;">
+        <td>CG2607060105</td>
+        <td>宏盛家居工厂自营店</td>
+        <td>2025-12-30</td>
+        <td style="color:#dc2626">2025-12-30</td>
+        <td>100</td>
+        <td>¥0.27万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:#dc2626">231天</td>
+    </tr><tr style="background:#fef2f2;">
+        <td>CG2606220203</td>
+        <td>宏盛家居工厂自营店</td>
+        <td>2025-12-30</td>
+        <td style="color:#dc2626">2025-12-30</td>
+        <td>100</td>
+        <td>¥0.3万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:#dc2626">231天</td>
+    </tr><tr style="background:#fef2f2;">
+        <td>CG2607280401</td>
+        <td>阳江市新特体育科技用品有</td>
+        <td>2026-07-28</td>
+        <td style="color:#dc2626">2026-01-05</td>
+        <td>2000</td>
+        <td>¥0.54万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:#dc2626">225天</td>
+    </tr><tr style="background:#fef2f2;">
+        <td>CG2606240103</td>
+        <td>宁波浩创工艺品有限公司</td>
+        <td>2026-01-06</td>
+        <td style="color:#dc2626">2026-01-06</td>
+        <td>500</td>
+        <td>¥0.24万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:#dc2626">224天</td>
+    </tr><tr style="background:#fef2f2;">
+        <td>CG2602070101</td>
+        <td>深圳市美爱美科技有限公司</td>
+        <td>2026-01-06</td>
+        <td style="color:#dc2626">2026-01-06</td>
+        <td>50</td>
+        <td>¥0.2万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>李心爽</td>
+        <td style="color:#dc2626">224天</td>
+    </tr><tr style="background:#fef2f2;">
+        <td>CG2602270301</td>
+        <td>深圳市世纪雅斐贸易有限公</td>
+        <td>2026-01-06</td>
+        <td style="color:#dc2626">2026-01-06</td>
+        <td>50</td>
+        <td>¥0.24万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>李心爽</td>
+        <td style="color:#dc2626">224天</td>
+    </tr><tr style="background:#fef2f2;">
+        <td>CG2607020408</td>
+        <td>山东抒林木制品有限公司</td>
+        <td>2026-01-07</td>
+        <td style="color:#dc2626">2026-01-07</td>
+        <td>498</td>
+        <td>¥1.84万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:#dc2626">223天</td>
+    </tr><tr style="background:#fef2f2;">
+        <td>CG2608130003</td>
+        <td>江门市迈达医疗科技有限公</td>
+        <td>2026-08-13</td>
+        <td style="color:#dc2626">2026-01-08</td>
+        <td>5</td>
+        <td>¥1.4万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:#dc2626">222天</td>
+    </tr><tr style="background:#fef2f2;">
+        <td>CG2601130510</td>
+        <td>曹县木源工艺品有限公司</td>
+        <td>2026-01-13</td>
+        <td style="color:#dc2626">2026-01-13</td>
+        <td>200</td>
+        <td>¥2.38万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>马本学</td>
+        <td style="color:#dc2626">217天</td>
+    </tr><tr style="background:#fef2f2;">
+        <td>CG2608030103</td>
+        <td>丹阳市永生胶业有限公司</td>
+        <td>2026-08-03</td>
+        <td style="color:#dc2626">2026-01-14</td>
+        <td>500</td>
+        <td>¥0.08万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:#dc2626">216天</td>
+    </tr><tr style="background:#fef2f2;">
+        <td>CG2607200402</td>
+        <td>曹县穿透力木制工艺品有限</td>
+        <td>2026-07-20</td>
+        <td style="color:#dc2626">2026-01-20</td>
+        <td>50</td>
+        <td>¥0.21万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:#dc2626">210天</td>
+    </tr><tr style="background:#fef2f2;">
+        <td>CG2603260202</td>
+        <td>佛山市瑞胜科技有限公司</td>
+        <td>2026-01-27</td>
+        <td style="color:#dc2626">2026-01-27</td>
+        <td>5</td>
+        <td>¥0.6万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>牛勇强</td>
+        <td style="color:#dc2626">203天</td>
+    </tr><tr style="">
+        <td>CG2606250005</td>
+        <td>让包裹飞旗舰店</td>
+        <td>2026-06-25</td>
+        <td style="color:">未填写</td>
+        <td>50</td>
+        <td>¥0.22万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>马本学</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2606270201</td>
+        <td>江门市迈达医疗科技有限公</td>
+        <td>2026-06-22</td>
+        <td style="color:">未填写</td>
+        <td>2</td>
+        <td>¥0.64万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2606290004</td>
+        <td>厦门海斯派森电子有限公司</td>
+        <td>2026-06-29</td>
+        <td style="color:">未填写</td>
+        <td>300</td>
+        <td>¥12.43万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">待审核</span></td>
+        <td>李心爽</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2606300304</td>
+        <td>仪征市天辰实木制品厂</td>
+        <td>2026-06-30</td>
+        <td style="color:">未填写</td>
+        <td>100</td>
+        <td>¥1.06万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607030301</td>
+        <td>泰州市鑫垚金属制品有限公</td>
+        <td>2026-07-03</td>
+        <td style="color:">未填写</td>
+        <td>9</td>
+        <td>¥0.03万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607030402</td>
+        <td>江苏宏祺体育用品有限公司</td>
+        <td>2026-07-03</td>
+        <td style="color:">未填写</td>
+        <td>1000</td>
+        <td>¥0.29万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607060004</td>
+        <td>欧诺运动</td>
+        <td>2026-07-06</td>
+        <td style="color:">未填写</td>
+        <td>10</td>
+        <td>¥0.96万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">待审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607060106</td>
+        <td>深圳市丰之健电子科技有限</td>
+        <td>2026-05-11</td>
+        <td style="color:">未填写</td>
+        <td>80</td>
+        <td>¥0.72万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607080401</td>
+        <td>泰州市仁祥金属有限公司</td>
+        <td>2026-07-08</td>
+        <td style="color:">未填写</td>
+        <td>2000</td>
+        <td>¥3.5万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>牛勇强</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607090102</td>
+        <td>东莞市聚源泡棉制品有限公</td>
+        <td>2026-07-09</td>
+        <td style="color:">未填写</td>
+        <td>1000</td>
+        <td>¥0.57万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607090501</td>
+        <td>浙江飞宇竹木制品有限公司</td>
+        <td>2026-07-09</td>
+        <td style="color:">未填写</td>
+        <td>100</td>
+        <td>¥0.1万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607120002</td>
+        <td>盛大</td>
+        <td>2026-07-12</td>
+        <td style="color:">未填写</td>
+        <td>2000</td>
+        <td>¥0.01万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>马本学</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607120003</td>
+        <td>盛大</td>
+        <td>2026-07-12</td>
+        <td style="color:">未填写</td>
+        <td>2000</td>
+        <td>¥0.01万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>马本学</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607140202</td>
+        <td>宏展橡塑制品厂</td>
+        <td>2026-07-14</td>
+        <td style="color:">未填写</td>
+        <td>400</td>
+        <td>¥0.01万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607160102</td>
+        <td>深圳市伊琦健身用品有限公</td>
+        <td>2026-07-16</td>
+        <td style="color:">未填写</td>
+        <td>10</td>
+        <td>¥0.02万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607160402</td>
+        <td>广州富尔乐健康科技股份有</td>
+        <td>2026-07-16</td>
+        <td style="color:">未填写</td>
+        <td>1</td>
+        <td>¥0.35万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607170206</td>
+        <td>温州市东方医疗器械有限公</td>
+        <td>2026-07-17</td>
+        <td style="color:">未填写</td>
+        <td>500</td>
+        <td>¥1.74万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>牛勇强</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607200104</td>
+        <td>深圳市戴迪实业有限公司</td>
+        <td>2026-07-20</td>
+        <td style="color:">未填写</td>
+        <td>100</td>
+        <td>¥1.26万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>李心爽</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607200105</td>
+        <td>海阳市力奔力健身器材有限</td>
+        <td>2026-07-20</td>
+        <td style="color:">未填写</td>
+        <td>200</td>
+        <td>¥0.25万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607200204</td>
+        <td>深圳韦尔泰科科技有限公司</td>
+        <td>2026-07-20</td>
+        <td style="color:">未填写</td>
+        <td>50</td>
+        <td>¥3.96万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>李心爽</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607200207</td>
+        <td>江苏达康健身器材有限公司</td>
+        <td>2026-07-20</td>
+        <td style="color:">未填写</td>
+        <td>200</td>
+        <td>¥0.64万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>李心爽</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607200215</td>
+        <td>海阳市力奔力健身器材有限</td>
+        <td>2026-07-20</td>
+        <td style="color:">未填写</td>
+        <td>500</td>
+        <td>¥0.62万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607200303</td>
+        <td>江苏双博运动科技有限公司</td>
+        <td>2026-07-20</td>
+        <td style="color:">未填写</td>
+        <td>300</td>
+        <td>¥0.54万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>李心爽</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607210001</td>
+        <td>江苏宏祺体育用品有限公司</td>
+        <td>2026-07-21</td>
+        <td style="color:">未填写</td>
+        <td>1000</td>
+        <td>¥0.14万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>李心爽</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607220102</td>
+        <td>金华市恒锐工量具有限公司</td>
+        <td>2026-07-22</td>
+        <td style="color:">未填写</td>
+        <td>500</td>
+        <td>¥0.74万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>李心爽</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607220103</td>
+        <td>浙江烁康机电科技有限公司</td>
+        <td>2026-07-22</td>
+        <td style="color:">未填写</td>
+        <td>200</td>
+        <td>¥5.5万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>李心爽</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607220201</td>
+        <td>东莞市西芹电器有限公司</td>
+        <td>2026-07-22</td>
+        <td style="color:">未填写</td>
+        <td>100</td>
+        <td>¥2.58万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>李心爽</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607220305</td>
+        <td>东莞聚茂高分子材料有限公</td>
+        <td>2026-07-22</td>
+        <td style="color:">未填写</td>
+        <td>1000</td>
+        <td>¥0.4万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607220502</td>
+        <td>东莞市东城金鑫硅胶制品厂</td>
+        <td>2026-07-22</td>
+        <td style="color:">未填写</td>
+        <td>500</td>
+        <td>¥0.17万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607220503</td>
+        <td>久久包装健衡医疗</td>
+        <td>2026-07-22</td>
+        <td style="color:">未填写</td>
+        <td>200</td>
+        <td>¥0.18万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>牛勇强</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607230001</td>
+        <td>蜜图科技（深圳）有限公司</td>
+        <td>2026-07-23</td>
+        <td style="color:">未填写</td>
+        <td>1</td>
+        <td>¥0.01万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607240801</td>
+        <td>深圳市海洋织带有限公司</td>
+        <td>2026-07-24</td>
+        <td style="color:">未填写</td>
+        <td>2000</td>
+        <td>¥0.59万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>牛勇强</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607240802</td>
+        <td>江苏宏祺体育用品有限公司</td>
+        <td>2026-07-24</td>
+        <td style="color:">未填写</td>
+        <td>1000</td>
+        <td>¥0.2万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607240902</td>
+        <td>惠州七双橡塑科技有限公司</td>
+        <td>2026-07-24</td>
+        <td style="color:">未填写</td>
+        <td>200</td>
+        <td>¥0.16万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607241101</td>
+        <td>深圳市丰之健电子科技有限</td>
+        <td>2026-07-24</td>
+        <td style="color:">未填写</td>
+        <td>80</td>
+        <td>¥0.67万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">待审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607250001</td>
+        <td>河北尚睿电子科技有限公司</td>
+        <td>2026-07-25</td>
+        <td style="color:">未填写</td>
+        <td>50</td>
+        <td>¥0.29万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607250401</td>
+        <td>衡水冠运医疗器械有限公司</td>
+        <td>2026-07-25</td>
+        <td style="color:">未填写</td>
+        <td>100</td>
+        <td>¥8.47万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607280008</td>
+        <td>合肥佰斯塔橡胶制品有限公</td>
+        <td>2026-07-28</td>
+        <td style="color:">未填写</td>
+        <td>200</td>
+        <td>¥0.33万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607280202</td>
+        <td>海阳市力奔力健身器材有限</td>
+        <td>2026-07-28</td>
+        <td style="color:">未填写</td>
+        <td>500</td>
+        <td>¥0.89万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607280301</td>
+        <td>江苏双博运动科技有限公司</td>
+        <td>2026-07-28</td>
+        <td style="color:">未填写</td>
+        <td>100</td>
+        <td>¥0.22万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>李心爽</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607280302</td>
+        <td>郑州市滨海商标印刷有限公</td>
+        <td>2026-07-28</td>
+        <td style="color:">未填写</td>
+        <td>2000</td>
+        <td>¥0.07万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>牛勇强</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607290207</td>
+        <td>让包裹飞旗舰店</td>
+        <td>2026-07-29</td>
+        <td style="color:">未填写</td>
+        <td>50</td>
+        <td>¥0.2万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>马本学</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607290303</td>
+        <td>菏泽自来青电子商务有限公</td>
+        <td>2026-07-29</td>
+        <td style="color:">未填写</td>
+        <td>100</td>
+        <td>¥0.21万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607290407</td>
+        <td>泰州市鑫垚金属制品有限公</td>
+        <td>2026-07-29</td>
+        <td style="color:">未填写</td>
+        <td>150</td>
+        <td>¥0.3万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607290408</td>
+        <td>金华市恒锐工量具有限公司</td>
+        <td>2026-07-29</td>
+        <td style="color:">未填写</td>
+        <td>1000</td>
+        <td>¥0.97万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>牛勇强</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607300901</td>
+        <td>盛大</td>
+        <td>2026-07-30</td>
+        <td style="color:">未填写</td>
+        <td>1</td>
+        <td>¥0.01万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>周勇</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2607310002</td>
+        <td>胶州市海兰达塑胶制品厂</td>
+        <td>2026-07-31</td>
+        <td style="color:">未填写</td>
+        <td>1000</td>
+        <td>¥1.03万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">待审核</span></td>
+        <td>周勇</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608010203</td>
+        <td>张家港科瑞-博立</td>
+        <td>2026-08-01</td>
+        <td style="color:">未填写</td>
+        <td>100</td>
+        <td>¥0.0万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">待审核</span></td>
+        <td>牛勇强</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608030001</td>
+        <td>湖州龙萍木刻工艺品有限公</td>
+        <td>2026-08-03</td>
+        <td style="color:">未填写</td>
+        <td>20</td>
+        <td>¥0.2万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608030003</td>
+        <td>广东斐瑞智能技术有限公司</td>
+        <td>2026-08-03</td>
+        <td style="color:">未填写</td>
+        <td>200</td>
+        <td>¥3.94万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608030006</td>
+        <td>江门市迈达医疗科技有限公</td>
+        <td>2026-08-03</td>
+        <td style="color:">未填写</td>
+        <td>5</td>
+        <td>¥1.21万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608030202</td>
+        <td>盛大</td>
+        <td>2026-08-03</td>
+        <td style="color:">未填写</td>
+        <td>1000</td>
+        <td>¥0.0万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>牛勇强</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608030405</td>
+        <td>广州贝美美容设备有限公司</td>
+        <td>2026-08-03</td>
+        <td style="color:">未填写</td>
+        <td>50</td>
+        <td>¥0.77万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608040006</td>
+        <td>广州富尔乐健康科技股份有</td>
+        <td>2026-08-04</td>
+        <td style="color:">未填写</td>
+        <td>1</td>
+        <td>¥0.31万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608040101</td>
+        <td>东莞市鑫汇箱包有限公司</td>
+        <td>2026-08-04</td>
+        <td style="color:">未填写</td>
+        <td>500</td>
+        <td>¥0.32万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">待审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608040102</td>
+        <td>泰州市鑫垚金属制品有限公</td>
+        <td>2026-08-04</td>
+        <td style="color:">未填写</td>
+        <td>50</td>
+        <td>¥0.09万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">待审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608040103</td>
+        <td>张家港市泉涛塑业有限公司</td>
+        <td>2026-08-04</td>
+        <td style="color:">未填写</td>
+        <td>5</td>
+        <td>¥0.01万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608040106</td>
+        <td>网诺旗舰店</td>
+        <td>2026-08-04</td>
+        <td style="color:">未填写</td>
+        <td>500</td>
+        <td>¥0.0万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>牛勇强</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608040301</td>
+        <td>定州卡戎运动用品有限公司</td>
+        <td>2026-08-04</td>
+        <td style="color:">未填写</td>
+        <td>50</td>
+        <td>¥0.09万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608040403</td>
+        <td>温州展悦标牌有限公司</td>
+        <td>2026-08-04</td>
+        <td style="color:">未填写</td>
+        <td>100</td>
+        <td>¥1.43万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>李心爽</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608040404</td>
+        <td>CKR旗舰店</td>
+        <td>2026-08-04</td>
+        <td style="color:">未填写</td>
+        <td>1</td>
+        <td>¥0.0万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>牛勇强</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608050001</td>
+        <td>佛山市星途家具有限公司</td>
+        <td>2026-08-05</td>
+        <td style="color:">未填写</td>
+        <td>20</td>
+        <td>¥0.39万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608050002</td>
+        <td>密封件之家</td>
+        <td>2026-08-05</td>
+        <td style="color:">未填写</td>
+        <td>1000</td>
+        <td>¥0.01万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>牛勇强</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608050003</td>
+        <td>长胜工厂店</td>
+        <td>2026-08-05</td>
+        <td style="color:">未填写</td>
+        <td>200</td>
+        <td>¥0.03万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>牛勇强</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608050004</td>
+        <td>博益包装材料</td>
+        <td>2026-08-05</td>
+        <td style="color:">未填写</td>
+        <td>1000</td>
+        <td>¥0.01万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>牛勇强</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608050202</td>
+        <td>江苏双博运动科技有限公司</td>
+        <td>2026-08-05</td>
+        <td style="color:">未填写</td>
+        <td>300</td>
+        <td>¥0.69万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608050301</td>
+        <td>宁海县普太特机电有限公司</td>
+        <td>2026-08-05</td>
+        <td style="color:">未填写</td>
+        <td>50</td>
+        <td>¥1.62万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608050302</td>
+        <td>司特力旗舰店</td>
+        <td>2026-08-05</td>
+        <td style="color:">未填写</td>
+        <td>1</td>
+        <td>¥0.0万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>牛勇强</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608050303</td>
+        <td>淮安曼达箱包制造有限公司</td>
+        <td>2026-08-05</td>
+        <td style="color:">未填写</td>
+        <td>300</td>
+        <td>¥1.06万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>李心爽</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608050401</td>
+        <td>须水河带子缝制</td>
+        <td>2026-08-05</td>
+        <td style="color:">未填写</td>
+        <td>2</td>
+        <td>¥0.01万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608050402</td>
+        <td>永嘉县源星辅料有限公司</td>
+        <td>2026-08-05</td>
+        <td style="color:">未填写</td>
+        <td>2000</td>
+        <td>¥0.1万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">待审核</span></td>
+        <td>牛勇强</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608050501</td>
+        <td>阳江市新特体育科技用品有</td>
+        <td>2026-08-05</td>
+        <td style="color:">未填写</td>
+        <td>2000</td>
+        <td>¥2.57万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608050502</td>
+        <td>南通金宸腾健身用品有限公</td>
+        <td>2026-08-05</td>
+        <td style="color:">未填写</td>
+        <td>500</td>
+        <td>¥0.13万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">待审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608060002</td>
+        <td>义乌市泳乐户外用品有限公</td>
+        <td>2026-08-06</td>
+        <td style="color:">未填写</td>
+        <td>500</td>
+        <td>¥0.1万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608060202</td>
+        <td>浙江永康科浦医疗器械有限</td>
+        <td>2026-08-06</td>
+        <td style="color:">未填写</td>
+        <td>10</td>
+        <td>¥0.05万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608060203</td>
+        <td>盛大</td>
+        <td>2026-08-06</td>
+        <td style="color:">未填写</td>
+        <td>1</td>
+        <td>¥0.0万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>牛勇强</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608060302</td>
+        <td>东莞市虎门沃康源运动用品</td>
+        <td>2026-08-06</td>
+        <td style="color:">未填写</td>
+        <td>50</td>
+        <td>¥0.03万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608060303</td>
+        <td>博益包装材料</td>
+        <td>2026-08-06</td>
+        <td style="color:">未填写</td>
+        <td>100</td>
+        <td>¥0.0万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>牛勇强</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608060402</td>
+        <td>义乌聚邦玩具有限公司</td>
+        <td>2026-08-06</td>
+        <td style="color:">未填写</td>
+        <td>500</td>
+        <td>¥1.56万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608070002</td>
+        <td>东莞市乐酷芯科技有限公司</td>
+        <td>2026-08-07</td>
+        <td style="color:">未填写</td>
+        <td>50</td>
+        <td>¥0.45万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608070003</td>
+        <td>江门市迈达医疗科技有限公</td>
+        <td>2026-08-07</td>
+        <td style="color:">未填写</td>
+        <td>5</td>
+        <td>¥1.21万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608070201</td>
+        <td>仪征市天辰实木制品厂</td>
+        <td>2026-08-07</td>
+        <td style="color:">未填写</td>
+        <td>50</td>
+        <td>¥0.49万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">待审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608070202</td>
+        <td>保定白沟新城鑫彤箱包制品</td>
+        <td>2026-08-07</td>
+        <td style="color:">未填写</td>
+        <td>200</td>
+        <td>¥0.44万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>马本学</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608070301</td>
+        <td>东莞市宇捷实业投资有限公</td>
+        <td>2026-08-07</td>
+        <td style="color:">未填写</td>
+        <td>2</td>
+        <td>¥0.05万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>牛勇强</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608080001</td>
+        <td>邺都医疗器械旗舰店</td>
+        <td>2026-08-08</td>
+        <td style="color:">未填写</td>
+        <td>20</td>
+        <td>¥0.36万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>牛勇强</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608080004</td>
+        <td>上海述梦科技有限公司</td>
+        <td>2026-08-08</td>
+        <td style="color:">未填写</td>
+        <td>10</td>
+        <td>¥0.02万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>马本学</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608080007</td>
+        <td>强能电气有限公司</td>
+        <td>2026-08-08</td>
+        <td style="color:">未填写</td>
+        <td>50</td>
+        <td>¥0.02万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608080008</td>
+        <td>义乌市蕊发电子商务有限公</td>
+        <td>2026-08-08</td>
+        <td style="color:">未填写</td>
+        <td>50</td>
+        <td>¥0.0万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608080009</td>
+        <td>东莞市亿盾电子有限公司</td>
+        <td>2026-08-08</td>
+        <td style="color:">未填写</td>
+        <td>50</td>
+        <td>¥0.03万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608080010</td>
+        <td>深圳市坪山区铭兴电源商行</td>
+        <td>2026-08-08</td>
+        <td style="color:">未填写</td>
+        <td>50</td>
+        <td>¥0.1万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608080012</td>
+        <td>常州市银锦塑料制品有限公</td>
+        <td>2026-08-08</td>
+        <td style="color:">未填写</td>
+        <td>20</td>
+        <td>¥0.06万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608080014</td>
+        <td>义乌市游檀贸易有限公司</td>
+        <td>2026-08-08</td>
+        <td style="color:">未填写</td>
+        <td>100</td>
+        <td>¥0.02万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608080101</td>
+        <td>深圳市怡康科技有限公司</td>
+        <td>2026-08-08</td>
+        <td style="color:">未填写</td>
+        <td>20</td>
+        <td>¥0.0万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">待审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608080103</td>
+        <td>义乌市正高电子商务有限公</td>
+        <td>2026-08-08</td>
+        <td style="color:">未填写</td>
+        <td>50</td>
+        <td>¥0.0万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">待审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608080104</td>
+        <td>德清瑞达纺织品有限公司</td>
+        <td>2026-08-08</td>
+        <td style="color:">未填写</td>
+        <td>100</td>
+        <td>¥0.16万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>马本学</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608080202</td>
+        <td>dasany旗舰店</td>
+        <td>2026-08-08</td>
+        <td style="color:">未填写</td>
+        <td>100</td>
+        <td>¥0.07万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608080203</td>
+        <td>上海述梦科技有限公司</td>
+        <td>2026-08-08</td>
+        <td style="color:">未填写</td>
+        <td>20</td>
+        <td>¥0.15万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608080301</td>
+        <td>苍南县友春制袋厂</td>
+        <td>2026-08-08</td>
+        <td style="color:">未填写</td>
+        <td>150</td>
+        <td>¥0.02万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>马本学</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608080303</td>
+        <td>国外进口</td>
+        <td>2026-08-08</td>
+        <td style="color:">未填写</td>
+        <td>1</td>
+        <td>¥0.0万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">待审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608080401</td>
+        <td>义乌市灵光体育用品有限公</td>
+        <td>2026-08-08</td>
+        <td style="color:">未填写</td>
+        <td>5</td>
+        <td>¥0.0万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608080402</td>
+        <td>上海工量具批发中心</td>
+        <td>2026-08-08</td>
+        <td style="color:">未填写</td>
+        <td>1</td>
+        <td>¥0.0万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>牛勇强</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608080403</td>
+        <td>邢台耀麟轴承销售</td>
+        <td>2026-08-08</td>
+        <td style="color:">未填写</td>
+        <td>100</td>
+        <td>¥0.05万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608080405</td>
+        <td>张家港市泉涛塑业有限公司</td>
+        <td>2026-08-08</td>
+        <td style="color:">未填写</td>
+        <td>20</td>
+        <td>¥0.03万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608080406</td>
+        <td>深圳市康骏宏科技有限公司</td>
+        <td>2026-08-08</td>
+        <td style="color:">未填写</td>
+        <td>500</td>
+        <td>¥0.28万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">待审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608080502</td>
+        <td>桂林市汉为精密技术有限公</td>
+        <td>2026-08-08</td>
+        <td style="color:">未填写</td>
+        <td>50</td>
+        <td>¥0.1万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608080503</td>
+        <td>宁波拓丰文体用品有限公司</td>
+        <td>2026-08-08</td>
+        <td style="color:">未填写</td>
+        <td>20</td>
+        <td>¥0.04万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608080505</td>
+        <td>海阳市力奔力健身器材有限</td>
+        <td>2026-08-08</td>
+        <td style="color:">未填写</td>
+        <td>500</td>
+        <td>¥0.81万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608100001</td>
+        <td>江苏双博运动科技有限公司</td>
+        <td>2026-08-10</td>
+        <td style="color:">未填写</td>
+        <td>300</td>
+        <td>¥0.92万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>李心爽</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608100002</td>
+        <td>深圳皇泰实业有限公司</td>
+        <td>2026-08-10</td>
+        <td style="color:">未填写</td>
+        <td>5</td>
+        <td>¥0.21万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>马本学</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608100003</td>
+        <td>东莞市迪彩电子科技有限公</td>
+        <td>2026-08-10</td>
+        <td style="color:">未填写</td>
+        <td>50</td>
+        <td>¥0.08万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>李心爽</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608100201</td>
+        <td>佛山市瑞胜科技有限公司</td>
+        <td>2026-08-10</td>
+        <td style="color:">未填写</td>
+        <td>10</td>
+        <td>¥1.2万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>马本学</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608100206</td>
+        <td>武义炫鑫电器有限公司</td>
+        <td>2026-08-10</td>
+        <td style="color:">未填写</td>
+        <td>50</td>
+        <td>¥0.8万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">待审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608100207</td>
+        <td>专业电动工具配件销售维修</td>
+        <td>2026-08-10</td>
+        <td style="color:">未填写</td>
+        <td>1</td>
+        <td>¥0.0万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>牛勇强</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608100503</td>
+        <td>铭之锦家纺百货</td>
+        <td>2026-08-10</td>
+        <td style="color:">未填写</td>
+        <td>1</td>
+        <td>¥0.0万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>周勇</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608100603</td>
+        <td>东莞市绿彩硅胶制品有限公</td>
+        <td>2026-08-10</td>
+        <td style="color:">未填写</td>
+        <td>200</td>
+        <td>¥0.06万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608100703</td>
+        <td>精鑫热熔胶厂</td>
+        <td>2026-08-10</td>
+        <td style="color:">未填写</td>
+        <td>100</td>
+        <td>¥0.01万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>牛勇强</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608110101</td>
+        <td>义乌市德钰体育用品有限公</td>
+        <td>2026-08-11</td>
+        <td style="color:">未填写</td>
+        <td>50</td>
+        <td>¥0.46万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608110401</td>
+        <td>温州康翼电子科技有限公司</td>
+        <td>2026-08-11</td>
+        <td style="color:">未填写</td>
+        <td>10</td>
+        <td>¥0.11万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608110501</td>
+        <td>宁波优鉴科技有限公司</td>
+        <td>2026-08-11</td>
+        <td style="color:">未填写</td>
+        <td>20</td>
+        <td>¥0.2万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608110601</td>
+        <td>锂电池数码</td>
+        <td>2026-08-11</td>
+        <td style="color:">未填写</td>
+        <td>50</td>
+        <td>¥0.21万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>马本学</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608120101</td>
+        <td>张家港市振兴科学仪器有限</td>
+        <td>2026-08-12</td>
+        <td style="color:">未填写</td>
+        <td>100</td>
+        <td>¥0.44万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">待审核</span></td>
+        <td>牛勇强</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608120102</td>
+        <td>盛大</td>
+        <td>2026-08-12</td>
+        <td style="color:">未填写</td>
+        <td>500</td>
+        <td>¥0.0万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">待审核</span></td>
+        <td>牛勇强</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608120103</td>
+        <td>上海美地凯医疗器械有限公</td>
+        <td>2026-08-12</td>
+        <td style="color:">未填写</td>
+        <td>40</td>
+        <td>¥0.04万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>马本学</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608120104</td>
+        <td>海阳市力奔力健身器材有限</td>
+        <td>2026-08-12</td>
+        <td style="color:">未填写</td>
+        <td>500</td>
+        <td>¥0.32万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>李心爽</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608120105</td>
+        <td>龙门县冠承竹木制品有限公</td>
+        <td>2026-08-12</td>
+        <td style="color:">未填写</td>
+        <td>5</td>
+        <td>¥0.0万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608120201</td>
+        <td>张家港市振兴科学仪器有限</td>
+        <td>2026-08-12</td>
+        <td style="color:">未填写</td>
+        <td>5</td>
+        <td>¥0.38万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">待审核</span></td>
+        <td>牛勇强</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608120301</td>
+        <td>宁波优鉴科技有限公司</td>
+        <td>2026-08-12</td>
+        <td style="color:">未填写</td>
+        <td>30</td>
+        <td>¥0.28万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">待审核</span></td>
+        <td>马本学</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608120302</td>
+        <td>永康市炫尔体育用具厂</td>
+        <td>2026-08-12</td>
+        <td style="color:">未填写</td>
+        <td>10</td>
+        <td>¥0.06万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>马本学</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608120303</td>
+        <td>深圳市丰之健电子科技有限</td>
+        <td>2026-08-12</td>
+        <td style="color:">未填写</td>
+        <td>50</td>
+        <td>¥0.45万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608120304</td>
+        <td>深圳市柯耐斯新材料科技有</td>
+        <td>2026-08-12</td>
+        <td style="color:">未填写</td>
+        <td>2400</td>
+        <td>¥0.0万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">待审核</span></td>
+        <td>牛勇强</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608120401</td>
+        <td>宏瑞收缩膜</td>
+        <td>2026-08-12</td>
+        <td style="color:">未填写</td>
+        <td>1</td>
+        <td>¥0.0万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>牛勇强</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608120501</td>
+        <td>深圳市新力源纺织品有限公</td>
+        <td>2026-08-12</td>
+        <td style="color:">未填写</td>
+        <td>200</td>
+        <td>¥0.01万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608120502</td>
+        <td>盛大</td>
+        <td>2026-08-12</td>
+        <td style="color:">未填写</td>
+        <td>5</td>
+        <td>¥0.04万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608120601</td>
+        <td>上海述梦科技有限公司</td>
+        <td>2026-08-12</td>
+        <td style="color:">未填写</td>
+        <td>60</td>
+        <td>¥0.11万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608130001</td>
+        <td>盛大</td>
+        <td>2026-08-13</td>
+        <td style="color:">未填写</td>
+        <td>10</td>
+        <td>¥0.04万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2608130002</td>
+        <td>蜜图科技（深圳）有限公司</td>
+        <td>2026-08-13</td>
+        <td style="color:">未填写</td>
+        <td>5</td>
+        <td>¥0.08万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2605140402</td>
+        <td>迈奇矫正鞋</td>
+        <td>2026-05-14</td>
+        <td style="color:">未填写</td>
+        <td>4</td>
+        <td>¥0.07万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>心爽</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2605190301</td>
+        <td>江苏双博运动科技有限公司</td>
+        <td>2026-04-02</td>
+        <td style="color:">未填写</td>
+        <td>300</td>
+        <td>¥0.92万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>心爽</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2605210401</td>
+        <td>北京银龄云伴科技有限公司</td>
+        <td>2026-05-21</td>
+        <td style="color:">未填写</td>
+        <td>5</td>
+        <td>¥0.2万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2605220103</td>
+        <td>源春科技（深圳）有限公司</td>
+        <td>2026-05-22</td>
+        <td style="color:">未填写</td>
+        <td>2</td>
+        <td>¥0.06万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2605230201</td>
+        <td>江苏双博运动科技有限公司</td>
+        <td>2026-05-23</td>
+        <td style="color:">未填写</td>
+        <td>50</td>
+        <td>¥0.92万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2605270501</td>
+        <td>江苏双博运动科技有限公司</td>
+        <td>2026-05-27</td>
+        <td style="color:">未填写</td>
+        <td>300</td>
+        <td>¥0.6万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2606060402</td>
+        <td>江苏双博运动科技有限公司</td>
+        <td>2026-06-06</td>
+        <td style="color:">未填写</td>
+        <td>100</td>
+        <td>¥0.21万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>郑可可</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2606060403</td>
+        <td>济南路悦体育用品有限公司</td>
+        <td>2026-02-11</td>
+        <td style="color:">未填写</td>
+        <td>200</td>
+        <td>¥1.15万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>马本学</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2606100201</td>
+        <td>盛大</td>
+        <td>2026-06-10</td>
+        <td style="color:">未填写</td>
+        <td>5</td>
+        <td>¥0.02万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>马本学</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2606150002</td>
+        <td>江苏双博运动科技有限公司</td>
+        <td>2026-06-15</td>
+        <td style="color:">未填写</td>
+        <td>100</td>
+        <td>¥0.7万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>李心爽</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2606150103</td>
+        <td>逸驰体育用品企业店</td>
+        <td>2026-06-15</td>
+        <td style="color:">未填写</td>
+        <td>5</td>
+        <td>¥0.19万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>马本学</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2606240603</td>
+        <td>江苏双博运动科技有限公司</td>
+        <td>2026-06-24</td>
+        <td style="color:">未填写</td>
+        <td>1000</td>
+        <td>¥0.62万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>贾鑫鑫</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2603180403</td>
+        <td>厦门海斯派森电子有限公司</td>
+        <td>2026-03-18</td>
+        <td style="color:">未填写</td>
+        <td>1000</td>
+        <td>¥31.75万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>心爽</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2603190101</td>
+        <td>泰州市嵘志金属制品有限公</td>
+        <td>2026-03-19</td>
+        <td style="color:">未填写</td>
+        <td>5</td>
+        <td>¥0.03万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>韩甜</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2603300302</td>
+        <td>泰州市鑫垚金属制品有限公</td>
+        <td>2026-03-30</td>
+        <td style="color:">未填写</td>
+        <td>50</td>
+        <td>¥0.09万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>心爽</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2604140601</td>
+        <td>江苏双博运动科技有限公司</td>
+        <td>2026-04-14</td>
+        <td style="color:">未填写</td>
+        <td>200</td>
+        <td>¥3.32万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>心爽</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2604170401</td>
+        <td>东莞市美诗莱格科技有限公</td>
+        <td>2026-01-29</td>
+        <td style="color:">未填写</td>
+        <td>100</td>
+        <td>¥0.08万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>马本学</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2604270102</td>
+        <td>高登</td>
+        <td>2026-04-23</td>
+        <td style="color:">未填写</td>
+        <td>100</td>
+        <td>¥5.5万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>心爽</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2602090301</td>
+        <td>厦门和智达电子科技有限公</td>
+        <td>2026-02-09</td>
+        <td style="color:">未填写</td>
+        <td>60</td>
+        <td>¥1.8万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>李心爽</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2602240108</td>
+        <td>永康市馨海智能科技有限公</td>
+        <td>2026-02-24</td>
+        <td style="color:">未填写</td>
+        <td>5</td>
+        <td>¥0.01万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>韩甜</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2603030001</td>
+        <td>丹阳市永生胶业有限公司</td>
+        <td>2026-03-03</td>
+        <td style="color:">未填写</td>
+        <td>500</td>
+        <td>¥0.07万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>心爽</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2603070001</td>
+        <td>空气波、腰椎按摩仪、膝关</td>
+        <td>2026-03-07</td>
+        <td style="color:">未填写</td>
+        <td>16</td>
+        <td>¥0.17万</td>
+        <td><span class="tag" style="background:#ea580c20;color:#ea580c">已审核</span></td>
+        <td>马本学</td>
+        <td style="color:">-</td>
+    </tr><tr style="">
+        <td>CG2603100001</td>
+        <td>济南路悦体育用品有限公司</td>
+        <td>2026-03-10</td>
+        <td style="color:">未填写</td>
+        <td>200</td>
+        <td>¥1.15万</td>
+        <td><span class="tag" style="background:#ca8a0420;color:#ca8a04">部分入库</span></td>
+        <td>心爽</td>
+        <td style="color:">-</td>
+    </tr></tbody>
+            </table>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script>
+        echarts.init(document.getElementById('statusPie')).setOption({tooltip:{trigger:'item'},legend:{bottom:0},series:[{type:'pie',radius:['40%','70%'],data:[{"value": 117, "name": "已审核", "itemStyle": {"color": "#ea580c"}}, {"value": 36, "name": "部分入库", "itemStyle": {"color": "#ca8a04"}}, {"value": 20, "name": "待审核", "itemStyle": {"color": "#ea580c"}}],label:{formatter:'{b}: {c}单'}}]});
+        const chartData = {
+            month: {names:[], values:[], title:'未来3个月到货金额(万)'},
+            week: {names:[], values:[], title:'未来4周到货金额(万)'},
+            day: {names:[], values:[], title:'未来7天到货金额(万)'}
+        };
+        const arriveChart = echarts.init(document.getElementById('arriveChart'));
+        function renderView(type) {
+            const d = chartData[type];
+            arriveChart.setOption({tooltip:{trigger:'axis'},xAxis:{type:'category',data:d.names},yAxis:{type:'value',name:'万元'},series:[{type:'bar',data:d.values,itemStyle:{color:COLOR_GREEN},label:{show:true,position:'top'}}]}, true);
+        }
+        renderView('month');
+        function switchView(type) {
+            document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+            event.target.classList.add('active');
+            renderView(type);
+        }
+        echarts.init(document.getElementById('delayTop')).setOption({tooltip:{trigger:'axis',formatter:'{b}: 延迟{c}天'},grid:{left:120},xAxis:{type:'value'},yAxis:{type:'category',data:["江门市迈达医疗科技有限公", "山东抒林木制品有限公司", "深圳市世纪雅斐贸易有限公", "深圳市美爱美科技有限公司", "宁波浩创工艺品有限公司", "阳江市新特体育科技用品有", "宏盛家居工厂自营店", "宏盛家居工厂自营店", "厦门海斯派森电子有限公司", "佛山市赛优家具有限公司"],axisLabel:{fontSize:10}},series:[{type:'bar',data:[222.0, 223.0, 224.0, 224.0, 224.0, 225.0, 231.0, 231.0, 235.0, 235.0],itemStyle:{color:COLOR_RED},label:{show:true,position:'right',formatter:'{c}天'}}]});
+        window.addEventListener('resize', () => {
+            document.querySelectorAll('.chart').forEach(el => {
+                const chart = echarts.getInstanceByDom(el);
+                if(chart) chart.resize();
+            });
+        });
+    </script>
+</body>
+</html>

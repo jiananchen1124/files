@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FDE 个人学练笔记</title>
+<style>
+  :root{
+    --bg:#fdf6f0; --ink:#5d4e6d; --ink2:#7a6b8a; --mute:#9a8caf; --mute2:#b4a7c4;
+    --card:#ffffff; --line:#f0e4f0; --head:#fbf5fb;
+    --coral:#ff9aa2; --mint:#b5ead7; --peach:#ffb7b2; --cream:#ffdac1;
+    --lilac:#c7ceea; --sky:#a0d2ff; --green:#6ec49b; --red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:15px; line-height:1.78; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1040px; margin:0 auto; padding:40px 28px 72px}
+  .banner{
+    background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);
+    border-radius:20px; padding:30px 32px 26px; box-shadow:var(--shadow); margin-bottom:26px;
+  }
+  .eyebrow{font-size:12px; letter-spacing:.14em; color:#7a6b8a; margin-bottom:10px}
+  h1{font-size:30px; line-height:1.32; margin:0 0 10px; color:#4b3d5c}
+  .sub{font-size:14px; color:#6b5b7b; margin:0}
+  .pills{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
+  .pill{font-size:12.5px; padding:4px 12px; border-radius:999px; background:#fff; color:#6b5b7b; box-shadow:0 2px 8px rgba(180,160,200,.14)}
+  .pill.main{background:var(--coral); color:#fff}
+  .pill.dim{background:rgba(255,255,255,.62); color:#8c7d9c}
+
+  .toc{display:flex; flex-wrap:wrap; gap:8px 10px; margin:0 0 32px; padding:15px 18px; background:#fff; border-radius:14px; box-shadow:var(--shadow); font-size:13px}
+  .toc a{color:#6b5b7b; text-decoration:none; padding:3px 9px; border-radius:8px; background:#fbf5fb; border:1px solid var(--line); white-space:nowrap}
+  .toc a:hover{background:#ffe0ec}
+
+  h2{font-size:19.5px; margin:42px 0 14px; padding-left:13px; border-left:5px solid #ffb5c5; color:#4b3d5c; line-height:1.4}
+  h3{font-size:16px; margin:22px 0 10px; color:#5d4e6d}
+  p{margin:10px 0}
+  ul,ol{margin:10px 0; padding-left:22px}
+  li{margin:5px 0}
+  strong{color:#4b3d5c}
+
+  .card{background:var(--card); border-radius:14px; padding:18px 22px; box-shadow:var(--shadow); margin:16px 0}
+  .quote{border-left:3px solid var(--lilac); padding:6px 0 6px 16px; color:#6b5b7b; margin:16px 0}
+  .warn{background:#fff8f5; border-left:4px solid var(--coral); border-radius:0 12px 12px 0; padding:14px 18px; margin:16px 0}
+  .ok{background:#f5fdf9; border-left:4px solid var(--green); border-radius:0 12px 12px 0; padding:14px 18px; margin:16px 0}
+  .lock{background:#f3f6ff; border-left:4px solid #8fa8d8; border-radius:0 12px 12px 0; padding:14px 18px; margin:16px 0}
+
+  table{width:100%; border-collapse:collapse; margin:14px 0 6px; font-size:13.5px; background:#fff; border-radius:12px; overflow:hidden; box-shadow:var(--shadow)}
+  th{background:var(--head); color:#6b5b7b; font-weight:600; text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); white-space:nowrap}
+  td{padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td.num{font-variant-numeric:tabular-nums; white-space:nowrap}
+
+  .vote{display:flex; gap:9px; flex-wrap:wrap; margin:14px 0 4px}
+  .vote div{flex:1 1 100px; background:#fff; border-radius:12px; padding:11px 13px; box-shadow:var(--shadow); border-top:4px solid var(--lilac)}
+  .vote div.on{border-top-color:var(--coral); background:#fffafb}
+  .vote .n{font-size:24px; font-weight:700; color:#4b3d5c; line-height:1.2}
+  .vote .t{font-size:12px; color:var(--mute)}
+
+  .tag{display:inline-block; font-size:11.5px; padding:1px 8px; border-radius:6px; white-space:nowrap}
+  .tag.y{background:var(--mint); color:#3f6b5b}
+  .tag.n{background:#efeaee; color:#8c7d9c}
+  .tag.w{background:var(--cream); color:#8a6320}
+  .tag.d{background:var(--sky); color:#2f5f86}
+  .tag.r{background:#ffe6e8; color:#a94a55}
+
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  @media (max-width:760px){ .grid2{grid-template-columns:1fr} h1{font-size:24px} .wrap{padding:24px 16px 56px} }
+
+  .chg{display:grid; grid-template-columns:auto 1fr; gap:6px 14px; align-items:start; font-size:14px}
+  .chg .old{color:#a99ab8; text-decoration:line-through}
+  .chg .new{color:#4b3d5c; font-weight:600}
+
+  .foot{margin-top:48px; padding-top:18px; border-top:1px dashed #e3d5e3; font-size:12.5px; color:var(--mute); line-height:1.9}
+  @media print{ .toc{display:none} body{background:#fff} .card,table{box-shadow:none; border:1px solid #eee} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">个人学练 · 保密 · 与公司无关</div>
+    <h1>FDE 个人学练笔记</h1>
+    <p class="sub">2026-10-24 ｜ 性质：公司之外的个人学习，可能是兼职副业 ｜ 原则：不进公司体系、不用公司资源、不外传</p>
+    <div class="pills">
+      <span class="pill main">② 新咨询 · 主线（小单）</span>
+      <span class="pill dim">⑥ Agent 产品 · 支线（慢养）</span>
+      <span class="pill dim">⑤ 企业服务 · 暂不可行</span>
+      <span class="pill dim">③④⑦ · 不碰</span>
+    </div>
+  </div>
+
+  <nav class="toc">
+    <a href="#c0">00 改口</a>
+    <a href="#c1">01 三条边界</a>
+    <a href="#c2">02 兼职形态重算</a>
+    <a href="#c3">03 测评重读</a>
+    <a href="#c4">04 素材从哪来</a>
+    <a href="#c5">05 学习节奏</a>
+    <a href="#c6">06 变现（小步）</a>
+    <a href="#c7">07 保密与风控</a>
+    <a href="#c8">08 90 天</a>
+    <a href="#c9">09 三个判断</a>
+    <a href="#c10">10 红线与名词</a>
+  </nav>
+
+  <h2 id="c0">00 · 先改口：上次我把它当公司项目了，错在三处</h2>
+  <table>
+    <tr><th>上次我说的</th><th>改成</th></tr>
+    <tr>
+      <td class="num" style="text-decoration:line-through; color:#a99ab8">"公司立项还是个人副业？写进 OKR"</td>
+      <td><strong>不立项、不进 OKR、不对齐老板。</strong>这是你自己的事，公司不需要知道。</td>
+    </tr>
+    <tr>
+      <td class="num" style="text-decoration:line-through; color:#a99ab8">"用你 100 人的团队交付，你只出方案"</td>
+      <td><strong>不用公司的人、设备、账号、数据。</strong>一个人做，就按一个人的量算。</td>
+    </tr>
+    <tr>
+      <td class="num" style="text-decoration:line-through; color:#a99ab8">"拿你们那条爆品线做样板间，卖给同行"</td>
+      <td><strong>公司场景只能练方法，不能当对外案例卖。</strong>成果归公司，对外只讲脱敏后的方法。</td>
+    </tr>
+  </table>
+  <p>顺带把规模也砍掉：课程里 ② 的"年 6–10 单、20–60 万"是<strong>全职</strong>的数字。兼职版本是<strong>年 3–5 单、5–15 万</strong>——先按这个心理预期做，超了是惊喜。</p>
+
+  <h2 id="c1">01 · 三条边界（先立规矩，再谈方法）</h2>
+  <div class="lock">
+    <h3 style="margin-top:4px">边界一：保密</h3>
+    <ul>
+      <li>不向公司任何人（含团队、同层、老板）提这件事。<strong>被问起就说"在学 AI"</strong>——这是真话，不需要解释用途。</li>
+      <li>文件只放个人目录，不放进公司共享盘、企业微信文档、团队群。</li>
+      <li>如果这台是公司电脑：<strong>注意留痕</strong>。能放移动硬盘/个人网盘（加密）就放那儿，别用公司账号自动同步。</li>
+    </ul>
+  </div>
+  <div class="lock">
+    <h3 style="margin-top:4px">边界二：资源</h3>
+    <ul>
+      <li>不用公司数据、客户名单、供应商资料、系统账号、付费工具额度。</li>
+      <li>不用上班时间、不用团队工时、不求同事帮忙。</li>
+      <li>练手可以在工作里"顺手用"（那是你的本职判断），但那是<strong>公司的项目</strong>，不是你的单子。</li>
+    </ul>
+  </div>
+  <div class="lock">
+    <h3 style="margin-top:4px">边界三：成果</h3>
+    <ul>
+      <li>在公司场景里练出来的<strong>方法和手感归你</strong>；<strong>案例、数据、客户关系归公司</strong>。</li>
+      <li>对外一律脱敏：不说公司名、不说产品名、不说数字，用"我以前服务过一家运动恢复品牌"这种口径。</li>
+      <li>不接公司的客户和供应商——那是利益冲突，也是最容易出事的地方。</li>
+    </ul>
+  </div>
+
+  <h2 id="c2">02 · 兼职形态下，七种模式要重算一遍</h2>
+  <p>上次我按"全职创业者"排的序，套到你身上不成立。按<strong>每周 4–6 小时、一个人、不能驻场、不能组队</strong>重算：</p>
+  <table>
+    <tr><th>模式</th><th>兼职兼容性</th><th>真实成本</th><th>结论</th></tr>
+    <tr>
+      <td>② 新咨询</td>
+      <td><span class="tag y">兼容</span>诊断可线上、方案可晚上写</td>
+      <td>一单 10–20 小时，跨 1–2 周</td>
+      <td>主线。但只能接<strong>小单</strong>（3 千–2 万），接不了 8 万的落地</td>
+    </tr>
+    <tr>
+      <td>⑥ Agent 产品</td>
+      <td><span class="tag y">最兼容</span>纯异步、无客户会议、无驻场</td>
+      <td>前期 100 小时以上，6–9 个月才可能见钱</td>
+      <td>支线，慢养。<strong>可以押一点，但不能押上全部信心</strong>——你产品判断力是 3 分</td>
+    </tr>
+    <tr>
+      <td>⑤ 企业服务</td>
+      <td><span class="tag r">不可行</span>要驻场、要维护、要交付团队</td>
+      <td>年 10–15 家 = 至少 1.5 个全职的人</td>
+      <td>砍掉。等你哪天不打工了再说</td>
+    </tr>
+    <tr>
+      <td>④ 代运营</td>
+      <td><span class="tag r">不可行</span>按天响应、改稿无穷</td>
+      <td>上班时间根本给不了</td>
+      <td>不做。这本来就是"你最不能忍的苦"</td>
+    </tr>
+    <tr>
+      <td>③ 培训 / ⑦ 职业培训</td>
+      <td><span class="tag w">兼容但有红线</span></td>
+      <td>备课重、复购靠口碑</td>
+      <td>不做。<strong>未跑通闭环前卖课 = 割韭菜</strong>，这条你比谁都认</td>
+    </tr>
+    <tr>
+      <td>① AI 原生</td>
+      <td><span class="tag y">兼容</span>做自己的东西</td>
+      <td>从 0 起量，慢</td>
+      <td>把它当<strong>练手场</strong>，不当生意：<strong>自己的号</strong>就是最好的试验田</td>
+    </tr>
+  </table>
+
+  <div class="ok">
+    <strong>结论：主线 ②（接小单）+ 支线 ⑥（慢养一个小工具）+ 练手场 ①（自己的号）。</strong>
+    这三条有一个共同点：<strong>都不需要别人配合、不需要请假、不需要团队</strong>——兼职能活的只有这种形态。
+  </div>
+
+  <h2 id="c3">03 · 测评重读（2·4·2·5·2·2·5·2）</h2>
+  <div class="vote">
+    <div><div class="n">0</div><div class="t">① 原生</div></div>
+    <div class="on"><div class="n">5</div><div class="t">② 新咨询</div></div>
+    <div><div class="n">0</div><div class="t">③ 培训</div></div>
+    <div><div class="n">1</div><div class="t">④ 代运营</div></div>
+    <div class="on"><div class="n">2</div><div class="t">⑤ 企业服务</div></div>
+    <div><div class="n">0</div><div class="t">⑥ 产品</div></div>
+    <div><div class="n">0</div><div class="t">⑦ 职培</div></div>
+  </div>
+  <p>结论不变：<strong>② 是主模式</strong>（5 票，且内部一致）。但有两处要打折：</p>
+  <ul>
+    <li><strong>第 2、7 题是反向题</strong>：选"最不能忍 / 最怕"，编号代表"这种苦受不了"。所以 ④ 那 1 票是排除项，⑤ 的 2 票里有一票是"怕交付被追责"。</li>
+    <li><strong>第 6 题（谁给你第一笔钱）答的是 HR 老同事</strong>——他们会为招聘/绩效/组织付钱，不会为"AI 落地"付钱。这条关系资产是虚的，最多引荐。</li>
+  </ul>
+  <p class="quote">一句话画像：<strong>你是"业务沟通满级、技术要靠练、交付靠自觉"的人</strong>。兼职形态下，这个组合最合适的活是"帮人把一段流程理清楚并跑通"，不是"替人扛一整套系统"。</p>
+
+  <h2 id="c4">04 · 素材从哪来（不碰公司）</h2>
+  <table>
+    <tr><th>素材</th><th>能练什么</th><th>对外能讲吗</th><th>风险</th></tr>
+    <tr>
+      <td>自己的账号（抖音/视频号/小红书任一）</td>
+      <td>选题 → 脚本 → 发布 → 数据复盘 全链路；内容工作流</td>
+      <td><span class="tag y">能</span>这是你自己的资产</td>
+      <td>低。但要真做，不做假号</td>
+    </tr>
+    <tr>
+      <td>熟人的小生意（非公司客户/供应商）</td>
+      <td>客服知识库、内容代做、选品清单——最接近真实客户</td>
+      <td><span class="tag w">脱敏后能</span>"一家本地小店"</td>
+      <td>中。要事先说清免费/低价、边界在哪</td>
+    </tr>
+    <tr>
+      <td>公开数据 + 模拟场景</td>
+      <td>做 demo、练报价、练方案结构</td>
+      <td><span class="tag y">能</span>纯方法演示</td>
+      <td>低。但客户一看就知道没真做过</td>
+    </tr>
+    <tr>
+      <td>公司里顺手用的场景</td>
+      <td>练方法、练手感（那是本职）</td>
+      <td><span class="tag r">不能</span>成果归公司</td>
+      <td>高。一旦对外讲，就是职务成果 + 竞业问题</td>
+    </tr>
+  </table>
+
+  <h2 id="c5">05 · 学习节奏：每周 4–6 小时，三个月跑通一条</h2>
+  <div class="card">
+    <p><strong>六天培训</strong>（11 月第一周五六日，若是连续两周则是 11/6–8 + 11/13–15，报名时确认）——这是<strong>个人报名</strong>，跟公司无关。它是你唯一能"名正言顺坐下来学"的时间，别浪费在记笔记上，要带着产出物去。</p>
+    <p><strong>平时节奏</strong>（晚上/周末，别挤占上班时间）：</p>
+    <ul>
+      <li>2 小时学：一个概念 + 一个工具，学完立刻用在自己的素材上</li>
+      <li>2 小时练：跑一遍完整流程（哪怕很粗糙）</li>
+      <li>1 小时记：把"卡在哪"写下来——<strong>卡点就是将来收费的点</strong></li>
+    </ul>
+    <p><strong>三个月目标</strong>：不是"学会 FDE"，是<strong>跑通一条完整链路并留下证据</strong>（选题→产出→发布→数据）。有这条链路，你才有资格跟人谈钱。</p>
+  </div>
+
+  <h2 id="c6">06 · 变现：小步试，别一上来就接大单</h2>
+  <table>
+    <tr><th>阶段</th><th>卖什么</th><th>价格</th><th>为什么这个价</th></tr>
+    <tr><td>第 1 单</td><td>帮熟人的店做"AI 体检 + 一套能用的模板"（内容/客服/选品三选一）</td><td class="num">3–5 千</td><td>不为赚钱，为验证"有人愿意为你的判断付钱"</td></tr>
+    <tr><td>第 2–3 单</td><td>一条小流程跑通（知识库 + 工作流 + 一次培训）</td><td class="num">1–2 万</td><td>有第 1 单的案例，才敢报这个价</td></tr>
+    <tr><td>可选</td><td>月维护（按月改模板/加问答）</td><td class="num">1–2 千/月</td><td>兼职最舒服的现金流，但别超过 3 家</td></tr>
+    <tr><td>不碰</td><td>驻场项目、代运营、卖课、公司客户与供应商</td><td class="num">—</td><td>时间不允许 / 红线 / 利益冲突</td></tr>
+  </table>
+  <p class="quote">兼职的现实预期：<strong>第一年 3–5 单、5–15 万</strong>。这个数字不好看，但它不需要你辞职、不需要团队、不需要赌。先跑通，再谈放大。</p>
+
+  <h2 id="c7">07 · 保密与风控清单</h2>
+  <table>
+    <tr><th>事项</th><th>做法</th></tr>
+    <tr><td>日常口径</td><td>被问起："最近在学 AI 落地的东西。" 不解释用途、不透露收入、不提客户名。</td></tr>
+    <tr><td>文件存放</td><td>本机个人目录可以；公司电脑有监控风险，重要材料另存移动硬盘/加密网盘，别用公司账号同步。</td></tr>
+    <tr><td>对外材料</td><td>公司名、产品名、SKU 数、金额一律不出现；案例写"某运动恢复品牌"。</td></tr>
+    <tr><td>客户来源</td><td>只从"与公司无业务往来"的人里找：朋友、同学、前同事（个人身份）、线上陌生客户。</td></tr>
+    <tr><td>收款</td><td>用个人账户，不走公司账、不开公司发票。</td></tr>
+    <tr><td>合同自查</td><td><strong>只提一次</strong>：高管岗常见竞业限制 + 兼职报备条款。接单前你自己确认红线在哪，我不问细节。</td></tr>
+    <tr><td>万一被问</td><td>提前想好一句话，别到时候编。真实但不展开，比编一个谎安全得多。</td></tr>
+  </table>
+
+  <h2 id="c8">08 · 90 天（每周 4–6 小时版）</h2>
+  <table>
+    <tr><th>阶段</th><th>时间</th><th>做什么</th><th>交付物</th><th>验收</th></tr>
+    <tr>
+      <td><span class="tag d">P0</span></td>
+      <td class="num">10/24 – 11/15</td>
+      <td>报六天培训；搭个人知识库（Obsidian）；选一个自己的素材（自己的号 or 熟人小店）</td>
+      <td>知识库骨架 + 素材定下来</td>
+      <td>素材是"你说了算"的，不涉及公司</td>
+    </tr>
+    <tr>
+      <td><span class="tag d">P1</span></td>
+      <td class="num">11/16 – 12/31</td>
+      <td>跑通一条完整链路：选题 → 产出 → 发布 → 数据复盘，改 3 轮</td>
+      <td>1 个脱敏案例 + 1 套自己用的模板</td>
+      <td>能对别人讲清"我改了什么、数字变了多少"</td>
+    </tr>
+    <tr>
+      <td><span class="tag d">P2</span></td>
+      <td class="num">1/1 – 3/31</td>
+      <td>接 1 个 3–5 千的试水单（熟人小店），全程自己交付</td>
+      <td>1 笔个人收款 + 1 份复盘</td>
+      <td>钱到账，哪怕 3 千</td>
+    </tr>
+  </table>
+  <div class="warn">
+    <strong>这三个月不要做的事：</strong>不要接大单、不要承诺驻场、不要招人、不要注册公司、不要在朋友圈官宣"我做 AI 咨询了"。<strong>先有闭环，再有身份。</strong>
+  </div>
+
+  <h2 id="c9">09 · 三个要你自己回答的问题</h2>
+  <div class="grid2">
+    <div class="card" style="margin:0">
+      <h3 style="margin-top:2px">① 你要"接单赚钱"还是"做个产品"？</h3>
+      <p>前者走 ②（现金流快、单价低、要见人）；后者走 ⑥（慢、可能归零、但睡后收入）。<strong>不能同时当主线</strong>，否则两头都做不深。</p>
+    </div>
+    <div class="card" style="margin:0">
+      <h3 style="margin-top:2px">② 你能承受多久没有收入？</h3>
+      <p>少于 6 个月，⑥ 就只能当玩具；能扛 12 个月，⑥ 才值得认真做。这个答案决定 90 天后往哪走。</p>
+    </div>
+    <div class="card" style="margin:0">
+      <h3 style="margin-top:2px">③ 如果公司知道了，你怎么说？</h3>
+      <p>不是"会不会被发现"，是"被发现时你有没有一句站得住的话"。想清楚这句，你做事的手会稳很多。</p>
+    </div>
+    <div class="card" style="margin:0">
+      <h3 style="margin-top:2px">④ 你真的想做，还是"应该做"？</h3>
+      <p>课程里说 35+ 最友好的是 ① 和 ②。但友好不等于想做。<strong>这事如果只是焦虑驱动的，三个月就会停。</strong></p>
+    </div>
+  </div>
+
+  <h2 id="c10">10 · 红线与名词</h2>
+  <table>
+    <tr><th>红线</th><th>你的版本</th></tr>
+    <tr><td>未跑通闭环前不卖课</td><td>在你自己的号跑出数据之前，别跟任何人说"我能教你"。</td></tr>
+    <tr><td>别只交 PPT</td><td>你的表达是天赋级，正因如此最容易停在讲。第一单必须自己动手跑完。</td></tr>
+    <tr><td>别一做就定制</td><td>小单也要有模板。每次交付顺手攒一个可复用的东西。</td></tr>
+    <tr><td>别接全行业</td><td>兼职只做"你熟的那一类"——运动恢复/健康消费品。</td></tr>
+    <tr><td>别贩卖焦虑</td><td>对熟人更要说人话，别说"再不转型就完了"。</td></tr>
+    <tr><td>事事有回应</td><td>兼职最大的坑是"答应了没做到"。宁可说"下周给你"，别失联。</td></tr>
+  </table>
+  <table>
+    <tr><th>词</th><th>一句话</th></tr>
+    <tr><td>FDE</td><td>扎在业务现场、把 AI 变成能跑的系统的人。技术 30 / 交付 20 / 业务沟通 47。</td></tr>
+    <tr><td>场景包</td><td>可复用的标准方案组合（知识库 / 客服 / 内容流水线）。</td></tr>
+    <tr><td>样板间</td><td>第一个能拿给人看的成果。你的样板间 = 你自己的号。</td></tr>
+    <tr><td>单元模型</td><td>一单生意的收入/成本结构。你算 BD 的 ROI 底线就是这套。</td></tr>
+    <tr><td>业务公式</td><td>把目标拆成可计算的影响因子（营收 = 客流 × 转化 × 客单）。</td></tr>
+    <tr><td>Agent</td><td>能自己调工具、多步完成目标的 AI 程序。</td></tr>
+    <tr><td>Dify / Obsidian / Vibe Coding</td><td>工作流编排 / 本地知识库 / 用自然语言让 AI 写代码。</td></tr>
+  </table>
+
+  <div class="foot">
+    <p><strong>口径说明：</strong>测评与八题映射按原始问卷；模式的价格/周期来自课程《七大商业模式》图，属行业区间，不构成收益承诺；文中已刻意隐去任职公司与经营数据，仅供你个人参考。</p>
+    <p><strong>更新记录：</strong>v2（2026-10-24）按"个人学习 / 可能兼职 / 需保密"重写，砍掉公司相关规划，模式排序按兼职形态重算。下一次更新：六天培训结束后，补上第一条链路的真实数字。</p>
+  </div>
+
+</div>
+</body>
+</html>

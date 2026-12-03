@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>内容生产工作台 · 演示版</title>
+<style>
+  :root{
+    --paper:#f7f5f1; --card:#fffdfa; --ink:#1b1a17; --muted:#77716a; --line:#e6e0d6;
+    --accent:#0f766e; --accent-soft:#e9f3f1; --warn:#b45309; --bad:#b91c1c; --good:#15803d;
+    --shadow:0 1px 2px rgba(27,26,23,.05),0 10px 30px rgba(27,26,23,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font:14.5px/1.7 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+  button{font:inherit;cursor:pointer}
+  input,select,textarea{font:inherit;color:inherit}
+
+  header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+    padding:11px 20px;background:rgba(247,245,241,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:baseline;gap:9px;margin-right:auto}
+  .brand h1{font-size:16px;margin:0;letter-spacing:.3px}
+  .brand .sub{font-size:11.5px;color:var(--muted)}
+  .badge{font-size:11px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);white-space:nowrap}
+  .badge.mock{border-color:#f0d9b5;background:#fdf7ec;color:#8a5a11}
+  .badge.live{border-color:#bfe0d8;background:var(--accent-soft);color:var(--accent)}
+  .btn{background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px 12px;transition:.15s}
+  .btn:hover{border-color:#cfc7b9;transform:translateY(-1px)}
+  .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+  .btn.primary:hover{background:#000}
+  .btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+  .btn.ghost:hover{background:#efece6;color:var(--ink)}
+  .btn.sm{padding:3px 9px;font-size:12px;border-radius:7px}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+  main{max-width:1100px;margin:0 auto;padding:22px 20px 96px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .step.dim{opacity:.55}
+  .sh{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .num{width:25px;height:25px;flex:0 0 25px;border-radius:8px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+  .sh h2{font-size:14.5px;margin:0}
+  .sh .hint{font-size:12px;color:var(--muted);margin-left:auto}
+
+  .row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field label{font-size:11.5px;color:var(--muted);letter-spacing:.2px}
+  .grow{flex:1 1 300px}
+  input[type=text],input[type=password],select,textarea{width:100%;background:#fff;border:1px solid var(--line);
+    border-radius:9px;padding:9px 11px;outline:none;transition:.15s}
+  input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(15,118,110,.09)}
+  textarea{resize:vertical;min-height:58px;line-height:1.75}
+  .err{color:var(--bad);font-size:12px;margin-top:5px;display:none}
+  .err.show{display:block}
+  .shake{animation:sh .3s}
+  @keyframes sh{0%,100%{transform:translateX(0)}30%{transform:translateX(-5px)}70%{transform:translateX(5px)}}
+
+  details{border-top:1px dashed var(--line);margin-top:12px;padding-top:9px}
+  summary{cursor:pointer;font-size:12px;color:var(--muted);list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"＋ ";color:#b8b2a8}
+  details[open] summary::before{content:"－ "}
+  .switchline{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:#4a453f}
+  .switch{position:relative;width:38px;height:21px;border-radius:999px;background:#ddd6ca;transition:.2s;flex:0 0 38px}
+  .switch.on{background:var(--accent)}
+  .switch i{position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#fff;transition:.2s}
+  .switch.on i{left:19px}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(306px,1fr));gap:11px}
+  .cand{border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:#fff;display:flex;flex-direction:column;gap:7px;transition:.15s}
+  .cand:hover{border-color:#cfc7b9;box-shadow:0 6px 18px rgba(27,26,23,.06)}
+  .cand.picked{border-color:var(--accent);box-shadow:0 0 0 3px rgba(15,118,110,.10)}
+  .cand .top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .tag{font-size:10.5px;padding:1px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);border:1px solid #cfe6e2;white-space:nowrap}
+  .tag.warn{background:#fdf7ec;border-color:#f0d9b5;color:#8a5a11}
+  .cand .claim{font-size:13.5px;font-weight:600;line-height:1.55}
+  .cand dl{margin:0;font-size:12px;display:grid;grid-template-columns:44px 1fr;gap:2px 7px;color:var(--muted)}
+  .cand dt{color:#a8a29a}
+  .cand dd{margin:0;color:#4a453f}
+  .cand .tt{font-size:12.5px;color:#6b665c;border-top:1px dashed var(--line);padding-top:6px}
+  .cand .pick{margin-top:auto}
+
+  .pkg{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;align-items:start}
+  @media (max-width:860px){.pkg{grid-template-columns:1fr}}
+  .sec{border:1px solid var(--line);border-radius:11px;background:#fff;margin-bottom:9px;overflow:hidden}
+  .sec .h{display:flex;align-items:center;gap:8px;padding:6px 11px;background:#fbf9f5;border-bottom:1px solid var(--line);font-size:11.8px;color:var(--muted)}
+  .sec .h .lb{font-weight:600;color:#3d3832}
+  .sec .h .btns{margin-left:auto;display:flex;gap:5px}
+  .sec .b{padding:8px 11px}
+  .sec .b textarea,.sec .b input{border:0;padding:0;background:transparent}
+  .sec .b textarea:focus,.sec .b input:focus{box-shadow:none}
+  .sec .b input{font-weight:600;font-size:15px}
+  .cover-wrap{position:sticky;top:66px}
+  canvas{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#fff;display:block}
+  .seg{display:flex;gap:5px;margin-bottom:7px;flex-wrap:wrap}
+  .seg button{font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted)}
+  .seg button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .meter{height:7px;border-radius:5px;background:#eee9e1;overflow:hidden;margin:6px 0 3px}
+  .meter i{display:block;height:100%;background:var(--good);transition:.3s}
+  .meter i.warn{background:var(--warn)}
+  .meter i.bad{background:var(--bad)}
+  .meta{font-size:11.8px;color:var(--muted)}
+  .checkline{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#4a453f;margin:5px 0}
+  .checkline input{width:auto}
+
+  .drawer{position:fixed;top:0;right:0;height:100%;width:min(470px,94vw);background:#fff;border-left:1px solid var(--line);
+    box-shadow:-12px 0 40px rgba(27,26,23,.10);transform:translateX(102%);transition:transform .25s;z-index:40;display:flex;flex-direction:column}
+  .drawer.open{transform:none}
+  .dh{display:flex;align-items:center;gap:10px;padding:13px 15px;border-bottom:1px solid var(--line)}
+  .dh h3{margin:0;font-size:14px}
+  .dh .btn{margin-left:auto}
+  .db{overflow:auto;padding:13px 15px}
+  .item{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow:hidden}
+  .item .ih{display:flex;gap:8px;align-items:center;padding:7px 10px;background:#fbf9f5;cursor:pointer;font-size:12.3px}
+  .item .ih b{font-weight:600}
+  .item .ih .st{margin-left:auto;font-size:10.5px;padding:1px 7px;border-radius:999px;border:1px solid}
+  .st.ok{color:var(--good);border-color:#c9e6d2;background:#f2fbf5}
+  .st.demo{color:var(--warn);border-color:#f0d9b5;background:#fdf7ec}
+  .st.bad{color:var(--bad);border-color:#f3c4c4;background:#fdf1f1}
+  .item pre{margin:0;padding:9px 10px;font-size:11px;line-height:1.55;white-space:pre-wrap;word-break:break-word;
+    font-family:ui-monospace,Consolas,monospace;color:#4a453f;display:none}
+  .empty{color:var(--muted);font-size:12.5px;text-align:center;padding:30px 8px;line-height:1.9}
+
+  .mask{position:fixed;inset:0;background:rgba(27,26,23,.42);z-index:50;display:none;align-items:center;justify-content:center;padding:18px}
+  .mask.show{display:flex}
+  .modal{background:#fff;border-radius:14px;max-width:520px;width:100%;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .modal h3{margin:0 0 4px;font-size:16px}
+  .modal p.tip{margin:0 0 14px;font-size:12.5px;color:var(--muted)}
+  .modal .f{margin-bottom:10px}
+  .modal .f label{font-size:11.5px;color:var(--muted);display:block;margin-bottom:4px}
+  .modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+
+  footer{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;align-items:center;gap:7px;
+    padding:7px 16px;background:rgba(255,253,250,.95);backdrop-filter:blur(8px);border-top:1px solid var(--line);
+    font-size:11.5px;color:var(--muted);overflow-x:auto;white-space:nowrap}
+  .chk{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:#fff}
+  .dot{width:7px;height:7px;border-radius:50%;background:#d4cec4}
+  .dot.on{background:var(--good)}.dot.demo{background:var(--warn)}
+  footer .tip{margin-left:auto;color:#a8a29a}
+  .toast{position:fixed;left:50%;bottom:52px;transform:translate(-50%,12px);opacity:0;background:var(--ink);color:#fff;
+    font-size:12px;padding:7px 13px;border-radius:999px;pointer-events:none;transition:.2s;z-index:60}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><h1>内容生产工作台</h1><span class="sub">演示版 · 按定版流程 v1.0</span></div>
+  <span class="badge mock" id="modeBadge">演示模式</span>
+  <button class="btn" id="bPool">候选池</button>
+  <button class="btn" id="bLog">调用记录</button>
+  <button class="btn" id="bDraft">草稿</button>
+  <button class="btn" id="bSet">设置</button>
+  <button class="btn" id="bReset">重置</button>
+</header>
+
+<main>
+  <!-- A2 -->
+  <section class="step" id="s1">
+    <div class="sh"><div class="num">A2</div><h2>提单：一句话主题</h2><span class="hint">回车也能提交</span></div>
+    <div class="row">
+      <div class="field grow">
+        <label for="theme">主题（≤60 字，最好带人或带场景）</label>
+        <input type="text" id="theme" placeholder="例：给刚下夜班的护士讲讲夜班护肤" autocomplete="off" maxlength="120">
+        <div class="err" id="themeErr">请先填写主题，再出候选。</div>
+      </div>
+      <div class="field" style="flex:0 0 118px">
+        <label>平台</label>
+        <div style="padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#f7f5f0;color:#6b665c;font-size:13px">小红书</div>
+      </div>
+      <button class="btn primary" id="bGen" style="height:41px">① 出候选</button>
+    </div>
+
+    <div class="switchline">
+      <div class="switch" id="swAngle"><i></i></div>
+      <span>我自己有角度（跳过五条候选，直接出稿）</span>
+    </div>
+    <div class="row" id="angleBox" style="display:none;margin-top:8px">
+      <div class="field grow"><label for="myClaim">我的主张（一句话，能被反驳）</label><input type="text" id="myClaim" placeholder="例：不是先想清楚再做，是先做才能想清楚"></div>
+      <div class="field grow"><label for="myAngle">给谁（具体处境）</label><input type="text" id="myAngle" placeholder="例：投了三个月简历没回音的人"></div>
+    </div>
+
+    <details id="briefBox">
+      <summary>账号简报（选填，但填了候选理由会更贴你的号）</summary>
+      <div class="row" style="margin-top:11px">
+        <div class="field grow"><label for="bTrack">赛道</label><input type="text" id="bTrack" placeholder="例：职场成长"></div>
+        <div class="field grow"><label for="bAudience">目标受众</label><input type="text" id="bAudience" placeholder="例：投了三个月简历没回音的人"></div>
+        <div class="field grow"><label for="bGoal">目的</label><input type="text" id="bGoal" placeholder="例：涨粉"></div>
+        <div class="field grow"><label for="bTone">语气</label><input type="text" id="bTone" placeholder="例：像一个过来人在说话"></div>
+        <div class="field grow"><label for="bAccount">账号名（印在封面底部）</label><input type="text" id="bAccount" placeholder="例：小满在职场"></div>
+      </div>
+    </details>
+  </section>
+
+  <!-- A3 -->
+  <section class="step dim" id="s2">
+    <div class="sh"><div class="num">A3</div><h2>选题：读四栏，填一句话</h2><span class="hint" id="candHint">还没出候选</span></div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <!-- A4-A6 -->
+  <section class="step dim" id="s3">
+    <div class="sh"><div class="num">A4</div><h2>出稿 → 封面 → 交付</h2><span class="hint" id="pkgHint">选一条候选后自动出稿</span></div>
+    <div class="pkg" id="pkgWrap" style="display:none">
+      <div>
+        <div class="sec" data-sec="title">
+          <div class="h"><span class="lb">标题</span><span>≤20 字，含具体名词</span>
+            <div class="btns"><button class="btn sm" data-rw="title">重写这段</button><button class="btn sm" data-cp="title">复制</button></div></div>
+          <div class="b"><input type="text" id="fTitle"></div>
+        </div>
+        <div class="sec" data-sec="hook">
+          <div class="h"><span class="lb">开头</span><span>前两句就要进门</span>
+            <div class="btns"><button class="btn sm" data-rw="hook">重写这段</button><button class="btn sm" data-cp="hook">复制</button></div></div>
+          <div class="b"><textarea id="fHook"></textarea></div>
+        </div>
+        <div class="sec" data-sec="body">
+          <div class="h"><span class="lb">正文</span><span>必须交付主张</span>
+            <div class="btns"><button class="btn sm" data-rw="body">重写这段</button><button class="btn sm" data-cp="body">复制</button></div></div>
+          <div class="b"><textarea id="fBody" style="min-height:150px"></textarea></div>
+        </div>
+        <div class="sec" data-sec="cta">
+          <div class="h"><span class="lb">结尾</span><span>一个具体动作</span>
+            <div class="btns"><button class="btn sm" data-rw="cta">重写这段</button><button class="btn sm" data-cp="cta">复制</button></div></div>
+          <div class="b"><textarea id="fCta"></textarea></div>
+        </div>
+        <div class="sec" data-sec="tags">
+          <div class="h"><span class="lb">标签</span><span>≤5 个，含赛道词 + 受众词</span>
+            <div class="btns"><button class="btn sm" data-rw="tags">重写这段</button><button class="btn sm" data-cp="tags">复制</button></div></div>
+          <div class="b"><input type="text" id="fTags"></div>
+        </div>
+
+        <div class="sec">
+          <div class="h"><span class="lb">改字量</span><span id="editTxt">0%</span></div>
+          <div class="b">
+            <div class="meter"><i id="editBar" style="width:0%"></i></div>
+            <div class="meta" id="editTip">相对原稿基线计算（编辑距离）。超过 50% 建议回选题重选。</div>
+            <label class="checkline"><input type="checkbox" id="cVerify"> 有数字的地方，没依据的已标「待核实」</label>
+            <label class="checkline"><input type="checkbox" id="cPlain"> 粘到平台后，段落和标签格式正常</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="cover-wrap">
+        <div class="seg" id="tplSeg"></div>
+        <div class="field" style="margin-bottom:7px">
+          <label for="fClaim">封面副标题（取自主张，可改）</label>
+          <input type="text" id="fClaim" style="padding:7px 10px;font-size:12.5px">
+        </div>
+        <canvas id="cover" width="1080" height="1440"></canvas>
+        <div class="row" style="margin-top:9px">
+          <button class="btn primary" id="bCover">下载封面 PNG</button>
+          <button class="btn" id="bCopyAll">复制全文</button>
+        </div>
+        <div class="meta" id="coverMeta" style="margin-top:7px">封面标题取自文案标题；改字会实时重绘。</div>
+      </div>
+    </div>
+    <div id="pkgSkeleton" class="meta" style="padding:8px 2px">选一条候选，这里会出五段文案和封面。</div>
+  </section>
+</main>
+
+<footer>
+  <span class="chk"><i class="dot" id="d1"></i>L0-01 Skill 调用</span>
+  <span class="chk"><i class="dot" id="d2"></i>L0-02 空主题提示</span>
+  <span class="chk"><i class="dot" id="d3"></i>L0-03 五条候选</span>
+  <span class="chk"><i class="dot" id="d4"></i>L0-04 五段文案</span>
+  <span class="chk"><i class="dot" id="d5"></i>L0-05 封面可下载</span>
+  <span class="tip" id="footTip">灰=没跑过 · 黄=演示模式 · 绿=成立</span>
+</footer>
+
+<!-- 填空弹层 -->
+<div class="mask" id="maskFill">
+  <div class="modal">
+    <h3>选它之前，先把这句话填满</h3>
+    <p class="tip">填不满的那条，就是你不该选的。不是系统判定，是你自己说不出口。</p>
+    <div class="f"><label>给〔谁〕——具体到一个处境</label><input type="text" id="fillWho"></div>
+    <div class="f"><label>用〔什么料〕——数据 / 案例 / 经历</label><input type="text" id="fillMat"></div>
+    <div class="f"><label>讲〔什么主张〕——一句话，能被反驳</label><input type="text" id="fillClaim"></div>
+    <div class="acts">
+      <button class="btn" id="fillCancel">再想想</button>
+      <button class="btn primary" id="fillOk">填满了，出稿</button>
+    </div>
+  </div>
+</div>
+
+<aside class="drawer" id="dwPool"><div class="dh"><h3>候选池（备选库）</h3><button class="btn ghost" data-close="dwPool">关闭</button></div><div class="db" id="poolBody"></div></aside>
+<aside class="drawer" id="dwLog"><div class="dh"><h3>调用记录</h3><button class="btn ghost" data-close="dwLog">关闭</button></div><div class="db" id="logBody"></div></aside>
+<aside class="drawer" id="dwDraft"><div class="dh"><h3>草稿箱</h3><button class="btn ghost" data-close="dwDraft">关闭</button></div><div class="db" id="draftBody"></div></aside>
+<aside class="drawer" id="dwSet">
+  <div class="dh"><h3>接入生成能力</h3><button class="btn ghost" data-close="dwSet">关闭</button></div>
+  <div class="db">
+    <div class="field" style="margin-bottom:11px">
+      <label for="adapter">来源</label>
+      <select id="adapter">
+        <option value="mock">内置演示（不产生真实调用）</option>
+        <option value="openai">OpenAI 兼容接口（演示版未接入）</option>
+        <option value="dify">Dify 工作流（演示版未接入）</option>
+      </select>
+    </div>
+    <div id="cfgOpenai" style="display:none">
+      <div class="field" style="margin-bottom:9px"><label>接口地址（到 /v1）</label><input type="text" id="ep" placeholder="https://api.deepseek.com/v1"></div>
+      <div class="field" style="margin-bottom:9px"><label>API Key</label><input type="password" id="key" placeholder="sk-..."></div>
+      <div class="field" style="margin-bottom:9px"><label>模型名</label><input type="text" id="model" placeholder="deepseek-chat"></div>
+    </div>
+    <div id="cfgDify" style="display:none">
+      <div class="field" style="margin-bottom:9px"><label>接口地址（到 /v1）</label><input type="text" id="difyEp" placeholder="https://api.dify.ai/v1"></div>
+      <div class="field" style="margin-bottom:9px"><label>应用 Key</label><input type="password" id="difyKey" placeholder="app-..."></div>
+    </div>
+    <div class="row" style="margin:12px 0">
+      <button class="btn primary" id="bSaveSet">保存</button>
+      <button class="btn" id="bTest">测试连接</button>
+    </div>
+    <div class="meta" id="testOut"></div>
+    <p class="meta" style="margin-top:14px;color:#a8a29a">浏览器直连可能被对方 CORS 拦（报 Failed to fetch），那时需要一层本地转发。</p>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var LS="workbench.demo.v1";
+  var VER=2;   // 内容结构版本：模板或候选结构一改，旧缓存自动清掉，避免看到改之前的旧稿
+  var ARCH=[
+    {k:"method",   n:"方法型",   take:"一个马上能用的做法"},
+    {k:"resonance",n:"共鸣型",   take:"原来不止我这样"},
+    {k:"insight",  n:"新认知型", take:"一个被推翻的常识"},
+    {k:"list",     n:"清单型",   take:"一份能收藏的清单"},
+    {k:"story",    n:"故事型",   take:"一个别人的真实片段"}
+  ];
+  var S={
+    settings:{adapter:"mock",ep:"",key:"",model:"deepseek-chat",difyEp:"",difyKey:""},
+    brief:{track:"",audience:"",goal:"",tone:"",accountName:""},
+    theme:"",customAngle:{on:false,claim:"",who:""},
+    batch:0, topicId:"", candidates:[], pool:[], picked:null, pkg:null,
+    tpl:0, calllog:[], drafts:[], hasCover:false, fill:{who:"",mat:"",claim:""}
+  };
+
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+  function now(){var d=new Date(),p=function(n){return n<10?"0"+n:""+n;};
+    return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());}
+  function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("show");},1900);}
+
+  function save(){
+    try{localStorage.setItem(LS,JSON.stringify({
+      _v:VER,
+      settings:S.settings,brief:S.brief,theme:S.theme,customAngle:S.customAngle,batch:S.batch,
+      topicId:S.topicId,candidates:S.candidates,pool:S.pool.slice(0,80),pkg:S.pkg,tpl:S.tpl,
+      calllog:S.calllog.slice(0,60),drafts:S.drafts.slice(0,40)
+    }));}catch(e){}
+  }
+  function load(){
+    try{
+      var raw=localStorage.getItem(LS); if(!raw) return;
+      var o=JSON.parse(raw);
+      if(o.settings) S.settings=Object.assign(S.settings,o.settings);
+      if(o.brief) S.brief=Object.assign(S.brief,o.brief);
+      if(o._v!==VER){ S.needReset=true; return; }   // 旧缓存：只留设置和简报，内容清空
+      if(o.customAngle) S.customAngle=Object.assign(S.customAngle,o.customAngle);
+      S.theme=o.theme||""; S.batch=o.batch||0; S.topicId=o.topicId||"";
+      S.candidates=o.candidates||[]; S.pool=o.pool||[]; S.pkg=o.pkg||null; S.tpl=o.tpl||0;
+      S.calllog=o.calllog||[]; S.drafts=o.drafts||[];
+    }catch(e){}
+  }
+
+  /* ---------- 调用记录 ---------- */
+  function logg(rec){
+    rec.id="c"+Date.now()+Math.floor(Math.random()*1000);
+    rec.at=now();
+    rec.promptVersion=rec.promptVersion||"p1";
+    rec.temperature=rec.temperature==null?(S.settings.adapter==="mock"?0:0.85):rec.temperature;
+    rec.modelVersion=rec.modelVersion||(S.settings.adapter==="mock"?"内置模板":(S.settings.model||"—"));
+    S.calllog.unshift(rec); if(S.calllog.length>60)S.calllog.length=60;
+    renderLog(); renderFoot(); save();
+  }
+  function renderLog(){
+    var b=$("logBody");
+    if(!S.calllog.length){b.innerHTML='<div class="empty">还没有调用记录。<br>出一次候选，这里就多一条。</div>';return;}
+    b.innerHTML=S.calllog.map(function(r){
+      var cls=r.status!=="ok"?"bad":(r.demo?"demo":"ok");
+      var lb=r.status!=="ok"?"失败":(r.demo?"演示":"成功");
+      return '<div class="item"><div class="ih" data-tg="'+r.id+'"><b>'+esc(r.skill)+'</b><span style="color:#a8a29a">'+esc(r.at)+'</span>'+
+        '<span class="st '+cls+'">'+lb+(r.ms?" · "+r.ms+"ms":"")+'</span></div>'+
+        '<pre id="p'+r.id+'">'+esc(JSON.stringify(r,null,2))+'</pre></div>';
+    }).join("");
+  }
+
+  /* ---------- 生成能力 ---------- */
+  function briefTxt(){
+    var b=S.brief,a=[];
+    if(b.track)a.push("赛道："+b.track);
+    if(b.audience)a.push("受众："+b.audience);
+    if(b.goal)a.push("目的："+b.goal);
+    if(b.tone)a.push("语气："+b.tone);
+    return a.length?a.join("；"):"未填写账号简报";
+  }
+  function who(){return S.brief.audience||"同类处境的人";}
+
+  function mockCandidates(theme,seed){
+    var aud=who(), tr=S.brief.track||"这个赛道";
+    var base=[
+      {k:"method",claim:"不是先想清楚再做，是先做才能想清楚",mat:"一个自己踩过的具体案例",tt:theme+"，我把它拆成了 3 步"},
+      {k:"resonance",claim:"你不是懒，你是被「还没准备好」这句话卡住了",mat:"一段自己真实卡住的经历",tt:"做"+theme+"的第 37 天，说句实话"},
+      {k:"insight",claim:"关于"+theme+"，努力不是最关键的那一步",mat:"一个反例（有人没努力也做成了）",tt:"关于"+theme+"，你可能一直被一句老话骗了"},
+      {k:"list",claim:"能省的地方只有 6 处，其余都是自我感动",mat:"一份自己整理过的清单",tt:theme+"：我把能省的都列成了 6 条"},
+      {k:"story",claim:"她做到第三年才明白，补短板不如磨长板",mat:"一个认识的人的真实转折",tt:"她做"+theme+"做到第三年，才跟我说了这句话"}
+    ];
+    if(seed>0){ base=base.map(function(x){return Object.assign({},x,{tt:x.tt+"（第 "+(seed+1)+" 版）"});}); }
+    return base.map(function(x,i){
+      var a=ARCH[i];
+      return {
+        id:"cd"+Date.now()+i,
+        archetype:a.n, claim:x.claim,
+        audience:aud, material:x.mat, title:x.tt,
+        fallback:false, selected:false,
+        reason:"适合「"+aud+"」："+x.claim+"——这条只有你能写，因为料在你手上。"
+      };
+    });
+  }
+
+  function fitTitle(t){
+    t=String(t||"").trim();
+    if(t.length<=20) return t;
+    var cut=-1, marks="，。：；！？、 ";
+    for(var i=0;i<20;i++){ if(marks.indexOf(t.charAt(i))>=0) cut=i; }
+    if(cut>=8) return t.slice(0,cut);
+    return t.slice(0,19)+"…";
+  }
+
+  function mockCopy(cand){
+    var t=S.theme||"这件事";
+    var tr=(S.brief.track||"成长").replace(/\s/g,"");
+    var book="#"+t.replace(/\s/g,"")+" #"+tr;
+    var out={title:fitTitle(cand.title),hook:"",body:"",cta:"",tags:book+" #真实记录"};
+
+    if(cand.archetype==="方法型"){
+      out.hook="先说结论：卡住你的不是方法，是第一步定得太大。";
+      out.body="我把"+t+"拆成了三步，每步当天就能做完。\n\n第一步，只找出最烦的那一下。不是全部，就一下——比如「一想到要开始就烦」，那就只处理这个烦。\n第二步，给它配一个两分钟内能完成的动作。两分钟做不完，说明拆得还不够细。\n第三步，做完就停。别顺手加戏，加戏是放弃的开始。\n\n试了两周，变化不是「做完了」，是「不再一想到就烦」。";
+      out.cta="你卡在第几步？说个数字，我按最多的那个再拆一篇。";
+      out.tags=book+" #经验分享 #普通人也能用";
+    }
+
+    if(cand.archetype==="共鸣型"){
+      out.hook="做"+t+"做到第 37 天，我今天想说实话。";
+      out.body="朋友圈里全是结果，没人发中间那段。\n\n中间那段是：改到第七版还是不满意，怀疑自己根本不适合；半夜想起一句话爬起来记，第二天看又觉得矫情；被一句「这有什么好发的」噎住半天。\n\n所以我现在只跟自己比一件事：今天有没有比昨天少犹豫五分钟。";
+      out.cta="如果你也在中间那段，说个「在」，我知道不止我一个。";
+      out.tags=book+" #同类 #成长记录 #自洽";
+    }
+
+    if(cand.archetype==="新认知型"){
+      out.hook="关于"+t+"，有句话你可能一直信错了。";
+      out.body="有句话你大概听过很多遍：先把"+t+"想清楚，再开始。\n\n这句话听着稳重，其实是拖延最体面的说法。\n\n我认识一个人，想清楚花了两年，做出来花了三周。她后来说：想清楚是做的结果，不是前提。\n\n真正卡住人的从来不是「想不明白」，是「不敢交出一个难看的版本」。";
+      out.cta="你被这句话耽误过多久？评论区聊聊，我挑三个接着说。";
+      out.tags=book+" #反常识 #认知 #做事方法";
+    }
+
+    if(cand.archetype==="清单型"){
+      out.hook="能省的地方只有 6 处，其余都是自我感动。";
+      out.body="按「最省时间」排，一共 6 条：\n\n1. 先做最烦的那一件，别挑简单的热身。\n2. 两分钟做不完的，先砍成两分钟。\n3. 工具只留一个，第二个一定是干扰。\n4. 卡住就停，别用「再想想」硬扛。\n5. 做完记一句，不然下周还得重来。\n6. 每周只改一个环节，改多了等于没改。\n\n存下来，用得上再翻。";
+      out.cta="哪条对你最有用？说个编号，下篇拆细。";
+      out.tags=book+" #清单 #值得收藏 #效率";
+    }
+
+    if(cand.archetype==="故事型"){
+      out.hook="她做到第三年，才跟我说了那句话。";
+      out.body="前两年她一直在补短板，补到自己都没脾气了。\n\n第三年换了个做法：不补了，把最长的那块板磨到最亮。\n\n她说：「我一直以为要先把窟窿堵上才能往前走，其实是先走起来，窟窿自己就不重要了。」\n\n我听完愣了很久，因为我也在堵窟窿。";
+      out.cta="你有没有一件「一直在补、其实可以不补」的事？";
+      out.tags=book+" #故事 #真实经历 #转念";
+    }
+
+    if(cand.archetype==="自定义"){
+      out.hook=cand.claim||"先说结论：这件事没那么复杂。";
+      out.body="先说结论："+(cand.claim||"")+"。\n\n为什么这么说？因为大多数人在这一步卡住，卡的不是能力，是「要不要开始」这个念头。\n\n我把它落到两个动作上：\n第一，找出最烦的那一下，别管全部。\n第二，给它配一个两分钟内能做完的版本。\n\n做完你会发现，真正难的是决定开始，不是开始之后。";
+      out.cta="你卡在哪一步？评论区说一句，我按最多的那个再写一篇。";
+      out.tags=book+" #真实记录";
+    }
+
+    if(!out.body){ out.body="先把结论放前面："+(cand.claim||"")+"。\n\n再说为什么："+t+"这件事，最常见的误区是把「准备」当成进展。\n\n做法只有一句：把最小的那一步做完，剩下的交给反馈。"; out.cta="你卡在哪一步？说个数字。"; }
+    return out;
+  }
+
+  function genCandidates(theme){
+    var t0=Date.now();
+    return new Promise(function(res,rej){
+      setTimeout(function(){
+        var list=mockCandidates(theme,S.batch);
+        logg({kind:"candidates",skill:"内置演示 Skill",status:"ok",demo:true,ms:Date.now()-t0,
+          input:{theme:theme,platform:"小红书",brief:briefTxt(),batch:S.batch+1},output:list.slice(0,2)});
+        res(list);
+      },520);
+    });
+  }
+  function genCopy(cand){
+    var t0=Date.now();
+    return new Promise(function(res){
+      setTimeout(function(){
+        var c=mockCopy(cand);
+        logg({kind:"copy",skill:"内置演示 Skill",status:"ok",demo:true,ms:Date.now()-t0,
+          input:{title:cand.title,claim:cand.claim},output:c});
+        res(c);
+      },560);
+    });
+  }
+
+  /* ---------- 编辑距离 ---------- */
+  function lev(a,b){
+    a=a||"";b=b||"";
+    var m=a.length,n=b.length,i,j;
+    if(!m)return n; if(!n)return m;
+    var prev=new Array(n+1),cur=new Array(n+1);
+    for(j=0;j<=n;j++)prev[j]=j;
+    for(i=1;i<=m;i++){
+      cur[0]=i;
+      for(j=1;j<=n;j++){
+        var cost=a.charAt(i-1)===b.charAt(j-1)?0:1;
+        cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+cost);
+      }
+      var tmp=prev;prev=cur;cur=tmp;
+    }
+    return prev[n];
+  }
+  function curText(){return S.pkg?[S.pkg.title,S.pkg.hook,S.pkg.body,S.pkg.cta,S.pkg.tags].join("\n"):"";}
+  function orgText(){return S.pkg?[S.pkg.origin.title,S.pkg.origin.hook,S.pkg.origin.body,S.pkg.origin.cta,S.pkg.origin.tags].join("\n"):"";}
+  function calcEdit(){
+    if(!S.pkg)return 0;
+    var o=orgText(),c=curText(),d=lev(o,c);
+    var pct=o.length?Math.round(d/Math.max(o.length,1)*100):0;
+    S.pkg.editChars=d;
+    return Math.min(pct,999);
+  }
+  function renderEdit(){
+    var pct=calcEdit(),bar=$("editBar"),txt=$("editTxt"),tip=$("editTip");
+    bar.style.width=Math.min(pct,100)+"%";
+    bar.className=pct>50?"bad":(pct>30?"warn":"");
+    txt.textContent="改了 "+pct+"%（约 "+S.pkg.editChars+" 字）";
+    if(pct>50){tip.innerHTML='<b style="color:#b91c1c">改动超过一半：问题多半在选题，不在句子。</b> 建议回 A3 重选一条。';}
+    else if(pct>30){tip.textContent="30%–50%：正常范围，挑几句别扭的改改就够。";}
+    else{tip.textContent="不到 30%：这份包质量不错，说明角度和料都对上了。";}
+  }
+
+  /* ---------- 渲染 ---------- */
+  function renderMode(){
+    var b=$("modeBadge"),a=S.settings.adapter;
+    b.className="badge";
+    if(a==="mock"){b.classList.add("mock");b.textContent="演示模式 · 内置生成器";}
+    else{b.classList.add("live");b.textContent=(a==="dify"?"Dify":"接口")+" · 已接";}
+  }
+
+  function renderCards(){
+    var box=$("cards");
+    if(!S.candidates.length){
+      box.innerHTML='<div class="empty" style="grid-column:1/-1">还没有候选。上面填个主题，点「出候选」。</div>';
+      $("candHint").textContent="还没出候选";$("s2").classList.add("dim");return;
+    }
+    $("s2").classList.remove("dim");
+    $("candHint").textContent="第 "+(S.batch+1)+" 批 · "+S.candidates.length+" 条 · 同一主题最多 2 批";
+    box.innerHTML=S.candidates.map(function(c,i){
+      var dup=S.candidates.filter(function(x){return x.archetype===c.archetype;}).length>1;
+      return '<div class="cand'+(c.selected?" picked":"")+'">'+
+        '<div class="top"><span class="tag">'+esc(c.archetype)+'</span>'+
+        (dup?'<span class="tag warn">角度重复</span>':'')+
+        (c.fallback?'<span class="tag warn">原型兜底</span>':'')+'</div>'+
+        '<div class="claim">'+esc(c.claim)+'</div>'+
+        '<dl><dt>给谁</dt><dd>'+esc(c.audience)+'</dd><dt>要料</dt><dd>'+esc(c.material)+'</dd></dl>'+
+        '<div class="tt">'+esc(c.title)+'</div>'+
+        '<div class="pick"><button class="btn primary" data-pick="'+i+'" style="width:100%">选它出包</button></div>'+
+        '</div>';
+    }).join("");
+  }
+
+  function renderPkg(){
+    var w=$("pkgWrap"),sk=$("pkgSkeleton");
+    if(!S.pkg){w.style.display="none";sk.style.display="block";sk.textContent="选一条候选，这里会出五段文案和封面。";
+      $("s3").classList.add("dim");$("pkgHint").textContent="选一条候选后自动出稿";S.hasCover=false;renderFoot();return;}
+    $("s3").classList.remove("dim");w.style.display="grid";sk.style.display="none";
+    $("fTitle").value=S.pkg.title;$("fHook").value=S.pkg.hook;$("fBody").value=S.pkg.body;
+    $("fCta").value=S.pkg.cta;$("fTags").value=S.pkg.tags;$("fClaim").value=S.pkg.claim||"";
+    $("pkgHint").textContent="可直接改；改一句自动存草稿";
+    renderTplSeg();drawCover();renderEdit();
+  }
+  function renderTplSeg(){
+    var n=["奶油纸","深墨","暖橙"];
+    $("tplSeg").innerHTML=n.map(function(x,i){
+      return '<button data-tpl="'+i+'" class="'+(i===S.tpl?"on":"")+'">'+(i+1)+" · "+x+'</button>';
+    }).join("");
+  }
+
+  var TPLS=[
+    {bg:"#f7f1e1",fg:"#1b1a17",ac:"#b45309",sub:"#6b6154",ln:"#d9cbb0"},
+    {bg:"#15171b",fg:"#f4f2ec",ac:"#d9a95c",sub:"#9a948a",ln:"#33363d"},
+    {bg:"#ffffff",fg:"#16181d",ac:"#e2542a",sub:"#6f6a64",ln:"#e6e0d6"}
+  ];
+  function wrapLines(ctx,text,maxW,maxLines){
+    var lines=[],cur="";
+    for(var i=0;i<text.length;i++){
+      var ch=text.charAt(i);
+      if(ch==="\n"){lines.push(cur);cur="";continue;}
+      var t=cur+ch;
+      if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=ch;}else cur=t;
+    }
+    if(cur)lines.push(cur);
+    if(maxLines&&lines.length>maxLines){
+      lines=lines.slice(0,maxLines);
+      lines[maxLines-1]=lines[maxLines-1].slice(0,Math.max(1,lines[maxLines-1].length-1))+"…";
+    }
+    return lines;
+  }
+  function drawCover(){
+    var cv=$("cover");if(!cv||!S.pkg)return;
+    var ctx=cv.getContext("2d"),T=TPLS[S.tpl]||TPLS[0],W=cv.width,H=cv.height,P=96;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle=T.bg;ctx.fillRect(0,0,W,H);
+    ctx.fillStyle=T.ac;ctx.fillRect(P,P+8,10,132);
+    ctx.fillStyle=T.ac;ctx.font='600 34px "Microsoft YaHei","PingFang SC",sans-serif';
+    ctx.fillText("小红书 · "+(S.pkg.archetype||""),P+34,P+58);
+    ctx.fillStyle=T.sub;ctx.font='400 27px "Microsoft YaHei","PingFang SC",sans-serif';
+    ctx.fillText("模板 "+(S.tpl+1)+"/3",P+34,P+104);
+    ctx.fillStyle=T.fg;ctx.font='700 92px "Microsoft YaHei","PingFang SC",sans-serif';
+    var lines=wrapLines(ctx,S.pkg.title||"未命名",W-P*2,4);
+    var y=P+300,lh=118,i;
+    for(i=0;i<lines.length;i++)ctx.fillText(lines[i],P,y+i*lh);
+    var ly=y+lines.length*lh+18;
+    ctx.strokeStyle=T.ln;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(P,ly);ctx.lineTo(W-P,ly);ctx.stroke();
+    if(S.pkg.claim){
+      ctx.fillStyle=T.sub;ctx.font='400 34px "Microsoft YaHei","PingFang SC",sans-serif';
+      var c=wrapLines(ctx,S.pkg.claim,W-P*2,2);
+      for(i=0;i<c.length;i++)ctx.fillText(c[i],P,ly+62+i*48);
+    }
+    ctx.fillStyle=T.ac;ctx.fillRect(P,H-P-14,132,8);
+    if(S.brief.accountName){
+      ctx.fillStyle=T.sub;ctx.font='400 28px "Microsoft YaHei","PingFang SC",sans-serif';
+      ctx.fillText(S.brief.accountName,P,H-P-40);
+    }
+    S.hasCover=true;renderFoot();
+  }
+
+  function renderFoot(){
+    var ids=["d1","d2","d3","d4","d5"];
+    ids.forEach(function(k){$(k).className="dot";});
+    var live=S.calllog.filter(function(r){return !r.demo&&r.status==="ok";});
+    if(live.length)$("d1").className="dot on";
+    else if(S.calllog.length)$("d1").className="dot demo";
+    $("d2").className="dot on";
+    if(S.candidates.length>=5)$("d3").className="dot on";
+    if(S.pkg&&S.pkg.title&&S.pkg.hook&&S.pkg.body&&S.pkg.cta&&S.pkg.tags)$("d4").className="dot on";
+    if(S.hasCover)$("d5").className="dot on";
+    $("footTip").textContent=live.length?"L0-01 已成立：有真实调用记录":
+      (S.calllog.length?"L0-01 仍是演示模式：接了真接口才变绿":"灰=没跑过 · 黄=演示模式 · 绿=成立");
+  }
+
+  function renderPool(){
+    var b=$("poolBody");
+    if(!S.pool.length){b.innerHTML='<div class="empty">候选池是空的。<br>出过一次候选，五条都会进池，标「未选用」。</div>';return;}
+    b.innerHTML=S.pool.slice(0,60).map(function(c){
+      return '<div class="item"><div class="ih"><span class="tag">'+esc(c.archetype)+'</span><b>'+esc(c.title.slice(0,26))+'</b>'+
+        '<span class="st '+(c.selected?"ok":"demo")+'">'+(c.selected?"已选用":"未选用")+'</span></div></div>';
+    }).join("");
+  }
+  function renderDrafts(){
+    var b=$("draftBody");
+    if(!S.drafts.length){b.innerHTML='<div class="empty">还没有草稿。<br>出一次稿就自动存一份。</div>';return;}
+    b.innerHTML=S.drafts.map(function(p){
+      return '<div class="item"><div class="ih" data-draft="'+p.id+'"><b>'+esc((p.title||"未命名").slice(0,24))+'</b>'+
+        '<span style="color:#a8a29a">'+esc(p.at)+'</span><span class="st ok">打开</span></div></div>';
+    }).join("");
+  }
+
+  function upsertDraft(){
+    if(!S.pkg)return;
+    var d=S.drafts.filter(function(x){return x.id!==S.pkg.id;});
+    d.unshift(JSON.parse(JSON.stringify(S.pkg)));
+    S.drafts=d.slice(0,40);save();renderDrafts();
+  }
+
+  /* ---------- 操作 ---------- */
+  function doGen(){
+    var el=$("theme"),v=el.value.trim(),e=$("themeErr");
+    if(S.customAngle.on){
+      var c=$("myClaim").value.trim(),w=$("myAngle").value.trim();
+      if(!c){toast("自带角度时，主张要写一句");$("myClaim").focus();return;}
+      var cand={id:"cd"+Date.now(),archetype:"自定义",claim:c,audience:w||who(),
+        material:"（自带角度，料由你提供）",title:(c.length>20?c.slice(0,19)+"…":c),fallback:true,selected:false};
+      S.picked=cand;S.candidates=[cand];renderCards();
+      genCopy(cand).then(function(t){finishPkg(cand,t);});
+      return;
+    }
+    if(!v){e.classList.add("show");el.classList.add("shake");
+      setTimeout(function(){el.classList.remove("shake");},320);el.focus();return;}
+    if(v.length>60){toast("一句话就够，太长反而出不来好角度（当前 "+v.length+" 字）");return;}
+    e.classList.remove("show");
+    S.theme=v;S.batch=0;S.topicId="tp"+Date.now();
+    var btn=$("bGen");btn.disabled=true;btn.textContent="生成中…";
+    $("cards").innerHTML='<div class="empty" style="grid-column:1/-1">正在出五条候选…</div>';
+    $("s2").classList.remove("dim");$("candHint").textContent="生成中…";
+
+    genCandidates(v).then(function(list){
+      S.candidates=list;
+      S.pool=list.concat(S.pool).slice(0,120);
+      renderCards();renderPool();save();
+    }).catch(function(err){
+      $("cards").innerHTML='<div class="empty" style="grid-column:1/-1">没生成出来：'+esc(err.message)+
+        '<br><br><button class="btn" id="btnRetry">重试</button></div>';
+      var rb=$("btnRetry");if(rb)rb.onclick=doGen;
+    }).then(function(){
+      btn.disabled=false;btn.textContent="① 出候选";renderFoot();
+    });
+  }
+
+  function openFill(i){
+    var c=S.candidates[i];if(!c)return;
+    S._pickIndex=i;
+    $("fillWho").value=c.audience||"";
+    $("fillMat").value=(c.material||"").replace(/^（.*）$/,"");
+    $("fillClaim").value=c.claim||"";
+    $("maskFill").classList.add("show");
+    setTimeout(function(){$("fillClaim").focus();},60);
+  }
+  function confirmFill(){
+    var whoV=$("fillWho").value.trim(),matV=$("fillMat").value.trim(),clV=$("fillClaim").value.trim();
+    if(!whoV||!matV||!clV){
+      toast("三个空都要填满——填不满的那条，先别选");
+      return;
+    }
+    var c=S.candidates[S._pickIndex];if(!c)return;
+    c.selected=true;S.picked=c;
+    c.audience=whoV;c.material=matV;c.claim=clV;
+    S.candidates.forEach(function(x){if(x!==c)x.selected=false;});
+    S.pool.forEach(function(x){if(x.id===c.id){x.selected=true;x.claim=clV;}});
+    $("maskFill").classList.remove("show");
+    renderCards();renderPool();
+    $("s3").classList.remove("dim");
+    $("pkgSkeleton").style.display="block";$("pkgSkeleton").textContent="文案生成中…";
+    $("pkgWrap").style.display="none";
+    genCopy(c).then(function(t){finishPkg(c,t);}).catch(function(err){
+      $("pkgSkeleton").textContent="没生成出来："+err.message;
+    });
+  }
+  function finishPkg(cand,t){
+    S.pkg={
+      id:"pk"+Date.now(),at:now(),topicId:S.topicId,candidateId:cand.id,
+      archetype:cand.archetype,claim:cand.claim,take:cand.claim,
+      title:t.title,hook:t.hook,body:t.body,cta:t.cta,tags:t.tags,
+      origin:{title:t.title,hook:t.hook,body:t.body,cta:t.cta,tags:t.tags},
+      editChars:0,coverTpl:S.tpl,stale:false
+    };
+    renderPkg();upsertDraft();save();
+  }
+
+  var RWV={
+    title:function(){
+      return ["这件事，先做再想",
+              "别再等「想清楚了」",
+              fitTitle("我试了最笨的办法，反而走通了")];
+    },
+    hook:function(){
+      return ["说句更直接的：你不是不会，是一直没开始。",
+              "先别急着找方法，先看看你卡在哪一步。",
+              "这话不好听，但可能是真的：问题不在能力，在你在等一个准备好的时刻。"];
+    },
+    body:function(){
+      var t=S.theme||"这件事";
+      return [
+        "换个说法：拖住你的不是难度，是「要一次做对」的期待。\n\n所以我把它拆成了三件小事：\n\n一、只找最烦的那一下，别管全部。\n二、配一个两分钟内能做完的版本。\n三、做完就停，不加戏。\n\n两周后你会发现，难的不是做完，是决定开始。",
+        "如果只留一句，我想留这句：" + ((S.pkg&&S.pkg.claim)||"先把最小的一步走完") + "。\n\n因为它把「要不要开始」换成「今天做哪一步」——问题一换，人就不卡了。\n\n卡住的时候，往往不是能力不够，是问题太大。",
+        "关于"+t+"，我踩过的坑大概有这些：\n\n先买工具，再想方法；先做计划，再动手；先等状态，再开始。\n\n三件事的顺序全反了。真正有效的顺序是：动手 → 卡住 → 再找方法。\n\n方法是在卡住之后才用得上的东西。",
+        "我以前总觉得，做不好是因为不够努力。\n\n后来发现，真正的差别在「什么时候停」：\n有人卡住就停，有人卡住换个更小的动作继续。\n\n差别不在努力程度，在你把「卡住」当成信号，还是当成判决。",
+        "说个具体的：上周我决定每天只做 20 分钟。\n\n前几天很难受，因为 20 分钟什么都做不完。\n到第五天开始变了——20 分钟够我把上次卡住的地方捡起来。\n\n一周后，进度的总量没多多少，但我不再害怕打开它。"
+      ];
+    },
+    cta:function(){
+      return ["你卡在第几步？说个数字，我按最多的那个再拆一篇。",
+              "评论区留一句你的卡点，我挑三个回。",
+              "如果你也有同款卡点，说个「在」，下篇我专门写这个。"];
+    },
+    tags:function(){
+      var base="#"+String(S.theme||"").replace(/\s/g,"");
+      return [" "+base+" #真实记录 #普通人也能用",
+              " "+base+" #经验分享 #成长记录",
+              " "+base+" #思考 #做事方法"];
+    }
+  };
+
+  function rewrite(sec){
+    if(!S.pkg)return;
+    var btn=document.querySelector('[data-rw="'+sec+'"]');
+    if(btn){btn.disabled=true;btn.textContent="重写中…";}
+    var ctxName={title:"开头前两句",hook:"标题",body:"标题和上一段",cta:"标题和上一段",tags:"标题和最后一段"};
+    setTimeout(function(){
+      var gen=RWV[sec], arr=gen?gen():[];
+      if(arr.length){
+        S.pkg.rw=S.pkg.rw||{};
+        var i=S.pkg.rw[sec]||0;
+        var val=arr[i%arr.length];
+        S.pkg.rw[sec]=i+1;
+        S.pkg[sec]=val;
+        if(S.pkg.origin) S.pkg.origin[sec]=val;   // 重写 = 重新生成，基线跟着换
+      }
+      renderPkg();renderEdit();upsertDraft();save();
+      if(btn){btn.disabled=false;btn.textContent="重写这段";}
+      var hint=document.querySelector('[data-sec="'+sec+'"] .h span:not(.lb)');
+      if(hint) hint.textContent="第 "+S.pkg.rw[sec]+" 版 · 参考了"+ctxName[sec];
+      toast("这一段已重写");
+    },700);
+  }
+
+  function copyText(txt){
+    var ok=function(){toast("已复制");};
+    var fb=function(){
+      var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.left="-9999px";
+      document.body.appendChild(ta);ta.select();
+      try{document.execCommand("copy");ok();}catch(e){toast("复制失败，请手动选中");}
+      document.body.removeChild(ta);
+    };
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok).catch(fb);
+    else fb();
+  }
+  function fullText(){
+    if(!S.pkg)return "";
+    return [S.pkg.title,"",S.pkg.hook,"",S.pkg.body,"",S.pkg.cta,"",S.pkg.tags].join("\n").replace(/\n{3,}/g,"\n\n");
+  }
+  function downloadCover(){
+    var cv=$("cover");
+    if(!S.pkg||!S.hasCover){toast("封面还没画出来");return;}
+    var safe=(S.pkg.title||"cover").replace(/[\\\/:*?"<>|]/g,"").slice(0,30);
+    var a=document.createElement("a");a.download="封面-"+safe+".png";a.href=cv.toDataURL("image/png");
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    toast("已下载 PNG（1080×1440）");
+  }
+
+  function openDrawer(id){
+    ["dwPool","dwLog","dwDraft","dwSet"].forEach(function(k){$(k).classList.toggle("open",k===id);});
+  }
+  function renderSettings(){
+    $("adapter").value=S.settings.adapter;
+    $("ep").value=S.settings.ep;$("key").value=S.settings.key;$("model").value=S.settings.model;
+    $("difyEp").value=S.settings.difyEp;$("difyKey").value=S.settings.difyKey;
+    $("cfgOpenai").style.display=S.settings.adapter==="openai"?"block":"none";
+    $("cfgDify").style.display=S.settings.adapter==="dify"?"block":"none";
+  }
+
+  function init(){
+    load();
+    if(S.needReset){ setTimeout(function(){ toast("检测到旧版缓存，内容已清空（简报与设置保留）"); },500); }
+    $("theme").value=S.theme||"";
+    [["bTrack","track"],["bAudience","audience"],["bGoal","goal"],["bTone","tone"],["bAccount","accountName"]].forEach(function(p){
+      var el=$(p[0]),k=p[1];el.value=S.brief[k]||"";
+      el.addEventListener("input",function(){S.brief[k]=el.value;if(k==="accountName"&&S.pkg)drawCover();save();});
+    });
+    $("myClaim").value=S.customAngle.claim||"";
+    $("myAngle").value=S.customAngle.who||"";
+    if(S.customAngle.on){$("swAngle").classList.add("on");$("angleBox").style.display="flex";}
+
+    renderMode();renderCards();renderPkg();renderLog();renderPool();renderDrafts();renderSettings();renderFoot();
+
+    $("bGen").onclick=doGen;
+    $("theme").addEventListener("keydown",function(e){if(e.key==="Enter")doGen();});
+    $("theme").addEventListener("input",function(){$("themeErr").classList.remove("show");});
+    $("swAngle").onclick=function(){
+      S.customAngle.on=!S.customAngle.on;
+      $("swAngle").classList.toggle("on",S.customAngle.on);
+      $("angleBox").style.display=S.customAngle.on?"flex":"none";
+      save();
+    };
+    $("myClaim").addEventListener("input",function(){S.customAngle.claim=this.value;save();});
+    $("myAngle").addEventListener("input",function(){S.customAngle.who=this.value;save();});
+
+    $("cards").addEventListener("click",function(e){
+      var t=e.target.closest?e.target.closest("[data-pick]"):null;
+      if(t)openFill(parseInt(t.getAttribute("data-pick"),10));
+    });
+    $("fillCancel").onclick=function(){$("maskFill").classList.remove("show");};
+    $("fillOk").onclick=confirmFill;
+
+    ["fTitle","fHook","fBody","fCta","fTags"].forEach(function(id){
+      var k={fTitle:"title",fHook:"hook",fBody:"body",fCta:"cta",fTags:"tags"}[id];
+      $(id).addEventListener("input",function(){
+        if(!S.pkg)return;S.pkg[k]=this.value;
+        if(k==="title")drawCover();
+        renderEdit();clearTimeout(S._tm);S._tm=setTimeout(upsertDraft,600);
+      });
+    });
+    $("fClaim").addEventListener("input",function(){
+      if(!S.pkg)return;S.pkg.claim=this.value;drawCover();renderEdit();
+      clearTimeout(S._tm2);S._tm2=setTimeout(upsertDraft,600);
+    });
+    document.querySelectorAll("[data-rw]").forEach(function(b){b.onclick=function(){rewrite(b.getAttribute("data-rw"));};});
+    document.querySelectorAll("[data-cp]").forEach(function(b){b.onclick=function(){
+      var k=b.getAttribute("data-cp");copyText(S.pkg?(S.pkg[k]||""):"");
+    };});
+    $("tplSeg").addEventListener("click",function(e){
+      var t=e.target.closest?e.target.closest("[data-tpl]"):null;if(!t)return;
+      S.tpl=parseInt(t.getAttribute("data-tpl"),10);S.pkg&&(S.pkg.coverTpl=S.tpl);
+      renderTplSeg();drawCover();save();
+    });
+    $("bCover").onclick=downloadCover;
+    $("bCopyAll").onclick=function(){copyText(fullText());};
+
+    $("bPool").onclick=function(){renderPool();openDrawer("dwPool");};
+    $("bLog").onclick=function(){renderLog();openDrawer("dwLog");};
+    $("bDraft").onclick=function(){renderDrafts();openDrawer("dwDraft");};
+    $("bSet").onclick=function(){renderSettings();openDrawer("dwSet");};
+    $("bReset").onclick=function(){
+      if(confirm("清空本地演示数据（含设置与简报）？刷新后就是一个干净的演示。")){
+        try{localStorage.removeItem(LS);}catch(e){}
+        location.reload();
+      }
+    };
+    document.querySelectorAll("[data-close]").forEach(function(b){
+      b.onclick=function(){$(b.getAttribute("data-close")).classList.remove("open");};
+    });
+    $("adapter").onchange=function(){S.settings.adapter=this.value;renderSettings();renderMode();save();};
+    $("bSaveSet").onclick=function(){
+      S.settings.ep=$("ep").value.trim();S.settings.key=$("key").value.trim();
+      S.settings.model=$("model").value.trim()||"deepseek-chat";
+      S.settings.difyEp=$("difyEp").value.trim();S.settings.difyKey=$("difyKey").value.trim();
+      save();renderMode();toast("已保存");openDrawer("");
+    };
+    $("bTest").onclick=function(){
+      var a=$("adapter").value,o=$("testOut");
+      if(a==="mock"){o.textContent="演示模式不需要连接。";return;}
+      o.textContent="测试中…（演示版未实现真实请求，接真接口时这里会返回连通或具体失败原因）";
+    };
+
+    document.addEventListener("click",function(e){
+      var lg=e.target.closest?e.target.closest("[data-tg]"):null;
+      if(lg){var p=$("p"+lg.getAttribute("data-tg"));if(p)p.style.display=p.style.display==="block"?"none":"block";}
+      var df=e.target.closest?e.target.closest("[data-draft]"):null;
+      if(df){
+        var id=df.getAttribute("data-draft");
+        var pkg=S.drafts.filter(function(x){return x.id===id;})[0];
+        if(pkg){S.pkg=JSON.parse(JSON.stringify(pkg));renderPkg();save();openDrawer("");toast("已打开草稿");}
+      }
+    });
+
+    drawCover();
+  }
+  document.addEventListener("DOMContentLoaded",init);
+})();
+</script>
+</body>
+</html>

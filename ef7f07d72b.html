@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dify 搭建蓝图 · 总览</title>
+<style>
+  :root{--bg:#fdf6f0;--ink:#5d4e6d;--mute:#9a8caf;--card:#fff;--line:#f0e4f0;--head:#fbf5fb;
+    --coral:#ff9aa2;--mint:#b5ead7;--sky:#a0d2ff;--cream:#ffdac1;--green:#6ec49b;--red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:14.5px;line-height:1.75}
+  .wrap{max-width:1000px;margin:0 auto;padding:30px 24px 60px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);border-radius:20px;padding:22px 28px 18px;box-shadow:var(--shadow);margin-bottom:18px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:7px}
+  h1{font-size:24px;margin:0 0 5px;color:#4b3d5c}
+  .sub{font-size:13.5px;color:#6b5b7b;margin:0}
+  .nav{margin-top:12px;font-size:12.5px}
+  .nav a{color:#7a6b8a;text-decoration:none;margin-right:14px;border-bottom:1px dashed #d6cde0}
+  .nav a:hover{color:#4b3d5c}
+
+  h2{font-size:18px;margin:30px 0 9px;padding-left:11px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  h3{font-size:14px;margin:16px 0 5px;color:#5d4e6d}
+  p{margin:6px 0} strong{color:#4b3d5c}
+  ul,ol{margin:6px 0;padding-left:19px} li{margin:2px 0}
+  table{width:100%;border-collapse:collapse;margin:9px 0 4px;font-size:12.8px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+  code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.85em;background:#f4eef6;color:#5d4e6d;border-radius:4px;padding:.1em .35em}
+  pre{background:#2a2731;color:#e9e3f2;border-radius:9px;padding:12px 14px;overflow:auto;
+    font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace;font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+
+  .chain{display:flex;align-items:center;background:#fff;border-radius:12px;padding:14px 12px;box-shadow:var(--shadow);overflow-x:auto;margin:10px 0}
+  .cn{flex:none;text-align:center;border-radius:9px;padding:8px 11px;font-size:12px;border:1px solid #e8dff0;background:#fbfafc;color:#8c7d9c;min-width:64px}
+  .cn b{display:block;font-size:12px;color:#6b5b7b}
+  .cn.me{background:#e8f4ff;border-color:#a0d2ff;color:#2f5f86}
+  .cn.me b{color:#2f5f86}
+  .cl{flex:none;width:18px;height:2px;background:#d6cbdf}
+
+  /* 节点流程 */
+  .flow{margin:12px 0 4px}
+  .fnode{background:#fff;border-radius:12px;box-shadow:var(--shadow);border:1px solid #ece3f2;padding:12px 16px}
+  .fnode.start{border-left:5px solid var(--mint)}
+  .fnode.code{border-left:5px solid #b8c6f0}
+  .fnode.llm{border-left:5px solid var(--sky)}
+  .fnode.cond{border-left:5px solid #d9b8f5}
+  .fnode.out{border-left:5px solid var(--cream)}
+  .fh{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+  .no{font:600 11px/1 ui-monospace,Consolas,monospace;background:#f4eef6;color:#7a6b8a;border-radius:5px;padding:3px 7px}
+  .ft{font-weight:700;color:#4b3d5c;font-size:14px}
+  .fs{font-size:11.5px;color:var(--mute)}
+  .fd{font-size:12.8px;color:#6b5b7b;margin:5px 0 2px}
+  .fio{font:11.5px ui-monospace,Consolas,monospace;color:#8a7b9a;margin-top:4px}
+  .fbody{margin-top:8px}
+  .farrow{text-align:center;color:#c9bcd8;font-size:17px;line-height:1.15;margin:3px 0}
+  .fork{display:flex;gap:12px;align-items:flex-start}
+  .col{flex:1;min-width:0}
+  .tag{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:999px;margin-bottom:6px}
+  .tag.yes{background:#e9f7f0;color:#2f7d5b}
+  .tag.no{background:#fff1f3;color:#a83b52}
+  @media(max-width:760px){.fork{flex-direction:column}}
+
+  .chk{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 9px 9px 0;padding:9px 13px;margin:9px 0;font-size:13px}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 9px 9px 0;padding:9px 13px;margin:9px 0;font-size:13px}
+  .step{background:#fff;border-radius:11px;box-shadow:var(--shadow);padding:12px 16px;margin:9px 0;border-left:5px solid var(--sky)}
+  .step .t{font-weight:700;color:#4b3d5c;font-size:14px}
+  .step .d{font-size:12.8px;color:#6b5b7b;margin-top:2px}
+  .foot{margin-top:30px;padding-top:13px;border-top:1px dashed #e3d5e3;font-size:11.5px;color:var(--mute);line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="banner">
+  <div class="eyebrow">蓝图 · 九个应用，一页一个</div>
+  <h1>Dify 搭建蓝图 · 总览</h1>
+  <p class="sub">每个应用一页：先看它在链路里的位置，再照<b>按流程拆出来的节点</b>建，然后用自己的用例验。节点数每个应用都不一样，不是固定三件套。</p>
+</div>
+
+<h2>0 · 全链路长什么样</h2>
+<div class="chain">
+  <div class="cn me"><b>A1</b>观点</div><div class="cl"></div>
+  <div class="cn me"><b>A2</b>问题</div><div class="cl"></div>
+  <div class="cn me"><b>A3</b>金句</div><div class="cl"></div>
+  <div class="cn"><b>人工</b>审核入库</div>
+</div>
+<div class="chain">
+  <div class="cn"><b>B1</b>生成候选</div><div class="cl"></div>
+  <div class="cn"><b>B2</b>目标分析</div><div class="cl"></div>
+  <div class="cn"><b>B3-1</b>观点</div><div class="cl"></div>
+  <div class="cn"><b>B3-2</b>问题</div><div class="cl"></div>
+  <div class="cn"><b>B3-3</b>金句</div><div class="cl"></div>
+  <div class="cn"><b>B4</b>定位分析</div><div class="cl"></div>
+  <div class="cn"><b>人工</b>决策入库</div>
+</div>
+
+<h2>1 · 九个应用一览（点名字进那一页）</h2>
+<table>
+  <tr><th>#</th><th>应用</th><th>节点数</th><th>有没有分支</th><th>输入变量</th><th>输出</th></tr>
+  <tr><td class="k">A1</td><td><a href="蓝图-A1-观点抽取.html">A1-观点抽取</a></td><td>5</td><td>无</td><td><code>contentInput</code></td><td><code>results</code></td></tr>
+  <tr><td class="k">A2</td><td><a href="蓝图-A2-问题抽取.html">A2-问题抽取</a></td><td>5</td><td>无</td><td><code>contentInput</code></td><td><code>results</code></td></tr>
+  <tr><td class="k">A3</td><td><a href="蓝图-A3-金句抽取.html">A3-金句抽取</a></td><td>5</td><td>无</td><td><code>contentInput</code></td><td><code>results</code></td></tr>
+  <tr><td class="k">B1</td><td><a href="蓝图-B1-生成候选选题.html">B1-生成候选选题</a></td><td>5</td><td>无</td><td><code>goal</code> <code>supplement</code> <code>leads</code> <code>background</code></td><td><code>candidates</code></td></tr>
+  <tr><td class="k">B2</td><td><a href="蓝图-B2-选题目标分析.html">B2-选题目标分析</a></td><td><b>7</b></td><td><b>有：目标为空 / 不为空</b></td><td><code>goal</code> <code>candidates</code></td><td><code>results</code></td></tr>
+  <tr><td class="k">B3-1</td><td><a href="蓝图-B3-1-观点线索分析.html">B3-1-观点线索分析</a></td><td>5</td><td>无</td><td><code>type</code> <code>candidates</code> <code>leads</code> <code>priorVerdicts</code></td><td><code>results</code></td></tr>
+  <tr><td class="k">B3-2</td><td><a href="蓝图-B3-2-问题线索分析.html">B3-2-问题线索分析</a></td><td>5</td><td>无</td><td>同上（type=question）</td><td><code>results</code></td></tr>
+  <tr><td class="k">B3-3</td><td><a href="蓝图-B3-3-金句线索分析.html">B3-3-金句线索分析</a></td><td>5</td><td>无</td><td>同上（type=quote）</td><td><code>results</code></td></tr>
+  <tr><td class="k">B4</td><td><a href="蓝图-B4-账号定位分析.html">B4-账号定位分析</a></td><td>5</td><td>无</td><td><code>profile</code> <code>candidates</code></td><td><code>results</code></td></tr>
+</table>
+
+<h2>2 · 节点是按流程拆的，不是固定三件套</h2>
+<table>
+  <tr><th>节点类型</th><th>什么时候需要它</th><th>典型作用</th></tr>
+  <tr><td class="k">开始</td><td>每个应用都有</td><td>只定义变量，不做处理</td></tr>
+  <tr><td class="k">代码节点</td><td>入参是 JSON、要拼清单、要挡脏数据</td><td>解析 / 拼装 / 校验 / 兜底</td></tr>
+  <tr><td class="k">LLM</td><td>每个应用都有，且只有一处</td><td>真正做判断的那一步</td></tr>
+  <tr><td class="k">条件分支</td><td>业务上真的有两条路（目前只有 B2）</td><td>目标为空 → 直接造结论，不惊动模型</td></tr>
+  <tr><td class="k">输出</td><td>每个应用都有</td><td>指向代码节点的校验结果，不指 LLM 原文</td></tr>
+</table>
+<div class="warn">为什么每个应用都要「代码 → LLM → 代码」两头夹：<b>LLM 输出永远不可信</b>。少一条结果、多一个不存在的 id、套一层 <code>```json</code>，都必须在出门前挡住。挡的时候直接抛错，让整次调用失败，而不是把脏数据放过去。</div>
+
+<h2>3 · 建议的搭建顺序</h2>
+<div class="step"><div class="t">① A1 先跑通（5 个节点）</div><div class="d">第一次建，慢慢来：开始 → 解析 → LLM → 校验 → 输出，逐个连线</div></div>
+<div class="step"><div class="t">② 复制出 A2 / A3</div><div class="d">改两处：LLM 的 SYSTEM、代码节点里的 <code>TYPE</code> 常量</div></div>
+<div class="step"><div class="t">③ B1</div><div class="d">四个变量里只有 <code>leads</code> 必填；重点跑 U2（零候选）和 U3（编造检查）</div></div>
+<div class="step"><div class="t">④ B2（唯一有分支的）</div><div class="d">先把条件分支搭对，再挂两条支路；U2 专门验证空目标走的是「是」那条</div></div>
+<div class="step"><div class="t">⑤ B3-1</div><div class="d">最难的一个。N4 的校验代码最长，但它是三个 B3 共用的</div></div>
+<div class="step"><div class="t">⑥ 复制出 B3-2 / B3-3</div><div class="d">只改 <code>TYPE</code> 常量和提示词里的类型词，N4 一行都不用动</div></div>
+<div class="step"><div class="t">⑦ B4 收尾</div><div class="d">两个变量；重点跑 U2（空字段不许推测）和 U3（明显不匹配）</div></div>
+
+<h2>4 · 什么时候算「整套搭完」</h2>
+<table>
+  <tr><th>检查项</th><th>标准</th></tr>
+  <tr><td class="k">九个应用</td><td>每一页的「结果记录表」全部打勾通过</td></tr>
+  <tr><td class="k">节点数对得上</td><td>A 组 5 个、B1 5 个、B2 7 个、B3 5 个、B4 5 个；少一个多一个都说明接错线</td></tr>
+  <tr><td class="k">输出指向</td><td>每个输出节点都指向<b>校验代码节点</b>的结果，不是 LLM 的 text</td></tr>
+  <tr><td class="k">输出纯度</td><td>每个输出都能被 JSON 解析，没有「好的」「以下是」，没有被 <code>```json</code> 包起来</td></tr>
+  <tr><td class="k">空值行为</td><td>B2 空目标 → 走「是」支路出 <code>not_applicable</code>；B3 无线索 → <code>not_applicable</code>，都不冒充成功</td></tr>
+</table>
+
+<h2>5 · 新手最容易卡住的五件事</h2>
+<table>
+  <tr><th>现象</th><th>原因 / 解法</th></tr>
+  <tr><td class="k">变量传进去是空的</td><td>变量名拼错或大小写不对。代码节点里的参数名必须和开始节点<b>完全一致</b></td></tr>
+  <tr><td class="k">代码节点报 KeyError</td><td>上游还没产这个字段。检查节点连线顺序，或代码里给默认值</td></tr>
+  <tr><td class="k">输出是空的</td><td>输出节点指向了 LLM 而不是校验代码节点</td></tr>
+  <tr><td class="k">必填勾错了</td><td><code>goal</code>、<code>supplement</code>、<code>background</code> 都不能勾，否则空值用例直接报错</td></tr>
+  <tr><td class="k">分支走错</td><td>条件表达式写在「条件分支」节点里，不是写在提示词里</td></tr>
+</table>
+
+<div class="foot">
+  <p><strong>依据</strong>：《产品需求文档 V1.7》+《Dify 接口补充说明 V0.3》+《B1/B2/B3 业务标准 V2.5》+《B3 接口变更清单 V2.6.1》+《接口字段规范 V2》。节点结构对应《系统全链路流程》PROC-01 / PROC-02 与 30-functions 的各功能图。</p>
+  <p><strong>一句话</strong>：节点跟着流程走；LLM 只有一个，前后各夹一个代码节点；只有 B2 有分支。</p>
+</div>
+
+</div>
+</body>
+</html>

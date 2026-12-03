@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>内容生产工作台 · L0 需求文档 v0.2</title>
+<style>
+  :root{
+    --paper:#fbfaf7; --card:#fff; --ink:#1b1a17; --muted:#77716a; --line:#e6e0d6;
+    --accent:#0f766e; --soft:#e9f3f1; --warn:#b45309; --bad:#b91c1c; --good:#15803d;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font:14.5px/1.72 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  }
+  .layout{display:flex; align-items:flex-start; max-width:1240px; margin:0 auto}
+  nav{
+    position:sticky; top:0; width:236px; flex:0 0 236px; height:100vh; overflow:auto;
+    padding:26px 14px 40px 22px; border-right:1px solid var(--line); font-size:12.5px;
+  }
+  nav .vt{font-size:11px; letter-spacing:1.2px; color:#a8a29a; margin-bottom:10px}
+  nav a{display:block; color:var(--muted); text-decoration:none; padding:3.5px 8px; border-radius:6px; line-height:1.5}
+  nav a:hover{background:#f0ede7; color:var(--ink)}
+  nav a.sub{padding-left:18px; font-size:12px}
+  main{flex:1 1 auto; min-width:0; padding:30px 34px 120px}
+  h1{font-size:25px; margin:0 0 6px; letter-spacing:.2px}
+  .lede{color:var(--muted); font-size:13.5px; margin:0 0 18px}
+  .metatable{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:8px; margin:0 0 28px}
+  .metatable div{background:var(--card); border:1px solid var(--line); border-radius:9px; padding:9px 12px; font-size:12.5px; color:var(--muted)}
+  .metatable b{display:block; color:var(--ink); font-size:13px; margin-bottom:1px}
+  h2{font-size:17.5px; margin:38px 0 10px; padding-bottom:7px; border-bottom:2px solid var(--ink)}
+  h2 .no{color:#b8b2a8; font-weight:400; margin-right:8px}
+  h3{font-size:14.5px; margin:22px 0 8px}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0; padding-left:20px}
+  li{margin:3px 0}
+  code{font-family:ui-monospace,Consolas,monospace; font-size:12.5px; background:#f2efe9; padding:1px 5px; border-radius:4px}
+  table{width:100%; border-collapse:collapse; font-size:12.8px; margin:10px 0 4px; background:var(--card)}
+  th,td{border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top}
+  th{background:#f6f3ee; font-weight:600; font-size:12.3px; white-space:nowrap}
+  td.id{font-family:ui-monospace,Consolas,monospace; font-size:11.6px; white-space:nowrap; color:#334155}
+  .tag{display:inline-block; font-size:11px; padding:1px 7px; border-radius:999px; border:1px solid; white-space:nowrap}
+  .t-must{color:var(--bad); border-color:#f0c4c4; background:#fdf2f2}
+  .t-do{color:var(--good); border-color:#c6e3cf; background:#f2faf5}
+  .t-q{color:var(--warn); border-color:#f0d9b5; background:#fdf7ec}
+  blockquote{margin:12px 0; padding:10px 14px; background:#fdf7ec; border-left:3px solid var(--warn); font-size:13px; color:#5b4a2f}
+  blockquote b{color:#7c4a03}
+  .fig{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 18px 14px; margin:14px 0 18px}
+  .fig .cap{font-size:12px; color:#a8a29a; margin-top:12px}
+  .flow{display:flex; flex-wrap:wrap; gap:0; align-items:stretch}
+  .n{flex:1 1 150px; min-width:130px; border:1px solid var(--line); border-radius:9px; padding:9px 11px; background:#fff; font-size:12.3px; line-height:1.55}
+  .n b{display:block; font-size:12.8px; margin-bottom:2px}
+  .n span{color:var(--muted); font-size:11.6px}
+  .n.blue{border-color:#c7d7ef; background:#f4f8fd}
+  .n.green{border-color:#c6e3cf; background:#f3faf6}
+  .n.amber{border-color:#f0d9b5; background:#fdf8ef}
+  .n.grey{background:#f7f6f4; border-style:dashed}
+  .a{align-self:center; flex:0 0 22px; text-align:center; color:#b8b2a8; font-size:14px}
+  .vd{text-align:center; color:#b8b2a8; font-size:12px; line-height:1.4; margin:2px 0}
+  .swim{display:grid; grid-template-columns:88px 1fr 1fr 1fr; gap:0; font-size:12.2px; border:1px solid var(--line); border-radius:9px; overflow:hidden}
+  .swim > div{padding:7px 9px; border-bottom:1px solid var(--line); border-right:1px solid var(--line)}
+  .swim > div:nth-child(4n){border-right:0}
+  .swim .hd{background:#f6f3ee; font-weight:600; font-size:12px}
+  .swim .rl{background:#faf8f4; color:var(--muted); font-size:11.5px}
+  .chain{display:flex; flex-wrap:wrap; gap:7px; align-items:center; font-size:12.2px}
+  .pill{padding:3px 11px; border-radius:999px; background:#f0ede7; border:1px solid #e0d9cd}
+  .pill.on{background:#1b1a17; color:#fff; border-color:#1b1a17}
+  .pill.err{background:#fdf2f2; border-color:#f0c4c4; color:var(--bad)}
+  .chain .ar{color:#b8b2a8}
+  .note{font-size:12.5px; color:var(--muted); margin-top:8px}
+  /* ER */
+  .er{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; font-size:12px}
+  .ent{border:1px solid var(--line); border-radius:9px; overflow:hidden; background:#fff}
+  .ent .en{background:#f6f3ee; padding:6px 10px; font-weight:600; font-size:12.3px; display:flex; gap:6px; align-items:center}
+  .ent .en em{font-style:normal; color:#a8a29a; font-weight:400; font-size:11px; margin-left:auto}
+  .ent ul{list-style:none; margin:0; padding:7px 10px; font-size:11.8px; color:#4a453f}
+  .ent li{padding:1.5px 0; font-family:ui-monospace,Consolas,monospace}
+  .ent li.k{font-weight:700; color:#111}
+  .ent li.r{color:#a8a29a; font-family:inherit}
+  .rel{text-align:center; font-size:11.5px; color:var(--muted); margin:6px 0}
+  @media (max-width:900px){ nav{display:none} main{padding:20px 16px 80px} .er{grid-template-columns:1fr} }
+  @media print{ nav{display:none} body{background:#fff} .fig,table,blockquote,.ent{break-inside:avoid} }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav>
+  <div class="vt">L0 需求文档 v0.2</div>
+  <a href="#s0">0 文档信息</a>
+  <a href="#s1">1 定义与边界</a>
+  <a href="#s2">2 角色</a>
+  <a href="#s3">3 页面与页面流</a>
+  <a href="#s4">4 主时序与异常</a>
+  <a href="#s5">5 功能需求</a>
+  <a class="sub" href="#fr1">FR-01 主题</a>
+  <a class="sub" href="#fr2">FR-02 候选</a>
+  <a class="sub" href="#fr3">FR-03 选择</a>
+  <a class="sub" href="#fr4">FR-04 文案</a>
+  <a class="sub" href="#fr6">FR-06 封面</a>
+  <a class="sub" href="#fr8">FR-08 记录</a>
+  <a class="sub" href="#fr9">FR-09 设置</a>
+  <a href="#s6">6 界面文案</a>
+  <a href="#s7">7 数据模型</a>
+  <a href="#s8">8 接口契约</a>
+  <a href="#s9">9 状态机</a>
+  <a href="#s10">10 验收用例</a>
+  <a href="#s14">11 ER 关系图</a>
+  <a href="#s11">12 决策：已定 5 / 待决 7</a>
+  <a href="#s12">13 范围对照</a>
+  <a href="#s13">14 非功能与合规</a>
+  <a href="#s15">15 L1 接口预留</a>
+</nav>
+
+<main>
+  <h1>内容生产工作台 · L0 需求文档</h1>
+  <p class="lede">范围：L0 五项必做 + 为 L1 预留的账号简报与草稿。目标：交给一个没参与讨论的开发，他能不问人做出可验收的版本。</p>
+
+  <div class="metatable">
+    <div><b>版本</b>v0.2 · 5 项决策已落定</div>
+    <div><b>日期</b>2026-11-11</div>
+    <div><b>依据</b>beianjiaoyu.com/fde L0</div>
+    <div><b>目标段位</b>L0 五格可演</div>
+    <div><b>本版变更</b>候选改固定 5 条 / 封面去自述句 / 失败留草稿 / 记录加版本温度 / 新增 ER 与 L1 预留</div>
+    <div><b>不做的</b>素材库 / 飞书 / 知识库 / 数据监控</div>
+  </div>
+
+  <h2 id="s0"><span class="no">0</span>文档信息</h2>
+  <table>
+    <tr><th style="width:110px">读者</th><td>要动手开发的人；要验收的人；三周后的你自己</td></tr>
+    <tr><th>怎么用</th><td>开发照 §5–§8 做，验收照 §10 跑，字段关系看 §11，有分歧看 §12（已定 5 条照做，待决 7 条别自己选）</td></tr>
+    <tr><th>术语</th><td>
+      <b>提单</b>：输入一条主题，等于下一单。<br>
+      <b>候选</b>：系统给的 5 个不同角度的选题，选 1 个继续。<br>
+      <b>出包</b>：为选中的候选生成五段文案 + 一张封面。<br>
+      <b>Skill</b>：外部内容生成能力，必须留调用记录。<br>
+      <b>演示模式</b>：内置模板生成，不产生真实调用，不算 Skill 接入。
+    </td></tr>
+  </table>
+  <blockquote>一条硬规矩：<b>界面上会出现的每一句话，都写在这份文档里</b>。开发随手写的文案，验收时一定被抓；写下来的，评审只会问「为什么这么说」，不会问「这句哪来的」。</blockquote>
+
+  <h2 id="s1"><span class="no">1</span>定义与边界</h2>
+  <p><b>定义</b>：运营者输入一个主题，三分钟内拿到一份能直接发的发布包（五段文案 + 一张封面），过程可追溯、可复现。</p>
+  <table>
+    <tr><th style="width:120px">是</th><td>单人用的内容生产工作台；一次一单；本地优先；断网也能演示（演示模式）</td></tr>
+    <tr><th>不是</th><td>① 不是工单系统（无 SLA、队列、派单）② 不是发布工具（<b>系统不代发</b>）③ 不是团队中台（无权限、审核，L3 起）④ 不是素材库（无入库与引用，L2）</td></tr>
+  </table>
+  <h3>五条不可退让的约束</h3>
+  <ol>
+    <li><b>两次点击</b>：从输入主题到拿到发布包，只允许两次主动点击（出候选、选它出包）。新增任何必填步骤都破坏这条。</li>
+    <li><b>Skill 可插拔</b>：生成能力走同一组接口，换实现不改界面。作业版接第三方，产品版换自研。</li>
+    <li><b>可追溯</b>：每次生成留一条调用记录（输入、输出、耗时、成败、版本）。没有记录的生成，一律视为演示。</li>
+    <li><b>固定 5 条候选</b>：每次出题给 5 个角度，五种原型各一。少于 5 条要显著提示，少于 3 条判失败（FR-02）。</li>
+    <li><b>失败不丢稿</b>：任何一步失败，已写好的文案、已出的包、草稿都必须还在（FR-10）。</li>
+  </ol>
+
+  <h2 id="s2"><span class="no">2</span>角色</h2>
+  <table>
+    <tr><th style="width:110px">角色</th><th style="width:100px">L0 是否存在</th><th style="width:34%">能做什么</th><th>不能做什么</th></tr>
+    <tr><td>运营者 R1</td><td>是（唯一用户）</td><td>提单、选候选、改文案、下载封面、看记录</td><td>不能自动发布；不能改/删调用记录</td></tr>
+    <tr><td>生成能力 R2</td><td>是（外部服务）</td><td>返回候选、返回文案</td><td>不能直接写界面、不能改历史记录</td></tr>
+    <tr><td>审核者 R3</td><td>否（L3 引入）</td><td>—</td><td>—</td></tr>
+  </table>
+  <p class="note">L0 无登录、无多用户、无权限。数据属于「这个浏览器」，换设备即空——是取舍，不是缺陷。</p>
+
+  <h2 id="s3"><span class="no">3</span>页面与页面流</h2>
+  <p>四个界面，<b>一个页面</b>：主区三段（提单 / 选题 / 出包）+ 三个抽屉（记录 / 草稿 / 设置）。不做路由——路由会让「两次点击」变成「两次跳转」。</p>
+  <div class="fig">
+    <div class="flow">
+      <div class="n blue"><b>P1 工作台</b><span>S1 提单 → S2 选题 → S3 出包，同页纵向</span></div>
+      <div class="a">＋</div>
+      <div class="n grey"><b>D1 调用记录</b><span>随时可开，不打断当前状态</span></div>
+      <div class="a">＋</div>
+      <div class="n grey"><b>D2 草稿</b><span>列表 → 打开 → 恢复成 S3</span></div>
+      <div class="a">＋</div>
+      <div class="n grey"><b>D3 设置</b><span>适配器、连接、测试</span></div>
+    </div>
+    <div class="vd">↓ 主区三段</div>
+    <div class="flow">
+      <div class="n"><b>S1 提单</b><span>主题（必填）+ 平台（默认小红书）+ 简报（选填）</span></div>
+      <div class="a">→</div>
+      <div class="n amber"><b>S2 选题</b><span>5 张候选卡，五种原型；只能选 1 个</span></div>
+      <div class="a">→</div>
+      <div class="n green"><b>S3 出包</b><span>五段文案 + 封面 + 导出</span></div>
+    </div>
+    <div class="cap">图 1 页面结构与主区流转。抽屉是覆盖层，关闭回原状态，不丢数据。</div>
+  </div>
+
+  <h3>五种原型（这是「5 条」不变成「3 条换皮」的原因）</h3>
+  <table>
+    <tr><th style="width:100px">原型</th><th style="width:180px">读者拿走什么</th><th style="width:200px">结构</th><th>适合什么主题</th></tr>
+    <tr><td><b>方法型</b></td><td>一个马上能用的做法</td><td>痛点 → 步骤 → 一句可执行</td><td>「怎么做」类，有明确操作</td></tr>
+    <tr><td><b>共鸣型</b></td><td>「原来不止我这样」</td><td>处境 → 细节 → 一起说一句</td><td>「说不出口」类，靠情绪连接</td></tr>
+    <tr><td><b>新认知型</b></td><td>一个被推翻的常识</td><td>常识 → 反例 → 新结论</td><td>有争议、有反直觉结论</td></tr>
+    <tr><td><b>清单型</b></td><td>一份能收藏的清单</td><td>场景 → 5–7 条 → 一句提醒</td><td>工具、好物、避坑、资源</td></tr>
+    <tr><td><b>故事型</b></td><td>一个别人的真实片段</td><td>人物 → 转折 → 一句感受</td><td>有经历、有转折、有人物</td></tr>
+  </table>
+  <p class="note">规则：五种原型由系统指定，不让模型自由发挥——自由发挥的结果是五条都变成「方法型」。模型只负责在指定原型下把角度写出来。</p>
+
+  <h3>页面级规则</h3>
+  <table>
+    <tr><th style="width:120px">规则</th><th>说明</th></tr>
+    <tr><td>未完成态</td><td>S2 未出候选、S3 未选候选时整段置灰（可读不可操作），不隐藏——让人看见「还有两步」</td></tr>
+    <tr><td>重新出题</td><td>可随时改主题重出候选。重出会<b>覆盖候选与当前包</b>，必须先弹确认「会丢弃当前包，草稿里还有一份」</td></tr>
+    <tr><td>刷新</td><td>恢复到最后一次成功状态（主题、候选、包、模板），<b>不重新调接口</b></td></tr>
+    <tr><td>窄屏</td><td>≤900px：出包单列、封面在文案下方；候选 2 列；抽屉全屏</td></tr>
+    <tr><td>宽屏</td><td>&gt;1200px：候选 3 列（3+2）；&gt;900px：2 列</td></tr>
+  </table>
+
+  <h2 id="s4"><span class="no">4</span>主时序与异常分支</h2>
+  <div class="fig">
+    <div class="swim">
+      <div class="hd">步骤</div><div class="hd">运营者</div><div class="hd">界面（P1）</div><div class="hd">系统（适配器 + 日志）</div>
+      <div class="rl">1</div><div>填主题，点「出候选」</div><div>校验非空 → loading → S2 骨架</div><div>—</div>
+      <div class="rl">2</div><div>等待（≤60s）</div><div>loading，可取消</div><div>组装请求（主题/平台/简报）→ 调 Skill</div>
+      <div class="rl">3</div><div>—</div><div>收 5 条 → 渲染；3–4 条 → 提示；&lt;3 → 失败</div><div>写日志（kind=candidates，含版本温度）</div>
+      <div class="rl">4</div><div>点某张卡的「选它出包」</div><div>S3 文案骨架 + 封面占位</div><div>调 Skill 取文案 → 写日志（kind=copy）</div>
+      <div class="rl">5</div><div>—</div><div>渲染五段 → 本地渲染封面（不走网络）</div><div>自动存草稿</div>
+      <div class="rl">6</div><div>改字 / 换模板 / 复制 / 下载</div><div>改字 600ms 存草稿；换模板重绘；下载 PNG</div><div>—</div>
+    </div>
+    <div class="cap">图 2 主时序（简化）。第 5 步关键：封面<b>本地渲染</b>，不占一次网络请求——这是「两下出包」还快的原因。</div>
+  </div>
+
+  <h3>异常分支（四类，各自的界面与数据动作）</h3>
+  <table>
+    <tr><th style="width:110px">情况</th><th style="width:210px">界面</th><th style="width:200px">数据动作</th><th>不允许</th></tr>
+    <tr><td>超时（&gt;60s）</td><td>「Skill 超过 60 秒没回话」+ 重试</td><td>记失败日志；保留主题、简报、<b>已有草稿</b></td><td>无限转圈；自动重试 3 次（重复计费）</td></tr>
+    <tr><td>鉴权 401/403</td><td>「Key 不对或没权限」+ 去设置</td><td>记失败日志（含状态码）；草稿不动</td><td>把堆栈甩给用户</td></tr>
+    <tr><td>网络不通 / 跨域</td><td>「连不上，多半是跨域被拦」</td><td>记失败日志；草稿不动</td><td>假装成功、拿缓存冒充结果</td></tr>
+    <tr><td>格式错 / 字段缺</td><td>「回来的格式不对」+ 原文前 120 字</td><td>记失败日志 + 原始文本（截断）</td><td>静默降级成演示内容</td></tr>
+  </table>
+  <blockquote><b>静默降级是最脏的一种错</b>：调不通就拿演示内容顶上，界面一切正常，一查日志全是 demo。宁可报错，不许冒充。</blockquote>
+
+  <h2 id="s5"><span class="no">5</span>功能需求</h2>
+
+  <h3 id="fr1">FR-01 主题输入与校验 <span class="tag t-must">必做 · L0-02</span></h3>
+  <table>
+    <tr><th style="width:110px">目标</th><td>让运营者一句话说清要写什么</td></tr>
+    <tr><th>控件</th><td>单行文本框，占位「例：给刚下夜班的护士讲讲夜班护肤」；回车等同点「出候选」</td></tr>
+    <tr><th>规则</th><td>
+      · 去空格后为空 → 拦截，<b>发请求前</b>拦，不产生调用记录<br>
+      · 1–60 字；&gt;60 提示「一句话就够」，不硬截断<br>
+      · 有内容时任何输入立即清除错误提示（不许报错常挂）
+    </td></tr>
+    <tr><th>验收</th><td>AC-02-1 / AC-02-2</td></tr>
+  </table>
+
+  <h3 id="fr2">FR-02 生成候选 <span class="tag t-must">必做 · L0-01 / L0-03</span></h3>
+  <table>
+    <tr><th style="width:110px">目标</th><td>一次拿到 5 个真正不同的角度</td></tr>
+    <tr><th>触发</th><td>点「① 出候选」（空主题被 FR-01 拦）</td></tr>
+    <tr><th>请求</th><td>主题 + 平台 + 简报 + <b>五种原型清单</b>（系统指定，不让模型自由发挥）</td></tr>
+    <tr><th>规则</th><td>
+      · 目标 <b>5 条</b>，五种原型各一：方法 / 共鸣 / 新认知 / 清单 / 故事<br>
+      · 返回 &gt;5 条：取前 5 条，其余丢弃<br>
+      · 返回 3–4 条：<b>可用</b>，卡片区顶部显著提示「本次只出 N 条」，并给一个「补齐」按钮（只重发补齐请求，不覆盖已有的）<br>
+      · 返回 &lt;3 条：判失败，不许拿 2 条凑数<br>
+      · 每条必须有：标题、原型标签、给读者的收益、角度、推荐理由；缺任一字段视为该条不合格<br>
+      · 不合格 &lt;3 条 → 整体失败；其余可展示<br>
+      · 生成期间按钮禁用显示「生成中…」（重复点击 = 重复计费）
+    </td></tr>
+    <tr><th>异常</th><td>四类见 §4；失败后保留主题与草稿，给「重试」，重试只重发这一次</td></tr>
+    <tr><th>验收</th><td>AC-01-1 / AC-01-2 / AC-01-3 / AC-03-1 / AC-03-3</td></tr>
+  </table>
+
+  <h3 id="fr3">FR-03 候选展示与选择 <span class="tag t-must">必做 · L0-03</span></h3>
+  <table>
+    <tr><th style="width:120px">卡片结构（固定顺序）</th><td>① 原型标签（五色）② 角度（灰色小字）③ 标题（主字号）④ 「拿走」= 读者收益 ⑤ 「理由」= 为什么适合这个账号 ⑥ 按钮「② 选它出包」</td></tr>
+    <tr><th>布局</th><td>宽屏 3 列（3+2，末行留白不拉伸）；≤900px 2 列；≤600px 1 列。卡片等高</td></tr>
+    <tr><th>规则</th><td>
+      · 单选：选中后其余卡片可见，按钮变「已选过」，避免误以为能并行出两个包<br>
+      · 标题最多 2 行，超出省略（不撑高）<br>
+      · 同一原型出现两次 → 在卡片上标「角度重复」，但仍可点（提示不阻断）<br>
+      · 原型标签由系统给定；模型没回原型就用序号兜底，且日志要标「兜底」
+    </td></tr>
+    <tr><th>验收</th><td>AC-03-1 / AC-03-2</td></tr>
+  </table>
+
+  <h3 id="fr4">FR-04 文案生成与编辑 <span class="tag t-must">必做 · L0-04</span></h3>
+  <table>
+    <tr><th style="width:120px">字段（固定五段）</th><td>title / hook / body / cta / tags</td></tr>
+    <tr><th>规则</th><td>
+      · 五段任一为空 → 该次判定失败（空着交出去等于交付残缺）<br>
+      · 全部可编辑，编辑即生效（无保存按钮，600ms 自动存草稿）<br>
+      · 改标题会<b>实时重绘封面</b>；改其它四段不影响封面<br>
+      · 正文保留换行；粘贴富文本转纯文本
+    </td></tr>
+    <tr><th>验收</th><td>AC-04-1 / AC-04-2 / AC-04-3</td></tr>
+  </table>
+
+  <h3>FR-05 复制 <span class="tag t-must">必做 · L0-04</span></h3>
+  <p>每段一个「复制」，外加「复制全文」。内容为<b>纯文本</b>，不含 <code>**</code>。全文拼接：标题 / 空行 / 开头 / 空行 / 正文 / 空行 / 结尾 / 空行 / 标签。成功轻提示，失败提示「请手动选中」。</p>
+
+  <h3 id="fr6">FR-06 封面渲染 <span class="tag t-must">必做 · L0-05</span></h3>
+  <table>
+    <tr><th style="width:110px">规格</th><td>1080 × 1440（3:4）；PNG；前端本地渲染，不调图床</td></tr>
+    <tr><th>内容</th><td>① 顶部：平台 · 原型标签 ② 主标题（= 文案标题，实时同步）③ 分隔线 ④ 一行「给读者的收益」⑤ 底部：<b>账号名（取自简报；没填就留白）</b></td></tr>
+    <tr><th>不做</th><td><b>不写「由 AI 生成」「人工发布」这类自述句。</b>这张图是给读者看的，不是给自己看的凭证</td></tr>
+    <tr><th>模板</th><td>3 套（奶油纸 / 深墨 / 暖橙），只换配色版式，<b>不换文字</b>；切换即时重绘</td></tr>
+    <tr><th>文字规则</th><td>标题最多 4 行，超出省略；中文按字断、英文按词断；标题 &lt;4 字居中放大（避免大片留白）</td></tr>
+    <tr><th>验收</th><td>AC-05-1 / AC-05-2 / AC-05-3</td></tr>
+  </table>
+
+  <h3>FR-07 封面导出 <span class="tag t-must">必做 · L0-05</span></h3>
+  <p>点「下载封面 PNG」直接下载，文件名 <code>封面-{标题前30字}.png</code>（去掉 <code>\ / : * ? " &lt; &gt; |</code>）。封面未渲染完时按钮禁用。<b>必须是真文件下载</b>，不接受「右键另存」这种要说明书的路径。</p>
+
+  <h3 id="fr8">FR-08 调用记录 <span class="tag t-must">必做 · L0-01 的证据</span></h3>
+  <table>
+    <tr><th style="width:120px">目标</th><td>L0-01 唯一的证据来源，必须能当场打开给人看</td></tr>
+    <tr><th>字段</th><td>时间、类型（candidates / copy）、Skill 名称、来源（地址 + 模型名）、<b>模型版本</b>、<b>prompt 版本</b>、<b>温度</b>、耗时 ms、状态（ok / error / demo）、输入原文、输出原文、错误码与错误信息</td></tr>
+    <tr><th>规则</th><td>
+      · 每次调用一条，<b>失败也记</b>，成功/失败颜色区分<br>
+      · 演示记录必须标「演示」，不许混进成功<br>
+      · 点开看完整 JSON 原文（等宽字体）<br>
+      · 倒序，最多 60 条；<b>不提供删除</b>（证据不该被随手抹）<br>
+      · 版本与温度取自当前配置，写进每一条，不写「见设置」
+    </td></tr>
+    <tr><th>验收</th><td>AC-01-1 / AC-01-4</td></tr>
+  </table>
+
+  <h3 id="fr9">FR-09 设置与连接测试 <span class="tag t-must">必做 · L0-01</span></h3>
+  <table>
+    <tr><th style="width:120px">三种适配器</th><td><b>演示</b>（默认，本地模板，不出网）／<b>OpenAI 兼容</b>（地址到 /v1、Key、模型名）／<b>Dify 工作流</b>（地址到 /v1、应用 Key）</td></tr>
+    <tr><th>规则</th><td>保存立即生效；Key 只存本机、密码框不回显；「测试连接」发最小请求，回「连通」或具体原因；<b>连接测试也写一条日志</b>（kind=ping）</td></tr>
+    <tr><th>验收</th><td>AC-01-1 / AC-01-2</td></tr>
+  </table>
+
+  <h3>FR-10 草稿与失败保护 <span class="tag t-must">必做 · 本轮新定</span></h3>
+  <table>
+    <tr><th style="width:120px">目标</th><td>任何一次失败，都不能让人白写</td></tr>
+    <tr><th>规则</th><td>
+      · 出包成功即自动存一份；改字 600ms 后覆盖同一份<br>
+      · <b>生成失败时不清空当前包、不覆盖草稿</b>；界面在包上方显示「当前显示的是上一次成功的结果」<br>
+      · 重新出候选要弹确认，确认后也不删草稿（草稿是独立副本）<br>
+      · 列表按时间倒序，显示标题前 22 字 + 时间；点开恢复 S3 全量（含模板选择）<br>
+      · 最多 40 份，超出丢最旧；<b>不做</b>版本对比、撤销、重命名（L1 拓展）
+    </td></tr>
+    <tr><th>验收</th><td>AC-07-1 / AC-07-2</td></tr>
+  </table>
+
+  <h3>FR-11 账号简报 <span class="tag t-do">做 · 为 L1-01 铺路</span></h3>
+  <p>四字段：赛道 / 目标受众 / 发布目的 / <b>账号名</b> / 语气（账号名是封面底部要用的，新增）。L0 选填、默认折叠；填了就随请求带上，候选「理由」要引用它。必存 <code>updatedAt</code>——L1 要用它判断「出题前是否确认过」。</p>
+
+  <h3>FR-12 自检状态条 <span class="tag t-do">做 · 给自己看的</span></h3>
+  <p>页面底部五格：Skill 调用 / 空主题提示 / 五条候选 / 五段文案 / 封面可下载。三值：<b>灰</b>=没跑过、<b>黄</b>=演示模式、<b>绿</b>=成立。只有存在一条<b>非演示且成功</b>的调用记录，第一格才允许变绿。<span class="note">这条是防自欺：黄灯不许手动改绿。</span></p>
+
+  <h2 id="s6"><span class="no">6</span>界面文案逐条</h2>
+  <table>
+    <tr><th style="width:140px">位置</th><th style="width:220px">触发</th><th>文案</th></tr>
+    <tr><td>主题占位</td><td>常驻</td><td>例：给刚下夜班的护士讲讲夜班护肤</td></tr>
+    <tr><td>主题错误</td><td>空主题点提交</td><td>请先填写主题，再出候选。</td></tr>
+    <tr><td>主题过长</td><td>&gt;60 字</td><td>一句话就够，太长反而出不来好角度。</td></tr>
+    <tr><td>生成中</td><td>请求中</td><td>生成中…（按钮） / 正在出候选…（卡片区）</td></tr>
+    <tr><td>条数不足（可用）</td><td>只回 3–4 条</td><td>本次只出 N 条，还差一个角度，可以补齐。</td></tr>
+    <tr><td>条数不足（失败）</td><td>只回 2 条</td><td>只回了 2 条，凑不齐五个角度，换个说法再试一次。</td></tr>
+    <tr><td>角度重复</td><td>同原型两次</td><td>这两条角度重复了，挑一条，或者补齐。</td></tr>
+    <tr><td>超时</td><td>&gt;60s</td><td>Skill 超过 60 秒没回话，先别等了，重试一次。</td></tr>
+    <tr><td>鉴权</td><td>401 / 403</td><td>Key 不对，或者这个 Key 没有这个应用的权限。</td></tr>
+    <tr><td>连不上</td><td>fetch 失败</td><td>连不上。如果不是断网，多半是对方没开跨域（CORS），需要本地转发。</td></tr>
+    <tr><td>格式错</td><td>非 JSON</td><td>回来的不是约定的格式，先看看原文：<code>{前120字}</code></td></tr>
+    <tr><td>字段缺</td><td>缺 key</td><td>返回里缺了「{字段名}」，这条没法用。</td></tr>
+    <tr><td>空内容</td><td>值为空</td><td>这次生成的内容是空的，重试一次。</td></tr>
+    <tr><td>失败保留</td><td>有旧包时失败</td><td>这次没成功。下面是上一次成功的结果，草稿里还有一份。</td></tr>
+    <tr><td>重出确认</td><td>改主题重出</td><td>重新出候选会覆盖当前这份包，草稿里另存了一份。继续？</td></tr>
+    <tr><td>复制成功 / 失败</td><td>点复制</td><td>已复制 / 浏览器不让复制，手动选中一下吧。</td></tr>
+    <tr><td>下载成功</td><td>点下载</td><td>封面已下载</td></tr>
+    <tr><td>演示提示</td><td>顶栏常驻</td><td>演示模式 · 未接 Skill</td></tr>
+    <tr><td>自检提示</td><td>底部</td><td>灰=没跑过 · 黄=演示模式 · 绿=成立</td></tr>
+  </table>
+
+  <h2 id="s7"><span class="no">7</span>数据模型</h2>
+  <p>L0 存本地（localStorage 单键）。字段名一旦定下，L3 迁服务端时只改存储层，不改字段。</p>
+  <table>
+    <tr><th style="width:110px">实体</th><th style="width:200px">字段</th><th style="width:90px">类型</th><th>说明</th></tr>
+    <tr><td rowspan="6">Brief 简报</td><td>track</td><td>string</td><td>赛道，空串=未填</td></tr>
+    <tr><td>audience</td><td>string</td><td>目标受众，候选「理由」要引用</td></tr>
+    <tr><td>goal</td><td>string</td><td>发布目的</td></tr>
+    <tr><td>tone</td><td>string</td><td>语气</td></tr>
+    <tr><td>accountName</td><td>string</td><td><b>新增</b>：封面底部显示；空则留白</td></tr>
+    <tr><td>updatedAt</td><td>ISO</td><td>L1 判断「是否确认过」</td></tr>
+    <tr><td rowspan="4">Topic 提单</td><td>id</td><td>string</td><td></td></tr>
+    <tr><td>theme</td><td>string</td><td>去空格后的主题</td></tr>
+    <tr><td>platform</td><td>enum</td><td>小红书/公众号/抖音/视频号/B站</td></tr>
+    <tr><td>createdAt</td><td>ISO</td><td></td></tr>
+    <tr><td rowspan="7">Candidate 候选</td><td>id / topicId</td><td>string</td><td>归属哪个提单</td></tr>
+    <tr><td>archetype</td><td>enum</td><td>method/resonance/insight/list/story</td></tr>
+    <tr><td>title</td><td>string</td><td>≤40 字为宜</td></tr>
+    <tr><td>take</td><td>string</td><td>读者拿走什么</td></tr>
+    <tr><td>angle</td><td>string</td><td>一句话角度</td></tr>
+    <tr><td>reason</td><td>string</td><td>为什么适合这个账号（须引用简报）</td></tr>
+    <tr><td>fallback</td><td>bool</td><td>原型是否由系统兜底</td></tr>
+    <tr><td rowspan="7">Post 稿件</td><td>id / topicId / candidateId</td><td>string</td><td>三者关联缺一不可（L5 复盘要顺着查）</td></tr>
+    <tr><td>title/hook/body/cta/tags</td><td>string</td><td>五段，任一为空=未完成</td></tr>
+    <tr><td>coverTpl</td><td>number</td><td>0/1/2</td></tr>
+    <tr><td>status</td><td>enum</td><td>draft / ready（L3 加 reviewing / published）</td></tr>
+    <tr><td>stale</td><td>bool</td><td><b>新增</b>：是否为「上一次成功的结果」</td></tr>
+    <tr><td>createdAt/updatedAt</td><td>ISO</td><td></td></tr>
+    <tr><td rowspan="9">CallLog 调用</td><td>id</td><td>string</td><td></td></tr>
+    <tr><td>kind</td><td>enum</td><td>candidates / copy / ping</td></tr>
+    <tr><td>skillName / source</td><td>string</td><td>名称 + 地址</td></tr>
+    <tr><td>model / modelVersion</td><td>string</td><td><b>新增</b>：模型名与版本快照</td></tr>
+    <tr><td>promptVersion / temperature</td><td>string / number</td><td><b>新增</b>：可复现依据</td></tr>
+    <tr><td>status</td><td>enum</td><td>ok / error / demo</td></tr>
+    <tr><td>ms</td><td>number</td><td>耗时，用来判断「是不是真调了」</td></tr>
+    <tr><td>input / output</td><td>object</td><td>原文，不二次加工（证据要原始）</td></tr>
+    <tr><td>errorCode / errorMessage</td><td>string</td><td>见 §8</td></tr>
+  </table>
+  <blockquote><b>三个 id 的关联，是给 L5 留的命</b>：Post 上同时有 topicId 和 candidateId，「这条笔记为什么火」才能一路查回「哪个选题、什么角度」。现在只存标题字符串，L5 就得重做数据。</blockquote>
+
+  <h2 id="s8"><span class="no">8</span>接口契约与错误码</h2>
+  <p>适配器只暴露两个方法，界面永远只调这两个：</p>
+  <table>
+    <tr><th style="width:170px">方法</th><th style="width:250px">入参</th><th>出参</th></tr>
+    <tr><td class="id">genCandidates(topic, brief)</td><td>{theme, platform, brief, archetypes[5]}</td><td>{candidates:[{archetype,title,take,angle,reason}]}，目标 5 条</td></tr>
+    <tr><td class="id">genCopy(topic, cand, brief)</td><td>{theme, platform, title, angle, take, brief}</td><td>{title,hook,body,cta,tags}，五项非空</td></tr>
+    <tr><td class="id">ping(config)</td><td>{endpoint, key, model}</td><td>"ok" 或抛错</td></tr>
+  </table>
+  <h3>错误码</h3>
+  <table>
+    <tr><th style="width:150px">码</th><th style="width:160px">含义</th><th>判定</th></tr>
+    <tr><td class="id">SKILL_CONFIG</td><td>没配连接</td><td>地址或 Key 为空</td></tr>
+    <tr><td class="id">SKILL_TIMEOUT</td><td>超时</td><td>请求 &gt;60s 主动 abort</td></tr>
+    <tr><td class="id">SKILL_AUTH</td><td>鉴权失败</td><td>401 / 403</td></tr>
+    <tr><td class="id">SKILL_HTTP</td><td>其它 HTTP 错</td><td>≥400 且非上两类</td></tr>
+    <tr><td class="id">SKILL_NETWORK</td><td>连不上</td><td>fetch reject（多为 CORS）</td></tr>
+    <tr><td class="id">SKILL_JSON</td><td>不是 JSON</td><td>解析失败</td></tr>
+    <tr><td class="id">SKILL_SHAPE</td><td>缺字段 / 空值</td><td>必填字段缺失</td></tr>
+    <tr><td class="id">SKILL_COUNT</td><td>候选不足</td><td>&lt;3 失败；3–4 提示</td></tr>
+  </table>
+  <p class="note">这些码不是给用户看的，是给日志和 L5 报表看的：一个月后能统计「失败里 70% 是 CORS」，才知道先修什么。</p>
+
+  <h2 id="s9"><span class="no">9</span>状态机</h2>
+  <div class="fig">
+    <div class="chain">
+      <span class="pill">空</span><span class="ar">→</span>
+      <span class="pill">出候选中</span><span class="ar">→</span>
+      <span class="pill on">有候选</span><span class="ar">→</span>
+      <span class="pill">出包中</span><span class="ar">→</span>
+      <span class="pill on">有包</span><span class="ar">→</span>
+      <span class="pill">已导出</span>
+    </div>
+    <div class="vd">↘ 任何一步失败 ↗</div>
+    <div class="chain">
+      <span class="pill err">失败态</span>
+      <span style="font-size:12px;color:#77716a">保留：主题、简报、草稿、上一次成功的包（标 stale）；清空：本次半成品</span>
+    </div>
+    <div class="cap">图 3 任务状态。三条硬规则：<b>失败不清用户输入</b>；<b>成功才覆盖当前包</b>；<b>草稿是独立副本，任何状态变化都不动它</b>。「已导出」只是标记，不锁编辑。</div>
+  </div>
+
+  <h2 id="s10"><span class="no">10</span>验收用例</h2>
+  <table>
+    <tr><th style="width:80px">编号</th><th style="width:110px">对应</th><th style="width:30%">给定 + 操作</th><th>期望（可观察）</th></tr>
+    <tr><td class="id">AC-01-1</td><td>L0-01</td><td>接真接口，输入陌生主题，出候选</td><td>记录 1 条「成功」，含 Skill 名、来源、模型版本、prompt 版本、温度、耗时、输入输出；底部第一格变绿</td></tr>
+    <tr><td class="id">AC-01-2</td><td>L0-01</td><td>Key 改错一个字符再出候选</td><td>提示「Key 不对…」；记录 1 条失败（SKILL_AUTH）；主题还在，可再点</td></tr>
+    <tr><td class="id">AC-01-3</td><td>L0-01</td><td>断网后出候选</td><td>提示「连不上…」；失败记录存在；不白屏、不转圈</td></tr>
+    <tr><td class="id">AC-01-4</td><td>L0-01</td><td>打开任意一条记录点开</td><td>能看到 prompt 版本与温度的值，不是「见设置」</td></tr>
+    <tr><td class="id">AC-02-1</td><td>L0-02</td><td>主题留空直接点</td><td>红字「请先填写主题…」；<b>不新增调用记录</b>；不弹窗</td></tr>
+    <tr><td class="id">AC-02-2</td><td>L0-02</td><td>只输两个空格再点</td><td>同上</td></tr>
+    <tr><td class="id">AC-03-1</td><td>L0-03</td><td>输入一条没人听过的主题</td><td><b>5 张卡</b>，五种原型各一；每张都有「拿走」「理由」；理由里能看出账号信息</td></tr>
+    <tr><td class="id">AC-03-2</td><td>L0-03</td><td>选第 2 张卡</td><td>进入出包；其余按钮变「已选过」；不出现两个包</td></tr>
+    <tr><td class="id">AC-03-3</td><td>L0-03</td><td>用只回 4 条的假接口</td><td>4 张卡可用 + 顶部提示「本次只出 4 条」+ 补齐按钮；不判失败</td></tr>
+    <tr><td class="id">AC-04-1</td><td>L0-04</td><td>看 S3 五段</td><td>全非空；都能编辑</td></tr>
+    <tr><td class="id">AC-04-2</td><td>L0-04</td><td>改标题第 3 个字</td><td>封面主标题同步（1 秒内）</td></tr>
+    <tr><td class="id">AC-04-3</td><td>L0-04</td><td>复制正文粘到记事本</td><td>纯文本，无 <code>**</code>，换行保留</td></tr>
+    <tr><td class="id">AC-05-1</td><td>L0-05</td><td>点「下载封面 PNG」</td><td>本地出现 <code>封面-*.png</code>，1080×1440，双击能开</td></tr>
+    <tr><td class="id">AC-05-2</td><td>L0-05</td><td>切 3 套模板</td><td>配色变，<b>文字一个不变</b>，且图上没有自述句</td></tr>
+    <tr><td class="id">AC-05-3</td><td>L0-05</td><td>标题粘贴成 40 字</td><td>最多 4 行、末尾省略、不出画布</td></tr>
+    <tr><td class="id">AC-06-1</td><td>全链路</td><td>从空页面走到下载完封面，数点击</td><td>恰好 2 次主动点击（不含输入、改字、换模板）</td></tr>
+    <tr><td class="id">AC-06-2</td><td>可复现</td><td>刷新页面</td><td>主题、候选、包都在；<b>记录不新增</b></td></tr>
+    <tr><td class="id">AC-07-1</td><td>FR-10</td><td>已出一份包，然后断网重出候选</td><td>失败提示后，包内容和草稿都在，且包上标「上一次成功的结果」</td></tr>
+    <tr><td class="id">AC-07-2</td><td>FR-10</td><td>改一句正文 → 断网 → 重出候选 → 打开草稿</td><td>改过的那句还在</td></tr>
+  </table>
+
+  <h2 id="s14"><span class="no">11</span>实体关系图</h2>
+  <div class="fig">
+    <div class="er">
+      <div class="ent"><div class="en">Brief<em>单例</em></div>
+        <ul><li>track</li><li>audience</li><li>goal</li><li>tone</li><li class="k">accountName</li><li>updatedAt</li></ul></div>
+      <div class="ent"><div class="en">Topic<em>提单</em></div>
+        <ul><li class="k">id</li><li>theme</li><li>platform</li><li>createdAt</li></ul></div>
+      <div class="ent"><div class="en">Candidate<em>候选 ×5</em></div>
+        <ul><li class="k">id</li><li class="k">topicId → Topic</li><li>archetype</li><li>title / take / angle</li><li>reason / fallback</li></ul></div>
+      <div class="ent"><div class="en">Post<em>稿件</em></div>
+        <ul><li class="k">id</li><li class="k">topicId → Topic</li><li class="k">candidateId → Candidate</li><li>title/hook/body/cta/tags</li><li>coverTpl / status / stale</li></ul></div>
+      <div class="ent"><div class="en">CallLog<em>调用 · 只增</em></div>
+        <ul><li class="k">id</li><li class="k">topicId → Topic</li><li>candidateId ?</li><li>kind / status / ms</li><li>model / modelVersion</li><li>promptVersion / temperature</li><li>input / output / errorCode</li></ul></div>
+      <div class="ent" style="border-style:dashed"><div class="en">Draft<em>= Post 的副本</em></div>
+        <ul><li class="r">不单独立表</li><li class="r">草稿箱 = status=draft 的 Post 列表</li><li class="r">上限 40，超出丢最旧</li></ul></div>
+    </div>
+    <div class="rel">Topic 1 ──&lt; Candidate n &nbsp;｜&nbsp; Candidate 1 ──&lt; Post n &nbsp;｜&nbsp; Topic 1 ──&lt; Post n &nbsp;｜&nbsp; Topic 1 ──&lt; CallLog n &nbsp;｜&nbsp; Brief 独立单例（被请求引用，不做外键）</div>
+    <div class="cap">图 4 关系与基数。两个要点：<b>CallLog 只增不改</b>（证据属性）；<b>Draft 不单独立表</b>，否则 Post 与 Draft 会各存一份、改一处不同步。</div>
+  </div>
+
+  <h2 id="s11"><span class="no">12</span>决策：已定 5 条，待决 7 条</h2>
+  <h3>已定（照做，不要回改）</h3>
+  <table>
+    <tr><th style="width:52px">#</th><th style="width:30%">决定</th><th>影响</th></tr>
+    <tr><td>1</td><td>候选<b>固定 5 条</b>，五种原型各一</td><td>FR-02 / FR-03 / §3 原型表 / AC-03-1 / AC-03-3；参考实现要同步改</td></tr>
+    <tr><td>3</td><td>封面<b>删除</b>「由 AI 生成·人工发布」</td><td>FR-06；底部改账号名或留白；AC-05-2 增加检查「图上无自述句」</td></tr>
+    <tr><td>7</td><td>失败时<b>保留草稿与上一次的包</b></td><td>FR-10 / §9 状态机；新增 stale 字段与 AC-07-1、AC-07-2</td></tr>
+    <tr><td>8</td><td>调用记录<b>记模型版本与温度</b>（导出 prompt 版本）</td><td>FR-08 字段 / CallLog 表 / AC-01-4</td></tr>
+    <tr><td>9</td><td>数据导出 JSON：<b>暂定做</b>（一个按钮，导出全部 Post + CallLog）</td><td>未列入 FR，等确认；若做，加 FR-13、AC-08-1</td></tr>
+  </table>
+
+  <h3>待决（别自己替他选）</h3>
+  <table>
+    <tr><th style="width:52px">#</th><th style="width:30%">岔路口</th><th>我的建议</th></tr>
+    <tr><td>2</td><td>L0 要不要「单条候选重出」</td><td>不做，留到 L1-02。但「补齐」按钮是 FR-02 的一部分，别混为一谈</td></tr>
+    <tr><td>4</td><td>平台下拉放 5 个还是只小红书</td><td>放 5 个，但只有小红书有 3:4 封面规格，其余仅改口吻</td></tr>
+    <tr><td>5</td><td>主题 &gt;60 字：拦住还是硬截断</td><td>拦住。截断会让人以为写进去了</td></tr>
+    <tr><td>6</td><td>简报 L0 选填还是必填</td><td>选填（L1 才必填）。代价：不填时「理由」是套话</td></tr>
+    <tr><td>10</td><td>移动端适配程度</td><td>「能看」：单列 + 抽屉全屏</td></tr>
+    <tr><td>11</td><td>敏感词 / 错别字检查</td><td>不做。别在 L0 加责任</td></tr>
+    <tr><td>12</td><td>「两次点击」是硬指标吗</td><td>硬指标，写进 AC-06-1。软指标最后一定变四次</td></tr>
+  </table>
+
+  <h2 id="s12"><span class="no">13</span>范围对照（参考实现 vs 本文档）</h2>
+  <table>
+    <tr><th style="width:110px">FR</th><th style="width:130px">参考实现</th><th>差距</th></tr>
+    <tr><td>FR-01</td><td>已做</td><td>缺「&gt;60 字」提示</td></tr>
+    <tr><td>FR-02</td><td>3 条</td><td><b>要改成 5 条 + 五种原型 + 3–4 条可用的分支</b></td></tr>
+    <tr><td>FR-03</td><td>已做</td><td>缺「已选过」态、缺「角度重复」提示、布局改 3 列</td></tr>
+    <tr><td>FR-04</td><td>已做</td><td>缺「空段判失败」</td></tr>
+    <tr><td>FR-06</td><td>有自述句</td><td><b>删自述句</b>、加账号名、加「&lt;4 字居中」</td></tr>
+    <tr><td>FR-08</td><td>无版本温度</td><td><b>加 model/modelVersion/promptVersion/temperature</b></td></tr>
+    <tr><td>FR-10</td><td>失败会清空包</td><td><b>改为保留 + stale 标记</b></td></tr>
+    <tr><td>FR-11</td><td>3 字段</td><td>加 accountName</td></tr>
+  </table>
+
+  <h2 id="s13"><span class="no">14</span>非功能与合规</h2>
+  <table>
+    <tr><th style="width:130px">项</th><th>要求</th></tr>
+    <tr><td>性能</td><td>首屏 &lt;1s（单文件、无外部依赖）；候选 P95 &lt;20s；封面重绘 &lt;100ms</td></tr>
+    <tr><td>离线</td><td>演示模式必须断网可用（现场断网是常态）</td></tr>
+    <tr><td>兼容</td><td>Edge / Chrome 最新两个大版本；不做 IE</td></tr>
+    <tr><td>数据</td><td>全部本地；无埋点、无上传；Key 不回显；提供「清空本地数据」入口</td></tr>
+    <tr><td>字体</td><td>现在用系统字体。<b>产品化前必须换思源黑体 / Noto Sans SC</b></td></tr>
+    <tr><td>发布</td><td><b>系统不代发</b>、不抓取平台数据；L5 指标一律人工录入或授权接口</td></tr>
+    <tr><td>留痕</td><td>调用记录不可编辑、不可删除</td></tr>
+  </table>
+  <blockquote>「系统不代发」不是技术做不到，是<b>产品定位</b>：一旦代发，就要背账号安全、平台规则、内容责任三件事。个人阶段碰这些，是把作业变成官司。</blockquote>
+
+  <h2 id="s15"><span class="no">15</span>L1 接口预留（现在不做，但字段先留）</h2>
+  <table>
+    <tr><th style="width:120px">L1 需求</th><th style="width:220px">现在要留的东西</th><th>不加会怎样</th></tr>
+    <tr><td>L1-01 确认简报</td><td>Brief.updatedAt + <b>confirmedAt</b>（新增字段，L0 不显示）</td><td>L1 判断不了「出题前有没有确认过」，只能重做存储</td></tr>
+    <tr><td>L1-02 调整选题</td><td>Candidate 加 <code>editHistory[]</code>（L0 只写空数组）+ 预留 <code>regenerateOne(candidateId)</code></td><td>改角度重出时要另立一套结构</td></tr>
+    <tr><td>L1-03 草稿版本</td><td>Post 加 <code>version</code>（L0 固定 1）+ <code>parentPostId</code></td><td>版本对比做不了，只能复制粘贴</td></tr>
+    <tr><td>L2 引用溯源</td><td>Post 加 <code>refs[]</code>（L0 空数组）+ CallLog 加 <code>refIds</code></td><td>L2-03 的「可追溯」要从零改数据模型</td></tr>
+    <tr><td>L3 案例沉淀</td><td>Post 加 <code>caseId</code> / <code>reviewStatus</code>（L0 不显示）</td><td>飞书写入时对不上稿件</td></tr>
+    <tr><td>L5 数据复盘</td><td>Post 加 <code>noteUrl</code> / <code>publishedAt</code>（L0 空）</td><td>复盘要重建关联</td></tr>
+  </table>
+  <p class="note">这六行加起来不到十行代码，省的是后面三次返工。判断标准很简单：<b>现在不用的字段，只要将来要「顺着查」，就必须现在留位</b>；只是将来要「显示」的，可以到时候再加。</p>
+
+  <p style="margin-top:40px; color:#a8a29a; font-size:12px; text-align:center">
+    v0.2 · 已定 5 条 / 待决 7 条 · 待你答剩下的，出 v0.3（补 L2 章节骨架）
+  </p>
+</main>
+</div>
+</body>
+</html>

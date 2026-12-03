@@ -20,6 +20,31 @@ INDEX = REPO / "index.html"
 DEFAULT_BOARD = "其他"
 DEFAULT_GROUP = "未分类"
 
+# 缓存区：非定版一律放这里，跟正式分区隔开
+CACHE_BOARD = "缓存"
+CACHE_GROUP = "草稿与中间版"
+CACHE_GROUPS = ["历史快照", "草稿与中间版", "模板与样例", "旧项目"]
+
+
+def ensure_cache_board(m):
+    """清单里没有缓存区就补上；有就原样返回。"""
+    for b in m["boards"]:
+        if b.get("cache") or b["name"] == CACHE_BOARD:
+            b["cache"] = True
+            b["name"] = CACHE_BOARD
+            have = {g["name"] for g in b["groups"]}
+            for i, gname in enumerate(CACHE_GROUPS):
+                if gname not in have:
+                    b["groups"].append({"id": "s%s-%d" % (b["id"][1:], len(b["groups"])),
+                                        "name": gname, "items": []})
+            return b
+    bid = "b%d" % len(m["boards"])
+    b = {"id": bid, "name": CACHE_BOARD, "cache": True,
+         "groups": [{"id": "s%s-%d" % (bid[1:], i), "name": g, "items": []}
+                    for i, g in enumerate(CACHE_GROUPS)]}
+    m["boards"].append(b)
+    return b
+
 
 def load():
     return json.loads(MANIFEST.read_text(encoding="utf-8"))
@@ -113,19 +138,32 @@ def _nav(m):
     return "".join(out)
 
 
+def _section(b):
+    n = sum(len(g["items"]) for g in b["groups"])
+    body = "".join(
+        '<div class="grp" id="%s"><h3>%s<span class="cnt">%d</span></h3>'
+        '<div class="grid">%s</div></div>'
+        % (g["id"], esc(g["name"]), len(g["items"]), _cards(g["items"], b["name"], g["name"]))
+        for g in b["groups"]
+    )
+    cls = "board cache" if b.get("cache") else "board"
+    return ('<section class="%s" id="%s"><h2>%s<span class="bnum">%d 份</span></h2>%s</section>'
+            % (cls, b["id"], esc(b["name"]), n, body))
+
+
 def _boards(m):
-    out = []
-    for i, b in enumerate(m["boards"]):
-        n = sum(len(g["items"]) for g in b["groups"])
-        body = "".join(
-            '<div class="grp" id="%s"><h3>%s<span class="cnt">%d</span></h3>'
-            '<div class="grid">%s</div></div>'
-            % (g["id"], esc(g["name"]), len(g["items"]), _cards(g["items"], b["name"], g["name"]))
-            for g in b["groups"]
-        )
-        out.append('<section class="board" id="%s"><h2>%s<span class="bnum">%d 份</span></h2>%s</section>'
-                   % (b["id"], esc(b["name"]), n, body))
-    return "".join(out)
+    """定版分区在前；缓存区整体放到最后，用分隔带隔开。"""
+    out, cache = [], []
+    for b in m["boards"]:
+        (cache if b.get("cache") else out).append(_section(b))
+    html = "".join(out)
+    if cache:
+        html += ('<div class="cachezone"><div class="cache-hd">'
+                 '<b>缓存区 · 非定版</b>'
+                 '<span>历史版本、中间稿、每日自动快照、模板样例都放这里：'
+                 '链接照样能开、能搜、能复制，但不算正式交付。定版请回上面 6 个分区。</span>'
+                 '</div>%s</div>' % "".join(cache))
+    return html
 
 
 def render(m):

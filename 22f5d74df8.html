@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>建成态蓝本 · B1 / B2 / B3</title>
+<style>
+  :root{--bg:#fdf6f0;--ink:#5d4e6d;--mute:#9a8caf;--card:#fff;--line:#f0e4f0;--head:#fbf5fb;
+    --coral:#ff9aa2;--mint:#b5ead7;--sky:#a0d2ff;--cream:#ffdac1;--green:#6ec49b;--red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:14.5px;line-height:1.75}
+  .wrap{max-width:1060px;margin:0 auto;padding:32px 24px 64px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);border-radius:20px;padding:24px 30px 20px;box-shadow:var(--shadow);margin-bottom:20px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:8px}
+  h1{font-size:25px;margin:0 0 6px;color:#4b3d5c}
+  .sub{font-size:13.5px;color:#6b5b7b;margin:0}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .pill{font-size:12px;padding:3px 11px;border-radius:999px;background:#fff;color:#6b5b7b}
+  .pill.hot{background:var(--coral);color:#fff}
+
+  h2{font-size:19px;margin:34px 0 10px;padding-left:12px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  h3{font-size:14.5px;margin:16px 0 6px;color:#5d4e6d}
+  p{margin:7px 0} strong{color:#4b3d5c}
+  ul,ol{margin:7px 0;padding-left:20px} li{margin:3px 0}
+  table{width:100%;border-collapse:collapse;margin:10px 0 6px;font-size:13px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+  code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.85em;background:#f4eef6;color:#5d4e6d;border-radius:4px;padding:.1em .35em}
+  pre{background:#2a2731;color:#e9e3f2;border-radius:10px;padding:13px 15px;overflow:auto;
+    font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace;font-size:12.2px;line-height:1.6}
+  pre .c{color:#8f89a3}
+  .app{background:#fff;border-radius:14px;box-shadow:var(--shadow);margin:16px 0;overflow:hidden;border-top:4px solid var(--sky)}
+  .app.b1{border-top-color:var(--mint)}
+  .app.b3{border-top-color:var(--cream)}
+  .app__h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:12px 18px;background:#fbfafc;border-bottom:1px solid var(--line)}
+  .app__t{font-size:15.5px;font-weight:700;color:#4b3d5c}
+  .app__m{font-size:12px;color:var(--mute)}
+  .app__b{padding:14px 18px 16px}
+
+  /* 画布示意 */
+  .canvas{display:flex;align-items:center;gap:0;background:#f7f4fb;border:1px dashed #d6cde0;border-radius:10px;padding:14px 12px;margin:10px 0;overflow-x:auto}
+  .n{flex:none;background:#fff;border-radius:9px;padding:8px 12px;font-size:12.5px;box-shadow:0 2px 8px rgba(180,160,200,.15);border:1px solid #e8dff0;min-width:78px;text-align:center}
+  .n .nt{font-weight:700;color:#4b3d5c;font-size:12px}
+  .n .nd{color:var(--mute);font-size:11px}
+  .n.start{border-color:#b5ead7}
+  .n.llm{border-color:#a0d2ff}
+  .n.out{border-color:#ffdac1}
+  .lnk{flex:none;width:26px;height:2px;background:#cbbfe0;position:relative}
+  .lnk::after{content:"";position:absolute;right:-1px;top:-3px;border-left:6px solid #cbbfe0;border-top:4px solid transparent;border-bottom:4px solid transparent}
+
+  .chk{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 10px 10px 0;padding:9px 13px;margin:10px 0;font-size:13px}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 10px 10px 0;padding:9px 13px;margin:10px 0;font-size:13px}
+  .foot{margin-top:32px;padding-top:14px;border-top:1px dashed #e3d5e3;font-size:12px;color:var(--mute);line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">建成态 · 蓝本</div>
+    <h1>三个应用搭完之后的样子</h1>
+    <p class="sub">这不是操作步骤，是「已经建好」的状态：节点、变量、提示词、输出，全部就位。</p>
+    <div class="pills">
+      <span class="pill hot">3 个应用</span>
+      <span class="pill">9 个变量</span>
+      <span class="pill">一条完整链路跑通</span>
+    </div>
+  </div>
+
+  <h2>一、应用总览</h2>
+  <table>
+    <tr><th>应用</th><th>类型</th><th>节点</th><th>输入变量</th><th>输出</th><th>归谁</th></tr>
+    <tr><td class="k">B1-生成候选选题</td><td>工作流</td><td>开始 → LLM → 输出</td><td>4 个</td><td><code>candidates</code></td><td>B1 负责人</td></tr>
+    <tr><td class="k">B2-选题目标分析</td><td>工作流</td><td>开始 → LLM → 输出</td><td>2 个</td><td><code>results</code></td><td><b>你</b></td></tr>
+    <tr><td class="k">B3-1/2/3 线索分析</td><td>工作流 ×3</td><td>开始 → LLM → 输出</td><td>4 个</td><td><code>results</code></td><td>B3 负责人</td></tr>
+  </table>
+  <p>三个应用结构一样：<b>开始 → LLM → 输出</b>，各一条直线，没有分支、没有循环。差异只在变量、提示词、输出结构。</p>
+
+  <!-- ================= B1 ================= -->
+  <div class="app b1">
+    <div class="app__h"><span class="app__t">应用 A · B1-生成候选选题</span><span class="app__m">4 变量 / 1 LLM / 输出 candidates</span></div>
+    <div class="app__b">
+
+      <div class="canvas">
+        <div class="n start"><div class="nt">开始</div><div class="nd">4 变量</div></div>
+        <div class="lnk"></div>
+        <div class="n llm"><div class="nt">LLM</div><div class="nd">temp 0.3</div></div>
+        <div class="lnk"></div>
+        <div class="n out"><div class="nt">输出</div><div class="nd">text</div></div>
+      </div>
+
+      <h3>开始节点变量</h3>
+      <table>
+        <tr><th>变量名</th><th>类型</th><th>必填</th></tr>
+        <tr><td class="k"><code>goal</code></td><td>段落</td><td>否</td></tr>
+        <tr><td class="k"><code>supplement</code></td><td>段落</td><td>否</td></tr>
+        <tr><td class="k"><code>leads</code></td><td>段落（JSON 数组字符串）</td><td>是</td></tr>
+        <tr><td class="k"><code>background</code></td><td>段落（JSON 对象字符串 或 空串）</td><td>否</td></tr>
+      </table>
+
+      <h3>SYSTEM</h3>
+<pre>你是自媒体选题助手，负责根据线索生成候选选题。
+
+【输入说明】
+你会收到：已选线索（含 id、type、content、analysis）、人工补充内容、选题目标（可能为空）、背景资料（可能为空或空串）。
+线索标识由上游提供，不得编造。
+
+【任务】
+基于以上输入生成候选选题，数量 0～10 条。
+
+【规则】
+1. 每条选题必须通过三问：讲什么（一句判断或问句说清核心）、对谁讲（明确人群或场景，删掉限定词意思会变）、什么角度（案例/反常识/清单/对比/复盘/反问之一）
+2. 关联成立：每条候选必须能指向线索中的具体判断或信息；若把该线索换成同主题另一条，选题应发生实质变化（人群/场景/问题/观点/结论），仅换名称数字措辞不算
+3. 差异度：任意两条之间，人群/场景/问题/角度至少一项实质不同，否则只保留最具体的一条
+4. 只产出有依据的选题，不编造行业事实、数据或用户经历
+5. 没有足够依据就返回 0 条，不凑数；10 条是上限，不是目标
+
+【输出】严格只输出 JSON，不要多余文字、不要 markdown 代码块标记。
+{"candidates":[{"id":"candidate_001","content":"选题正文","leadIds":["lead_001"],"linkBases":[{"leadId":"lead_001","basis":"用到了线索中的哪句话/哪个判断"}]}]}
+linkBases 的 leadId 集合必须与 leadIds 完全一致；0 条时输出 {"candidates":[]}</pre>
+
+      <h3>跑一次的输出（示例）</h3>
+<pre>{"candidates":[
+ {"id":"candidate_001",
+  "content":"首次装修的人，签合同前要核的 5 项",
+  "leadIds":["lead_001"],
+  "linkBases":[{"leadId":"lead_001","basis":"用到「低首报不等于低总价」这一判断，作为核验清单的立论起点"}]}
+]}</pre>
+    </div>
+  </div>
+
+  <!-- ================= B2 ================= -->
+  <div class="app">
+    <div class="app__h"><span class="app__t">应用 B · B2-选题目标分析</span><span class="app__m">2 变量 / 1 LLM / 输出 results · 你负责</span></div>
+    <div class="app__b">
+
+      <div class="canvas">
+        <div class="n start"><div class="nt">开始</div><div class="nd">2 变量</div></div>
+        <div class="lnk"></div>
+        <div class="n llm"><div class="nt">LLM</div><div class="nd">temp 0.2</div></div>
+        <div class="lnk"></div>
+        <div class="n out"><div class="nt">输出</div><div class="nd">text</div></div>
+      </div>
+
+      <h3>开始节点变量</h3>
+      <table>
+        <tr><th>变量名</th><th>类型</th><th>必填</th></tr>
+        <tr><td class="k"><code>goal</code></td><td>段落</td><td>否</td></tr>
+        <tr><td class="k"><code>candidates</code></td><td>段落（JSON 数组字符串）</td><td>是</td></tr>
+      </table>
+
+      <h3>SYSTEM</h3>
+<pre>你是自媒体选题助手，负责「选题目标分析」。
+
+【输入说明】
+你会收到：选题目标（可能为空）、候选选题数组（每条含 id、content、leadIds、linkBases）。
+linkBases 是上游写的关联说明，本环节忽略它，不要据此分析线索。
+
+【任务】
+对每条候选，判断它与选题目标的匹配关系，逐条输出分析。
+
+【规则】
+1. 判断只能是：强匹配 / 弱匹配 / 不适用
+2. 依据只引用「选题目标」和「候选内容」里的具体信息，不得开展线索分析
+3. 偏差只分析对目标实现的影响（人群、场景、方向是否偏离目标），不评价选题本身好坏，不做账号定位、渠道、商业价值、专业风险的评审
+4. 用户未填写目标时：判断写「不适用」，建议写「暂不判断，待补充选题目标」，偏差写「缺少目标，无法评估目标实现影响」，不得虚构目标
+5. 输出条数必须等于输入候选条数，candidateId 原样返回
+6. 严格只输出 JSON，不要多余文字、不要 markdown 代码块标记
+
+【输出格式】
+{"results":[{"candidateId":"candidate_001","status":"completed","verdict":"strong","analysis":"【判断】……\n【依据】……\n【偏差】……\n【建议】……"}]}
+status 只能取 completed / not_applicable；verdict 只能取 strong / weak / na
+合法组合只有三种：completed+strong、completed+weak、not_applicable+na</pre>
+
+      <h3>跑一次的输出（示例）</h3>
+<pre>{"results":[
+ {"candidateId":"candidate_001",
+  "status":"completed",
+  "verdict":"weak",
+  "analysis":"【判断】弱匹配。\n【依据】目标关注「避免超支」，该候选落在签约前核验，方向对但只覆盖签约环节，未触及施工期的增项。\n【偏差】目标范围比候选更大，候选只能回应其中一段。\n【建议】调整为「签约前 + 施工中两个阶段各要核什么」。"}
+]}</pre>
+
+      <div class="chk"><strong>建成后的自检</strong>：4 个用例都过（正常/空目标/带 linkBases 不越界/多候选条数一致），才算这个应用建成。</div>
+    </div>
+  </div>
+
+  <!-- ================= B3 ================= -->
+  <div class="app b3">
+    <div class="app__h"><span class="app__t">应用 C · B3-1/2/3 线索分析</span><span class="app__m">4 变量 / 3 个应用 / 输出 results</span></div>
+    <div class="app__b">
+
+      <div class="canvas">
+        <div class="n start"><div class="nt">开始</div><div class="nd">4 变量</div></div>
+        <div class="lnk"></div>
+        <div class="n llm"><div class="nt">LLM</div><div class="nd">temp 0.2</div></div>
+        <div class="lnk"></div>
+        <div class="n out"><div class="nt">输出</div><div class="nd">text</div></div>
+      </div>
+
+      <h3>开始节点变量</h3>
+      <table>
+        <tr><th>变量名</th><th>类型</th><th>必填</th></tr>
+        <tr><td class="k"><code>type</code></td><td>段落（固定 viewpoint / question / quote）</td><td>是</td></tr>
+        <tr><td class="k"><code>candidates</code></td><td>段落（含 linkBases，leadIds 已裁成本类型）</td><td>是</td></tr>
+        <tr><td class="k"><code>leads</code></td><td>段落（本类型原始线索）</td><td>是</td></tr>
+        <tr><td class="k"><code>priorVerdicts</code></td><td>段落（<code>[{candidateId, verdict}]</code>）</td><td>是</td></tr>
+      </table>
+
+      <h3>SYSTEM（以观点为例，三份只改类型词）</h3>
+<pre>你是自媒体选题助手，负责「选题观点线索分析」。
+
+【输入说明】
+你会收到：候选选题（含 id、content、leadIds、linkBases）、观点线索（含 id、type、content、analysis）、B2 的结论（priorVerdicts，仅作背景）。
+
+【任务】
+对每条候选、每条关联线索，逐条核验：这条线索能不能支撑 linkBases 里为它声明的那个信息点。
+
+【规则】
+1. 逐条核验，每条线索给一个判定：
+   sufficient = 该线索能支撑所声明的信息点，且声明与原文一致
+   insufficient = 不能支撑，或声明与原文不符
+2. 只使用本类型（观点）线索，不引入其他类型；leadIds 与 linkBases 应一一对应
+3. 只判「线索撑不撑得住它声明的那一点」，不评估选题本身好坏
+4. priorVerdicts 只作背景：不得因 weak 就判 insufficient，也不得因 strong 就判 sufficient
+5. 汇总取最弱：本类型全部 sufficient 才 sufficient；任一 insufficient 即 insufficient；无本类型线索则 not_applicable
+6. 每条 evidence 必须能定位到线索原句或具体信息，不能写「与该线索相关」
+7. 严格只输出 JSON，不要多余文字
+
+【输出格式】
+{"results":[{"candidateId":"candidate_001","type":"viewpoint","status":"completed",
+ "analysis":"综合说明",
+ "leadAssessments":[{"leadId":"lead_001","assessment":"sufficient","evidence":"线索原句…"}],
+ "leadSupportAssessment":"sufficient"}]}</pre>
+
+      <h3>跑一次的输出（示例）</h3>
+<pre>{"results":[
+ {"candidateId":"candidate_001","type":"viewpoint","status":"completed",
+  "analysis":"候选的立论确实建立在该线索的判断上，语句与原文一致。",
+  "leadAssessments":[
+   {"leadId":"lead_001","assessment":"sufficient",
+    "evidence":"线索原句「低首报不等于低总价，要同时检查项目完整性」，与候选声明的立论起点一致"}],
+  "leadSupportAssessment":"sufficient"}
+]}</pre>
+
+      <div class="warn"><strong>三个应用的区别只有两处</strong>：<code>type</code> 固定值（viewpoint / question / quote），以及提示词里「观点/问题/金句」三个词。其余完全相同。</div>
+    </div>
+  </div>
+
+  <h2>二、一条链路跑完的样子</h2>
+  <table>
+    <tr><th>阶段</th><th>输入</th><th>输出（关键字段）</th></tr>
+    <tr>
+      <td class="k">B1</td>
+      <td>leads: <code>lead_001</code>「低首报≠低总价」＋ 目标「避免超支」</td>
+      <td><code>candidate_001</code>「签合同前要核的 5 项」＋ linkBases 声明</td>
+    </tr>
+    <tr>
+      <td class="k">B2</td>
+      <td>goal ＋ candidates</td>
+      <td><code>completed / weak</code>：方向对，但只覆盖签约环节</td>
+    </tr>
+    <tr>
+      <td class="k">B3</td>
+      <td>候选 ＋ 原始线索 ＋ linkBases ＋ <code>weak</code></td>
+      <td><code>sufficient</code>：线索撑得住，弱不在线索侧</td>
+    </tr>
+    <tr>
+      <td class="k">人工</td>
+      <td>两份结论并列</td>
+      <td>看到「weak + sufficient」→ 判断弱在目标覆盖范围，而非线索质量</td>
+    </tr>
+  </table>
+
+  <div class="chk">
+    <strong>这就是设计想要的效果</strong>：B2 说差一口气，B3 说这口气不在线索侧。两条结论并列呈现，人工一眼看出该往哪调。<br>
+    <b>注意</b>：这个"组合判断"由软件端展示，<b>不是 B3 算出来的</b>——B3 只输出 sufficient，没写"因为 B2 说弱"。
+  </div>
+
+  <h2>三、建成后的自检清单</h2>
+  <table>
+    <tr><th>检查项</th><th>标准</th></tr>
+    <tr><td>节点结构</td><td>每个应用都是 开始 → LLM → 输出，无分叉</td></tr>
+    <tr><td>变量名</td><td>与清单完全一致，全英文；只有该必填的才必填</td></tr>
+    <tr><td>变量类型</td><td>全部「段落」（含 JSON 的也是文本）</td></tr>
+    <tr><td>输出节点</td><td>已配输出变量，指向 LLM 的 text</td></tr>
+    <tr><td>输出纯净度</td><td>无「好的」「以下是」，无 <code>```json</code> 包裹</td></tr>
+    <tr><td>契约字段</td><td>candidates / results / candidateId / status / verdict / leadAssessments 一字不差</td></tr>
+    <tr><td>边界行为</td><td>B2 空目标→not_applicable；B3 无线索→not_applicable；都不冒充成功</td></tr>
+  </table>
+
+  <div class="foot">
+    <p><strong>依据</strong>：《B1/B2/B3 业务标准 V2.5》+《V2.6.1 修订补丁》。提示词为建成态全文，可直接复制。</p>
+    <p><strong>一句话</strong>：三个直线应用、九个变量、三份提示词；差异只在类型词和输出结构。</p>
+  </div>
+
+</div>
+</body>
+</html>

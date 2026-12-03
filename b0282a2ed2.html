@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>内容生产工作台 · 需求图 v1</title>
+<style>
+  :root{--paper:#fbfaf7;--card:#fff;--ink:#1b1a17;--muted:#77716a;--line:#e6e0d6;--yes:#15803d;--no:#b91c1c;--warn:#b45309;--accent:#0f766e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:14.3px/1.7 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1140px;margin:0 auto;padding:30px 22px 90px}
+  h1{font-size:23px;margin:0 0 6px}
+  .lede{color:var(--muted);font-size:13.4px;margin:0 0 16px;max-width:82ch}
+  h2{font-size:16.5px;margin:34px 0 9px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+  h2 .no{color:#b8b2a8;font-weight:400;margin-right:8px}
+  h3{font-size:14px;margin:18px 0 6px}
+  p{margin:8px 0}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:12.3px;background:#f2efe9;padding:1px 5px;border-radius:4px}
+  table{width:100%;border-collapse:collapse;font-size:12.6px;margin:10px 0;background:var(--card)}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:#f6f3ee;font-weight:600;font-size:12.1px;white-space:nowrap}
+  td.id{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;white-space:nowrap;color:#334155}
+  blockquote{margin:12px 0;padding:10px 14px;background:#fdf7ec;border-left:3px solid var(--warn);font-size:13px;color:#5b4a2f}
+  blockquote b{color:#7c4a03}
+  .note{font-size:12.4px;color:var(--muted);margin-top:8px}
+  .tag{display:inline-block;font-size:10.8px;padding:1px 7px;border-radius:999px;border:1px solid;white-space:nowrap}
+  .m{color:#b91c1c;border-color:#f0c4c4;background:#fdf2f2}
+  .o{color:#15803d;border-color:#c6e3cf;background:#f2faf5}
+  .l{color:#6b7280;border-color:#ddd;background:#f7f7f7}
+
+  /* 页面地图 */
+  .map{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:16px;margin:12px 0}
+  .scr{border:1.5px solid #c9c2b6;border-radius:10px;padding:10px 12px;font-size:12.5px;background:#fff}
+  .scr b{display:block;font-size:13px;margin-bottom:2px}
+  .scr span{color:var(--muted);font-size:11.8px}
+  .scr.main{border-color:#8fc9bd;background:#f4fbf9}
+  .scr.drawer{border-style:dashed;background:#faf8f4}
+  .grp{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}
+  .arrow{text-align:center;color:#b8b2a8;font-size:13px;margin:7px 0}
+
+  /* 组件树 */
+  .tree{font-size:12.8px;margin:10px 0}
+  .tree .l1{font-weight:700;margin:10px 0 4px;color:#111}
+  .tree .l2{margin-left:18px;position:relative;padding:1.5px 0}
+  .tree .l2::before{content:"└";position:absolute;left:-13px;color:#c9c2b6}
+  .tree .cid{font-family:ui-monospace,Consolas,monospace;font-size:10.8px;color:#a8a29a;margin-right:6px}
+  .tree .new{background:#fdf7ec;border-radius:4px;padding:0 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>需求图：界面长什么样、字段落在哪</h1>
+<p class="lede">第四层。上游是「什么算合格」（业务标准）和「谁在哪动手」（业务流程图），这里把它们变成可画的东西：<b>几个界面、每个界面有哪些组件、每个字段在哪出现、哪一项验收落在哪一块。</b>这一层还不谈代码，但已经细到可以照着画原型。</p>
+
+<h2><span class="no">0</span>先钉三个时间口径（上一轮我说混了）</h2>
+<table>
+  <tr><th style="width:130px">口径</th><th style="width:120px">目标</th><th style="width:110px">硬上限</th><th>说明</th></tr>
+  <tr><td><b>单次生成</b></td><td>≤15 秒（P95）</td><td>60 秒</td><td>系统承诺。超 60 秒算失败，不给用户无限转圈</td></tr>
+  <tr><td><b>出包</b></td><td>≤90 秒</td><td>—</td><td>从点提交到看见封面，<b>含两次生成 + 人读五条 + 挑一条</b></td></tr>
+  <tr><td><b>改到能发</b></td><td>不设上限</td><td>—</td><td>人的判断时间。只记录、不考核——这个数越小，说明包越好</td></tr>
+</table>
+<blockquote>「3 分钟出一篇」这句话从验收里拿掉。它把「系统要跑 3 分钟」和「人坐着完成一轮」混成了一句，<b>第一次用就会被戳穿</b>。对外只说两句：生成 15 秒内，出包 90 秒内。</blockquote>
+
+<h2><span class="no">1</span>页面地图：三个主区 + 三个抽屉 + 两个弹层</h2>
+<div class="map">
+  <div class="grp">
+    <div class="scr main"><b>P1 工作台（唯一主界面）</b><span>S1 提单 / S2 选题 / S3 出包，同页纵向</span></div>
+  </div>
+  <div class="arrow">↓ 从顶栏打开，覆盖在右侧，不打断当前状态</div>
+  <div class="grp">
+    <div class="scr drawer"><b>D1 调用记录</b><span>列表 + 展开原文</span></div>
+    <div class="scr drawer"><b>D2 草稿箱</b><span>列表 + 打开恢复</span></div>
+    <div class="scr drawer"><b>D3 设置</b><span>适配器 + 连接测试</span></div>
+  </div>
+  <div class="arrow">↓ 只在需要确认时出现，不占页面</div>
+  <div class="grp">
+    <div class="scr"><b>M1 覆盖确认</b><span>换主题 / 换候选时，问一句「草稿里另存了」</span></div>
+    <div class="scr"><b>M2 清空数据</b><span>设置里的危险操作，二次确认</span></div>
+  </div>
+</div>
+<p class="note">为什么不做路由：任何「跳页」都会把「两次点击」变成「两次跳转 + 两次加载」。这是硬指标，不为版式让路。</p>
+
+<h2><span class="no">2</span>组件清单：S1 / S2 / S3 各有什么</h2>
+<div class="tree">
+  <div class="l1">S1 提单</div>
+  <div class="l2"><span class="cid">C-01</span>主题输入框（单行，回车=提交）</div>
+  <div class="l2"><span class="cid">C-02</span>平台标识（当前固定「小红书」，只读展示，不做下拉）</div>
+  <div class="l2"><span class="cid">C-03</span>按钮「出候选」（请求中禁用 + 文案变「生成中…」）</div>
+  <div class="l2"><span class="cid">C-04</span>内联错误行（主题为空 / 超 60 字，两句话不同）</div>
+  <div class="l2"><span class="cid">C-05</span>账号简报折叠区（5 字段：赛道 / 受众 / 目的 / 语气 / 账号名）</div>
+  <div class="l2 new"><span class="cid">C-06</span>开关「我自己有角度」（打开后出现 C-07，并跳过 S2）</div>
+  <div class="l2 new"><span class="cid">C-07</span>角度 / 收益两个可选输入（自带角度时用）</div>
+
+  <div class="l1">S2 选题</div>
+  <div class="l2"><span class="cid">C-10</span>候选卡 ×5（原型标签 / 角度 / 标题 / 拿走 / 理由 / 选它出包）</div>
+  <div class="l2"><span class="cid">C-11</span>条数提示条（本次只出 N 条 + 补齐按钮）</div>
+  <div class="l2"><span class="cid">C-12</span>角度重复提示（同原型出现两次时）</div>
+  <div class="l2 new"><span class="cid">C-13</span>「理由空泛」小标（理由没引用简报词时）</div>
+
+  <div class="l1">S3 出包</div>
+  <div class="l2"><span class="cid">C-20</span>五段编辑区（标题 / 开头 / 正文 / 结尾 / 标签），每段带复制</div>
+  <div class="l2 new"><span class="cid">C-21</span>每段的「重写这段」按钮（只重发该段：新段落 = 标题 + 上一段 + 原段落 + 简报，<b>1 次调用</b>）</div>
+  <div class="l2 new"><span class="cid">C-22</span>段级「像是跑偏了」提示（规则检查命中时出现，附 C-21）</div>
+  <div class="l2"><span class="cid">C-23</span>封面画布 1080×1440（占位 → 渲染完成）</div>
+  <div class="l2"><span class="cid">C-24</span>模板切换（3 个）</div>
+  <div class="l2"><span class="cid">C-25</span>「收益」一行可编辑输入（改即重绘封面）</div>
+  <div class="l2"><span class="cid">C-26</span>下载 PNG / 复制全文</div>
+  <div class="l2 new"><span class="cid">C-27</span>包状态条（是否 stale / 改了几个字）</div>
+
+  <div class="l1">D1 调用记录</div>
+  <div class="l2"><span class="cid">C-30</span>记录行（时间 / 类型 / 状态标签 / 耗时）</div>
+  <div class="l2"><span class="cid">C-31</span>展开区（完整 JSON：输入、输出、模型版本、prompt 版本、温度）</div>
+
+  <div class="l1">D2 草稿箱</div>
+  <div class="l2"><span class="cid">C-40</span>草稿行（标题前 22 字 / 时间 / 是否已导出）</div>
+  <div class="l2 new"><span class="cid">C-41</span>淘汰提示（本次清理了几份、因什么规则）</div>
+
+  <div class="l1">D3 设置</div>
+  <div class="l2"><span class="cid">C-50</span>适配器三选一（演示 / OpenAI 兼容 / Dify）</div>
+  <div class="l2"><span class="cid">C-51</span>地址、Key、模型名</div>
+  <div class="l2"><span class="cid">C-52</span>测试连接 + 结果行</div>
+  <div class="l2"><span class="cid">C-53</span>导出全部数据（JSON）</div>
+  <div class="l2"><span class="cid">C-54</span>清空本地数据（二次确认 M2）</div>
+</div>
+<p class="note">标 <span class="new">底色</span> 的是这轮新加或改过的组件：C-06/07 自带角度、C-13 理由空泛、C-21/22 段级重写、C-27 改字量、C-41 淘汰提示。</p>
+
+<h2><span class="no">3</span>字段落在哪：一个字段只许有一个「主人」</h2>
+<table>
+  <tr><th style="width:130px">字段</th><th style="width:120px">在哪出现</th><th style="width:100px">可读/可写</th><th>备注</th></tr>
+  <tr><td>主题 theme</td><td>C-01</td><td>读写</td><td>唯一入口，别在别处再出现第二个主题框</td></tr>
+  <tr><td>受众 / 赛道 / 目的 / 语气</td><td>C-05</td><td>读写</td><td>折叠区，改完即存</td></tr>
+  <tr><td>账号名 accountName</td><td>C-05</td><td>读写</td><td>同时出现在封面底部，<b>不在封面区再放一个输入框</b></td></tr>
+  <tr><td>候选五字段</td><td>C-10</td><td>只读</td><td>标题可在选中后于 C-20 改；卡上不改</td></tr>
+  <tr><td>收益 take</td><td>C-10 展示 / C-25 编辑 / 封面渲染</td><td>读写（两处）</td><td><b>唯一允许两处编辑的字段</b>，两处必须实时同步</td></tr>
+  <tr><td>五段文案</td><td>C-20</td><td>读写</td><td>段级重写只覆盖被点的那一段</td></tr>
+  <tr><td>模板序号 coverTpl</td><td>C-24</td><td>读写</td><td>存进 Post，重开草稿要恢复</td></tr>
+  <tr><td>改字量 editChars</td><td>C-27 展示</td><td>只读</td><td>系统计算（<b>编辑距离</b>：逐字对比，改动字数而非字数差），用户不可改</td></tr>
+  <tr><td>调用记录全部字段</td><td>C-30 / C-31</td><td>只读</td><td>不可删、不可编</td></tr>
+</table>
+<blockquote><b>「一个字段一个主人」这条规矩，是为了防一类最常见的界面病：同一个值在两个地方能改，改完不同步。</b>唯一破例的是「收益」——它要同时服务卡片和封面，所以两处都开，但必须实时联动。</blockquote>
+
+<h2><span class="no">4</span>验收项落在哪：验收员不用读文档，照着点</h2>
+<table>
+  <tr><th style="width:80px">验收项</th><th style="width:190px">点哪里</th><th>看什么</th></tr>
+  <tr><td class="id">L0-01</td><td>D3 填连接 → C-03 → D1</td><td>D1 出现一条「成功」，展开能看到模型版本与温度</td></tr>
+  <tr><td class="id">L0-02</td><td>C-01 留空 → C-03</td><td>C-04 出现「请先填写主题」，且 D1 <b>没有</b>新记录</td></tr>
+  <tr><td class="id">L0-03</td><td>C-03 出五条</td><td>C-10 五张卡原型各异；C-13 若出现说明理由空泛</td></tr>
+  <tr><td class="id">L0-04</td><td>C-20</td><td>五段非空、都能改；C-21 点一段只变一段</td></tr>
+  <tr><td class="id">L0-05</td><td>C-23 → C-24 → C-26</td><td>切模板只变配色；下载得到 1080×1440；图上无自述句</td></tr>
+  <tr><td class="id">两条硬指标</td><td>C-03 / C-10 / C-26 数点击</td><td>恰好 2 次（输入、改字、切模板不算）</td></tr>
+</table>
+
+<h2><span class="no">5</span>界面上的「禁词表」</h2>
+<table>
+  <tr><th style="width:200px">不许出现</th><th style="width:220px">改成</th><th>为什么</th></tr>
+  <tr><td>状态码 401 / 500</td><td>「Key 不对，或者没有这个应用的权限」</td><td>状态码是给人排查用的，不是给人看的</td></tr>
+  <tr><td>JSON / 字段 / 参数 / 接口</td><td>「回来的格式不对」「还差一项」</td><td>运营者不需要知道这些词</td></tr>
+  <tr><td>「由 AI 生成」水印</td><td>账号名，或留白</td><td>封面是给读者看的，不是给自己看的凭证</td></tr>
+  <tr><td>「3 分钟出一篇」</td><td>「生成 15 秒，出包 90 秒」</td><td>前者会被现场戳穿，后者永远成立</td></tr>
+  <tr><td>「智能 / 一键 / 秒级」</td><td>具体动作名（出候选 / 出包）</td><td>形容词不产生信任，动作名才产生预期</td></tr>
+</table>
+
+<h2><span class="no">6</span>这一层不回答什么</h2>
+<table>
+  <tr><th style="width:180px">不回答</th><th>下一层</th></tr>
+  <tr><td>先做哪个组件、每个几天</td><td>第五层 · 开发图</td></tr>
+  <tr><td>代码结构、状态管理、接口实现</td><td>进入开发后由工程决定，不属于四层文档</td></tr>
+</table>
+
+<p class="note" style="margin-top:26px">上游：业务流与作业标准（什么算合格）· 业务流程图（谁在哪动手）· 判定流程图（怎么判）<br>下游：开发图（谁先做、几天、怎么验收）</p>
+</div>
+</body>
+</html>

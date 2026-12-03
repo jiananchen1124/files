@@ -1,0 +1,1400 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>采购预警看板</title>
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+body { background: #f5f7fa; padding: 20px; }
+.dashboard-title { font-size: 24px; font-weight: bold; text-align: center; margin-bottom: 24px; color: #1e293b; }
+.kpi-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.kpi-card { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); padding: 20px; text-align: center; }
+.kpi-label { font-size: 14px; color: #64748b; margin-bottom: 8px; }
+.kpi-value { font-size: 28px; font-weight: bold; color: #1e293b; }
+.chart-container { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); padding: 20px; margin-bottom: 24px; }
+.chart-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; color: #334155; }
+.chart { width: 100%; height: 350px; }
+.table-container { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); padding: 20px; }
+.table-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; color: #334155; display: flex; justify-content: space-between; align-items: center; }
+.export-btn { background: #16a34a; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+.export-btn:hover { background: #15803d; }
+.table-scroll { max-height: 500px; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: #f1f5f9; padding: 12px 8px; text-align: left; font-weight: 600; color: #475569; position: sticky; top: 0; }
+td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; }
+tr:hover { background: #f8fafc; }
+.tag { padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+.tag-red { background: #fef2f2; color: #dc2626; }
+.tag-orange { background: #fff7ed; color: #ea580c; }
+.tag-yellow { background: #fefce8; color: #ca8a04; }
+.tag-green { background: #f0fdf4; color: #16a34a; }
+.tag-gray { background: #f1f5f9; color: #64748b; }
+.tag-purple { background: #faf5ff; color: #9333ea; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+
+</head>
+<body>
+<h1 class="dashboard-title">⚠️ 采购预警看板</h1>
+<div class="kpi-container">
+    <div class="kpi-card"><div class="kpi-label">P0紧急SKU数</div><div class="kpi-value" style="color:#dc2626">34个</div></div>
+    <div class="kpi-card"><div class="kpi-label">已缺货SKU数</div><div class="kpi-value" style="color:#dc2626">50个</div></div>
+    <div class="kpi-card"><div class="kpi-label">高风险SKU数</div><div class="kpi-value" style="color:#ea580c">30个</div></div>
+    <div class="kpi-card"><div class="kpi-label">建议采购SKU数</div><div class="kpi-value">35个</div></div>
+    <div class="kpi-card"><div class="kpi-label">在途订单数</div><div class="kpi-value">86个</div></div>
+    <div class="kpi-card"><div class="kpi-label">在途采购金额</div><div class="kpi-value">85.83万</div></div>
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px;">
+    <div class="chart-container">
+        <div class="chart-title">风险等级分布</div>
+        <div id="warn1" class="chart"></div>
+    </div>
+    <div class="chart-container">
+        <div class="chart-title">优先级分布</div>
+        <div id="warn2" class="chart"></div>
+    </div>
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px;">
+    <div class="chart-container">
+        <div class="chart-title">各产品经理P0/P1高优SKU数</div>
+        <div id="warn3" class="chart"></div>
+    </div>
+    <div class="chart-container">
+        <div class="chart-title">缓冲天数分布</div>
+        <div id="warn4" class="chart"></div>
+    </div>
+</div>
+
+<div class="table-container">
+    <div class="table-title">
+        <span>缺货/高风险SKU明细表（共80条，按优先级排序）</span>
+        <button class="export-btn" onclick="window.open('采购预警_缺货高风险明细表_v2.csv')">导出CSV</button>
+    </div>
+    <div class="table-scroll">
+        <table>
+            <thead><tr><th>优先级</th><th>商家编码</th><th>货品名称</th><th>产品经理</th><th>正品库存</th><th>日均销量</th><th>可支撑天数</th><th>做货周期</th><th>缓冲天数</th><th>采购在途</th><th>采购状态</th><th>风险等级</th><th>建议采购量</th></tr></thead>
+            <tbody>
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-kqylb24132-1</td>
+        <td>空气压力波（升级款单腿）</td>
+        <td>赵贝</td>
+        <td>44</td>
+        <td>13.7</td>
+        <td>3.2</td>
+        <td>40</td>
+        <td style="color:#dc2626">-36.8</td>
+        <td>500</td>
+        <td>物流在途</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>416</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-ddamz-25203-2</td>
+        <td>电动按摩轴</td>
+        <td>赵贝</td>
+        <td>4</td>
+        <td>1.6</td>
+        <td>2.5</td>
+        <td>30</td>
+        <td style="color:#dc2626">-27.5</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>91</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-xlq-0123-9</td>
+        <td>巴氏瑜伽球</td>
+        <td>赵贝</td>
+        <td>16</td>
+        <td>2.1</td>
+        <td>7.5</td>
+        <td>35</td>
+        <td style="color:#dc2626">-27.5</td>
+        <td>300</td>
+        <td>未下单</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖140.0天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-swylfky-0440</td>
+        <td>STABILIZER 生物压力反</td>
+        <td>赵贝</td>
+        <td>10</td>
+        <td>1.1</td>
+        <td>8.8</td>
+        <td>35</td>
+        <td style="color:#dc2626">-26.2</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>65</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-xlq-0123-8</td>
+        <td>巴氏瑜伽球</td>
+        <td>赵贝</td>
+        <td>20</td>
+        <td>2.1</td>
+        <td>9.3</td>
+        <td>35</td>
+        <td style="color:#dc2626">-25.7</td>
+        <td>300</td>
+        <td>未下单</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖140.0天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-kqylb24132-8</td>
+        <td>空气压力波（升级款单腿）</td>
+        <td>赵贝</td>
+        <td>38</td>
+        <td>2.6</td>
+        <td>14.8</td>
+        <td>40</td>
+        <td style="color:#dc2626">-25.2</td>
+        <td>100</td>
+        <td>未下单</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>42</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-sxflklq-25110-1</td>
+        <td>富兰克林球实心款</td>
+        <td>窦文祥</td>
+        <td>150</td>
+        <td>21.0</td>
+        <td>7.1</td>
+        <td>30</td>
+        <td style="color:#dc2626">-22.9</td>
+        <td>1000</td>
+        <td>未下单</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>110</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-yld-0233-2</td>
+        <td>巫毒带</td>
+        <td>赵贝</td>
+        <td>131</td>
+        <td>10.6</td>
+        <td>12.4</td>
+        <td>35</td>
+        <td style="color:#dc2626">-22.6</td>
+        <td>500</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>57</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-kqylb24132-4-1</td>
+        <td>空气压力波（升级款单腿）</td>
+        <td>赵贝</td>
+        <td>77</td>
+        <td>4.4</td>
+        <td>17.4</td>
+        <td>40</td>
+        <td style="color:#dc2626">-22.6</td>
+        <td>200</td>
+        <td>物流在途</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>33</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-kfrhl-24121-1</td>
+        <td>康复软壶铃</td>
+        <td>赵贝</td>
+        <td>61</td>
+        <td>4.3</td>
+        <td>14.2</td>
+        <td>35</td>
+        <td style="color:#dc2626">-20.8</td>
+        <td>200</td>
+        <td>物流在途</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>18</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-yld-0233-3</td>
+        <td>巫毒带</td>
+        <td>赵贝</td>
+        <td>144</td>
+        <td>9.7</td>
+        <td>14.8</td>
+        <td>35</td>
+        <td style="color:#dc2626">-20.2</td>
+        <td>300</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>188</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-bsq-0640-1</td>
+        <td>专业版波速球</td>
+        <td>赵贝</td>
+        <td>88</td>
+        <td>5.6</td>
+        <td>15.8</td>
+        <td>35</td>
+        <td style="color:#dc2626">-19.2</td>
+        <td>200</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>75</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-yld-0233-10</td>
+        <td>巫毒带</td>
+        <td>赵贝</td>
+        <td>263</td>
+        <td>15.3</td>
+        <td>17.2</td>
+        <td>35</td>
+        <td style="color:#dc2626">-17.8</td>
+        <td>500</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>231</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-jmdwjt-0436-2</td>
+        <td>Theratools不锈钢筋膜刀</td>
+        <td>窦文祥</td>
+        <td>23</td>
+        <td>2.9</td>
+        <td>8.0</td>
+        <td>25</td>
+        <td style="color:#dc2626">-17.0</td>
+        <td>150</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖52.5天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-yld-0233-6</td>
+        <td>巫毒带</td>
+        <td>赵贝</td>
+        <td>243</td>
+        <td>13.4</td>
+        <td>18.1</td>
+        <td>35</td>
+        <td style="color:#dc2626">-16.9</td>
+        <td>1500</td>
+        <td>已到货待质检</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖111.7天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-crxld-0655-5</td>
+        <td>禅柔凳花瓣垫</td>
+        <td>窦文祥</td>
+        <td>31</td>
+        <td>6.1</td>
+        <td>5.0</td>
+        <td>20</td>
+        <td style="color:#dc2626">-15.0</td>
+        <td>50</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>227</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-jmdwjt-0434-1</td>
+        <td>Theratools不锈钢筋膜刀</td>
+        <td>窦文祥</td>
+        <td>13</td>
+        <td>1.3</td>
+        <td>10.1</td>
+        <td>25</td>
+        <td style="color:#dc2626">-14.9</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>58</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-yld-0233-5</td>
+        <td>巫毒带</td>
+        <td>赵贝</td>
+        <td>391</td>
+        <td>18.4</td>
+        <td>21.2</td>
+        <td>35</td>
+        <td style="color:#dc2626">-13.8</td>
+        <td>500</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>307</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-bsq-0640-3</td>
+        <td>专业版波速球</td>
+        <td>赵贝</td>
+        <td>50</td>
+        <td>2.1</td>
+        <td>23.3</td>
+        <td>35</td>
+        <td style="color:#dc2626">-11.7</td>
+        <td>200</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖93.3天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-yld-0233-1</td>
+        <td>巫毒带</td>
+        <td>赵贝</td>
+        <td>1702</td>
+        <td>71.1</td>
+        <td>23.9</td>
+        <td>35</td>
+        <td style="color:#dc2626">-11.1</td>
+        <td>2000</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>923</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-yld-0233-103-2</td>
+        <td>巫毒带</td>
+        <td>赵贝</td>
+        <td>123</td>
+        <td>5.1</td>
+        <td>23.9</td>
+        <td>35</td>
+        <td style="color:#dc2626">-11.1</td>
+        <td>200</td>
+        <td>未下单</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>12</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-xlq-0123-5</td>
+        <td>巴氏瑜伽球</td>
+        <td>赵贝</td>
+        <td>131</td>
+        <td>5.4</td>
+        <td>24.1</td>
+        <td>35</td>
+        <td style="color:#dc2626">-10.9</td>
+        <td>300</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖55.3天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-PTd-0346-2</td>
+        <td>PT凳</td>
+        <td>窦文祥</td>
+        <td>5</td>
+        <td>1.0</td>
+        <td>5.0</td>
+        <td>15</td>
+        <td style="color:#dc2626">-10.0</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>40</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-mkjzyd-0378</td>
+        <td>麦肯基疗法腰部护理办公室座椅垫司</td>
+        <td>窦文祥</td>
+        <td>42</td>
+        <td>5.9</td>
+        <td>7.2</td>
+        <td>15</td>
+        <td style="color:#dc2626">-7.8</td>
+        <td>100</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>122</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-kqylb24132-3</td>
+        <td>空气压力波（升级款单腿）</td>
+        <td>赵贝</td>
+        <td>149</td>
+        <td>11.3</td>
+        <td>13.2</td>
+        <td>20</td>
+        <td style="color:#dc2626">-6.8</td>
+        <td>200</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>216</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-tld-0380-2</td>
+        <td>弹力带</td>
+        <td>赵贝</td>
+        <td>1037</td>
+        <td>31.0</td>
+        <td>33.5</td>
+        <td>40</td>
+        <td style="color:#dc2626">-6.5</td>
+        <td>1000</td>
+        <td>物流在途</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>133</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-xlq-0123-6</td>
+        <td>巴氏瑜伽球</td>
+        <td>赵贝</td>
+        <td>102</td>
+        <td>3.6</td>
+        <td>28.6</td>
+        <td>35</td>
+        <td style="color:#dc2626">-6.4</td>
+        <td>300</td>
+        <td>物流在途</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖84.0天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-kqylb24132-4</td>
+        <td>空气压力波（升级款单腿）</td>
+        <td>赵贝</td>
+        <td>202</td>
+        <td>5.9</td>
+        <td>34.5</td>
+        <td>40</td>
+        <td style="color:#dc2626">-5.5</td>
+        <td>300</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖51.2天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-crxld-0655-2</td>
+        <td>禅柔凳花瓣垫</td>
+        <td>窦文祥</td>
+        <td>37</td>
+        <td>2.4</td>
+        <td>15.2</td>
+        <td>20</td>
+        <td style="color:#dc2626">-4.8</td>
+        <td>60</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>25</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-lfbt-25339-2</td>
+        <td>运动冷敷冰桶冷疗桶</td>
+        <td>赵贝</td>
+        <td>26</td>
+        <td>1.0</td>
+        <td>26.0</td>
+        <td>30</td>
+        <td style="color:#dc2626">-4.0</td>
+        <td>50</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖50.0天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-tld-0380-1</td>
+        <td>弹力带</td>
+        <td>赵贝</td>
+        <td>1362</td>
+        <td>35.6</td>
+        <td>38.3</td>
+        <td>40</td>
+        <td style="color:#dc2626">-1.7</td>
+        <td>1000</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>128</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-bfr-0345</td>
+        <td>BFR训练带血流限制</td>
+        <td>赵贝</td>
+        <td>413</td>
+        <td>17.6</td>
+        <td>23.5</td>
+        <td>25</td>
+        <td style="color:#dc2626">-1.5</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>554</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-ddamz-25203-1</td>
+        <td>电动按摩轴</td>
+        <td>赵贝</td>
+        <td>98</td>
+        <td>3.4</td>
+        <td>28.6</td>
+        <td>30</td>
+        <td style="color:#dc2626">-1.4</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>108</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-red">P0紧急</span></td>
+        <td>T-yxd-23090102-3</td>
+        <td>Theratools异形筋膜刀</td>
+        <td>窦文祥</td>
+        <td>581</td>
+        <td>24.3</td>
+        <td>23.9</td>
+        <td>25</td>
+        <td style="color:#dc2626">-1.1</td>
+        <td>509</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>246</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-kfrhl-24121-3</td>
+        <td>康复软壶铃</td>
+        <td>赵贝</td>
+        <td>1</td>
+        <td>1.3</td>
+        <td>0.8</td>
+        <td>35</td>
+        <td style="color:#dc2626">-34.2</td>
+        <td>100</td>
+        <td>未下单</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖77.8天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-tld-0380-6</td>
+        <td>弹力带</td>
+        <td>赵贝</td>
+        <td>92</td>
+        <td>5.4</td>
+        <td>16.9</td>
+        <td>40</td>
+        <td style="color:#dc2626">-23.1</td>
+        <td>500</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖92.1天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-mnxld-0069</td>
+        <td>Theratools弹力环</td>
+        <td>赵贝</td>
+        <td>326</td>
+        <td>16.6</td>
+        <td>19.7</td>
+        <td>40</td>
+        <td style="color:#dc2626">-20.3</td>
+        <td>1000</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖60.3天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-flkljmq-2471-16</td>
+        <td>富兰克林筋膜球</td>
+        <td>赵贝</td>
+        <td>102</td>
+        <td>5.9</td>
+        <td>17.4</td>
+        <td>35</td>
+        <td style="color:#dc2626">-17.6</td>
+        <td>1000</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖170.7天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-jmdwjt-0436-3</td>
+        <td>Theratools不锈钢筋膜刀</td>
+        <td>窦文祥</td>
+        <td>12</td>
+        <td>1.4</td>
+        <td>8.4</td>
+        <td>25</td>
+        <td style="color:#dc2626">-16.6</td>
+        <td>100</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖70.0天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-jmdwjt-0436-1</td>
+        <td>Theratools不锈钢筋膜刀</td>
+        <td>窦文祥</td>
+        <td>15</td>
+        <td>1.7</td>
+        <td>8.8</td>
+        <td>25</td>
+        <td style="color:#dc2626">-16.2</td>
+        <td>50</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>30</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-phxld-0392-12</td>
+        <td>康复平衡垫平衡盘</td>
+        <td>赵贝</td>
+        <td>26</td>
+        <td>1.3</td>
+        <td>20.2</td>
+        <td>35</td>
+        <td style="color:#dc2626">-14.8</td>
+        <td>300</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖233.3天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-jmdwjt-0436-4</td>
+        <td>Theratools不锈钢筋膜刀</td>
+        <td>窦文祥</td>
+        <td>22</td>
+        <td>1.7</td>
+        <td>12.8</td>
+        <td>25</td>
+        <td style="color:#dc2626">-12.2</td>
+        <td>100</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖58.3天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-jmsftz-24105-5</td>
+        <td>筋膜释放EPP</td>
+        <td>赵贝</td>
+        <td>128</td>
+        <td>7.0</td>
+        <td>18.3</td>
+        <td>30</td>
+        <td style="color:#dc2626">-11.7</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>292</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-dgndpcjy-24149-2</td>
+        <td>多功能低频刺激仪</td>
+        <td>杨涛</td>
+        <td>87</td>
+        <td>24.3</td>
+        <td>3.6</td>
+        <td>15</td>
+        <td style="color:#dc2626">-11.4</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>1006</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-jmdwjt-0435-2</td>
+        <td>Theratools不锈钢筋膜刀</td>
+        <td>窦文祥</td>
+        <td>29</td>
+        <td>1.9</td>
+        <td>15.6</td>
+        <td>25</td>
+        <td style="color:#dc2626">-9.4</td>
+        <td>2</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>72</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-jrjmg-24168-2</td>
+        <td>肌肉筋膜罐</td>
+        <td>杨涛</td>
+        <td>108</td>
+        <td>6.9</td>
+        <td>15.8</td>
+        <td>25</td>
+        <td style="color:#dc2626">-9.2</td>
+        <td>500</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖72.9天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-yld-0233-09</td>
+        <td>巫毒带</td>
+        <td>赵贝</td>
+        <td>92</td>
+        <td>3.4</td>
+        <td>26.8</td>
+        <td>35</td>
+        <td style="color:#dc2626">-8.2</td>
+        <td>200</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖58.3天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-mnxld-0068</td>
+        <td>Theratools弹力环</td>
+        <td>赵贝</td>
+        <td>458</td>
+        <td>13.0</td>
+        <td>35.2</td>
+        <td>40</td>
+        <td style="color:#dc2626">-4.8</td>
+        <td>1000</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖76.9天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-kfn-0367-1</td>
+        <td>Theratools康复泥手部力</td>
+        <td>窦文祥</td>
+        <td>44</td>
+        <td>1.7</td>
+        <td>25.7</td>
+        <td>30</td>
+        <td style="color:#dc2626">-4.3</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>59</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-mnxld-0071</td>
+        <td>Theratools弹力环</td>
+        <td>赵贝</td>
+        <td>210</td>
+        <td>5.4</td>
+        <td>38.7</td>
+        <td>40</td>
+        <td style="color:#dc2626">-1.3</td>
+        <td>2000</td>
+        <td>未下单</td>
+        <td><span class="tag tag-red">已缺货</span></td>
+        <td><b>0（在途覆盖368.4天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-ddjmd24166-1</td>
+        <td>加热电动筋膜刀</td>
+        <td>赵贝</td>
+        <td>134</td>
+        <td>4.4</td>
+        <td>30.3</td>
+        <td>30</td>
+        <td style="color:">0.3</td>
+        <td>200</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>0（在途覆盖45.2天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-tenslly-0625-1</td>
+        <td>TENS/EMS多功能低频电刺激</td>
+        <td>赵贝</td>
+        <td>94</td>
+        <td>3.0</td>
+        <td>31.3</td>
+        <td>30</td>
+        <td style="color:">1.3</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>86</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-jmdwjt-0436-5</td>
+        <td>Theratools不锈钢筋膜刀</td>
+        <td>窦文祥</td>
+        <td>1193</td>
+        <td>45.0</td>
+        <td>26.5</td>
+        <td>25</td>
+        <td style="color:">1.5</td>
+        <td>1000</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>282</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-kqylb24132-11</td>
+        <td>空气压力波（升级款单腿）</td>
+        <td>赵贝</td>
+        <td>78</td>
+        <td>1.9</td>
+        <td>42.0</td>
+        <td>40</td>
+        <td style="color:">2.0</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>52</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-jrjmbgq-24241-2</td>
+        <td>精英款-肌肉筋膜拔罐器</td>
+        <td>杨涛</td>
+        <td>646</td>
+        <td>29.1</td>
+        <td>22.2</td>
+        <td>20</td>
+        <td style="color:">2.2</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>812</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-xlq-0123-7</td>
+        <td>巴氏瑜伽球</td>
+        <td>赵贝</td>
+        <td>149</td>
+        <td>4.0</td>
+        <td>37.2</td>
+        <td>35</td>
+        <td style="color:">2.2</td>
+        <td>300</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>0（在途覆盖75.0天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-bfr-0334</td>
+        <td>BFR训练带血流限制</td>
+        <td>赵贝</td>
+        <td>163</td>
+        <td>6.0</td>
+        <td>27.2</td>
+        <td>25</td>
+        <td style="color:">2.2</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>167</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-flkljmq-2471-1</td>
+        <td>富兰克林筋膜球</td>
+        <td>赵贝</td>
+        <td>2509</td>
+        <td>67.0</td>
+        <td>37.4</td>
+        <td>35</td>
+        <td style="color:">2.4</td>
+        <td>2000</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>0（在途覆盖29.9天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-jrjmbgq-24241-1</td>
+        <td>精英款-肌肉筋膜拔罐器</td>
+        <td>杨涛</td>
+        <td>655</td>
+        <td>29.1</td>
+        <td>22.5</td>
+        <td>20</td>
+        <td style="color:">2.5</td>
+        <td>56</td>
+        <td>未下单</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>747</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-bfr-0336</td>
+        <td>BFR训练带血流限制</td>
+        <td>赵贝</td>
+        <td>167</td>
+        <td>5.9</td>
+        <td>28.5</td>
+        <td>25</td>
+        <td style="color:">3.5</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>156</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-tenslly-0625-5</td>
+        <td>TENS/EMS多功能低频电刺激</td>
+        <td>赵贝</td>
+        <td>367</td>
+        <td>15.4</td>
+        <td>23.8</td>
+        <td>20</td>
+        <td style="color:">3.8</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>405</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-yxd-23090102-2</td>
+        <td>Theratools异形筋膜刀</td>
+        <td>窦文祥</td>
+        <td>374</td>
+        <td>12.7</td>
+        <td>29.4</td>
+        <td>25</td>
+        <td style="color:">4.4</td>
+        <td>500</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>0（在途覆盖39.3天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-bgflq-2496-1</td>
+        <td>髌骨分离器</td>
+        <td>杨涛</td>
+        <td>195</td>
+        <td>17.1</td>
+        <td>11.4</td>
+        <td>7</td>
+        <td style="color:">4.4</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>440</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-bfr-0335</td>
+        <td>BFR训练带血流限制</td>
+        <td>赵贝</td>
+        <td>391</td>
+        <td>15.1</td>
+        <td>25.8</td>
+        <td>20</td>
+        <td style="color:">5.8</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>367</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-rxpmz-25205-2</td>
+        <td>柔性泡沫轴</td>
+        <td>赵贝</td>
+        <td>35</td>
+        <td>0.9</td>
+        <td>40.8</td>
+        <td>35</td>
+        <td style="color:">5.8</td>
+        <td>10</td>
+        <td>未下单</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>11</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-crxld-0655-1</td>
+        <td>禅柔凳花瓣垫</td>
+        <td>窦文祥</td>
+        <td>23</td>
+        <td>0.9</td>
+        <td>26.8</td>
+        <td>20</td>
+        <td style="color:">6.8</td>
+        <td>40</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>0（在途覆盖46.7天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-kqylb24132-9</td>
+        <td>空气压力波（升级款单腿）</td>
+        <td>赵贝</td>
+        <td>201</td>
+        <td>4.3</td>
+        <td>46.9</td>
+        <td>40</td>
+        <td style="color:">6.9</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>99</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-zbxlq24135-3</td>
+        <td>足部训练器</td>
+        <td>赵贝</td>
+        <td>298</td>
+        <td>10.9</td>
+        <td>27.4</td>
+        <td>20</td>
+        <td style="color:">7.4</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>245</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-zbxlq24135-1</td>
+        <td>足部训练器</td>
+        <td>赵贝</td>
+        <td>115</td>
+        <td>4.1</td>
+        <td>27.8</td>
+        <td>20</td>
+        <td style="color:">7.8</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>93</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-ljb-2455-2</td>
+        <td>拉筋矫正斜踏板（蓝棉吸盘）</td>
+        <td>高广银</td>
+        <td>101</td>
+        <td>5.1</td>
+        <td>19.6</td>
+        <td>10</td>
+        <td style="color:">9.6</td>
+        <td>0</td>
+        <td>物流在途</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>105</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-kfn-0367</td>
+        <td>Theratools康复泥手部力</td>
+        <td>窦文祥</td>
+        <td>122</td>
+        <td>3.0</td>
+        <td>40.7</td>
+        <td>30</td>
+        <td style="color:">10.7</td>
+        <td>500</td>
+        <td>未下单</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>0（在途覆盖166.7天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-jzcwxlb-0390-4</td>
+        <td>脊柱侧弯训练棒</td>
+        <td>窦文祥</td>
+        <td>129</td>
+        <td>4.9</td>
+        <td>26.6</td>
+        <td>15</td>
+        <td style="color:">11.6</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>90</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-kqylb24132-5</td>
+        <td>空气压力波（升级款单腿）</td>
+        <td>赵贝</td>
+        <td>237</td>
+        <td>4.4</td>
+        <td>53.5</td>
+        <td>40</td>
+        <td style="color:">13.5</td>
+        <td>500</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>0（在途覆盖112.9天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-orange">P1高优</span></td>
+        <td>T-jmg-0416</td>
+        <td>筋膜膏</td>
+        <td>窦文祥</td>
+        <td>548</td>
+        <td>15.7</td>
+        <td>34.9</td>
+        <td>20</td>
+        <td style="color:">14.9</td>
+        <td>0</td>
+        <td>物流在途</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>238</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-yellow">P2中优</span></td>
+        <td>T-mnxld-0073-1</td>
+        <td>Theratools弹力环</td>
+        <td>赵贝</td>
+        <td>199</td>
+        <td>6.3</td>
+        <td>31.7</td>
+        <td>30</td>
+        <td style="color:">1.7</td>
+        <td>552</td>
+        <td>未下单</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>0（在途覆盖87.8天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-yellow">P2中优</span></td>
+        <td>T-tld-0380-9</td>
+        <td>弹力带</td>
+        <td>赵贝</td>
+        <td>105</td>
+        <td>2.3</td>
+        <td>45.9</td>
+        <td>40</td>
+        <td style="color:">5.9</td>
+        <td>500</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>0（在途覆盖218.8天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-yellow">P2中优</span></td>
+        <td>T-mnxld-0073-2</td>
+        <td>Theratools弹力环</td>
+        <td>赵贝</td>
+        <td>241</td>
+        <td>6.6</td>
+        <td>36.7</td>
+        <td>30</td>
+        <td style="color:">6.7</td>
+        <td>500</td>
+        <td>未下单</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>0（在途覆盖76.1天）</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-yellow">P2中优</span></td>
+        <td>T-yld-0233-08</td>
+        <td>巫毒带</td>
+        <td>赵贝</td>
+        <td>216</td>
+        <td>5.0</td>
+        <td>43.2</td>
+        <td>35</td>
+        <td style="color:">8.2</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>109</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-yellow">P2中优</span></td>
+        <td>T-jmsftz-24105-2</td>
+        <td>筋膜释放EPP</td>
+        <td>窦文祥</td>
+        <td>295</td>
+        <td>7.3</td>
+        <td>40.5</td>
+        <td>30</td>
+        <td style="color:">10.5</td>
+        <td>0</td>
+        <td>已下单待发货</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>143</b></td>
+    </tr>
+    
+    <tr>
+        <td><span class="tag tag-gray">P3低优</span></td>
+        <td>T-flkljmq-2471-24-6</td>
+        <td>富兰克林筋膜球</td>
+        <td>赵贝</td>
+        <td>155</td>
+        <td>3.6</td>
+        <td>43.4</td>
+        <td>30</td>
+        <td style="color:">13.4</td>
+        <td>0</td>
+        <td>未下单</td>
+        <td><span class="tag tag-orange">高风险</span></td>
+        <td><b>60</b></td>
+    </tr>
+    </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+var warn1 = echarts.init(document.getElementById('warn1'));
+warn1.setOption({tooltip:{trigger:'item'}, series:[{type:'pie', radius:['40%','70%'], data:[{"value": 86, "name": "无风险", "itemStyle": {"color": "#16a34a"}}, {"value": 50, "name": "已缺货", "itemStyle": {"color": "#dc2626"}}, {"value": 30, "name": "高风险", "itemStyle": {"color": "#ea580c"}}, {"value": 22, "name": "低风险", "itemStyle": {"color": "#ca8a04"}}], label:{formatter:'{b}: {c}个'}}]});
+
+var warn2 = echarts.init(document.getElementById('warn2'));
+warn2.setOption({
+    tooltip:{trigger:'axis'},
+    xAxis:{type:'category', data:["P0紧急", "P1高优", "P2中优", "P3低优"]},
+    yAxis:{type:'value'},
+    series:[{type:'bar', data:[{"value": 34, "itemStyle": {"color": "#dc2626"}}, {"value": 40, "itemStyle": {"color": "#ea580c"}}, {"value": 5, "itemStyle": {"color": "#ca8a04"}}, {"value": 109, "itemStyle": {"color": "#94a3b8"}}], label:{show:true,position:'top'}}]
+});
+
+var warn3 = echarts.init(document.getElementById('warn3'));
+warn3.setOption({
+    tooltip:{trigger:'axis'},
+    legend:{data:['P0紧急','P1高优']},
+    xAxis:{type:'category', data:["杨涛", "窦文祥", "赵贝", "高广银"]},
+    yAxis:{type:'value'},
+    series:[
+        {name:'P0紧急', type:'bar', stack:'p', data:[0, 8, 26, 0], itemStyle:{color:'#dc2626'}},
+        {name:'P1高优', type:'bar', stack:'p', data:[5, 11, 23, 1], itemStyle:{color:'#ea580c'}}
+    ]
+});
+
+var warn4 = echarts.init(document.getElementById('warn4'));
+warn4.setOption({
+    tooltip:{trigger:'axis'},
+    xAxis:{type:'category', data:["<0(缺货)", "0-15(高风险)", "15-30(低风险)", "30-60", ">60"]},
+    yAxis:{type:'value'},
+    series:[{type:'bar', data:[{"value": 50, "itemStyle": {"color": "#dc2626"}}, {"value": 31, "itemStyle": {"color": "#ea580c"}}, {"value": 22, "itemStyle": {"color": "#ca8a04"}}, {"value": 27, "itemStyle": {"color": "#16a34a"}}, {"value": 56, "itemStyle": {"color": "#94a3b8"}}], label:{show:true,position:'top'}}]
+});
+
+window.addEventListener('resize', ()=>{warn1.resize();warn2.resize();warn3.resize();warn4.resize();});
+</script>
+</body>
+</html>

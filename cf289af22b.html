@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B1→B4 下午搭建操作手册（新手版）</title>
+<style>
+  :root{
+    --bg:#fdf6f0; --ink:#5d4e6d; --mute:#9a8caf;
+    --card:#fff; --line:#f0e4f0; --head:#fbf5fb;
+    --coral:#ff9aa2; --mint:#b5ead7; --cream:#ffdac1; --sky:#a0d2ff;
+    --green:#6ec49b; --lilac:#c7ceea;
+    --shadow:0 6px 24px rgba(180,160,200,.12);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:15px;line-height:1.8;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1060px;margin:0 auto;padding:34px 26px 64px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);
+    border-radius:20px;padding:26px 32px 22px;box-shadow:var(--shadow);margin-bottom:22px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:8px}
+  h1{font-size:26px;margin:0 0 6px;color:#4b3d5c}
+  .sub{font-size:14px;color:#6b5b7b;margin:0}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .pill{font-size:12.5px;padding:4px 12px;border-radius:999px;background:#fff;color:#6b5b7b}
+  .pill.hot{background:var(--coral);color:#fff}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px 10px;margin:0 0 26px;padding:14px 18px;background:#fff;border-radius:14px;box-shadow:var(--shadow);font-size:13px}
+  .toc a{color:#6b5b7b;text-decoration:none;padding:3px 9px;border-radius:8px;background:#fbf5fb;border:1px solid var(--line)}
+
+  h2{font-size:20px;margin:38px 0 12px;padding-left:13px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  h3{font-size:16px;margin:20px 0 8px;color:#5d4e6d}
+  p{margin:9px 0}
+  strong{color:#4b3d5c}
+  ul,ol{margin:9px 0;padding-left:22px}
+  li{margin:4px 0}
+
+  .card{background:var(--card);border-radius:14px;padding:18px 22px;box-shadow:var(--shadow);margin:14px 0}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .ok{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .tip{background:#f3f6ff;border-left:4px solid var(--sky);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+
+  table{width:100%;border-collapse:collapse;margin:13px 0 6px;font-size:13.5px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+
+  .steps{counter-reset:s;margin:12px 0}
+  .step{position:relative;background:#fff;border-radius:12px;padding:12px 18px 12px 50px;box-shadow:var(--shadow);margin:9px 0}
+  .step::before{counter-increment:s;content:counter(s);position:absolute;left:13px;top:11px;
+    width:23px;height:23px;border-radius:50%;background:#ffe0ec;color:#c0566a;font-weight:700;
+    display:flex;align-items:center;justify-content:center;font-size:12.5px}
+  .step .t{font-weight:600;color:#4b3d5c;font-size:14.5px}
+  .step .d{font-size:13.5px;color:#6b5b7b;margin-top:1px}
+
+  pre{background:#2e2a35;color:#e9e3f2;border-radius:12px;padding:15px 17px;overflow:auto;
+    font-family:ui-monospace,"SF Mono","Cascadia Mono",Consolas,Menlo,monospace;font-size:12.7px;line-height:1.62}
+  code{font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace;font-size:.86em;background:#f4eef6;color:#5d4e6d;border-radius:5px;padding:.1em .4em}
+  .kbd{display:inline-block;border:1px solid #d9ccd9;border-bottom-width:2px;border-radius:5px;
+    padding:0 6px;font-size:12.5px;background:#fff;color:#6b5b7b}
+
+  .check{list-style:none;margin:12px 0;padding:0}
+  .check li{border-top:1px solid var(--line);padding:8px 2px;font-size:14px}
+  .check li:last-child{border-bottom:1px solid var(--line)}
+  .check input{width:15px;height:15px;margin-right:9px;vertical-align:-2px;accent-color:#ff9aa2}
+
+  .foot{margin-top:42px;padding-top:16px;border-top:1px dashed #e3d5e3;font-size:12.5px;color:var(--mute);line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">下午任务 · 新手操作手册</div>
+    <h1>候选选题生成与分析（B1 → B2 → B3-1/2/3 → B4）</h1>
+    <p class="sub">照着做，不用改任何字段名和规则。这是协同作业，你改一个字段，别人就对不上。</p>
+    <div class="pills">
+      <span class="pill hot">6 个接口 · 你一个人搭</span>
+      <span class="pill">人工决策那部分在软件端，不归你</span>
+    </div>
+  </div>
+
+  <nav class="toc">
+    <a href="#c0">0 你的任务边界</a>
+    <a href="#c1">1 通用动作（先学一次）</a>
+    <a href="#c2">2 B1 生成候选</a>
+    <a href="#c3">3 B2 选题目标分析</a>
+    <a href="#c4">4 B3-1/2/3 三类线索分析</a>
+    <a href="#c5">5 B4 定位分析</a>
+    <a href="#c6">6 自测与交接</a>
+    <a href="#c7">7 报错处理</a>
+  </nav>
+
+  <h2 id="c0">0 · 你的任务边界（先看清楚，再动手）</h2>
+  <div class="card">
+    <p>你负责的是流程图上<strong>「调用 B1 → B2 → B3-1/2/3 → B4」这一段</strong>，也就是 AI 侧的 6 个接口。</p>
+    <p><strong>不归你做的部分</strong>（别去搭，那是软件端的事）：</p>
+    <ul>
+      <li>输入校验（账号定位有没有配、线索选没选）</li>
+      <li>「本批有关联观点/问题/金句的候选吗」这种判断和调用顺序</li>
+      <li>逐条人工决策、入库、清空临时数据</li>
+    </ul>
+    <p>换句话说：<strong>你只负责「给 AI 输入 → 让 AI 按固定 JSON 输出」</strong>，怎么调度是软件端的事。</p>
+  </div>
+
+  <div class="warn">
+    <strong>为什么按「6 个独立应用」来搭</strong>：文档原文写的是「是否分别部署为九个独立 Dify 应用，待真实技术对接决定」。所以拆成 6 个独立应用是<strong>符合文档的</strong>，不违反任何规则，而且对新手最稳——每个应用只有「开始 → LLM → 结束」三个节点，不容易错。<br>
+    如果组长要求做成「1 个应用里串 6 个节点 + 条件分支」，跟我说一声，我另给一份，<strong>契约不变，只是摆放方式变</strong>。
+  </div>
+
+  <h2 id="c1">1 · 通用动作（学会一次，后面重复 6 遍）</h2>
+  <div class="steps">
+    <div class="step"><div class="t">登录 Dify，进「工作室」</div><div class="d">点「创建空白应用」。</div></div>
+    <div class="step"><div class="t">应用类型选「工作流 / Workflow」</div><div class="d">不要选「对话型」。</div></div>
+    <div class="step"><div class="t">命名</div><div class="d">按下面清单里的名字起，团队好认。</div></div>
+    <div class="step"><div class="t">配「开始」节点</div><div class="d">点开开始节点 → 添加输入字段（每个应用要的字段在下面各节写了）→ 类型一般选「段落」或「文本」。</div></div>
+    <div class="step"><div class="t">加「LLM」节点</div><div class="d">点开始节点后面的「+」→ 选 LLM → 连线。</div></div>
+    <div class="step"><div class="t">配 LLM 节点</div><div class="d">选模型（DeepSeek）→ 提示词里：上半部分整段复制到 SYSTEM，下半部分用「插入变量」把变量放进去 → 温度调到 0.3 左右。</div></div>
+    <div class="step"><div class="t">加「结束」节点</div><div class="d">把 LLM 节点的输出连到结束节点 → 结束节点的输出变量选 LLM 的文本输出。</div></div>
+    <div class="step"><div class="t">发布 + 试运行</div><div class="d">右上角「发布」→「运行」→ 填测试数据 → 看输出是不是合法 JSON。</div></div>
+  </div>
+
+  <div class="tip">
+    <strong>三个新手最常错的地方</strong>：① 变量名拼错（用界面「插入变量」选，别手打）；② 忘了连线；③ 发布后忘了重新运行，看到的是旧结果。
+  </div>
+
+  <h2 id="c2">2 · B1：生成候选选题</h2>
+  <p><strong>应用名</strong>：<code>B1-生成候选选题</code></p>
+
+  <h3>开始节点要加的 4 个变量</h3>
+  <table>
+    <tr><th>变量名</th><th>类型</th><th>必填</th><th>说明</th></tr>
+    <tr><td><code>已选线索</code></td><td>段落</td><td>是</td><td>每条含：线索标识、线索类型、线索内容、线索剖析</td></tr>
+    <tr><td><code>人工补充内容</code></td><td>段落</td><td>否</td><td>可为空</td></tr>
+    <tr><td><code>选题目标</code></td><td>段落</td><td>否</td><td>可为空</td></tr>
+    <tr><td><code>背景资料</code></td><td>段落</td><td>否</td><td>可为空</td></tr>
+  </table>
+
+  <h3>SYSTEM 提示词（整段复制）</h3>
+<pre>你是自媒体选题助手，负责根据线索生成候选选题。
+
+【输入说明】
+你会收到四部分：已选线索（每条含线索标识、线索类型、线索内容、线索剖析）、人工补充内容、选题目标（可能为空）、背景资料（可能为空）。
+按字段含义理解，不要改写结构，不要编造缺失内容。
+
+【任务】
+基于以上输入生成候选选题，数量 0～10 条。
+
+【规则】
+1. 每条选题要有具体切入点，不能只是换词重复
+2. 每条选题必须给出「关联线索标识列表」，标识必须来自输入里已有的线索标识，至少 1 个，不得编造
+3. 只产出有依据的选题，不编造行业事实、数据或用户经历
+4. 没有足够依据就返回 0 条，不凑数
+5. 用户未填写选题目标时，不要虚构目标
+
+【输出】严格只输出 JSON，不要任何多余文字、不要 markdown 代码块标记。
+格式：
+{"候选选题":[{"候选选题标识":"candidate_01","选题内容":"…","关联线索标识列表":["lead_15"]}]}
+数量为 0 时输出：{"候选选题":[]}</pre>
+
+  <h3>USER 提示词（用插入变量拼）</h3>
+<pre>已选线索：
+{{已选线索}}
+
+人工补充内容：
+{{人工补充内容}}
+
+选题目标：
+{{选题目标}}
+
+背景资料：
+{{背景资料}}</pre>
+
+  <h3>测试数据（复制进运行弹窗）</h3>
+<pre>已选线索：
+[{"线索标识":"lead_15","线索类型":"观点","线索内容":"低首报不等于低总价，要同时检查项目完整性","线索剖析":"从报价与最终成本的关系提示审查方向"}]
+
+人工补充内容：想讲讲报价单里的常见增项坑
+选题目标：（留空）
+背景资料：（留空）</pre>
+
+  <div class="ok">
+    <strong>B1 验收</strong>：输出是合法 JSON；每条候选都有 <code>候选选题标识</code>、<code>选题内容</code>、<code>关联线索标识列表</code>；关联的都是 <code>lead_15</code> 这种输入里真实存在的标识。
+  </div>
+
+  <h2 id="c3">3 · B2：选题目标分析</h2>
+  <p><strong>应用名</strong>：<code>B2-选题目标分析</code>　（这个就是你截图里那段，输出格式必须一模一样）</p>
+
+  <h3>开始节点要加的 2 个变量</h3>
+  <table>
+    <tr><th>变量名</th><th>类型</th><th>必填</th></tr>
+    <tr><td><code>选题目标</code></td><td>段落</td><td>否（可空）</td></tr>
+    <tr><td><code>候选选题</code></td><td>段落</td><td>是（B1 的全部候选）</td></tr>
+  </table>
+
+  <h3>SYSTEM 提示词（整段复制）</h3>
+<pre>你是自媒体选题助手，负责「选题目标分析」。
+
+【输入说明】
+你会收到：选题目标（可能为空）、候选选题列表（每条含候选选题标识、选题内容）。
+候选选题是 B1 生成的临时结果，不是正式选题。
+
+【任务】
+对每条候选选题，判断它与选题目标的关联性，说明具体支持点和可能偏差。
+
+【规则】
+1. 用户填写了选题目标：逐条分析关联性强弱、支持点、可能偏差、依据
+2. 用户未填写选题目标：分析状态返回「不适用」，分析内容说明「用户未填写选题目标」，不得自行虚构一个目标
+3. 每条候选独立分析，不能用一个总体结论代替所有候选
+4. 严格只输出 JSON，不要任何多余文字、不要 markdown 代码块标记
+
+【输出格式】必须与下面完全一致：
+{"分析结果":[{"候选选题标识":"candidate_01","分析状态":"已分析","选题目标分析":"…"}]}
+分析状态只能取两个值：已分析 / 不适用</pre>
+
+  <h3>USER 提示词</h3>
+<pre>选题目标：
+{{选题目标}}
+
+候选选题：
+{{候选选题}}</pre>
+
+  <h3>测试数据</h3>
+<pre>选题目标：（留空）
+
+候选选题：
+[{"候选选题标识":"candidate_01","选题内容":"首次装修时，怎样识别报价单里的潜在增项？","关联线索标识列表":["lead_15"]}]</pre>
+
+  <div class="ok">
+    <strong>B2 验收（重点）</strong>：目标留空时，输出必须是 <code>"分析状态":"不适用"</code>，不能是「已分析」也不能编一个目标出来。<br>
+    输出的字段名必须正好是：<code>候选选题标识</code>、<code>分析状态</code>、<code>选题目标分析</code>——和你截图里的示例一字不差。
+  </div>
+
+  <h2 id="c4">4 · B3-1 / B3-2 / B3-3：三类选题线索分析</h2>
+  <p>三个应用，<strong>结构完全一样，只换「类型词」</strong>。建议先做完 B3-1，再复制改两次。</p>
+
+  <table>
+    <tr><th>应用名</th><th>类型词</th><th>处理哪类线索</th></tr>
+    <tr><td><code>B3-1-观点线索分析</code></td><td>观点</td><td>候选关联的观点线索</td></tr>
+    <tr><td><code>B3-2-问题线索分析</code></td><td>问题</td><td>候选关联的问题线索</td></tr>
+    <tr><td><code>B3-3-金句线索分析</code></td><td>金句</td><td>候选关联的金句线索</td></tr>
+  </table>
+
+  <h3>开始节点要加的 2 个变量</h3>
+  <table>
+    <tr><th>变量名</th><th>类型</th><th>说明</th></tr>
+    <tr><td><code>候选选题</code></td><td>段落</td><td>只放<strong>实际关联本类型线索</strong>的候选（路由由软件端做）</td></tr>
+    <tr><td><code>本类型线索</code></td><td>段落</td><td>每条含：线索标识、线索类型、线索内容、线索剖析</td></tr>
+  </table>
+
+  <h3>SYSTEM 提示词（以 B3-1 观点为例，复制后把「观点」换成「问题」/「金句」）</h3>
+<pre>你是自媒体选题助手，负责「选题观点线索分析」。
+
+【输入说明】
+你会收到：候选选题子集（每条含候选选题标识、选题内容、本类型关联线索标识列表）、观点线索列表（每条含线索标识、线索类型、线索内容、线索剖析）。
+这些候选都已经确认关联了至少一条观点线索。
+
+【任务】
+对每条候选选题，分析它与所关联观点线索之间的关系：有没有用对、是否成立、有没有偏差。
+
+【规则】
+1. 只使用本类型（观点）线索的正文和剖析，不引入其他类型的线索
+2. 每条输入的候选都必须有输出，候选选题标识必须原样返回，不能改、不能漏
+3. 线索剖析是线索本身的分析，不能直接当作本次分析结论
+4. 严格只输出 JSON，不要任何多余文字、不要 markdown 代码块标记
+
+【输出格式】必须与下面完全一致：
+{"分析结果":[{"候选选题标识":"candidate_01","线索类型":"观点","关联线索标识列表":["lead_15"],"分析状态":"已分析","选题线索分析":"…"}]}
+线索类型固定写：观点（B3-2 写 问题，B3-3 写 金句）</pre>
+
+  <h3>USER 提示词</h3>
+<pre>候选选题：
+{{候选选题}}
+
+本类型线索：
+{{本类型线索}}</pre>
+
+  <h3>测试数据（B3-1）</h3>
+<pre>候选选题：
+[{"候选选题标识":"candidate_01","选题内容":"首次装修时，怎样识别报价单里的潜在增项？","本类型关联线索标识列表":["lead_15"]}]
+
+本类型线索：
+[{"线索标识":"lead_15","线索类型":"观点","线索内容":"低首报不等于低总价，要同时检查项目完整性","线索剖析":"从报价与最终成本的关系提示审查方向"}]</pre>
+
+  <div class="ok">
+    <strong>B3 验收</strong>：输出条数 = 输入候选条数；每条都带原样的 <code>候选选题标识</code>；<code>线索类型</code> 与接口一致；<code>关联线索标识列表</code> 与输入一致。
+  </div>
+
+  <h2 id="c5">5 · B4：选题与账号定位分析</h2>
+  <p><strong>应用名</strong>：<code>B4-选题与账号定位分析</code></p>
+
+  <h3>开始节点要加的 2 个变量</h3>
+  <table>
+    <tr><th>变量名</th><th>类型</th><th>说明</th></tr>
+    <tr><td><code>账号定位</code></td><td>段落</td><td>账号身份、业务边界、价值观、目标读者、内容红线</td></tr>
+    <tr><td><code>候选选题</code></td><td>段落</td><td>B1 的全部候选</td></tr>
+  </table>
+
+  <h3>SYSTEM 提示词（整段复制）</h3>
+<pre>你是自媒体选题助手，负责「选题与账号定位分析」。
+
+【输入说明】
+你会收到：账号定位（账号身份、能提供什么、不能做什么、价值观、目标读者、内容红线）、候选选题列表（每条含候选选题标识、选题内容）。
+
+【任务】
+对每条候选选题，分析它是否适合这个账号。
+
+【规则】
+1. 明确说明有依据的匹配点和不匹配点
+2. 缺少某项定位信息时标「信息不足」，不要自己编造
+3. 每条候选独立分析，候选选题标识必须原样返回
+4. 严格只输出 JSON，不要任何多余文字、不要 markdown 代码块标记
+
+【输出格式】必须与下面完全一致：
+{"分析结果":[{"候选选题标识":"candidate_01","选题与账号定位分析":"…"}]}</pre>
+
+  <h3>USER 提示词</h3>
+<pre>账号定位：
+{{账号定位}}
+
+候选选题：
+{{候选选题}}</pre>
+
+  <h3>测试数据</h3>
+<pre>账号定位：
+账号名称：装修避坑指南；表达风格：干货、口语化、直接；我是谁：帮首次装修的人少花冤枉钱的前从业者；不能做什么：不卖货、不代买；目标读者：第一次装修、预算有限的年轻人；内容红线：不夸大、不制造焦虑、不给无依据的报价结论
+
+候选选题：
+[{"候选选题标识":"candidate_01","选题内容":"首次装修时，怎样识别报价单里的潜在增项？"}]</pre>
+
+  <h2 id="c6">6 · 自测与交接</h2>
+  <ul class="check">
+    <li><input type="checkbox"> 6 个应用都建好，名字按清单起</li>
+    <li><input type="checkbox"> 每个应用都用上面的测试数据跑通过一次</li>
+    <li><input type="checkbox"> 每个输出都是合法 JSON，没混「好的」「以下是结果」这类多余文字</li>
+    <li><input type="checkbox"> 字段名一字不差：候选选题标识 / 选题内容 / 关联线索标识列表 / 分析状态 / 选题目标分析 / 选题线索分析 / 选题与账号定位分析</li>
+    <li><input type="checkbox"> 目标留空时 B2 输出「不适用」</li>
+    <li><input type="checkbox"> 把 6 个应用的<strong>输出 JSON 各存一份</strong>，交接给组长</li>
+  </ul>
+
+  <h3>交接时要交什么</h3>
+  <ul>
+    <li>6 个应用的<strong>名字和用途</strong>（或应用链接/ID）</li>
+    <li>每个接口的<strong>输入变量名</strong>（软件端要按这个名字传）</li>
+    <li>每个接口的<strong>实际输出 JSON 样例</strong>（一份就够，用来对齐字段）</li>
+    <li>你实际用的<strong>模型和温度</strong></li>
+  </ul>
+
+  <h2 id="c7">7 · 报错处理（按这个顺序查）</h2>
+  <table>
+    <tr><th>现象</th><th>先查什么</th></tr>
+    <tr><td>输出不是 JSON，前面带「好的」</td><td>提示词里「严格只输出 JSON」那段是不是漏了；温度调到 0.2～0.3</td></tr>
+    <tr><td>报错「变量未定义」</td><td>提示词里的变量是不是从「插入变量」选的，名字要和开始节点一致</td></tr>
+    <tr><td>输出缺候选 / 关联线索对不上</td><td>看输入的「已选线索」里到底有没有这个标识；没有就是模型编的，调低温度 + 强调「不得编造」</td></tr>
+    <tr><td>B2 目标留空却给出了分析</td><td>提示词里「不得虚构目标」那段要加强，或把该情况直接写进输出示例</td></tr>
+    <tr><td>发布后没变化</td><td>重新点「发布」，再「运行」</td></tr>
+  </table>
+
+  <div class="foot">
+    <p><strong>口径</strong>：本手册严格按照《AI 自媒体选题决策系统产品需求文档 V1.7》《Dify 接口对接与调试补充说明 V0.3》编写，字段名、状态值、接口边界均未改动。Dify 界面按钮名称以你当前版本为准，节点结构不变。</p>
+    <p><strong>一句话</strong>：你只负责「给 AI 输入 → 按固定 JSON 输出」，调度和决策都是软件端的事。</p>
+  </div>
+
+</div>
+</body>
+</html>

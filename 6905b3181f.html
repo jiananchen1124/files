@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自媒体服务台 · L0 开发任务卡</title>
+<style>
+  :root{--paper:#fbfaf7;--card:#fff;--ink:#1b1a17;--muted:#77716a;--line:#e6e0d6;--yes:#15803d;--no:#b91c1c;--warn:#b45309}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:14.2px/1.7 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:30px 22px 90px}
+  h1{font-size:23px;margin:0 0 6px}
+  .lede{color:var(--muted);font-size:13.4px;margin:0 0 16px}
+  h2{font-size:16.5px;margin:32px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+  h2 .no{color:#b8b2a8;font-weight:400;margin-right:8px}
+  p{margin:7px 0}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:12.3px;background:#f2efe9;padding:1px 5px;border-radius:4px}
+  table{width:100%;border-collapse:collapse;font-size:12.6px;margin:10px 0;background:var(--card)}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:#f6f3ee;font-weight:600;font-size:12.2px;white-space:nowrap}
+  td.id{font-family:ui-monospace,Consolas,monospace;font-size:11.6px;white-space:nowrap;color:#334155}
+  .d{font-family:ui-monospace,Consolas,monospace;font-size:11.6px;white-space:nowrap;color:var(--muted)}
+  .r{font-weight:700}
+  .pill{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid;white-space:nowrap}
+  .p1{color:#b91c1c;border-color:#f0c4c4;background:#fdf2f2}
+  .p2{color:#b45309;border-color:#f0d9b5;background:#fdf7ec}
+  .p3{color:#6b7280;border-color:#ddd;background:#f7f7f7}
+  blockquote{margin:12px 0;padding:10px 14px;background:#fdf7ec;border-left:3px solid var(--warn);font-size:13px;color:#5b4a2f}
+  blockquote b{color:#7c4a03}
+  .note{font-size:12.4px;color:var(--muted)}
+  .big{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:9px;margin:12px 0}
+  .big div{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:12.4px;color:var(--muted)}
+  .big b{display:block;color:var(--ink);font-size:17px;margin-bottom:1px}
+  .bar{height:8px;border-radius:5px;background:#eee9e1;overflow:hidden;margin-top:4px}
+  .bar i{display:block;height:100%;background:var(--ink)}
+  @media print{table,blockquote{break-inside:avoid} body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>L0 开发任务卡</h1>
+<p class="lede">14 张卡，每张能独立验收。顺序不是「按功能排」，是「按能不能早点看见东西」排——先有一条最糙的链路，再往上加厚度。</p>
+
+<div class="big">
+  <div><b>7.2 天</b>总估时（一个人，含自测）</div>
+  <div><b>14 张</b>任务卡</div>
+  <div><b>3 轮</b>能演示 / 能验收 / 能交付</div>
+  <div><b>1 条</b>关键路径：T-02 → T-05 → T-06</div>
+</div>
+
+<h2><span class="no">1</span>任务卡</h2>
+<table>
+  <tr>
+    <th style="width:56px">卡号</th><th style="width:22%">做什么</th>
+    <th style="width:100px">依赖</th><th style="width:46px">估时</th>
+    <th style="width:30%">完成判据（可观察）</th><th>风险 / 备注</th>
+  </tr>
+  <tr><td class="id">T-00</td><td>骨架：单页三段 + 全局状态 + localStorage 读写</td><td class="d">—</td><td class="d">0.5d</td><td>刷新后主题、候选、包都还在，且不重新调接口（AC-06-2）</td><td>先想清状态放在哪一层，这步省了后面全乱</td></tr>
+  <tr><td class="id">T-01</td><td>主题输入与四道门（G1-1..4）</td><td class="d">T-00</td><td class="d">0.3d</td><td>空主题/全空格/61 字，三种输入各给正确提示；空主题<b>不产生</b>日志（AC-02-1/2）</td><td>容易顺手写成 alert，别</td></tr>
+  <tr><td class="id">T-02</td><td><b>适配层</b>：三个适配器 + 统一错误码 + 60s 超时 + 连接测试</td><td class="d">T-00</td><td class="d">1.5d</td><td>五类错误各能人为触发一次，界面文案符合 §6（AC-01-2/3）</td><td><b>关键路径</b>。真正的风险都在这张卡，不在界面</td></tr>
+  <tr><td class="id">T-03</td><td>候选生成 + 条数分支（G2-7/8/9）</td><td class="d">T-02</td><td class="d">0.5d</td><td>用假接口分别回 2 / 4 / 5 条，得到 失败 / 可用+补齐 / 正常 三种结果（AC-03-3）</td><td>假接口要先写，否则没法测降级</td></tr>
+  <tr><td class="id">T-04</td><td>候选卡 UI：五原型、单选、重复提示、三列布局</td><td class="d">T-03</td><td class="d">0.5d</td><td>五张卡一眼能分；选中后其余变「已选过」（AC-03-1/2）</td><td>卡片高度不齐会很难看，用 grid 别用 float</td></tr>
+  <tr><td class="id">T-05</td><td>文案生成 + 编辑 + 空段校验 + 复制</td><td class="d">T-04</td><td class="d">0.8d</td><td>缺 body 的响应被拒；改字 600ms 后落草稿；复制出来是纯文本（AC-04-1/2/3）</td><td>「改到一半自动存」的时机要试，存太勤会卡</td></tr>
+  <tr><td class="id">T-06</td><td>封面渲染：三模板 + 逐字折行 + 账号名 + 短标题放大</td><td class="d">T-05</td><td class="d">1.0d</td><td>40 字标题 4 行省略不出画布；切模板文字不变（AC-05-2/3）</td><td><b>最费时也最容易做丑</b>。先做一套能看的，再复制出三套</td></tr>
+  <tr><td class="id">T-07</td><td>导出 PNG</td><td class="d">T-06</td><td class="d">0.2d</td><td>双击下载的图能打开，1080×1440（AC-05-1）</td><td>file:// 下 <code>download</code> 属性可用，但别用图片链接触发</td></tr>
+  <tr><td class="id">T-08</td><td>调用记录：字段、展开 JSON、只增、版本与温度</td><td class="d">T-02</td><td class="d">0.5d</td><td>成功与失败各一条，点开能看到 promptVersion / temperature（AC-01-1/4）</td><td>这是 L0-01 的<b>唯一证据</b>，别省</td></tr>
+  <tr><td class="id">T-09</td><td>设置抽屉 + 连接测试（含 ping 日志）</td><td class="d">T-08</td><td class="d">0.3d</td><td>填错 Key 点测试，给具体原因；填对给「连通」</td><td>CORS 会在这里第一次暴露</td></tr>
+  <tr><td class="id">T-10</td><td>草稿箱 + 失败保护（stale 标记、覆盖确认）</td><td class="d">T-05</td><td class="d">0.8d</td><td>断网重出候选后，旧包还在并标「上一次成功的结果」；改过的句子还在草稿里（AC-07-1/2）</td><td>「草稿是独立副本」这条想不清就会写成覆盖</td></tr>
+  <tr><td class="id">T-11</td><td>账号简报五字段（含账号名）+ 简报随请求下发</td><td class="d">T-00</td><td class="d">0.3d</td><td>填了受众，候选「理由」里能看出它；填了账号名，封面底部出现</td><td>L1 会改成必填，字段名现在就定死</td></tr>
+  <tr><td class="id">T-12</td><td>自检状态条（灰/黄/绿）</td><td class="d">T-08/05/07</td><td class="d">0.1d</td><td>演示模式下第一格是黄，接真接口成功后变绿</td><td>给自己看的，别做成营销页</td></tr>
+  <tr><td class="id">T-13</td><td>验收演练 + 3 分钟录屏 + README（启动/字段契约/回滚）</td><td class="d">全部</td><td class="d">0.5d</td><td>陌生人按 README 能在 5 分钟内跑起来；录屏一次过</td><td>录屏别剪，剪辑会被怀疑「这一段是不是跳了」</td></tr>
+</table>
+
+<h2><span class="no">2</span>三轮：先看见东西，再补厚度</h2>
+<table>
+  <tr><th style="width:88px">轮次</th><th style="width:150px">目标</th><th style="width:230px">包含</th><th style="width:60px">累计</th><th>这一轮结束时你能做什么</th></tr>
+  <tr><td><span class="pill p1">R1 能演示</span></td><td>一条最糙的链路跑通</td><td class="d">T-00 T-01 T-02 T-03 T-04 T-05</td><td class="d">3.6d</td><td>输入主题 → 五条候选 → 选一条 → 五段文案能改能复制。<b>没有封面</b></td></tr>
+  <tr><td><span class="pill p2">R2 能验收</span></td><td>L0 五格全绿</td><td class="d">T-06 T-07 T-08 T-09 T-10 T-12</td><td class="d">6.4d</td><td>封面能下、记录能查、失败不丢稿——<b>这里就能过 L0</b></td></tr>
+  <tr><td><span class="pill p3">R3 能交付</span></td><td>证据与可复现</td><td class="d">T-11 T-13</td><td class="d">7.2d</td><td>README + 录屏 + 简报对齐 L1，交给别人也能跑</td></tr>
+</table>
+<blockquote><b>R1 的验收标准不是「好看」，是「能走到文案」。</b>很多人卡在第一轮，是因为想先把封面做漂亮——封面是 T-06，排在第六张，它不解决任何前置问题。</blockquote>
+
+<h2><span class="no">3</span>关键路径与缓冲</h2>
+<p class="note">T-00 → T-02 → T-03 → T-04 → T-05 → T-06 → T-07 → T-13，约 4.9 天。其余卡可以并行或穿插（T-08 紧跟 T-02，T-11 随时能做）。</p>
+<table>
+  <tr><th style="width:150px">缓冲项</th><th style="width:80px">风险</th><th>说明与对策</th></tr>
+  <tr><td>CORS 被拦</td><td><span class="pill p1">高</span></td><td>Dify 自建、飞书接口大概率拦。对策：先选允许浏览器直连的模型接口（DeepSeek 类），把「本地转发」列为 +0.5–1 天，<b>不计入 7.2 天</b></td></tr>
+  <tr><td>模型不返回严格 JSON</td><td><span class="pill p1">高</span></td><td>对策：① prompt 里给完整示例 ② 取首尾花括号兜底解析 ③ 失败时把原文显示出来（别猜）。真不行就加一次「修复重问」，成本 +0.3 天</td></tr>
+  <tr><td>封面文字排版丑</td><td><span class="pill p2">中</span></td><td>对策：三套模板共用一套折行逻辑，只换配色与字号比例；先做一套自己愿意发出去的</td></tr>
+  <tr><td>字体商用</td><td><span class="pill p3">低（L0）/ 高（产品）</span></td><td>L0 用系统字体；产品化前换思源 / Noto，改一行 CSS 的事，但要记得</td></tr>
+  <tr><td>本职工作时间被占</td><td><span class="pill p2">中</span></td><td>对策：7.2 天是按「整块时间」估的，碎片时间要乘 1.5–2。真实排期按 12 天算</td></tr>
+</table>
+
+<h2><span class="no">4</span>砍单顺序（时间不够时，从下往上砍）</h2>
+<table>
+  <tr><th style="width:80px">顺序</th><th style="width:120px">砍掉</th><th>代价</th></tr>
+  <tr><td>第 1 刀</td><td class="d">T-12 自检条</td><td>没有，纯辅助</td></tr>
+  <tr><td>第 2 刀</td><td class="d">T-11 简报</td><td>候选理由变套话；封面底部留白。L0 不受影响</td></tr>
+  <tr><td>第 3 刀</td><td class="d">T-10 草稿/失败保护</td><td>丢 AC-07，但 L0 五项仍成立；<b>代价是演示时一失败就白干</b></td></tr>
+  <tr><td>第 4 刀</td><td class="d">T-09 设置抽屉</td><td>换成写死配置文件。代价：现场换接口要改文件，「可复现」打问号</td></tr>
+  <tr><td class="r">不许砍</td><td class="d">T-02 / T-08 / T-06 / T-07</td><td>这四张是 L0-01、L0-05 的全部，砍了就没有 L0</td></tr>
+</table>
+
+<h2><span class="no">5</span>每天收工时问自己一句</h2>
+<p>「今天做完的这张卡，能不能在别人面前单独跑一遍？」——不能，说明卡切大了，拆小。任务卡的价值不在估时准，在于<b>每张卡都能被单独看见</b>。</p>
+
+<p class="note" style="margin-top:26px">配套：需求文档（字段与验收）· 判定流程图（28 道门）· 整体流程图（L0–L5）</p>
+</div>
+</body>
+</html>

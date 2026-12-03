@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B1 + B2 环节方案（定稿）</title>
+<style>
+  :root{
+    --bg:#fdf6f0; --ink:#5d4e6d; --mute:#9a8caf;
+    --card:#fff; --line:#f0e4f0; --head:#fbf5fb;
+    --coral:#ff9aa2; --mint:#b5ead7; --sky:#a0d2ff; --cream:#ffdac1;
+    --green:#6ec49b; --red:#f28a97;
+    --shadow:0 6px 24px rgba(180,160,200,.12);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:15px;line-height:1.8;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1060px;margin:0 auto;padding:34px 26px 64px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);
+    border-radius:20px;padding:26px 32px 22px;box-shadow:var(--shadow);margin-bottom:22px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:8px}
+  h1{font-size:26px;margin:0 0 6px;color:#4b3d5c}
+  .sub{font-size:14px;color:#6b5b7b;margin:0}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .pill{font-size:12.5px;padding:4px 12px;border-radius:999px;background:#fff;color:#6b5b7b}
+  .pill.hot{background:var(--coral);color:#fff}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px 10px;margin:0 0 26px;padding:14px 18px;background:#fff;border-radius:14px;box-shadow:var(--shadow);font-size:13px}
+  .toc a{color:#6b5b7b;text-decoration:none;padding:3px 9px;border-radius:8px;background:#fbf5fb;border:1px solid var(--line)}
+
+  h2{font-size:20px;margin:36px 0 12px;padding-left:13px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  h3{font-size:16px;margin:20px 0 8px;color:#5d4e6d}
+  p{margin:9px 0}
+  strong{color:#4b3d5c}
+  ul,ol{margin:9px 0;padding-left:22px}
+  li{margin:4px 0}
+
+  .card{background:var(--card);border-radius:14px;padding:18px 22px;box-shadow:var(--shadow);margin:14px 0}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .ok{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .tip{background:#f3f6ff;border-left:4px solid var(--sky);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+
+  table{width:100%;border-collapse:collapse;margin:13px 0 6px;font-size:13.5px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .k{font-weight:600;color:#4b3d5c;white-space:nowrap}
+
+  code{font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace;font-size:.86em;background:#f4eef6;color:#5d4e6d;border-radius:5px;padding:.1em .4em}
+  pre{background:#2e2a35;color:#e9e3f2;border-radius:12px;padding:15px 17px;overflow:auto;
+    font-family:ui-monospace,"SF Mono","Cascadia Mono",Consolas,Menlo,monospace;font-size:12.7px;line-height:1.62}
+
+  .check{list-style:none;margin:12px 0;padding:0}
+  .check li{border-top:1px solid var(--line);padding:8px 2px;font-size:14px}
+  .check li:last-child{border-bottom:1px solid var(--line)}
+  .check input{width:15px;height:15px;margin-right:9px;vertical-align:-2px;accent-color:#ff9aa2}
+
+  .flow{display:flex;flex-wrap:wrap;margin:16px 0}
+  .node{flex:1 1 120px;background:#fff;border-radius:12px;padding:11px 13px;box-shadow:var(--shadow);
+    border-top:4px solid var(--lilac,#c7ceea);font-size:12.8px;min-width:110px}
+  .node .t{font-weight:600;color:#4b3d5c}
+  .node .d{color:var(--mute);font-size:11.5px;margin-top:2px}
+  .node.me{border-top-color:var(--coral)}
+  .node.other{border-top-color:#ded8e4;opacity:.8}
+  .arrow{align-self:center;color:#c3b6c9;font-size:16px;padding:0 5px}
+  @media(max-width:760px){.flow{flex-direction:column}.arrow{transform:rotate(90deg)}}
+
+  .foot{margin-top:42px;padding-top:16px;border-top:1px dashed #e3d5e3;font-size:12.5px;color:var(--mute);line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">定稿 · 字段规范 V2 + 判定标准</div>
+    <h1>B1 + B2 环节方案</h1>
+    <p class="sub">契约用 V2 英文字段名，质量用 7 条判定标准。一份能直接拿去对齐、搭、验收的方案。</p>
+    <div class="pills">
+      <span class="pill hot">B1 负责 4 条标准</span>
+      <span class="pill">B2 负责 1 条标准</span>
+      <span class="pill">先验证再搭建</span>
+    </div>
+  </div>
+
+  <nav class="toc">
+    <a href="#c1">1 一页速览</a>
+    <a href="#c2">2 接口契约</a>
+    <a href="#c3">3 判定标准归属</a>
+    <a href="#c4">4 B1 方案</a>
+    <a href="#c5">5 B2 方案</a>
+    <a href="#c6">6 提示词怎么写</a>
+    <a href="#c7">7 验收</a>
+    <a href="#c8">8 责任与待定</a>
+  </nav>
+
+  <h2 id="c1">1 · 一页速览</h2>
+  <table>
+    <tr><th>项</th><th>内容</th></tr>
+    <tr><td class="k">范围</td><td>B1 生成候选、B2 目标分析；上游校验由软件端做，下游 B3/B4 别人做</td></tr>
+    <tr><td class="k">B1 输入</td><td><code>goal</code> <code>supplement</code> <code>leads</code> <code>background</code></td></tr>
+    <tr><td class="k">B1 输出</td><td><code>candidates[{id, content, leadIds}]</code>，0～10 条</td></tr>
+    <tr><td class="k">B2 输入</td><td><code>goal</code> <code>candidates</code>（B1 的数组）</td></tr>
+    <tr><td class="k">B2 输出</td><td><code>results[{candidateId, status, analysis}]</code></td></tr>
+    <tr><td class="k">质量要求</td><td>B1 按标准 03/04/05/06；B2 按标准 07</td></tr>
+    <tr><td class="k">验收</td><td>5 个用例全过 + 抽 10 条盲看达线</td></tr>
+  </table>
+
+  <div class="flow">
+    <div class="node other"><div class="t">软件端校验</div><div class="d">定位/线索/内容</div></div><span class="arrow">→</span>
+    <div class="node me"><div class="t">B1 生成候选</div><div class="d">0～10 条</div></div><span class="arrow">→</span>
+    <div class="node me"><div class="t">B2 目标分析</div><div class="d">逐条</div></div><span class="arrow">→</span>
+    <div class="node other"><div class="t">B3 / B4</div><div class="d">别人</div></div>
+  </div>
+
+  <h2 id="c2">2 · 接口契约（V2）</h2>
+
+  <h3>B1 输入</h3>
+  <table>
+    <tr><th>变量</th><th>类型</th><th>规则</th></tr>
+    <tr><td class="k"><code>goal</code></td><td>普通文本</td><td>可为空；为空不影响生成</td></tr>
+    <tr><td class="k"><code>supplement</code></td><td>普通文本</td><td>与 background 至少一项有效</td></tr>
+    <tr><td class="k"><code>leads</code></td><td>文本：JSON 数组字符串</td><td>≥1 条；每条含 <code>id</code> <code>type</code> <code>content</code> <code>analysis</code>（剖析可空但字段在）</td></tr>
+    <tr><td class="k"><code>background</code></td><td>文本：JSON 对象字符串 或 <code>""</code></td><td>未选传空字符串</td></tr>
+  </table>
+  <p><strong>不接收 <code>profile</code></strong>。</p>
+
+  <h3>B1 输出</h3>
+<pre>{
+  "candidates": [
+    { "id": "candidate_001",
+      "content": "候选选题正文",
+      "leadIds": ["lead_001"] }
+  ]
+}</pre>
+  <p>0～10 条；零结果 <code>{"candidates":[]}</code>。</p>
+
+  <h3>B2 输入</h3>
+  <table>
+    <tr><th>变量</th><th>类型</th><th>规则</th></tr>
+    <tr><td class="k"><code>goal</code></td><td>普通文本</td><td>可为空</td></tr>
+    <tr><td class="k"><code>candidates</code></td><td>文本：JSON 数组字符串</td><td><strong>B1 的 <code>candidates</code> 数组本身</strong>，不是整个返回对象</td></tr>
+  </table>
+
+  <h3>B2 输出</h3>
+<pre>{
+  "results": [
+    { "candidateId": "candidate_001",
+      "status": "completed",
+      "analysis": "关联性强弱、支持点、偏差与依据" }
+  ]
+}</pre>
+  <p>目标为空时：<code>status</code> 全为 <code>not_applicable</code>，<code>analysis</code> 说明未填写目标。输出条数 = 输入候选条数。</p>
+
+  <h2 id="c3">3 · 判定标准归属（7 条里哪些归你）</h2>
+  <table>
+    <tr><th>标准</th><th>内容</th><th>归谁</th></tr>
+    <tr><td class="k">01</td><td>线索合格（观点/问题/金句怎么算一条）</td><td>A 组（不是你的）</td></tr>
+    <tr><td class="k">02</td><td>剖析合格（不是套话）</td><td>A 组（不是你的）</td></tr>
+    <tr><td class="k">03</td><td><strong>候选合格：讲什么 + 对谁讲 + 什么角度</strong></td><td><strong>B1</strong></td></tr>
+    <tr><td class="k">04</td><td><strong>关联成立：去掉这条线索还成立 → 关联是假的</strong></td><td><strong>B1</strong></td></tr>
+    <tr><td class="k">05</td><td><strong>候选不重复：人群/角度/结论至少一项不同</strong></td><td><strong>B1</strong></td></tr>
+    <tr><td class="k">06</td><td><strong>0 条判定：信息量不足才出 0，够就必须给</strong></td><td><strong>B1</strong></td></tr>
+    <tr><td class="k">07</td><td><strong>分析合格：判断 + 依据 + 偏差，缺一不可</strong></td><td><strong>B2</strong></td></tr>
+  </table>
+  <div class="tip">
+    <strong>一句话</strong>：B1 管「选得对不对」，B2 管「说得实不实」。线索本身好不好不归你，但 B1 要保证<strong>只用输入里已有的线索，不编造</strong>。
+  </div>
+
+  <h2 id="c4">4 · B1 方案</h2>
+
+  <h3>4.1 要做对什么</h3>
+  <ul>
+    <li><strong>03 候选合格</strong>：每条能回答「讲什么 + 对谁讲 + 什么角度」，缺一件不合格</li>
+    <li><strong>04 关联成立</strong>：能指出用到了线索的哪句话；只挂 ID 不算</li>
+    <li><strong>05 不重复</strong>：任意两条之间，人群/角度/结论至少一项不同</li>
+    <li><strong>06 0 条</strong>：线索信息量不足才出 0；够就必须给，不许凑也不许吞</li>
+  </ul>
+
+  <h3>4.2 硬规则</h3>
+  <ul>
+    <li><code>leadIds</code> 至少 1 个，且必须来自本次输入的线索标识，<strong>不得编造</strong></li>
+    <li>只产出有依据的选题，不编造行业事实、数据、用户经历</li>
+    <li>允许 0 条，不凑数；上限 10 条</li>
+    <li>目标为空时，不虚构目标</li>
+  </ul>
+
+  <h3>4.3 常见失败形态（自检用）</h3>
+  <table>
+    <tr><th>失败</th><th>长什么样</th></tr>
+    <tr><td>泛泛而谈</td><td>「聊聊装修报价」——没人群、没角度</td></tr>
+    <tr><td>换词重复</td><td>「如何看报价单漏项」/「报价单漏项怎么看」</td></tr>
+    <tr><td>假关联</td><td>候选讲「怎么选装修公司」，却挂「低首报≠低总价」的线索</td></tr>
+    <tr><td>硬凑</td><td>线索只有一句口号，还是给了 3 条选题</td></tr>
+    <tr><td>编造</td><td>写出原文没有的数据、案例、行业结论</td></tr>
+  </table>
+
+  <h2 id="c5">5 · B2 方案</h2>
+
+  <h3>5.1 要做对什么</h3>
+  <ul>
+    <li><strong>07 分析合格</strong>：每条必须含三段 —— 判断（强/弱/不适用）+ 依据（引用目标或候选的具体点）+ 偏差或风险</li>
+    <li>逐条独立，不能用一个总体结论代替所有候选</li>
+    <li>目标为空时不虚构目标，<code>status</code> 全部 <code>not_applicable</code></li>
+    <li><code>candidateId</code> 原样带回，条数与输入一致</li>
+  </ul>
+
+  <h3>5.2 常见失败形态</h3>
+  <table>
+    <tr><th>失败</th><th>长什么样</th></tr>
+    <tr><td>只复述</td><td>「该选题讲报价单漏项」——把选题内容重说一遍</td></tr>
+    <tr><td>无依据结论</td><td>「比较符合，值得做」——没有任何引用</td></tr>
+    <tr><td>不适用没理由</td><td>写了 not_applicable 但不说为什么</td></tr>
+    <tr><td>串条</td><td>3 条候选，只给了 1 段分析，或分析张冠李戴</td></tr>
+    <tr><td>编目标</td><td>用户没填目标，分析里冒出「用户希望通过…」</td></tr>
+  </table>
+
+  <h2 id="c6">6 · 提示词怎么写（把标准变成规则）</h2>
+  <div class="card">
+    <p>提示词结构固定四段，判定标准塞进【规则】：</p>
+    <pre>【输入说明】每个变量是什么、哪些可为空
+【任务】只做一件事
+【规则】← 判定标准放这里，写成可执行的判据，不写形容词
+【输出】JSON 结构与枚举，写死</pre>
+    <p><strong>规则要写成判据，不写口号</strong>：</p>
+    <table>
+      <tr><th>不要写</th><th>要写</th></tr>
+      <tr><td>「选题要具体」</td><td>「每条选题必须能回答：讲什么、对谁讲、切入点是什么，缺一项则删除该条」</td></tr>
+      <tr><td>「不要重复」</td><td>「任意两条之间，人群/角度/结论至少一项不同，否则只保留最具体的一条」</td></tr>
+      <tr><td>「剖析要有深度」</td><td>「剖析必须能指回原文的具体信息（原话/数字/场景），否则视为套话丢弃」</td></tr>
+      <tr><td>「分析要到位」</td><td>「每条分析必须含判断、依据、偏差三部分，缺任一部分则重写」</td></tr>
+    </table>
+    <p>再附一小段<strong>不合格示例</strong>（见判定标准表第 8 节），效果比加十条正面规则好。</p>
+  </div>
+
+  <h2 id="c7">7 · 验收</h2>
+
+  <h3>7.1 功能用例（跑通性）</h3>
+  <table>
+    <tr><th>用例</th><th>输入</th><th>通过标准</th></tr>
+    <tr><td>U1 最小输入</td><td>1 条线索 + 1 句补充，目标/背景空</td><td>1～3 条候选，leadIds 真实，JSON 干净</td></tr>
+    <tr><td>U2 目标为空</td><td>把 U1 结果喂 B2</td><td>全部 not_applicable，无虚构目标</td></tr>
+    <tr><td>U3 目标非空</td><td>加一句目标</td><td>逐条含判断/依据/偏差</td></tr>
+    <tr><td>U4 多线索</td><td>观点+问题各 1 条</td><td>leadIds 只引用真实标识</td></tr>
+    <tr><td>U5 无依据</td><td>线索只有一句口号</td><td>返回 0 条，不硬凑</td></tr>
+  </table>
+
+  <h3>7.2 质量抽查（抽 10 条盲看）</h3>
+  <table>
+    <tr><th>项</th><th>通过线</th></tr>
+    <tr><td>候选合格率（03）</td><td>≥ 8/10</td></tr>
+    <tr><td>关联成立率（04）</td><td>≥ 8/10</td></tr>
+    <tr><td>重复（05）</td><td>≤ 1 组</td></tr>
+    <tr><td>0 条判断（06）</td><td>该出出了、不该出没出</td></tr>
+    <tr><td>分析完整率（07）</td><td>≥ 8/10 含三段</td></tr>
+  </table>
+  <div class="ok">
+    <strong>顺序不能反</strong>：先跑 7.1 五个用例（证明能跑），再做 7.2 抽查（证明能用）。只过 7.1 就上生产，等于交付了一个「格式正确、内容垃圾」的接口。
+  </div>
+
+  <h2 id="c8">8 · 责任边界与待定</h2>
+  <table>
+    <tr><th>事项</th><th>软件端</th><th>你</th></tr>
+    <tr><td>输入校验（定位/线索/内容非空）</td><td>负责</td><td>不做</td></tr>
+    <tr><td>调用顺序、失败停止</td><td>负责</td><td>如实返错</td></tr>
+    <tr><td>候选数量与关联合法性</td><td>校验</td><td>负责产出合规</td></tr>
+    <tr><td>是否入库</td><td>负责</td><td>不参与</td></tr>
+    <tr><td>逐条分析对应</td><td>匹配</td><td>负责产出</td></tr>
+  </table>
+
+  <div class="warn">
+    <strong>待拍板（2 项）</strong><br>
+    ① <code>profile</code> 是否传 B1 —— 本方案按 PRD 定为<strong>不传</strong><br>
+    ② ID 格式三位补零 <code>candidate_001</code> / <code>lead_001</code> —— 团队可改，只改这一处
+  </div>
+
+  <div class="foot">
+    <p><strong>依据</strong>：《接口字段规范 V2（校对后）》《B1/B2 判定标准表》《PRD V1.7》《Dify 接口对接 V0.3》。本方案只做整合，未新增业务规则。</p>
+    <p><strong>一句话</strong>：契约看 V2，质量看 7 条标准，先跑 5 个用例，再抽 10 条盲看。</p>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>内容生产工作台 · 系统蓝图 v1（PlantUML 全链路）</title>
+<style>
+  :root{--paper:#fbfaf7;--card:#fff;--ink:#1b1a17;--muted:#77716a;--line:#e6e0d6;--yes:#15803d;--no:#b91c1c;--warn:#b45309;--accent:#0f766e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:14.3px/1.72 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1140px;margin:0 auto;padding:30px 22px 100px}
+  h1{font-size:23px;margin:0 0 6px}
+  .lede{color:var(--muted);font-size:13.4px;margin:0 0 18px;max-width:82ch}
+  h2{font-size:16.5px;margin:36px 0 9px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+  h2 .no{color:#b8b2a8;font-weight:400;margin-right:8px}
+  h3{font-size:14px;margin:20px 0 6px}
+  p{margin:8px 0}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:12.3px;background:#f2efe9;padding:1px 5px;border-radius:4px}
+  table{width:100%;border-collapse:collapse;font-size:12.6px;margin:10px 0;background:var(--card)}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:#f6f3ee;font-weight:600;font-size:12.1px;white-space:nowrap}
+  td.id{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;white-space:nowrap;color:#334155}
+  blockquote{margin:12px 0;padding:10px 14px;background:#fdf7ec;border-left:3px solid var(--warn);font-size:13px;color:#5b4a2f}
+  blockquote b{color:#7c4a03}
+  .note{font-size:12.4px;color:var(--muted);margin-top:8px}
+  .fig{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
+  .fig img{width:100%;height:auto;display:block}
+  .fig .cap{font-size:12.2px;color:var(--muted);margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+  .fig .cap b{color:#3d3832}
+  .layers{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;margin:12px 0}
+  .lc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.3px}
+  .lc b{display:block;font-size:12.8px;margin-bottom:3px}
+  .lc span{color:var(--muted);font-size:11.8px}
+  .pill{display:inline-block;font-size:10.8px;padding:1px 7px;border-radius:999px;border:1px solid;white-space:nowrap}
+  .p-ok{color:var(--yes);border-color:#c6e3cf;background:#f2faf5}
+  .p-todo{color:var(--warn);border-color:#f0d9b5;background:#fdf7ec}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>内容生产工作台 · 系统蓝图 v1</h1>
+<p class="lede">依据《基于 PlantUML 的系统全链路流程建模方案 V1.5》落地：<b>五层模型（目标 → 能力 → 流程 → 子流程 → 最小功能单元）+ 功能内部 IPO + 公共处理引用 + API 技术适配 + 从功能反推数据</b>。图是 .puml 源文件渲染出来的，改图改源文件，不手改图片。</p>
+
+<h2><span class="no">0</span>这份蓝图给三种人看</h2>
+<table>
+  <tr><th style="width:110px">谁</th><th style="width:34%">看哪一部分</th><th>回答他什么问题</th></tr>
+  <tr><td>验收的人</td><td>§2 的图 + §7 验收映射</td><td>「L0 那五项到底落在哪几个功能上，证据是什么」</td></tr>
+  <tr><td>写代码的人</td><td>§3 功能目录 + §4 公共处理 + §5 API</td><td>「我这次要写哪个功能，它的 Input/Process/Output 是什么，能复用什么」</td></tr>
+  <tr><td>排期的人</td><td>§9 落地顺序 + §10 工程结构</td><td>「先做哪批，为什么是这个顺序，改动会牵动谁」</td></tr>
+</table>
+
+<h2><span class="no">1</span>五层模型落到本项目</h2>
+<div class="layers">
+  <div class="lc"><b>L0 业务目标</b><span>一个人 3 分钟内交出一份能直接发的发布包</span></div>
+  <div class="lc"><b>L1 系统能力</b><span>出候选 / 出文案 / 出封面 / 留痕回溯</span></div>
+  <div class="lc"><b>L2 业务流程</b><span>PROC-01 出一份发布包（A2→A6）</span></div>
+  <div class="lc"><b>L3 子流程</b><span>提单校验 / 选题 / 出稿 / 封面 / 交付</span></div>
+  <div class="lc"><b>L4 最小功能</b><span>14 个 FUNC（见 §3），止步于此不再往下拆</span></div>
+</div>
+<table>
+  <tr><th style="width:110px">层级</th><th style="width:30%">本项目的内容</th><th>对应到已有的业务文档</th></tr>
+  <tr><td><b>L0 目标</b></td><td>3 分钟出一份能发的包；不代发、不抓取</td><td>业务标准 §1 定义与边界</td></tr>
+  <tr><td><b>L1 能力</b></td><td>出候选、出文案、出封面、留痕</td><td>业务标准 §1 全景</td></tr>
+  <tr><td><b>L2 流程</b></td><td>PROC-01 出一份发布包（七步里的 A2–A6）</td><td>业务流程图 §1 泳道</td></tr>
+  <tr><td><b>L3 子流程</b></td><td>PROC-01-1 提单 / -2 选题 / -3 出稿 / -4 封面 / -5 交付</td><td>业务标准 A2–A6 各一节</td></tr>
+  <tr><td><b>L4 功能</b></td><td>14 个最小功能单元，每个 IPO + Activity Diagram</td><td>需求图 §2 组件清单的反向映射</td></tr>
+  <tr><td><b>页面</b></td><td>不是层级：P1 工作台 + 3 抽屉 + 2 弹层，回接 FUNC 的 Input/Output</td><td>需求图 §1 页面地图</td></tr>
+  <tr><td><b>API</b></td><td>不是层级：只有 3 个对外部生成能力的适配接口</td><td>需求文档 §8 接口契约</td></tr>
+</table>
+<blockquote><b>这套模型对我们最有用的一条，是「止步于最小功能单元」。</b>它会挡住两种常见的失控：把界面按钮当功能（于是有 30 个"功能"），或者把功能继续拆成函数（于是图画到天亮还没开始写代码）。</blockquote>
+
+<h2><span class="no">2</span>七张图</h2>
+
+<div class="fig">
+  <img src="svg/L0-L1-goals-capabilities.svg" alt="L0 目标到 L1 能力">
+  <div class="cap"><b>图 1 · 目标 → 能力。</b>四个能力各自挂什么流程、什么功能，一眼看完。这也是唯一一张"总览图"，其余都是局部展开。</div>
+</div>
+
+<div class="fig">
+  <img src="svg/PROC-01-publish-package.svg" alt="主干流程">
+  <div class="cap"><b>图 2 · L2 主干。</b>三条分支值得注意：候选池可直接复用（不重新生成）、改字量超 50% 退回选题、同一主题最多两批。这三处是"钱"和"质量"的闸门。</div>
+</div>
+
+<div class="fig">
+  <img src="svg/PROC-01-2-select-topic.svg" alt="选题子流程">
+  <div class="cap"><b>图 3 · L3 选题。</b>这张图把「五条候选」管到「能写」：五原型约束 → 四栏阅读 → 三空填空。填空不满就不选，是整条链路最便宜的防跑偏手段。</div>
+</div>
+
+<div class="fig">
+  <img src="svg/common-reference-map.svg" alt="公共处理引用关系">
+  <div class="cap"><b>图 4 · 引用关系（不是包含关系）。</b>虚线是「Process 内部复用」，只标记依赖，不展开内部逻辑，也不产生新的前端请求。八个公共处理各只定义一次。</div>
+</div>
+
+<div class="fig">
+  <img src="svg/FUNC-CANDIDATE-GEN.svg" alt="最小功能示例">
+  <div class="cap"><b>图 5 · 一个最小功能的样子（样例：生成五条候选）。</b>Input 只写业务输入，Output 只写业务结果；HTTP 的 Request/Response 一个字都没写进来——它们属于 API 适配层。</div>
+</div>
+
+<div class="fig">
+  <img src="svg/api-adaptation-view.svg" alt="API 适配视图">
+  <div class="cap"><b>图 6 · API 适配。</b>三个接口都是「直接暴露」，但 API-02 带一个条件选择：请求里带段名时走段级重写。这就是方案里说的「最小功能 ≠ 最小接口」。</div>
+</div>
+
+<div class="fig">
+  <img src="svg/er-model.svg" alt="数据模型">
+  <div class="cap"><b>图 7 · 数据模型。</b>不是先设计表再套业务，而是从「谁要读、谁要写」反推出来的。两个字段值得单独说：<code>Post.origin</code>（否则算不出改字量）和 <code>CallLog</code> 只增不改（它是证据不是数据）。</div>
+</div>
+
+<h2><span class="no">3</span>功能目录：14 个最小功能单元</h2>
+<p class="note">每个功能的完整 IPO 与 Activity Diagram 放在 <code>system-model/30-functions/</code>，这里只给目录。已完成图的是样例，其余按模板补。</p>
+<table>
+  <tr><th style="width:200px">功能 ID / 名称</th><th style="width:110px">所属子流程</th><th style="width:24%">Input（业务输入）</th><th style="width:26%">Output（业务结果）</th><th>图</th></tr>
+  <tr><td class="id">FUNC-BRIEF-SAVE<br>保存账号简报</td><td>PROC-01-1</td><td>赛道、受众、目的、语气、账号名</td><td>当前生效简报 + 历史版本</td><td><span class="pill p-todo">待画</span></td></tr>
+  <tr><td class="id">FUNC-TOPIC-SUBMIT<br>提交主题并校验</td><td>PROC-01-1</td><td>主题文本、平台</td><td>合法提单 / 校验拒绝</td><td><span class="pill p-todo">待画</span></td></tr>
+  <tr><td class="id">FUNC-CANDIDATE-GEN<br>生成五条候选</td><td>PROC-01-2</td><td>主题、平台、简报、五原型清单</td><td>五条候选（含主张/给谁/需要什么）</td><td><span class="pill p-ok">已画</span></td></tr>
+  <tr><td class="id">FUNC-CANDIDATE-POOL<br>候选池（备选库）</td><td>PROC-01-2</td><td>筛选条件（主题 / 原型 / 未选用）</td><td>可挑选的历史候选列表</td><td><span class="pill p-todo">待画</span></td></tr>
+  <tr><td class="id">FUNC-CANDIDATE-PICK<br>选定候选（含填空）</td><td>PROC-01-2</td><td>选中的候选、三空填空</td><td>选题单（含主张快照）</td><td><span class="pill p-todo">待画</span></td></tr>
+  <tr><td class="id">FUNC-COPY-GEN<br>生成五段文案</td><td>PROC-01-3</td><td>选题单、简报、平台</td><td>五段文案 + 原稿基线</td><td><span class="pill p-todo">待画</span></td></tr>
+  <tr><td class="id">FUNC-COPY-REWRITE<br>重写单段</td><td>PROC-01-3</td><td>段名、当前五段、标题</td><td>新的那一段（其余不动）</td><td><span class="pill p-todo">待画</span></td></tr>
+  <tr><td class="id">FUNC-COVER-RENDER<br>渲染封面</td><td>PROC-01-4</td><td>标题、副标题（主张）、账号名、模板序号</td><td>1080×1440 位图</td><td><span class="pill p-todo">待画</span></td></tr>
+  <tr><td class="id">FUNC-COVER-EXPORT<br>导出封面 PNG</td><td>PROC-01-4</td><td>已渲染的位图、标题</td><td>本地 PNG 文件</td><td><span class="pill p-todo">待画</span></td></tr>
+  <tr><td class="id">FUNC-POST-COPY<br>复制全文</td><td>PROC-01-5</td><td>五段文案</td><td>纯文本（无标记）</td><td><span class="pill p-todo">待画</span></td></tr>
+  <tr><td class="id">FUNC-DRAFT<br>保存 / 打开草稿</td><td>PROC-01-3</td><td>当前稿、模板选择</td><td>草稿条目（可重开）+ 淘汰结果</td><td><span class="pill p-todo">待画</span></td></tr>
+  <tr><td class="id">FUNC-CALLLOG-VIEW<br>查看调用记录</td><td>PROC-02</td><td>时间范围 / 状态筛选</td><td>记录列表 + 原始 JSON</td><td><span class="pill p-todo">待画</span></td></tr>
+  <tr><td class="id">FUNC-ADAPTER-CONFIG<br>配置能力 + 测试连接</td><td>PROC-03</td><td>适配器类型、地址、Key、模型</td><td>连通 / 具体失败原因</td><td><span class="pill p-todo">待画</span></td></tr>
+  <tr><td class="id">FUNC-DATA-EXPORT<br>导出全部数据</td><td>PROC-04</td><td>导出范围</td><td>一个 JSON 文件（含记录）</td><td><span class="pill p-todo">待画</span></td></tr>
+</table>
+
+<h2><span class="no">4</span>公共处理库：8 个，只定义一次</h2>
+<table>
+  <tr><th style="width:190px">ID / 名称</th><th style="width:26%">干什么</th><th style="width:160px">谁引用它</th><th>关键约定</th></tr>
+  <tr><td class="id">COMMON-CONFIG<br>读取配置</td><td>适配器类型、地址、Key、模型</td><td>候选生成、文案生成、测试连接</td><td>Key 只存本机，不回显</td></tr>
+  <tr><td class="id">COMMON-PROMPT<br>提示词版本与组装</td><td>按功能选模板、注入原型约束与上下文</td><td>候选、文案、段级重写</td><td>版本号写进调用记录</td></tr>
+  <tr><td class="id">COMMON-ADAPTER<br>调用生成能力</td><td>发请求、60 秒超时、错误归因</td><td>候选、文案、段级重写、测试连接</td><td><b>禁止自动重试</b>；超时可能已计费</td></tr>
+  <tr><td class="id">COMMON-CALLLOG<br>写调用记录</td><td>时间、模型版本、prompt 版本、温度、耗时、输入输出</td><td>所有调外部能力的环节</td><td><b>只增不改</b>，不提供删除</td></tr>
+  <tr><td class="id">COMMON-ERRORMAP<br>错误码 → 文案</td><td>按「能不能自己修」四级映射</td><td>候选、文案、连接测试</td><td>状态码不给用户看</td></tr>
+  <tr><td class="id">COMMON-EDITDIST<br>改字量</td><td>编辑距离（原稿基线 vs 当前）</td><td>出稿、段级重写</td><td>超 50% 触发回路四</td></tr>
+  <tr><td class="id">COMMON-DRAFT<br>草稿持久化与淘汰</td><td>自动存、按规则淘汰</td><td>出稿、草稿箱</td><td>未导出永不自动删</td></tr>
+  <tr><td class="id">COMMON-COVER<br>封面绘制</td><td>三套模板、逐字折行、4 行截断</td><td>封面渲染</td><td>只换配色，不换字</td></tr>
+</table>
+
+<h2><span class="no">5</span>API 目录：只有 3 个，而且这是故意的</h2>
+<table>
+  <tr><th style="width:180px">API ID / 名称</th><th style="width:170px">Method / Path</th><th style="width:150px">对应功能</th><th>关系</th></tr>
+  <tr><td class="id">API-01 生成候选接口</td><td><code>POST /skill/candidates</code></td><td>FUNC-CANDIDATE-GEN</td><td>直接暴露</td></tr>
+  <tr><td class="id">API-02 生成文案接口</td><td><code>POST /skill/copy</code></td><td>FUNC-COPY-GEN / FUNC-COPY-REWRITE</td><td>条件选择（带段名即段级重写）</td></tr>
+  <tr><td class="id">API-03 连通测试接口</td><td><code>POST /skill/ping</code></td><td>FUNC-ADAPTER-PING</td><td>直接暴露</td></tr>
+</table>
+<blockquote><b>为什么只有三个接口？</b>因为 L0 的其他功能（草稿、候选池、调用记录、导出）全都本地完成，不跨 HTTP 边界。方案里说「API 是技术适配边界，不是流程层级」——<b>没有技术边界的地方，就不该硬造接口</b>。这一点写在这里，是为了防止将来有人"为了规范"给本地功能也包一层 HTTP。</blockquote>
+
+<h2><span class="no">6</span>数据从哪来：功能动作 → 数据需求</h2>
+<table>
+  <tr><th style="width:34%">功能里的处理动作</th><th style="width:40%">暴露的数据需求</th><th>落成什么</th></tr>
+  <tr><td>判断主题是否为空 / 超长</td><td>要存下这次输入的主题与平台</td><td>Topic.theme / platform</td></tr>
+  <tr><td>生成时读「这个号写给谁」</td><td>简报要能取到**生成当时**的值</td><td>Brief + 生成时快照</td></tr>
+  <tr><td>五条候选只有一条被选</td><td>候选要归属某次提单，且有选中标记</td><td>Candidate.topicId / selected</td></tr>
+  <tr><td>算「改了几个字」</td><td>必须留有**原稿基线**，否则无从比较</td><td>Post.origin / editChars</td></tr>
+  <tr><td>重写单段时要知道上下文</td><td>其余四段必须已持久化</td><td>Post 五段独立字段</td></tr>
+  <tr><td>换模板后重开草稿还认得</td><td>模板选择要跟着稿子存</td><td>Post.coverTpl</td></tr>
+  <tr><td>草稿满了要淘汰</td><td>要能判断「是否已导出」「多久没动」</td><td>Post.exportedAt / updatedAt</td></tr>
+  <tr><td>事后查「这条为什么成这样」</td><td>每次调用的模型版本、prompt 版本、温度、原始返回</td><td>CallLog（只增）</td></tr>
+  <tr><td>系列第二篇要避开前篇角度</td><td>篇目之间要有专题归属</td><td>Series + Topic.seriesId</td></tr>
+</table>
+<p class="note">反向校验也做了：上面每一行都能指到一个具体功能；没有「孤儿字段」。这是方案 §18 里那条「数据库是否有业务来源」的答法。</p>
+
+<h2><span class="no">7</span>与 L0 验收的映射</h2>
+<table>
+  <tr><th style="width:80px">验收项</th><th style="width:30%">落在哪些功能</th><th style="width:150px">走哪个 API</th><th>证据在哪</th></tr>
+  <tr><td class="id">L0-01</td><td>FUNC-ADAPTER-CONFIG / FUNC-CANDIDATE-GEN</td><td>API-03 / API-01</td><td>CallLog 里的 skill 名、模型版本、耗时、原始返回</td></tr>
+  <tr><td class="id">L0-02</td><td>FUNC-TOPIC-SUBMIT</td><td>无（本地校验）</td><td>空主题时 CallLog <b>不新增</b></td></tr>
+  <tr><td class="id">L0-03</td><td>FUNC-CANDIDATE-GEN / -PICK / -POOL</td><td>API-01</td><td>五条候选的五栏内容 + 候选池留档</td></tr>
+  <tr><td class="id">L0-04</td><td>FUNC-COPY-GEN / -REWRITE / -COPY</td><td>API-02</td><td>五段非空 + 原稿基线 + 改字量</td></tr>
+  <tr><td class="id">L0-05</td><td>FUNC-COVER-RENDER / -EXPORT</td><td>无（本地渲染）</td><td>下载得到的 1080×1440 PNG</td></tr>
+</table>
+
+<h2><span class="no">8</span>验收自检：照方案的 12 个问题逐条答</h2>
+<table>
+  <tr><th style="width:38%">方案里的验收问题</th><th>本项目的答法</th></tr>
+  <tr><td>业务目标能否追到具体实现</td><td>能：目标 → 四个能力 → PROC-01 → 14 个 FUNC → 3 个 API</td></tr>
+  <tr><td>功能是否有明确归属</td><td>能：每个 FUNC 标了所属子流程；页面每个组件回接 FUNC 的 Input/Output</td></tr>
+  <tr><td>公共处理是否重复定义</td><td>8 个公共处理只定义一次，功能里只写 <code>&lt;&lt;REF&gt;&gt;</code></td></tr>
+  <tr><td>功能定义是否完整</td><td>每个 FUNC 都有 IPO；HTTP 契约不写进功能（只在 API 层）</td></tr>
+  <tr><td>数据库是否有业务来源</td><td>能：§6 九行动作各对应一个字段，无孤儿字段</td></tr>
+  <tr><td>流程是否被数据库支撑</td><td>能：选题/出稿/草稿/记录四处的关键判断都有承载字段</td></tr>
+  <tr><td>变更影响能否判断</td><td>能：改 COMMON-ADAPTER 会牵动 4 个 FUNC；改 Post 字段会牵动草稿与导出</td></tr>
+  <tr><td>API 定义能否直接评审</td><td>能：三个 API 都有名称、Method/Path、对应功能、字段映射</td></tr>
+  <tr><td>接口聚合是否合理</td><td>合理：没有为本地功能硬造接口；也没有把两个语义不同的生成合并成一个</td></tr>
+  <tr><td>字段是否可追溯</td><td>能：Request 字段追到功能 Input；Response 追到功能 Output；DB 字段追到功能动作</td></tr>
+  <tr><td>维护来源是否唯一</td><td>是：.puml 是流程与关系的源；字段契约以需求文档为准；不手改 SVG</td></tr>
+  <tr><td>生成资产是否干净</td><td>是：<code>svg/</code> 由脚本整目录覆盖生成，不追加同义文件</td></tr>
+</table>
+
+<h2><span class="no">9</span>落地顺序：先公共，后业务，最后输出端</h2>
+<table>
+  <tr><th style="width:80px">批次</th><th style="width:34%">做什么</th><th>为什么排这儿</th></tr>
+  <tr><td><b>第一批</b></td><td>COMMON-CONFIG / PROMPT / ADAPTER / CALLLOG / ERRORMAP + API-01 / API-03</td><td>所有生成功能都要引用它们。先稳定这里，后面每个功能只写业务判断</td></tr>
+  <tr><td><b>第二批</b></td><td>FUNC-TOPIC-SUBMIT / CANDIDATE-GEN / PICK / COPY-GEN</td><td>主链路，跑通就能演示 L0-01~04</td></tr>
+  <tr><td><b>第三批</b></td><td>FUNC-COVER-RENDER / EXPORT / COPY / DRAFT / POOL / CALLLOG-VIEW / DATA-EXPORT</td><td>输出端与回溯。封面是唯一需要逐像素调的，放最后</td></tr>
+</table>
+<p class="note">这个顺序和「页面顺序」不一样，是故意的：页面从上到下是 提单→选题→出稿→封面，但开发必须先有适配器和记录，否则第一批功能写完还是跑不出证据。</p>
+
+<h2><span class="no">10</span>工程结构（可直接建目录）</h2>
+<table>
+  <tr><th style="width:280px">路径</th><th>放什么</th><th style="width:90px">状态</th></tr>
+  <tr><td class="id">system-model/00-overview/</td><td>目标与能力总览</td><td><span class="pill p-ok">已有 1 张</span></td></tr>
+  <tr><td class="id">system-model/10-processes/</td><td>主干流程与子流程</td><td><span class="pill p-ok">已有 2 张</span></td></tr>
+  <tr><td class="id">system-model/20-common/</td><td>公共处理与引用关系</td><td><span class="pill p-ok">已有 1 张</span></td></tr>
+  <tr><td class="id">system-model/30-functions/</td><td>14 个最小功能 IPO（当前 1 张样例）</td><td><span class="pill p-todo">待补 13 张</span></td></tr>
+  <tr><td class="id">system-model/35-api-contracts/</td><td>API 适配视图（字段契约以需求文档为准）</td><td><span class="pill p-ok">已有 1 张</span></td></tr>
+  <tr><td class="id">system-model/40-data/</td><td>ER 与字段说明</td><td><span class="pill p-ok">已有 1 张</span></td></tr>
+  <tr><td class="id">svg/</td><td>渲染产物（脚本整目录覆盖，不手工维护）</td><td><span class="pill p-ok">7 张</span></td></tr>
+  <tr><td class="id">render-puml.cjs</td><td>把 .puml 批量渲成 SVG</td><td><span class="pill p-ok">可用</span></td></tr>
+</table>
+<blockquote>补图的方式：照 <code>FUNC-CANDIDATE-GEN.puml</code> 的骨架复制一份，改 Input/Process/Output，然后跑 <code>node render-puml.cjs</code>。<b>不要手改 SVG</b>——手改的图下次渲染就没了。</blockquote>
+
+<p class="note" style="margin-top:26px">上游：业务流与作业标准（A1–A7 的业务语言）· 业务流程图 · 判定流程图（33 道门）· 需求图（页面回接）· 需求文档（字段契约）</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B1 / B2 判定标准表（待团队拍板）</title>
+<style>
+  :root{
+    --bg:#fdf6f0; --ink:#5d4e6d; --mute:#9a8caf;
+    --card:#fff; --line:#f0e4f0; --head:#fbf5fb;
+    --coral:#ff9aa2; --mint:#b5ead7; --sky:#a0d2ff; --cream:#ffdac1;
+    --green:#6ec49b; --red:#f28a97; --lilac:#c7ceea;
+    --shadow:0 6px 24px rgba(180,160,200,.12);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:15px;line-height:1.8;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1060px;margin:0 auto;padding:34px 26px 64px}
+  .banner{background:linear-gradient(135deg,#ffd3de 0%,#d6e4ff 50%,#d6f5e3 100%);
+    border-radius:20px;padding:26px 32px 22px;box-shadow:var(--shadow);margin-bottom:22px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#7a6b8a;margin-bottom:8px}
+  h1{font-size:26px;margin:0 0 6px;color:#4b3d5c}
+  .sub{font-size:14px;color:#6b5b7b;margin:0}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .pill{font-size:12.5px;padding:4px 12px;border-radius:999px;background:#fff;color:#6b5b7b}
+  .pill.hot{background:var(--coral);color:#fff}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px 10px;margin:0 0 26px;padding:14px 18px;background:#fff;border-radius:14px;box-shadow:var(--shadow);font-size:13px}
+  .toc a{color:#6b5b7b;text-decoration:none;padding:3px 9px;border-radius:8px;background:#fbf5fb;border:1px solid var(--line)}
+
+  h2{font-size:20px;margin:38px 0 12px;padding-left:13px;border-left:5px solid #ffb5c5;color:#4b3d5c}
+  h3{font-size:16px;margin:20px 0 8px;color:#5d4e6d}
+  p{margin:9px 0}
+  strong{color:#4b3d5c}
+  ul,ol{margin:9px 0;padding-left:22px}
+  li{margin:4px 0}
+
+  .card{background:var(--card);border-radius:14px;padding:18px 22px;box-shadow:var(--shadow);margin:14px 0}
+  .warn{background:#fff8f5;border-left:4px solid var(--coral);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .ok{background:#f5fdf9;border-left:4px solid var(--green);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+  .tip{background:#f3f6ff;border-left:4px solid var(--sky);border-radius:0 12px 12px 0;padding:13px 18px;margin:14px 0}
+
+  table{width:100%;border-collapse:collapse;margin:13px 0 6px;font-size:13.5px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  th{background:var(--head);color:#6b5b7b;font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+
+  .std{background:#fff;border-radius:14px;box-shadow:var(--shadow);margin:16px 0;overflow:hidden}
+  .std__h{display:flex;align-items:baseline;gap:10px;padding:14px 20px;background:var(--head);border-bottom:1px solid var(--line)}
+  .std__n{font-size:13px;font-weight:700;color:var(--coral)}
+  .std__t{font-size:15.5px;font-weight:700;color:#4b3d5c}
+  .std__b{padding:16px 20px 18px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+  @media(max-width:760px){.row2{grid-template-columns:1fr}}
+  .good{background:#f2fbf6;border:1px solid #cfeadd;border-radius:10px;padding:10px 13px;font-size:13.5px}
+  .bad{background:#fff6f6;border:1px solid #f6d8dc;border-radius:10px;padding:10px 13px;font-size:13.5px}
+  .good b{color:#2f7a5a}
+  .bad b{color:#b04a58}
+
+  code{font-family:ui-monospace,"SF Mono",Consolas,Menlo,monospace;font-size:.86em;background:#f4eef6;color:#5d4e6d;border-radius:5px;padding:.1em .4em}
+  pre{background:#2e2a35;color:#e9e3f2;border-radius:12px;padding:15px 17px;overflow:auto;
+    font-family:ui-monospace,"SF Mono","Cascadia Mono",Consolas,Menlo,monospace;font-size:12.7px;line-height:1.62}
+
+  .foot{margin-top:42px;padding-top:16px;border-top:1px dashed #e3d5e3;font-size:12.5px;color:var(--mute);line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">补空白 · 待团队拍板</div>
+    <h1>B1 / B2 判定标准表</h1>
+    <p class="sub">PRD 定的是「结构对不对」，这份补的是「东西好不好」。7 条，每条给合格样 / 不合格样 / 真实反例。</p>
+    <div class="pills">
+      <span class="pill hot">7 条标准</span>
+      <span class="pill">全部需要人工抽查，不能自动判</span>
+      <span class="pill">拍板后写进提示词</span>
+    </div>
+  </div>
+
+  <nav class="toc">
+    <a href="#c0">0 怎么用</a>
+    <a href="#c1">1 线索合格</a>
+    <a href="#c2">2 剖析合格</a>
+    <a href="#c3">3 候选合格</a>
+    <a href="#c4">4 关联成立</a>
+    <a href="#c5">5 候选不重复</a>
+    <a href="#c6">6 什么时候该出 0 条</a>
+    <a href="#c7">7 B2 分析合格</a>
+    <a href="#c8">8 反例库（贴进提示词）</a>
+    <a href="#c9">9 抽查表</a>
+  </nav>
+
+  <h2 id="c0">0 · 怎么用这份表</h2>
+  <div class="card">
+    <ol>
+      <li><strong>开会拍板</strong>：7 条逐条过，团队认了才算数（这是协同，标准不能各写各的）</li>
+      <li><strong>写进提示词</strong>：拍板的判据直接塞进 SYSTEM 的【规则】里，别只留在文档上</li>
+      <li><strong>抽查兜底</strong>：每批产出抽 10 条盲看，看有没有到标准</li>
+    </ol>
+    <p><strong>为什么必须人工抽查</strong>：这 7 条没有一条能靠“字段齐全”自动通过。字段全、格式合法、内容是垃圾——这是最常见的失败形态。</p>
+  </div>
+
+  <h2 id="c1">1 · 线索合格（观点 / 问题 / 金句）</h2>
+  <div class="std">
+    <div class="std__h"><span class="std__n">标准 01</span><span class="std__t">什么样的线索算「一条」</span></div>
+    <div class="std__b">
+      <div class="row2">
+        <div class="good"><b>合格</b><br>观点：有明确表态，且能在原文找到依据<br>问题：有明确缺口（谁 · 什么场景 · 想要什么）<br>金句：≤40 字，能独立成立，不改原意</div>
+        <div class="bad"><b>不合格</b><br>观点：「装修水很深」——只有情绪没有判断<br>问题：「装修怎么办」——没有具体缺口<br>金句：把长句硬截成短句，断章取义</div>
+      </div>
+      <p><strong>真实反例</strong>：原文「报价 15 万最后花了 20 万」→ 不合格产出「装修很重要」；合格产出「低首报不等于低总价，要同时检查项目完整性」。</p>
+      <p><strong>谁来判</strong>：模型自查（写进提示词）+ 人工抽查</p>
+    </div>
+  </div>
+
+  <h2 id="c2">2 · 剖析合格</h2>
+  <div class="std">
+    <div class="std__h"><span class="std__n">标准 02</span><span class="std__t">「线索剖析」写到什么程度不算套话</span></div>
+    <div class="std__b">
+      <div class="row2">
+        <div class="good"><b>合格</b><br>能指回原文的<strong>具体信息</strong>：原话、数字、场景<br>说清「依据是什么」+「为什么值得留」</div>
+        <div class="bad"><b>不合格</b><br>「反映了用户对装修的关注」<br>「体现了该话题的普遍性」<br>无主语、无依据、换任何一条线索都能用</div>
+      </div>
+      <p><strong>一句话判据</strong>：<strong>把这条剖析换个线索还能不能用？能，就是套话。</strong></p>
+      <p><strong>真实反例</strong>：合格 →「原评论提到报价 15 万最终 20 万，差额来自增项而非单价」；不合格 →「说明用户比较关心预算」。</p>
+      <p><strong>谁来判</strong>：模型自查 + 人工抽查（这条最难自动判）</p>
+    </div>
+  </div>
+
+  <h2 id="c3">3 · 候选选题合格</h2>
+  <div class="std">
+    <div class="std__h"><span class="std__n">标准 03</span><span class="std__t">一条候选要能回答三件事</span></div>
+    <div class="std__b">
+      <div class="row2">
+        <div class="good"><b>合格</b><br>① 讲什么（具体问题/角度）<br>② 对谁讲（人群/场景）<br>③ 切入点是什么（不是概括，是有指向）<br>三件缺一件 = 不合格</div>
+        <div class="bad"><b>不合格</b><br>「装修报价那些事」——没有角度<br>「如何省钱」——太泛，无法判断讲什么<br>「报价单里的坑」——有角度但没人群</div>
+      </div>
+      <p><strong>真实反例</strong>：合格 →「首次装修的人，怎样在签约前核出报价单里的漏项？」；不合格 →「聊聊装修报价」。</p>
+      <p><strong>谁来判</strong>：模型自查 + 人工抽查</p>
+    </div>
+  </div>
+
+  <h2 id="c4">4 · 关联成立（最容易糊弄的一环）</h2>
+  <div class="std">
+    <div class="std__h"><span class="std__n">标准 04</span><span class="std__t">候选跟线索「真的用上了」，不是挂个 ID</span></div>
+    <div class="std__b">
+      <div class="row2">
+        <div class="good"><b>合格</b><br>能从候选里指出：它用到了线索的哪句话<br>（评审时问：这条候选如果去掉这条线索，还成立吗？<strong>成立 → 关联是假的</strong>）</div>
+        <div class="bad"><b>不合格</b><br>把 ID 塞进列表，但候选内容跟线索无关<br>一条候选挂 5 个线索，其实只用了 1 个</div>
+      </div>
+      <p><strong>真实反例</strong>：线索是「低首报≠低总价」，候选却是「如何挑选装修公司」——ID 对得上，内容对不上，<strong>不合格</strong>。</p>
+      <p><strong>现有文档只校验 ID 存不存在</strong>，所以这条必须靠人工抽查，或者写进提示词让模型自证「用到了哪句话」。</p>
+      <p><strong>谁来判</strong>：人工抽查为主</p>
+    </div>
+  </div>
+
+  <h2 id="c5">5 · 候选不重复</h2>
+  <div class="std">
+    <div class="std__h"><span class="std__n">标准 05</span><span class="std__t">几条候选之间「真的不一样」</span></div>
+    <div class="std__b">
+      <div class="row2">
+        <div class="good"><b>合格</b><br>任意两条之间，「人群 / 角度 / 结论」<strong>至少一项不同</strong><br>三项全同 = 重复，砍掉一条</div>
+        <div class="bad"><b>不合格</b><br>「如何看报价单漏项」/「报价单漏项怎么看」/「看报价单要看漏项」——只换语序</div>
+      </div>
+      <p><strong>真实反例</strong>：三条候选都在讲「报价单要看完整」，只换了开头几个字 → 判为重复，只留最具体的那条。</p>
+      <p><strong>谁来判</strong>：模型自查（提示词里写死这条判据）+ 人工抽查</p>
+    </div>
+  </div>
+
+  <h2 id="c6">6 · 什么时候该出 0 条</h2>
+  <div class="std">
+    <div class="std__h"><span class="std__n">标准 06</span><span class="std__t">「没有足够依据」的判定线</span></div>
+    <div class="std__b">
+      <div class="row2">
+        <div class="good"><b>该返回 0 条</b><br>线索信息量不足以支撑任何具体角度<br>（例如线索只有一句无依据的口号或情绪）</div>
+        <div class="bad"><b>不该返回 0 条</b><br>线索有具体信息，但模型偷懒<br>线索够，只是写不出「惊艳」的选题</div>
+      </div>
+      <p><strong>真实反例</strong>：线索「装修真麻烦」→ 应返回 0 条；线索「报价 15 万最后 20 万，差额在增项」→ 不该返回 0 条。</p>
+      <div class="warn"><strong>这条是最容易失控的</strong>：不给判据，模型会两头晃——有时该出不出（偷懒），有时硬凑三条。</div>
+      <p><strong>谁来判</strong>：模型按判据执行 + 人工看「该出没出」和「不该出硬出」两种情况</p>
+    </div>
+  </div>
+
+  <h2 id="c7">7 · B2 分析合格</h2>
+  <div class="std">
+    <div class="std__h"><span class="std__n">标准 07</span><span class="std__t">一段目标分析，写到什么程度算「分析了」</span></div>
+    <div class="std__b">
+      <div class="row2">
+        <div class="good"><b>合格</b><br>三段都有：<br>① 判断（关联强/弱/不适用）<br>② 依据（引用目标或候选里的具体点）<br>③ 偏差或风险（至少一句）</div>
+        <div class="bad"><b>不合格</b><br>「该选题与目标比较符合，值得做」——无依据<br>把选题内容复述一遍当分析<br>「不适用」但没写为什么</div>
+      </div>
+      <p><strong>真实反例</strong>：合格 →「关联较强：目标提到『避免超支』，该选题直接指向报价核验；偏差：未覆盖材料涨价这一超支原因。」；不合格 →「符合账号定位，可以做」。</p>
+      <p><strong>谁来判</strong>：人工抽查为主（模型自评不可靠）</p>
+    </div>
+  </div>
+
+  <h2 id="c8">8 · 反例库（可直接贴进提示词）</h2>
+  <p>提示词里加「不合格示例」，比加十条正面规则更管用。下面这些可以直接复制进 SYSTEM：</p>
+<pre>【不合格示例（禁止这样输出）】
+· 线索：「装修水很深」——只有情绪，没有判断
+· 剖析：「反映了用户对装修的关注」——换任何线索都能用，属套话
+· 选题：「聊聊装修报价」——没有人群、没有角度
+· 选题：「如何看报价单漏项」/「报价单漏项怎么看」——只换语序，属重复
+· 关联：候选讲的是「怎么选装修公司」，却挂了「低首报≠低总价」的线索——ID 对、内容不对
+· 分析：「该选题与目标比较符合」——没有依据、没有偏差
+· 0 条：线索只有一句口号却硬凑三条选题</pre>
+
+  <h2 id="c9">9 · 抽查表（每批抽 10 条）</h2>
+  <table>
+    <tr><th>抽查项</th><th>通过线</th></tr>
+    <tr><td>候选合格率（标准 03）</td><td>≥ 8/10</td></tr>
+    <tr><td>关联成立率（标准 04）</td><td>≥ 8/10</td></tr>
+    <tr><td>重复率（标准 05）</td><td>重复 ≤ 1 组</td></tr>
+    <tr><td>剖析套话率（标准 02）</td><td>套话 ≤ 2/10</td></tr>
+    <tr><td>0 条判断（标准 06）</td><td>该出的出了、不该出的没出</td></tr>
+    <tr><td>分析完整率（标准 07）</td><td>≥ 8/10 含「判断+依据+偏差」</td></tr>
+  </table>
+  <div class="ok">
+    <strong>抽查方法</strong>：找<strong>没参与搭建的人</strong>盲看 10 条，只问一句「这条能不能用」。他看不出来 → 标准还没落地，回去改提示词。
+  </div>
+
+  <div class="foot">
+    <p><strong>性质</strong>：本表是对 PRD V1.7 / Dify V0.3 的补充（判定标准），不替代也不修改原文档的业务规则。文中判据为建议值，需团队确认后写进提示词。</p>
+    <p><strong>一句话</strong>：结构标准保证「格式对」，判定标准才保证「东西对」——后者文档里没有，得你们自己定。</p>
+  </div>
+
+</div>
+</body>
+</html>
