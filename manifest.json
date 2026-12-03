@@ -893,13 +893,6 @@
        "new": true
       },
       {
-       "id": "66d8abf754",
-       "title": "翻页稿模板 1280×720（PMS 123 金 · 圆润版）",
-       "date": "2026-12-03",
-       "bytes": 58978,
-       "src": "D:\\工作文件夹\\个人\\SKILL\\slide-kit\\deck-template.html"
-      },
-      {
        "id": "1e0209e4a7",
        "title": "风格对比 A · 柔和圆角",
        "date": "2026-12-03",
@@ -926,6 +919,13 @@
        "date": "2026-12-03",
        "bytes": 24984,
        "src": "D:\\工作文件夹\\个人\\SKILL\\slide-kit\\page-template.html"
+      },
+      {
+       "id": "66d8abf754",
+       "title": "翻页稿模板 1280×720（PMS 123 金 · 硬朗品牌）",
+       "date": "2026-12-03",
+       "bytes": 59243,
+       "src": "D:\\工作文件夹\\个人\\SKILL\\slide-kit\\deck-template.html"
       }
      ]
     },
