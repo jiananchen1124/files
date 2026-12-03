@@ -42,8 +42,8 @@
   --ease:cubic-bezier(.22,1,.36,1);
 
   /* 形体：圆角与柔影。块状物只从这三档取，别随手写 6px / 10px。 */
-  --r:18px; --r-sm:12px; --r-pill:999px;
-  --shadow:0 24px 48px -34px rgba(33,27,18,.5), 0 2px 8px rgba(33,27,18,.04);
+  --r:26px; --r-sm:14px; --r-pill:999px;
+  --shadow:none;
 
   --w:1160px; --pad:60px;
   --fs-display:76px;
@@ -87,7 +87,7 @@ header.top{position:fixed;left:0;right:0;top:0;z-index:50;
 .menu a{font-size:13px;letter-spacing:1px;color:var(--muted);position:relative;padding:7px 14px;
   border-radius:var(--r-pill);transition:background-color .3s var(--ease),color .3s var(--ease)}
 .menu a:hover{background:rgba(33,27,18,.045)}
-.menu a.on{color:var(--navy);background:var(--tint);display:flex;align-items:center;gap:8px}
+.menu a.on{color:var(--ink);background:var(--blue);font-weight:700;display:flex;align-items:center;gap:8px}
 .menu a.on::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--blueInk)}
 .tag{font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2.4px;color:var(--muted);white-space:nowrap}
 
@@ -97,18 +97,14 @@ header.top{position:fixed;left:0;right:0;top:0;z-index:50;
   background:var(--tint);letter-spacing:2px}
 .hero .h1{margin:18px 0 20px;max-width:920px}
 .hero .lead{max-width:760px}
-.verdict{
-  background:var(--blue);color:var(--ink);font-size:var(--fs-h3);line-height:1.6;
-  padding:24px 28px;margin:40px 0 0;border-radius:var(--r);
-  box-shadow:0 26px 48px -30px rgba(138,95,0,.85);
-}
+.verdict{background:var(--ink);color:var(--blue);font-weight:700;font-size:var(--fs-h3);line-height:1.6;
+  padding:26px 30px;margin:40px 0 0;border-radius:var(--r)}
 
 /* ===================== 5. 指标条 ===================== */
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:64px}
-.kpi{padding:28px 26px 26px;background:var(--paper);border:1px solid var(--line);
-  border-radius:var(--r);box-shadow:var(--shadow)}
+.kpi{padding:28px 26px 26px;background:#fff;border-radius:var(--r)}
 .kpi .n{font-family:Arial,Helvetica,sans-serif;font-size:var(--fs-xl);font-weight:700;
-  line-height:1;color:var(--navy);letter-spacing:-1px}
+  line-height:1;color:var(--navy);letter-spacing:-1px;position:relative;padding-bottom:16px}
 .kpi .n.acc{color:var(--blueInk)}
 .kpi .l{font-size:var(--fs-small);letter-spacing:1px;color:var(--muted);margin-top:12px}
 .kpi .d{font-size:var(--fs-body);color:var(--body);margin-top:4px}
@@ -116,61 +112,56 @@ header.top{position:fixed;left:0;right:0;top:0;z-index:50;
 /* ===================== 6. 章节 ===================== */
 section.sec{padding-top:104px}
 .sec-h{display:flex;align-items:center;gap:14px;margin-bottom:12px}
-.sec-h .idx{font-family:Arial,Helvetica,sans-serif;font-size:13px;color:var(--blueInk);letter-spacing:1px;
-  display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;
-  border-radius:11px;background:var(--tint)}
+.sec-h .idx{font-family:Arial,Helvetica,sans-serif;font-size:13px;color:var(--blue);letter-spacing:1px;
+  display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;
+  border-radius:12px;background:var(--ink);font-weight:700}
 .sec > .h2{margin-bottom:22px}
 .sec > p + p{margin-top:18px}
 .sec .h3{margin-bottom:8px}
 
 /* 对比表 */
-.tbl{margin-top:28px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
-  background:var(--paper);box-shadow:var(--shadow)}
-.tr{display:grid;align-items:center;min-height:56px;border-bottom:1px solid var(--line);gap:16px;padding:0 20px}
+.tbl{margin-top:28px;border-radius:var(--r);overflow:hidden;background:#fff}
+.tr{display:grid;align-items:center;min-height:56px;gap:16px;padding:0 20px;
+  border-bottom:2px solid rgba(33,27,18,.08)}
 .tr:last-child{border-bottom:0}
 .tr.c4{grid-template-columns:180px 1fr 1fr 120px}
 .tr.c3{grid-template-columns:180px 1fr 120px}
-.tr.head{min-height:44px;background:var(--tint);border-bottom:0}
-.tr.head span{font-size:var(--fs-body);font-weight:700;color:var(--navy)}
+.tr.head{min-height:48px;background:var(--ink);border-bottom:0}
+.tr.head span{font-size:var(--fs-body);font-weight:700;color:var(--blue);letter-spacing:.06em}
 .td-k{font-size:var(--fs-body);color:var(--muted)}
 .td{font-size:var(--fs-body);color:var(--ink)}
 .td.hi{color:var(--blueInk);font-weight:700}
 
 /* 引语 */
-.pull{margin:72px 0;padding:32px 38px;border-radius:var(--r);background:var(--tint);
-  border-left:4px solid var(--blue);font-size:var(--fs-h2);line-height:1.55;
-  color:var(--navy);font-weight:700;max-width:880px}
+.pull{margin:72px 0;padding:32px 38px;border-radius:var(--r);background:var(--ink);
+  color:var(--blue);font-size:var(--fs-h2);line-height:1.55;font-weight:700;max-width:880px}
 
 /* 卡片 */
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:32px}
-.card{border:1px solid var(--line);background:var(--paper);padding:26px 24px 28px;
-  border-radius:var(--r);box-shadow:var(--shadow)}
-.card.acc{border-color:rgba(255,199,44,.5);background:var(--tint);
-  box-shadow:0 26px 48px -32px rgba(138,95,0,.55)}
+.card{background:#fff;padding:26px 24px 28px;border-radius:var(--r)}
+.card.acc{background:var(--ink)}
 .card .h3{margin-top:20px}
 .card p{font-size:var(--fs-body);color:var(--body);margin-top:8px}
 .card .foot-l{margin-top:18px;font-family:Arial,Helvetica,sans-serif;font-size:var(--fs-small);
   letter-spacing:1.6px;color:var(--muted)}
 
 /* 编号清单 */
-.list{margin-top:28px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
-  background:var(--paper);box-shadow:var(--shadow)}
+.list{margin-top:28px;border-radius:var(--r);overflow:hidden;background:#fff}
 .li{display:grid;grid-template-columns:56px 1fr;gap:20px;padding:24px 26px;
-  border-bottom:1px solid var(--line);align-items:start}
+  border-bottom:2px solid rgba(33,27,18,.08);align-items:start}
 .li:last-child{border-bottom:0}
-.li .idx{font-family:Arial,Helvetica,sans-serif;font-size:13px;color:var(--blueInk);letter-spacing:1px;
+.li .idx{font-family:Arial,Helvetica,sans-serif;font-size:13px;color:var(--blue);letter-spacing:1px;
   display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;
-  border-radius:11px;background:var(--tint)}
+  border-radius:12px;background:var(--ink);font-weight:700}
 .li .t{font-size:var(--fs-h3);font-weight:700;color:var(--navy)}
 .li .d{font-size:var(--fs-body);color:var(--body);margin-top:2px}
 
 /* ===================== 7. 深色收尾 ===================== */
 .closing{background:var(--dark);margin:120px auto 0;max-width:1280px;width:calc(100% - 40px);
-  border-radius:32px;padding:84px 0 88px;color:#fff;
-  box-shadow:0 50px 90px -60px rgba(33,27,18,.8)}
+  border-radius:var(--r);padding:84px 0 88px;color:#fff}
 .closing .wrap{padding:0 60px;max-width:none}
 .closing .kicker{color:var(--blueLight)}
-.closing .big{font-size:var(--fs-xl);line-height:1.36;font-weight:700;color:#fff;margin-top:20px;max-width:880px}
+.closing .big{font-size:var(--fs-xl);line-height:1.36;font-weight:700;color:var(--blue);margin-top:20px;max-width:880px}
 .closing p{color:var(--onDark);margin-top:24px;max-width:700px;font-size:var(--fs-h3);line-height:1.7}
 .closing .rule{height:1px;background:var(--darkLine);margin:52px 0 24px}
 .closing .meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
@@ -181,13 +172,10 @@ section.sec{padding-top:104px}
 /* 依赖本机助手 http://127.0.0.1:7799（C:\Users\52400\.dsh\clipboard-helper\server.mjs）。
    file:// 打开时可用；助手没启动则按钮自报"助手没启动"。 */
 .copybar{position:fixed;right:26px;bottom:26px;z-index:70}
-.copybar button{
-  font-family:inherit;font-size:var(--fs-small);letter-spacing:1px;padding:12px 20px;
-  cursor:pointer;background:var(--blue);color:var(--ink);border:1px solid var(--blue);
-  border-radius:var(--r-pill);box-shadow:0 12px 26px -12px rgba(138,95,0,.7);
-  transition:background-color .24s var(--ease),translate .24s var(--ease),box-shadow .24s var(--ease);
-}
-.copybar button:hover{background:var(--navy);border-color:var(--navy);color:var(--blue);translate:0 -2px;box-shadow:0 12px 28px rgba(33,27,18,.24)}
+.copybar button{font-family:inherit;font-size:var(--fs-small);letter-spacing:1px;padding:12px 20px;
+  cursor:pointer;background:var(--blue);color:var(--ink);border:0;border-radius:var(--r-pill);
+  transition:translate .24s var(--ease),background-color .24s var(--ease)}
+.copybar button:hover{background:var(--navy);color:var(--blue);translate:0 -2px}
 .copybar button.ok{background:var(--navy);border-color:var(--navy);color:var(--blue)}
 
 footer.pf{border-top:1px solid var(--line);padding:26px 0 60px}
@@ -202,11 +190,25 @@ footer.pf .mono{font-size:var(--fs-small);letter-spacing:2px;color:var(--muted)}
 /* 悬停：独立 translate/scale，不占 transform */
 [data-hv]{transition:translate .42s var(--ease),scale .42s var(--ease),
   background-color .38s var(--ease),border-color .38s var(--ease),box-shadow .38s var(--ease)}
-[data-hv="lift"].hv-on{translate:0 -4px;box-shadow:0 12px 28px rgba(33,27,18,.10)}
+[data-hv="lift"].hv-on{translate:0 -6px}
 [data-hv="slide"].hv-on{translate:6px 0}
 [data-hv="row"].hv-on{background-color:rgba(138,95,0,.06)}
 
 /* ===================== 10. 屏幕 / 打印 ===================== */
+
+/* ---- C 风格：纯色块细节（金卡 / 数字下划线 / 反白卡内文字） ---- */
+.kpi:nth-child(1){background:var(--blue)}
+.kpi:nth-child(1) .n,.kpi:nth-child(1) .n.acc{color:var(--ink)}
+.kpi:nth-child(1) .l,.kpi:nth-child(1) .d{color:#3A2E10}
+.kpi .n::after{content:'';position:absolute;left:0;bottom:0;width:56px;height:6px;border-radius:3px;background:var(--blue)}
+.kpi:nth-child(1) .n::after{background:var(--ink)}
+.card.acc .h3{color:#fff}
+.card.acc p{color:var(--onDark)}
+.card.acc .foot-l{color:var(--blueLight)}
+/* 深色卡里的图标：线改金色，实心块也改金色，否则在暖黑上看不见 */
+.card.acc svg *{stroke:var(--blueLight)}
+.card.acc svg [fill]:not([fill="none"]){fill:var(--blueLight)}
+
 @media (max-width:1080px){
   :root{--pad:40px}
   .kpis{grid-template-columns:1fr 1fr}
