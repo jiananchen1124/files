@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>演示模板 · 把一件事讲清楚</title>
+
+<!--
+=====================================================================
+  DECK TEMPLATE  ·  1280×720 固定舞台演示稿模板
+  视觉语言取自「WorkBuddy 第一课」，改成流式栅格，换文案不会撞版。
+----------------------------------------------------------------------
+  怎么用（只有 5 步）
+  1. 改 <title>（第 6 行）、<body data-brand data-foot>（第 305 行）。
+  2. 改 :root 里的 4 个颜色 + 字号（第 46 行起），全篇一起变。
+  3. 从「配方库」里复制整段 <section class="slide">，粘在下一个页码后。
+  4. 每段文字外面套 class="r"，给 --d 递增 0.14s（0.06 / 0.20 / 0.34 …）。
+  5. 新页记得写 data-page="03"；要页眉菜单就写 data-nav="A|B|C" data-active="1"。
+
+  配方索引（本文件里的 10 页，直接从对应行往下抄）
+  ─────────────────────────────────────────────────────────────
+  01 封面      封面 = 顶部三栏 + 配图 + 54px 三行大字 + 署名
+  02 问题页    编号清单 + 曲线图（dot 点阵 + draw 描线）
+  03 目录页    72px 大字 + 数组驱动的章节列表
+  04 论点页    标题 + 配图 + 三行支撑 + 底部金色结论条
+  05 深色页    深底 + 三列 + 大数字 countUp + 箭头
+  06 对比表    四列三行，纯 CSS grid，不用 table 标签
+  07 三栏卡    三张等高卡，图标 40px
+  08 时间轴    一条线四个节点，SVG 描线
+  09 引语页    深底 + 环形动效（spin / orbit / pulse）
+  10 结尾      76px 两行 + 云 SVG + 下雪 + 署名
+
+  动效 API（控制台可用）
+  FX.motes(box, n)      上浮微粒
+  FX.snow(box, n)       落雪
+  FX.scan(host, h, soft) 扫光
+  FX.ripple(svg, delay) 波纹
+  deck.go(n)            跳到第 n 页（从 1 开始）
+
+  打印：Ctrl+P 选「背景图形」，就是一页一张的 PDF（1280×720）。
+=====================================================================
+-->
+
+<style>
+/* ===================== 1. 设计 token ===================== */
+:root{
+  /* 颜色：1 个主色（PMS 123 C 金）+ 1 个暖黑 + 1 个米底 + 3 级灰。别再添第 4 个彩色。
+     金色只用来做「面」；金色文字一律用 --blueInk，直接用 --blue 在米底上读不清。 */
+  --bg:#FAF6EA; --blue:#FFC72C; --blueInk:#8A5F00; --navy:#211B12;
+  --ink:#211B12; --body:#4A423A; --muted:#6E6659;
+  --line:#E6DFC9; --tint:#FBF0CE;
+  --dark:#211B12; --onDark:#CBBFA4; --blueLight:#FFD766; --darkLine:#4A3B22;
+
+  --ease:cubic-bezier(.22,1,.36,1);
+  /* 形体：圆角三档 + 柔影 */
+  --r:18px; --r-sm:12px; --r-pill:999px;
+
+  /* 版面：安全区左右各 60px，纵向三段（页眉 / 主体 / 结论条） */
+  --pad:60px; --top:118px; --bot:120px; --gut:24px;
+
+  /* 字号：8 档，每档一个职责，不要再随手加 18px、19px。 */
+  --fs-display:76px;  /* 只给结尾那一句 */
+  --fs-xl:54px;       /* 封面大字 / 深色页主张 */
+  --fs-h1:42px;       /* 页标题 */
+  --fs-h2:28px;       /* 论点句 / 大数字说明 */
+  --fs-h3:22px;       /* 卡片标题 / 表头 */
+  --fs-lead:22px;     /* 副标题 / 结论条（与 h3 同尺寸，靠字重区分） */
+  --fs-body:16px;     /* 正文 */
+  --fs-small:13px;    /* 标签 / 脚注 / 页码 */
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#EDE8DA}
+body{
+  font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+  color:var(--ink);-webkit-font-smoothing:antialiased;user-select:none;
+}
+
+/* ===================== 2. 舞台：固定 1280×720，等比缩放 ===================== */
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{
+  position:relative;width:1280px;height:720px;flex:none;
+  transform:scale(var(--s,1));transform-origin:center center;
+  background:var(--bg);overflow:hidden;border-radius:22px;
+  box-shadow:0 30px 90px rgba(33,27,18,.18),0 2px 8px rgba(33,27,18,.08);
+}
+.slide{
+  position:absolute;inset:0;background:var(--bg);
+  opacity:0;pointer-events:none;
+  transform:translateY(26px) scale(.988);
+  transition:opacity .62s var(--ease),transform .86s var(--ease),background .62s var(--ease);
+  will-change:opacity,transform;
+}
+.slide.active{opacity:1;transform:none;pointer-events:auto;z-index:2}
+.slide.leaving{transform:translateY(-20px) scale(.994)}
+.slide.dark{background:var(--dark)}
+
+/* ===================== 3. 字级 ===================== */
+.mono{font-family:Arial,Helvetica,sans-serif;letter-spacing:.06em}
+.kicker{font-family:Arial,Helvetica,sans-serif;font-size:var(--fs-small);line-height:1;letter-spacing:2.2px;color:var(--blueInk);text-transform:uppercase}
+.dark .kicker{color:var(--blueLight)}
+.h1{font-size:var(--fs-h1);font-weight:700;line-height:1.26;color:var(--navy);letter-spacing:.1px}
+.h1.xl{font-size:var(--fs-xl);line-height:1.3}
+.dark .h1{color:#fff}
+.h2{font-size:var(--fs-h2);font-weight:700;line-height:1.4;color:var(--navy)}
+.dark .h2{color:#fff}
+.h3{font-size:var(--fs-h3);font-weight:700;line-height:1.45}
+.lead{font-size:var(--fs-lead);line-height:1.58;color:var(--body);max-width:900px}
+.dark .lead{color:var(--onDark)}
+.p{font-size:var(--fs-body);line-height:1.72;color:var(--body)}
+.dark .p{color:var(--onDark)}
+.small{font-size:var(--fs-small);line-height:1.6;color:var(--muted);letter-spacing:.5px}
+.blue{color:var(--blueInk)}
+.dark .blue{color:var(--blueLight)}
+.num{font-variant-numeric:tabular-nums}
+
+/* ===================== 4. 页面骨架：页眉 / 主体 / 结论条 ===================== */
+.page{
+  position:absolute;left:var(--pad);right:var(--pad);top:var(--top);bottom:var(--bot);
+  display:flex;flex-direction:column;
+}
+.ph{flex:none}
+.ph .kicker{display:block;margin-bottom:15px}
+.ph .h1{margin-bottom:0}
+.ph .lead{margin-top:14px}
+.pb{flex:1;min-height:0;margin-top:34px}
+
+/* 12 栅格：c2–c9 是跨列数 */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--gut)}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}
+.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c9{grid-column:span 9}
+.g2{grid-template-columns:1fr 1fr;gap:44px}
+.g3{grid-template-columns:repeat(3,1fr);gap:28px}
+.g4{grid-template-columns:repeat(4,1fr);gap:24px}
+
+/* 结论条：全页唯一一块饱和色 */
+.foot{
+  position:absolute;left:var(--pad);right:var(--pad);top:610px;
+  border-top:1px solid var(--line);padding-top:14px;
+  display:flex;align-items:center;gap:12px;
+}
+.dark .foot{border-color:var(--darkLine)}
+.foot .p{font-size:var(--fs-lead);line-height:1.5;color:var(--navy)}
+.dark .foot .p{color:var(--onDark)}
+.foot.solid{
+  top:600px;height:52px;border:0;padding:0 24px;border-radius:var(--r-sm);
+  background:var(--blue);color:var(--ink);font-size:var(--fs-lead);display:flex;align-items:center;
+  box-shadow:0 22px 40px -28px rgba(138,95,0,.85);
+}
+
+/* 常用零件 */
+.hr{height:1px;background:var(--line);flex:none}
+.dark .hr{background:var(--darkLine)}
+.idx{font-family:Arial,Helvetica,sans-serif;font-size:var(--fs-small);color:var(--blueInk);width:26px;flex:none;letter-spacing:1px}
+.dark .idx{color:var(--blueLight)}
+.rowline{display:flex;align-items:center;gap:16px;height:64px}
+.card{border:1px solid var(--line);background:#fff;padding:26px 24px;border-radius:var(--r);
+  display:flex;flex-direction:column;justify-content:space-between;
+  box-shadow:0 20px 40px -34px rgba(33,27,18,.6)}
+.card .body{padding:14px 0}
+.dark .card{border-color:var(--darkLine);background:rgba(255,255,255,.03)}
+.card.acc{border-color:var(--blueInk);background:var(--tint)}
+.dot-line{display:flex;align-items:center;gap:10px}
+.dot-line::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--blue);flex:none}
+.dark .dot-line::before{background:var(--blueLight)}
+
+/* 表：用 grid 而不是 table，方便每列不同对齐 */
+.tbl{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff;
+  box-shadow:0 20px 40px -34px rgba(33,27,18,.6)}
+.tr{display:grid;grid-template-columns:190px 1fr 1fr;gap:16px;align-items:center;min-height:60px;border-bottom:1px solid var(--line)}
+.tr.thead{min-height:44px;background:var(--tint);border-bottom:0;padding:0 14px}
+.tr.thead span{font-size:var(--fs-h3);font-weight:700;color:var(--navy)}
+.td-k{font-size:var(--fs-body);color:var(--muted);letter-spacing:.3px}
+.td{font-size:var(--fs-body);color:var(--ink)}
+
+/* ===================== 5. 入场：只有 active 页播 ===================== */
+.r{opacity:0;transform:translateY(20px)}
+.slide.active .r{animation:rise .82s var(--ease) both;animation-delay:var(--d,0s)}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.r.fade{transform:none}
+.slide.active .r.fade{animation:fadeOnly .9s var(--ease) both;animation-delay:var(--d,0s)}
+@keyframes fadeOnly{from{opacity:0}to{opacity:1}}
+
+/* 描线：真实路径长度由 JS 写入，这里只留兜底 */
+.draw{stroke-dasharray:1400;stroke-dashoffset:1400}
+.slide.active .draw{animation:dash 1.7s var(--ease) forwards;animation-delay:var(--d,.3s)}
+@keyframes dash{to{stroke-dashoffset:0}}
+
+/* 点阵浮现 */
+.dot{opacity:0}
+.slide.active .dot{animation:dotIn .6s var(--ease) both;animation-delay:var(--d,.4s)}
+@keyframes dotIn{from{opacity:0}to{opacity:var(--o,1)}}
+
+/* ===================== 6. 环境层：低对比 + 慢 + 只当前页跑 ===================== */
+.amb{pointer-events:none}
+.slide:not(.active) .amb{animation-play-state:paused!important}
+
+@keyframes ambSpin{to{transform:rotate(360deg)}}
+.amb-spin{transform-origin:50% 50%;animation:ambSpin 30s linear infinite}
+
+@keyframes ambOrbit{to{stroke-dashoffset:-160}}
+.amb-orbit{animation:ambOrbit 26s linear infinite}
+.amb-orbit.rev{animation-direction:reverse}
+
+@keyframes ambPulse{0%,100%{opacity:.4;transform:scale(.88)}50%{opacity:1;transform:scale(1.12)}}
+.amb-pulse{transform-box:fill-box;transform-origin:center;animation:ambPulse 3.6s ease-in-out infinite}
+
+@keyframes ambGlow{0%,100%{opacity:.62}50%{opacity:1}}
+.amb-glow{animation:ambGlow 3.2s ease-in-out infinite}
+
+@keyframes ambFloat{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-9px) rotate(.6deg)}}
+.amb-float{animation:ambFloat 9s ease-in-out infinite}
+
+@keyframes ambDrift{0%{transform:translate3d(0,0,0);opacity:0}14%{opacity:.42}82%{opacity:.26}100%{transform:translate3d(7px,-130px,0);opacity:0}}
+.amb-mote{position:absolute;border-radius:50%;background:var(--blue);animation:ambDrift linear infinite}
+
+@keyframes ambSnow{0%{transform:translate3d(0,-26px,0);opacity:0}12%{opacity:.9}86%{opacity:.6}100%{transform:translate3d(var(--sx,12px),300px,0);opacity:0}}
+.amb-snow{position:absolute;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(255,199,44,.35);animation:ambSnow linear infinite}
+
+@keyframes ambScan{0%{transform:translateY(0);opacity:0}9%{opacity:1}91%{opacity:1}100%{transform:translateY(var(--sh,400px));opacity:0}}
+.amb-scan{position:absolute;left:0;top:0;width:100%;height:2px;background:linear-gradient(90deg,rgba(255,199,44,0),rgba(255,199,44,.55),rgba(255,199,44,0));animation:ambScan 5.6s ease-in-out infinite}
+.amb-scan.soft{height:46px;background:linear-gradient(90deg,rgba(255,199,44,0),rgba(138,95,0,.07),rgba(255,199,44,0))}
+
+@keyframes ambFlowY{0%{transform:translateY(0);opacity:0}18%{opacity:1}82%{opacity:1}100%{transform:translateY(var(--fy,30px));opacity:0}}
+.amb-flowy{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--blue);animation:ambFlowY 2.8s ease-in-out infinite}
+
+@keyframes ambRipple{0%{transform:scale(.34);opacity:.5}100%{transform:scale(1.38);opacity:0}}
+.amb-ripple{transform-box:fill-box;transform-origin:center;animation:ambRipple 3.8s ease-out infinite}
+
+/* ===================== 7. 通用铬：页眉 / 页脚 / 页码 ===================== */
+.chrome{position:absolute;inset:0;pointer-events:none}
+.nav{position:absolute;left:var(--pad);right:var(--pad);top:48px;height:20px;display:flex;align-items:center;justify-content:space-between}
+.nav .brand,.nav .tag{font-family:Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:2.4px;color:var(--muted)}
+.nav .menu{position:absolute;left:50%;translate:-50% 0;display:flex;align-items:center;gap:8px}
+.nav .menu span{font-size:12px;letter-spacing:1px;color:var(--muted);padding:6px 13px;border-radius:var(--r-pill)}
+.nav .menu span.on{color:var(--navy);background:var(--tint);display:flex;align-items:center;gap:8px}
+.nav .menu span.on::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--blueInk)}
+.dark .nav .brand,.dark .nav .tag,.dark .nav .menu span{color:var(--blueLight)}
+.navline{position:absolute;left:var(--pad);right:var(--pad);top:84px;height:1px;background:var(--line)}
+.dark .navline{background:var(--darkLine)}
+.ft{position:absolute;left:var(--pad);top:672px;font-size:var(--fs-small);color:var(--muted);letter-spacing:.4px}
+.dark .ft{color:#A99C82}
+.pg{position:absolute;right:var(--pad);top:670px;width:100px;text-align:right;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:700;color:var(--blueInk)}
+.dark .pg{color:var(--blueLight)}
+
+/* ===================== 8. 悬停：用独立 translate/scale，不碰 transform ===================== */
+.chrome .nav .brand,.chrome .tag,.chrome .nav .menu span,.chrome .ft,.chrome .pg{pointer-events:auto}
+[data-hv]{
+  transition:translate .42s var(--ease),scale .42s var(--ease),rotate .42s var(--ease),
+             filter .38s var(--ease),background-color .38s var(--ease),border-color .38s var(--ease);
+}
+[data-hv="lift"].hv-on{translate:0 -6px;scale:1.016;filter:drop-shadow(0 10px 22px rgba(33,27,18,.15))}
+[data-hv="slide"].hv-on{translate:7px 0;filter:drop-shadow(0 6px 12px rgba(33,27,18,.22))}
+[data-hv="glow"].hv-on{translate:0 -3px;scale:1.03;filter:drop-shadow(0 0 14px rgba(255,215,102,.55)) brightness(1.1)}
+[data-hv="pop"].hv-on{scale:1.12;translate:0 -2px}
+[data-hv="row"].hv-on{translate:3px 0;background-color:rgba(138,95,0,.07);border-color:rgba(255,199,44,.55)}
+.dark [data-hv="row"].hv-on{background-color:rgba(255,215,102,.14);border-color:rgba(255,215,102,.6)}
+
+/* ===================== 9. 翻页扫线 + 外部 UI ===================== */
+#sweep{position:absolute;left:0;top:0;height:2px;width:0;background:var(--blue);z-index:20;opacity:0;pointer-events:none}
+#sweep.go{animation:sweep .72s var(--ease)}
+@keyframes sweep{0%{width:0;opacity:.9}60%{width:100%;opacity:.9}100%{width:100%;opacity:0}}
+
+#ui{position:fixed;inset:0;pointer-events:none;z-index:50}
+#bar{position:absolute;left:0;top:0;height:3px;width:0;background:var(--blue);transition:width .62s var(--ease)}
+#hint{position:absolute;left:28px;bottom:7px;font-size:12px;letter-spacing:1px;color:#8A8272;transition:opacity .8s}
+#dots{position:absolute;right:28px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:9px;pointer-events:auto}
+#dots i{width:7px;height:7px;border-radius:50%;background:#D3CBB8;cursor:pointer;transition:all .45s var(--ease);display:block}
+#dots i.on{background:var(--blue);transform:scale(1.5)}
+#arrows{position:absolute;right:24px;top:calc(50% + 100px);display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+#arrows b{width:34px;height:34px;border:1px solid #D8D0BE;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#6E6659;font-size:15px;background:rgba(255,255,255,.55);transition:all .35s var(--ease)}
+#arrows b:hover{background:var(--blue);color:var(--ink);border-color:var(--blueInk);translate:0 -2px}
+/* 深色页时，外部 UI 跟着换配色 */
+html.on-dark #dots i{background:rgba(255,255,255,.3)}
+html.on-dark #dots i.on{background:var(--blueLight)}
+html.on-dark #arrows b{background:rgba(255,255,255,.07);border-color:rgba(203,191,164,.4);color:#CBBFA4}
+html.on-dark #arrows b:hover{background:var(--blueLight);color:var(--dark);border-color:var(--blueLight)}
+html.on-dark #hint{color:#A99C82}
+
+/* 复制文件到剪贴板（常驻右下角，依赖本机助手 127.0.0.1:7799） */
+.copybar{position:fixed;right:26px;bottom:26px;z-index:70}
+.copybar button{
+  font-family:inherit;font-size:var(--fs-small);letter-spacing:1px;padding:11px 18px;
+  cursor:pointer;background:var(--blue);color:var(--ink);border:1px solid var(--blue);
+  border-radius:var(--r-pill);box-shadow:0 12px 26px -12px rgba(138,95,0,.7);
+  transition:background-color .24s var(--ease),translate .24s var(--ease),box-shadow .24s var(--ease);
+}
+.copybar button:hover{background:var(--navy);border-color:var(--navy);color:var(--blue);translate:0 -2px;box-shadow:0 12px 28px rgba(33,27,18,.24)}
+.copybar button.ok{background:var(--navy);border-color:var(--navy);color:var(--blue)}
+
+/* ===================== 10. 封面 / 结尾专属 ===================== */
+.cover-line{font-size:var(--fs-xl);line-height:1.16;font-weight:700;color:var(--ink);letter-spacing:.5px}
+.wind{animation:wind 9s ease-in-out infinite alternate;animation-delay:var(--wd,0s)}
+@keyframes wind{from{transform:translateX(-1.6px) rotate(-.2deg)}to{transform:translateX(1.8px) rotate(.24deg)}}
+.speaker{width:414px;text-align:right;font-size:15px;line-height:1.85;color:var(--body)}
+.speaker::before{content:'';display:block;width:38px;height:3px;border-radius:2px;background:var(--blue);margin:0 0 12px auto}
+.speaker .lab{font-size:12px;letter-spacing:1.5px;color:var(--muted)}
+.speaker .nm{font-weight:700;color:var(--navy);letter-spacing:1px}
+
+/* ===================== 11. 无障碍 / 打印 ===================== */
+@media (max-width:900px){#hint,#dots{display:none}}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-iteration-count:1!important}
+}
+@media print{
+  @page{size:338.7mm 190.5mm;margin:0}
+  html,body{overflow:visible;background:#fff}
+  #viewport{position:static;display:block}
+  #stage{transform:none!important;box-shadow:none;width:1280px;height:auto;overflow:visible;background:#fff}
+  .slide{position:relative;inset:auto;width:1280px;height:720px;opacity:1!important;transform:none!important;page-break-after:always;break-after:page}
+  #ui,#sweep,#hint,.copybar{display:none!important}
+  .r{animation:none!important;opacity:1!important;transform:none!important}
+  .draw{animation:none!important;stroke-dashoffset:0!important}
+  .dot{animation:none!important;opacity:var(--o,1)!important}
+  .amb{animation:none!important}
+  /* 粒子层不进 PDF：截图时它们停在半空，反而像脏点 */
+  .amb-mote,.amb-snow,.amb-scan,.amb-flowy,.amb-ripple{display:none!important}
+  .slide.leaving{transform:none!important}
+}
+</style>
+</head>
+
+<body data-brand="SLIDE KIT" data-foot="把一件事讲清楚 · 结构示范">
+<div id="viewport"><div id="stage">
+
+<!-- ============================================================
+     配方 01 · 封面
+     结构：顶部三栏 → 配图（右上）→ 三行 54px 大字（左下）→ 署名（右下）→ 底部线
+     ============================================================ -->
+<section class="slide active" data-page="01" id="cover">
+  <div id="moteBox" class="amb" style="position:absolute;inset:0"></div>
+
+  <div class="r fade" style="--d:.05s;position:absolute;left:60px;right:60px;top:50px;display:flex;justify-content:space-between;align-items:center">
+    <span class="mono" style="font-size:13px;font-weight:700;letter-spacing:3px;color:var(--navy)">SLIDE KIT</span>
+    <span class="mono small" style="letter-spacing:3.2px">STRUCTURE FIRST · STYLE SECOND</span>
+    <span class="mono small" style="letter-spacing:2.4px">LESSON 01 / 2026</span>
+  </div>
+
+  <!-- 配图：一张缩小的版面骨架（纯 CSS 方块，不依赖图片） -->
+  <div class="r fade" id="coverFig" style="--d:.30s;position:absolute;left:700px;top:104px;width:460px">
+    <div style="position:relative;width:460px;height:259px;border:1px solid var(--line);background:#fff;border-radius:var(--r);overflow:hidden">
+      <div style="position:absolute;inset:0;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 38.33px);opacity:.5"></div>
+      <div style="position:absolute;left:38px;top:34px;width:96px;height:5px;background:var(--blue);border-radius:3px"></div>
+      <div style="position:absolute;left:38px;top:56px;width:280px;height:16px;background:var(--navy);border-radius:4px"></div>
+      <div style="position:absolute;left:38px;top:84px;width:196px;height:16px;background:var(--navy);border-radius:4px"></div>
+      <div style="position:absolute;left:38px;top:124px;width:300px;height:5px;background:var(--line);border-radius:3px"></div>
+      <div style="position:absolute;left:38px;top:140px;width:252px;height:5px;background:var(--line);border-radius:3px"></div>
+      <div style="position:absolute;left:38px;top:156px;width:288px;height:5px;background:var(--line);border-radius:3px"></div>
+      <div class="amb amb-glow" style="position:absolute;left:38px;top:196px;width:308px;height:26px;background:var(--blue);border-radius:9px"></div>
+      <div style="position:absolute;right:16px;bottom:12px;width:18px;height:5px;background:var(--line);border-radius:3px"></div>
+    </div>
+    <div class="small mono" style="margin-top:10px">FIG. 01 / 一页的骨架：一个重音，三层信息</div>
+  </div>
+
+  <div class="wind" style="position:absolute;left:56px;top:430px"><div class="r cover-line" style="--d:.42s">不是信息不够，</div></div>
+  <div class="wind" style="--wd:-3s;position:absolute;left:56px;top:494px"><div class="r cover-line" style="--d:.56s">是结构没立住。</div></div>
+  <div class="wind" style="--wd:-6s;position:absolute;left:56px;top:558px"><div class="r cover-line" style="--d:.70s">先搭骨架，再谈好看。</div></div>
+
+  <div class="r fade speaker" style="--d:1.02s;position:absolute;left:806px;top:566px">
+    <div><span class="lab">演讲人：</span><span class="nm">你的名字</span></div>
+    <div><span class="lab">职　位：</span><span class="nm">你的岗位</span></div>
+  </div>
+
+  <div style="position:absolute;left:60px;right:60px;top:660px;height:1px;background:var(--line)"></div>
+  <div class="mono small" style="position:absolute;left:60px;top:672px;letter-spacing:2.2px">STRUCTURE = HIERARCHY × RHYTHM</div>
+  <div class="mono" style="position:absolute;left:1120px;top:670px;width:100px;text-align:right;font-size:13px;font-weight:700;color:var(--blueInk)">01</div>
+</section>
+
+<!-- ============================================================
+     配方 02 · 问题页：左侧编号清单 + 右侧曲线图
+     要点：左边 3 行等高 + 细线；右边一张「非数据」的示意曲线，dot 沿曲线逐个亮
+     ============================================================ -->
+<section class="slide" data-page="02" data-nav="问题|结构|节奏" data-active="0" data-hover="row">
+  <div class="page">
+    <div class="ph">
+      <div class="r fade kicker" style="--d:.06s">01 / THE PROBLEM</div>
+      <h2 class="r h1" style="--d:.18s">大多数演示，<br/>死在第二页。</h2>
+    </div>
+
+    <div class="pb grid">
+      <div class="r c6" style="--d:.34s">
+        <div class="rowline"><span class="idx mono">01</span><span class="p">每页都想塞满，于是每页都不重要。</span></div>
+        <div class="hr"></div>
+        <div class="rowline"><span class="idx mono">02</span><span class="p">层级全靠加粗，读者还是找不到落点。</span></div>
+        <div class="hr"></div>
+        <div class="rowline"><span class="idx mono">03</span><span class="p">风格各自为政，翻两页就换了套语言。</span></div>
+        <div class="hr"></div>
+      </div>
+
+      <div class="r fade c6" style="--d:.46s">
+        <div class="small mono" style="letter-spacing:2.4px">THE ATTENTION CURVE / 注意力曲线</div>
+        <svg width="100%" height="205" viewBox="0 0 568 260" preserveAspectRatio="none" style="margin-top:8px;display:block">
+          <path class="draw" style="--d:.6s" d="M14 236 C 170 232, 270 190, 556 30" fill="none" stroke="var(--line)" stroke-width="1"/>
+          <g id="curveDots"></g>
+          <circle r="4.5" fill="#8A5F00" opacity=".9"><animateMotion dur="4.6s" repeatCount="indefinite" path="M14 236 C 170 232, 270 190, 556 30"/></circle>
+          <circle r="9" fill="none" stroke="#8A5F00" stroke-width="1" opacity=".3"><animateMotion dur="4.6s" repeatCount="indefinite" path="M14 236 C 170 232, 270 190, 556 30"/></circle>
+          <circle cx="556" cy="30" r="13" fill="none" stroke="var(--blueInk)" stroke-width="1" opacity=".45"/>
+        </svg>
+        <div class="mono small" style="display:flex;justify-content:space-between;margin-top:4px">
+          <span>第 1 页</span><span>第 3 页</span><span>第 5 页</span><span>第 7 页</span><span style="color:var(--blueInk);font-weight:700">第 9 页</span>
+        </div>
+        <div class="p" style="margin-top:14px;color:var(--navy)">不是没人看，是看不到重点。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot r fade" style="--d:.9s">
+    <span class="p" style="color:var(--navy)">结构问题不解决，再贵的模板也只是把混乱排整齐。</span>
+  </div>
+</section>
+
+<!-- ============================================================
+     配方 03 · 目录：左侧大字 + 右侧数组驱动的章节列表
+     要点：列表由 JS 数组生成（见脚本 TOC），改文字不用碰 HTML 结构
+     ============================================================ -->
+<section class="slide" data-page="03" data-nav="问题|结构|节奏" data-active="0" data-hover="row">
+  <div class="page">
+    <div class="pb grid" style="margin-top:26px">
+      <div class="r c4" style="--d:.12s">
+        <div style="font-size:72px;font-weight:700;color:var(--navy);line-height:1">目录</div>
+        <div class="mono" style="font-size:14px;letter-spacing:4px;color:var(--blueInk);margin-top:22px">CONTENTS</div>
+        <div class="p" style="margin-top:26px;width:340px">这一份不是讲「怎么做得好看」，<br/>是讲「好看从哪几个决定里长出来」。</div>
+        <div class="mono small" style="margin-top:44px;letter-spacing:2px">06 CHAPTERS / 10 PAGES</div>
+      </div>
+      <div class="r fade c8" id="tocList" style="--d:.34s;position:relative"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     配方 04 · 论点页：标题 + 配图 + 三行支撑 + 底部金色结论条
+     要点：整页只有一个主色块（底部那条），其余全是灰阶
+     ============================================================ -->
+<section class="slide" data-page="04" data-nav="问题|结构|节奏" data-active="1">
+  <div class="page">
+    <div class="ph">
+      <div class="r fade kicker" style="--d:.06s">02 / ONE PAGE, ONE POINT</div>
+      <h2 class="r h1" style="--d:.18s">一页只讲一件事，<br/>其余全部降级。</h2>
+    </div>
+
+    <div class="pb grid" style="align-items:start">
+      <div class="r fade c5" style="--d:.36s">
+        <svg width="100%" height="196" viewBox="0 0 420 196" preserveAspectRatio="xMinYMin meet" style="display:block">
+          <rect x="1" y="1" width="416" height="62" fill="none" stroke="var(--blueInk)" stroke-width="1.2"/>
+          <text x="14" y="26" font-family="Arial" font-size="11" letter-spacing="2" fill="#8A5F00">1 个主语</text>
+          <rect x="14" y="38" width="212" height="12" fill="var(--navy)" opacity=".82"/>
+          <rect x="1" y="76" width="416" height="34" fill="none" stroke="var(--line)" stroke-width="1"/>
+          <text x="14" y="98" font-family="Arial" font-size="11" letter-spacing="1.5" fill="#6E6659">证据</text>
+          <rect x="60" y="91" width="160" height="5" fill="var(--line)"/>
+          <rect x="228" y="91" width="70" height="5" fill="var(--line)"/>
+          <rect x="1" y="118" width="416" height="34" fill="none" stroke="var(--line)" stroke-width="1"/>
+          <text x="14" y="140" font-family="Arial" font-size="11" letter-spacing="1.5" fill="#6E6659">注释</text>
+          <rect x="60" y="133" width="230" height="5" fill="var(--line)"/>
+          <rect x="1" y="160" width="416" height="34" fill="none" stroke="var(--line)" stroke-width="1"/>
+          <text x="14" y="182" font-family="Arial" font-size="11" letter-spacing="1.5" fill="#6E6659">结论</text>
+          <rect x="60" y="175" width="130" height="5" fill="var(--blueInk)" opacity=".55"/>
+        </svg>
+        <div class="small mono" style="margin-top:8px">FIG. 02 / 面积决定注意力顺序</div>
+      </div>
+
+      <div class="r c7" style="--d:.5s">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="padding:4px 0 16px"><div class="h3">一个主语</div><div class="p" style="margin-top:6px">这一页只有一样东西可以是最大的，先定它是谁。</div></div>
+          <div class="hr"></div>
+          <div style="padding:16px 0"><div class="h3">一条证据</div><div class="p" style="margin-top:6px">数字或图，和结论同屏；隔一页再说，等于没说。</div></div>
+          <div class="hr"></div>
+          <div style="padding:16px 0 4px"><div class="h3">一句结论</div><div class="p" style="margin-top:6px">落到结论条里，一句话回答「所以呢」。</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot solid r" style="--d:.86s">结论：读者记住的永远是那个最大的东西，所以你得先决定它是什么。</div>
+</section>
+
+<!-- ============================================================
+     配方 05 · 深色页：三列 + 大数字 countUp + 箭头连接
+     要点：深底页里，主色换成 --blueLight，白色只给「当前重点」
+     ============================================================ -->
+<section class="slide dark" data-page="05" data-tag="SECTION 02 / THE METHOD" data-hover="glow">
+  <div class="page">
+    <div class="ph">
+      <div class="r fade kicker" style="--d:.06s">TODAY, ONLY THREE THINGS</div>
+      <h2 class="r h1 xl" style="--d:.18s">今天，只装三样东西。</h2>
+      <div class="r fade lead" style="--d:.32s;margin-top:16px">别急着学特效，先把三件事做对。</div>
+    </div>
+
+    <div class="pb grid" style="align-items:start;margin-top:44px">
+      <div class="r c4" style="--d:.46s">
+        <div class="mono count num" data-to="1" style="font-size:54px;font-weight:700;color:var(--blueLight);line-height:1">01</div>
+        <div class="hr" style="margin-top:10px"></div>
+        <div class="h3" style="margin-top:20px;color:#fff">结构</div>
+        <div class="p" style="margin-top:8px">先排信息顺序，<br/>再排像素。</div>
+      </div>
+      <div class="r c4" style="--d:.60s">
+        <div class="mono count num" data-to="2" style="font-size:54px;font-weight:700;color:var(--blueLight);line-height:1">02</div>
+        <div class="hr" style="margin-top:10px"></div>
+        <div class="h3" style="margin-top:20px;color:#fff">重音</div>
+        <div class="p" style="margin-top:8px">每页只留一个重音，<br/>其余全灰下去。</div>
+      </div>
+      <div class="r c4" style="--d:.74s">
+        <div class="mono count num" data-to="3" style="font-size:54px;font-weight:700;color:var(--blueLight);line-height:1">03</div>
+        <div class="hr" style="margin-top:10px"></div>
+        <div class="h3" style="margin-top:20px;color:#fff">节奏</div>
+        <div class="p" style="margin-top:8px">入场 0.8 秒，<br/>翻页 0.7 秒，别拖。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot r fade" style="--d:.95s">
+    <span class="dot-line p" style="color:#fff">先跑通一次完整闭环，比看十篇教程更重要。</span>
+  </div>
+</section>
+
+<!-- ============================================================
+     配方 06 · 对比表：四列三行
+     要点：列宽用 grid 定死，行高 60，表头浅金底；不要用 <table>
+     ============================================================ -->
+<section class="slide" data-page="06" data-nav="问题|结构|节奏" data-active="1" data-hover="row">
+  <div class="page">
+    <div class="ph">
+      <div class="r fade kicker" style="--d:.06s">03 / TWO WAYS</div>
+      <h2 class="r h1" style="--d:.18s">同一份内容，两种排版。</h2>
+      <div class="r fade lead" style="--d:.30s;margin-top:12px">差别不在装饰，在「你替读者做了几次取舍」。</div>
+    </div>
+
+    <div class="pb r fade" style="--d:.44s;margin-top:30px">
+      <div class="tbl">
+        <div class="tr thead"><span class="mono small" style="color:var(--blueInk);letter-spacing:1.8px">DIMENSION</span><span>平铺直叙</span><span>分层递进</span></div>
+        <div class="tr"><span class="td-k">第一眼看到</span><span class="td">所有信息一样大</span><span class="td">一个标题 + 一个数字</span></div>
+        <div class="tr"><span class="td-k">阅读路径</span><span class="td">从头扫到尾</span><span class="td">先结论，后细节</span></div>
+        <div class="tr"><span class="td-k">合上之后</span><span class="td">想不起来讲了什么</span><span class="td">能复述一句话</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot r fade" style="--d:.8s">
+    <span class="p" style="color:var(--navy)">取舍做得越好，读者越省力；省下来的注意力，才轮得到你讲内容。</span>
+  </div>
+</section>
+
+<!-- ============================================================
+     配方 07 · 三栏卡片：图标 + 标题 + 一句
+     要点：三张等高卡，中间一张用 .acc 提亮，是「一组里有一个重点」的写法
+     ============================================================ -->
+<section class="slide" data-page="07" data-nav="问题|结构|节奏" data-active="1">
+  <div class="page">
+    <div class="ph">
+      <div class="r fade kicker" style="--d:.06s">04 / THREE PILLARS</div>
+      <h2 class="r h1" style="--d:.18s">撑住一页的三根柱子。</h2>
+      <div class="r fade lead" style="--d:.30s;margin-top:12px">任何一页拆开看，都只有这三件事。</div>
+    </div>
+
+    <div class="pb g3 grid" style="margin-top:36px;align-items:stretch">
+      <div class="card r" style="--d:.44s">
+        <svg width="40" height="40" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" fill="none" stroke="var(--blueInk)" stroke-width="1.2"/><path d="M12 1V39M27 1V39M1 12H39M1 27H39" stroke="var(--blueInk)" stroke-width=".7" opacity=".45"/></svg>
+        <div class="body">
+          <div class="h3">栅格</div>
+          <div class="p" style="margin-top:8px">对齐不靠眼睛，靠 60 / 1160 这两个数。边距一致，气质就稳。</div>
+        </div>
+        <div class="small mono">MARGIN 60 · WIDTH 1160</div>
+      </div>
+      <div class="card acc r" style="--d:.58s">
+        <svg width="40" height="40" viewBox="0 0 40 40"><rect x="1" y="14" width="38" height="12" fill="var(--blueInk)"/><path d="M1 6H22M1 34H30" stroke="var(--blueInk)" stroke-width="1.2" opacity=".55"/></svg>
+        <div class="body">
+          <div class="h3">重音</div>
+          <div class="p" style="margin-top:8px">一页只允许一块饱和色。第二块出现时，第一块就失效了。</div>
+        </div>
+        <div class="small mono">ONE ACCENT PER PAGE</div>
+      </div>
+      <div class="card r" style="--d:.72s">
+        <svg width="40" height="40" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" fill="none" stroke="var(--blueInk)" stroke-width="1.2" opacity=".5"/><rect x="9" y="9" width="14" height="8" fill="var(--blueInk)" opacity=".7"/></svg>
+        <div class="body">
+          <div class="h3">留白</div>
+          <div class="p" style="margin-top:8px">塞满不是信息量大，是不敢取舍。空白本身就在分组。</div>
+        </div>
+        <div class="small mono">SPACE = GROUPING</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot r fade" style="--d:.9s">
+    <span class="p" style="color:var(--navy)">三根柱子缺一根，页面就开始显得「随便找了找模板」。</span>
+  </div>
+</section>
+
+<!-- ============================================================
+     配方 08 · 时间轴：一条线四个节点
+     要点：线用 SVG 画（能吃到 draw 描线），节点用 grid 均分，时间是第二层信息
+     ============================================================ -->
+<section class="slide" data-page="08" data-nav="问题|结构|节奏" data-active="2">
+  <div class="page">
+    <div class="ph">
+      <div class="r fade kicker" style="--d:.06s">05 / THE SEQUENCE</div>
+      <h2 class="r h1" style="--d:.18s">一页的注意力，只有四站。</h2>
+      <div class="r fade lead" style="--d:.30s;margin-top:12px">动效的作用，是在这四站各放一个路标，而不是全程放烟花。</div>
+    </div>
+
+    <div class="pb" style="margin-top:54px;position:relative">
+      <svg width="1160" height="2" viewBox="0 0 1160 2" style="position:absolute;left:0;top:5px">
+        <path class="draw" style="--d:.4s" d="M0 1 H1160" stroke="var(--line)" stroke-width="1" fill="none"/>
+      </svg>
+      <div class="g4 grid">
+        <div class="r" style="--d:.52s">
+          <div style="width:11px;height:11px;border-radius:50%;background:var(--blue);margin-bottom:26px"></div>
+          <div class="h3">进入</div>
+          <div class="p" style="margin-top:6px">整页先到位，<br/>再谈内容。</div>
+          <div class="mono small" style="margin-top:10px">0 – 0.3 s</div>
+        </div>
+        <div class="r" style="--d:.64s">
+          <div style="width:11px;height:11px;border-radius:50%;background:var(--blue);margin-bottom:26px"></div>
+          <div class="h3">定位</div>
+          <div class="p" style="margin-top:6px">标题落下，<br/>读者知道自己在哪。</div>
+          <div class="mono small" style="margin-top:10px">0.3 – 0.9 s</div>
+        </div>
+        <div class="r" style="--d:.76s">
+          <div style="width:11px;height:11px;border-radius:50%;background:var(--line);margin-bottom:26px"></div>
+          <div class="h3">支撑</div>
+          <div class="p" style="margin-top:6px">证据依次出现，<br/>节奏要慢下来。</div>
+          <div class="mono small" style="margin-top:10px">0.9 – 3 s</div>
+        </div>
+        <div class="r" style="--d:.88s">
+          <div style="width:11px;height:11px;border-radius:50%;background:var(--line);margin-bottom:26px"></div>
+          <div class="h3">收束</div>
+          <div class="p" style="margin-top:6px">结论条压住页面，<br/>不再有新人。</div>
+          <div class="mono small" style="margin-top:10px">3 s +</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot r fade" style="--d:1s">
+    <span class="p" style="color:var(--navy)">超过四站，读者就开始等你讲完，而不是听你讲什么。</span>
+  </div>
+</section>
+
+<!-- ============================================================
+     配方 09 · 引语页（深色）：环形动效 + 三行大字
+     要点：装饰全在右侧 400px 内，文字只占左边，互不打架
+     ============================================================ -->
+<section class="slide dark" data-page="09" data-tag="LESSON 01 / 中场" data-hover="glow">
+  <svg class="amb amb-spin" width="420" height="420" viewBox="0 0 420 420" style="position:absolute;left:820px;top:132px" aria-hidden="true">
+    <circle cx="210" cy="210" r="190" fill="none" stroke="#4A3B22" stroke-width="1"/>
+    <circle cx="210" cy="210" r="142" fill="none" stroke="#4A3B22" stroke-width="1" opacity=".7"/>
+    <circle class="amb amb-orbit" cx="210" cy="210" r="190" fill="none" stroke="#FFD766" stroke-width="1" opacity=".38" stroke-dasharray="2 14"/>
+    <circle class="amb amb-orbit rev" cx="210" cy="210" r="142" fill="none" stroke="#FFD766" stroke-width="1" opacity=".3" stroke-dasharray="2 11" style="animation-duration:19s"/>
+    <circle class="amb amb-pulse" cx="210" cy="210" r="9" fill="#FFD766"/>
+  </svg>
+
+  <div class="page">
+    <div class="ph">
+      <div class="r fade kicker" style="--d:.06s">— MIDWAY / 中场</div>
+    </div>
+    <div class="pb" style="margin-top:34px">
+      <div class="r h1 xl" style="--d:.2s;font-size:54px;line-height:1.46">好看的页面，<br/>是删出来的，<br/>不是加出来的。</div>
+      <div class="r fade lead" style="--d:.52s;margin-top:36px;max-width:700px">每一个没被解释的元素，都在偷走读者的一次注意力。</div>
+    </div>
+  </div>
+
+  <div class="foot r fade" style="--d:.8s">
+    <span class="small mono" style="color:#A99C82">THE ONLY RULE · 减法优先</span>
+  </div>
+</section>
+
+<!-- ============================================================
+     配方 10 · 结尾：76px 两行 + 云 + 下雪 + 署名
+     要点：和封面共用一套排版语言（大字在左下、署名在右下），首尾形成闭环
+     ============================================================ -->
+<section class="slide" data-page="10" data-tag="END OF DECK">
+  <div class="r fade" style="--d:.1s;position:absolute;left:820px;top:176px;width:380px;height:300px">
+    <svg width="380" height="280" viewBox="0 0 380 280" aria-hidden="true">
+      <path class="draw" style="--d:.35s" d="M52 196 C 20 196, 16 154, 48 146 C 50 104, 108 96, 126 128 C 142 84, 214 88, 226 134 C 262 122, 292 156, 272 190 C 300 196, 296 226, 268 226 L52 226 C 20 226, 18 198, 52 196 Z" fill="none" stroke="var(--blueInk)" stroke-width="1.3"/>
+      <path d="M88 168 C 78 168, 76 154, 88 152 M154 150 C 146 140, 158 128, 168 136" fill="none" stroke="var(--blueInk)" stroke-width=".9" opacity=".55"/>
+      <circle cx="46" cy="248" r="2.4" fill="var(--blueInk)" opacity=".65"/><circle cx="96" cy="256" r="1.8" fill="var(--blueInk)" opacity=".45"/><circle cx="152" cy="248" r="2.4" fill="var(--blueInk)" opacity=".65"/><circle cx="208" cy="258" r="1.8" fill="var(--blueInk)" opacity=".45"/><circle cx="266" cy="248" r="2.4" fill="var(--blueInk)" opacity=".65"/>
+      <path d="M20 40 H360" stroke="var(--line)" stroke-width="1"/>
+      <text x="20" y="30" font-family="Arial" font-size="11" letter-spacing="2" fill="#6E6659">FIG. 03 / THE SAME PAGE, TWICE</text>
+    </svg>
+  </div>
+  <div id="snowBox" class="amb" style="position:absolute;left:820px;top:216px;width:380px;height:300px;overflow:hidden"></div>
+
+  <div class="r" style="--d:.3s;position:absolute;left:60px;top:196px">
+    <span class="dot-line mono" style="font-size:13px;letter-spacing:2.2px;color:var(--blueInk)">YOUR TURN</span>
+  </div>
+  <div class="r" style="--d:.44s;position:absolute;left:56px;top:230px;width:740px;font-size:var(--fs-display);font-weight:700;line-height:1.14;color:var(--ink)">现在，打开模板。</div>
+  <div class="r" style="--d:.58s;position:absolute;left:56px;top:322px;width:740px;font-size:var(--fs-display);font-weight:700;line-height:1.14;color:var(--ink)">改第一个标题。</div>
+  <div class="r fade" style="--d:.78s;position:absolute;left:60px;top:436px;font-size:var(--fs-h3);color:var(--navy)">从今天起，先搭骨架，再谈好看。</div>
+
+  <div style="position:absolute;left:60px;right:60px;top:566px;height:1px;background:var(--line)"></div>
+  <div class="r fade" style="--d:.92s;position:absolute;left:60px;top:582px;font-size:var(--fs-body);color:var(--body)">
+    NEXT → 第二课：把数字换成图，把图换成一句人话。
+  </div>
+  <div class="r fade speaker" style="--d:1.02s;position:absolute;left:806px;top:588px">
+    <div><span class="lab">演讲人：</span><span class="nm">你的名字</span></div>
+    <div><span class="lab">职　位：</span><span class="nm">你的岗位</span></div>
+  </div>
+</section>
+
+<div id="sweep"></div>
+</div></div>
+
+<div id="ui">
+  <div id="bar"></div>
+  <div id="hint">← → / 空格 / 滚轮 / 滑动 翻页</div>
+  <div id="dots"></div>
+  <div id="arrows"><b id="prev" title="上一页">‹</b><b id="next" title="下一页">›</b></div>
+</div>
+
+<!-- 复制文件到剪贴板：依赖本机助手 http://127.0.0.1:7799（C:\Users\52400\.dsh\clipboard-helper\server.mjs）。
+     file:// 打开时可用；助手没启动则按钮自报「助手没启动」。删掉整块即无按钮。 -->
+<div class="copybar">
+  <button id="copyFileBtn" type="button">复制文件到剪贴板</button>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var btn = document.getElementById('copyFileBtn');
+  if (!btn) return;
+  var label = btn.textContent;
+  function flash(text, ok){
+    btn.textContent = text;
+    if (ok) btn.classList.add('ok');
+    setTimeout(function(){ btn.textContent = label; btn.classList.remove('ok'); }, 2600);
+  }
+  btn.addEventListener('click', function(){
+    if (location.protocol !== 'file:') { flash('请先在本地用浏览器打开这份文件'); return; }
+    var p = decodeURIComponent(location.pathname);
+    if (p.charAt(0) === '/') p = p.slice(1);
+    fetch('http://127.0.0.1:7799/copy?path=' + encodeURIComponent(p), { cache: 'no-store' })
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if (j && j.ok) flash('已复制，去微信 Ctrl+V', true);
+        else flash('复制失败：' + ((j && j.error) || '未知'));
+      })
+      .catch(function(){ flash('复制助手没启动，跟我说一声'); });
+  });
+})();
+</script>
+
+<script>
+(function(){
+  'use strict';
+  const slides=[...document.querySelectorAll('.slide')];
+  const N=slides.length;
+  let cur=0, lock=false;
+  const $=s=>document.querySelector(s);
+  const RND=(a,b)=>a+Math.random()*(b-a);
+  const BRAND=document.body.dataset.brand||'DECK';
+  const FOOT=document.body.dataset.foot||'';
+
+  /* ---------- 1. 通用页眉 / 页脚：由 data-* 生成，正文里不写重复框 ---------- */
+  slides.forEach((s,i)=>{
+    if(i===0)return;                                  /* 封面自带排版 */
+    const page=s.dataset.page||String(i+1).padStart(2,'0');
+    let menu='';
+    if(s.dataset.nav){
+      const items=s.dataset.nav.split('|'), act=+(s.dataset.active||0);
+      menu='<div class="menu">'+items.map((t,k)=>
+        '<span class="'+(k===act?'on':'')+'">'+t+'</span>').join('')+'</div>';
+    }
+    const tag=s.dataset.tag||'';
+    const nav='<div class="nav"><div class="brand">'+BRAND+'</div>'+menu+
+              '<div class="tag">'+tag+'</div></div><div class="navline"></div>';
+    const foot='<div class="ft">'+FOOT+'</div><div class="pg">'+page+'</div>';
+    s.insertAdjacentHTML('afterbegin','<div class="chrome">'+nav+foot+'</div>');
+  });
+
+  /* ---------- 2. 描线：按真实路径长度算，短线条不会「提前画完」 ---------- */
+  document.querySelectorAll('path.draw').forEach(p=>{
+    let len=1400;
+    try{ len=p.getTotalLength()||1400; }catch(e){}
+    p.style.strokeDasharray=len;
+    p.style.strokeDashoffset=len;
+  });
+
+  /* ---------- 3. 点阵：沿曲线公式铺，不是随手画圆 ---------- */
+  const curveHost=$('#curveDots');
+  if(curveHost){
+    let h='';
+    for(let i=0;i<30;i++){
+      const t=i/29, x=14+t*542, y=236-206*Math.pow(t,2.05), big=i%7===0;
+      h+='<circle class="dot" style="--d:'+(0.72+i*0.018)+'s;--o:'+(big?1:(0.28+0.62*t))+'" '+
+         'cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(big?5:2.1)+'" fill="#8A5F00"/>';
+    }
+    curveHost.innerHTML=h;
+  }
+
+  /* ---------- 4. 列表：数组驱动，改内容只改这里 ---------- */
+  const TOC=[
+    ['01','一个页面只讲一件事','02 – 03'],
+    ['02','视觉重音只留一个','04'],
+    ['03','动效是标点，不是修辞','05'],
+    ['04','栅格和对齐决定气质','06 – 07'],
+    ['05','数据用形状说话','08'],
+    ['06','收尾一句话，别加新信息','09 – 10']
+  ];
+  const tl=$('#tocList');
+  if(tl) tl.innerHTML=TOC.map(r=>
+    '<div style="height:56px;display:flex;align-items:center;gap:20px">'+
+      '<span class="mono" style="width:30px;font-size:13px;font-weight:700;color:var(--blueInk)">'+r[0]+'</span>'+
+      '<span style="flex:1;font-size:20px">'+r[1]+'</span>'+
+      '<span class="mono" style="font-size:13px;color:var(--muted)">'+r[2]+'</span>'+
+    '</div><div style="height:1px;background:var(--line)"></div>'
+  ).join('');
+
+  /* ---------- 5. 环境动效 API：一行调用，密度/速度随机但有限 ---------- */
+  const FX={
+    motes(box,n,o){
+      if(!box)return; n=n||14; o=o||{};
+      for(let i=0;i<n;i++){
+        const d=document.createElement('i'), s=RND(2,4.4);
+        d.className='amb amb-mote';
+        d.style.cssText='left:'+RND(o.x0||150,o.x1||1130).toFixed(0)+'px;top:'+RND(o.y0||110,o.y1||430).toFixed(0)+'px;'+
+          'width:'+s.toFixed(1)+'px;height:'+s.toFixed(1)+'px;'+
+          'animation-duration:'+RND(8,14).toFixed(1)+'s;animation-delay:-'+RND(0,10).toFixed(1)+'s';
+        box.appendChild(d);
+      }
+    },
+    snow(box,n,o){
+      if(!box)return; n=n||30; o=o||{};
+      for(let i=0;i<n;i++){
+        const f=document.createElement('i'), s=RND(1.6,4.2);
+        f.className='amb amb-snow';
+        f.style.cssText='left:'+RND(6,o.w||372).toFixed(0)+'px;top:'+RND(-26,80).toFixed(0)+'px;'+
+          'width:'+s.toFixed(1)+'px;height:'+s.toFixed(1)+'px;--sx:'+RND(-26,26).toFixed(0)+'px;'+
+          'animation-duration:'+RND(5.6,11).toFixed(1)+'s;animation-delay:-'+RND(0,10).toFixed(1)+'s';
+        box.appendChild(f);
+      }
+    },
+    scan(host,h,soft,dur){
+      if(!host)return;
+      const b=document.createElement('div');
+      b.className='amb amb-scan'+(soft?' soft':'');
+      b.style.setProperty('--sh',(h||300)+'px');
+      b.style.animationDuration=dur||'6s';
+      host.appendChild(b);
+    },
+    ripple(svg,delay){
+      if(!svg)return;
+      const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      c.setAttribute('cx','36'); c.setAttribute('cy','36'); c.setAttribute('r','30');
+      c.setAttribute('fill','none'); c.setAttribute('stroke','#8A5F00'); c.setAttribute('stroke-width','1');
+      c.setAttribute('class','amb amb-ripple');
+      c.style.animationDelay=(delay||0)+'s';
+      svg.appendChild(c);
+    }
+  };
+
+  FX.motes($('#moteBox'),14,{x0:660,x1:1140,y0:110,y1:390});
+  FX.snow($('#snowBox'),26);
+  FX.scan($('#tocList'),336,true,'6.4s');
+
+  /* ---------- 6. 圆点导航 / 箭头 ---------- */
+  const dots=$('#dots');
+  dots.innerHTML=slides.map((_,i)=>'<i data-i="'+i+'"></i>').join('');
+  dots.querySelectorAll('i').forEach(d=>d.addEventListener('click',()=>go(+d.dataset.i)));
+  $('#prev').onclick=()=>go(cur-1);
+  $('#next').onclick=()=>go(cur+1);
+
+  /* ---------- 7. 翻页状态机：720ms 锁，防连点 ---------- */
+  function tone(){ document.documentElement.classList.toggle('on-dark', slides[cur].classList.contains('dark')); }
+  function go(n){
+    n=Math.max(0,Math.min(N-1,n));
+    if(n===cur||lock)return;
+    lock=true;
+    const old=slides[cur];
+    old.classList.add('leaving'); old.classList.remove('active');
+    slides[n].classList.add('active');
+    cur=n;
+    tone();
+    $('#bar').style.width=((n+1)/N*100)+'%';
+    dots.querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i===n));
+    const sw=$('#sweep');
+    if(sw){ sw.classList.remove('go'); void sw.offsetWidth; sw.classList.add('go'); }
+    try{ history.replaceState(null,'','#'+(n+1)); }catch(e){}
+    countUp(slides[n]);
+    setTimeout(()=>{ old.classList.remove('leaving'); lock=false; },720);
+  }
+
+  /* ---------- 8. 数字递增 ---------- */
+  function countUp(s){
+    s.querySelectorAll('.count').forEach(el=>{
+      const to=+el.dataset.to, dur=900, st=performance.now();
+      (function tick(t){
+        const p=Math.min(1,(t-st)/dur), e=1-Math.pow(1-p,3);
+        el.textContent=String(Math.round(e*to)).padStart(2,'0');
+        if(p<1) requestAnimationFrame(tick);
+      })(st);
+    });
+  }
+
+  /* ---------- 9. 输入：键盘 / 滚轮 / 触摸 ---------- */
+  window.addEventListener('keydown',e=>{
+    if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){ e.preventDefault(); go(cur+1); }
+    else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){ e.preventDefault(); go(cur-1); }
+    else if(e.key==='Home') go(0);
+    else if(e.key==='End') go(N-1);
+  });
+  let wheelT=0;
+  window.addEventListener('wheel',e=>{
+    const t=Date.now();
+    if(t-wheelT<760)return;
+    if(Math.abs(e.deltaY)<12)return;
+    wheelT=t; go(cur+(e.deltaY>0?1:-1));
+  },{passive:true});
+  let sx=0,sy=0;
+  window.addEventListener('touchstart',e=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; },{passive:true});
+  window.addEventListener('touchend',e=>{
+    const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+    if(Math.max(Math.abs(dx),Math.abs(dy))>45) go(cur+((dx<0||dy<0)?1:-1));
+  },{passive:true});
+
+  /* ---------- 10. 自适应缩放：留 3.5% 呼吸，别贴边 ---------- */
+  function fit(){
+    const s=Math.min(innerWidth/1280,innerHeight/720)*0.965;
+    $('#stage').style.setProperty('--s',s);
+  }
+  addEventListener('resize',fit); fit();
+
+  /* ---------- 11. 深链：#6 直接打开第 6 页 ---------- */
+  const hn=parseInt((location.hash||'').replace(/[^0-9]/g,''),10);
+  function sync(){
+    $('#bar').style.width=((cur+1)/N*100)+'%';
+    dots.querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i===cur));
+  }
+  if(hn>=2&&hn<=N){
+    slides[0].classList.remove('active');
+    cur=hn-1; slides[cur].classList.add('active');
+  }
+  sync(); tone(); countUp(slides[cur]);
+  setTimeout(()=>{ const h=$('#hint'); if(h) h.style.opacity='0'; },6000);
+
+  /* ---------- 12. 悬停体系：自动给「有文字的叶子节点」挂手感 ----------
+     每页一种基调：lift 抬升 / slide 右移 / glow 发光 / row 整行 / pop 弹一下
+     关键：悬停用独立 translate/scale，不用 transform，所以不会和入场动画打架  */
+  (function(){
+    const AMB_RE=/amb-mote|amb-snow|amb-scan|amb-ripple|amb-orbit|amb-spin|amb-pulse|amb-flowy/;
+    function skip(el){
+      const cls=el.getAttribute('class')||'';
+      if(AMB_RE.test(cls))return true;
+      if(el.closest('#moteBox,#snowBox'))return true;
+      if(el.classList.contains('chrome'))return true;
+      if(el.ownerSVGElement)return true;          /* SVG 内部的文字不单独给手感 */
+      const tag=el.tagName.toUpperCase();
+      return tag==='SECTION'||tag==='SCRIPT'||tag==='STYLE';
+    }
+    document.querySelectorAll('.chrome .nav .brand,.chrome .tag,.chrome .nav .menu span,.chrome .ft,.chrome .pg')
+      .forEach(el=>{ el.style.pointerEvents='auto'; });
+
+    slides.forEach(sl=>{
+      const base=sl.dataset.hover||'lift';
+      const leaf=base==='row'?'slide':base;
+      const els=[...sl.querySelectorAll('*')];
+      els.forEach(el=>{
+        if(skip(el))return;
+        const tag=el.tagName.toUpperCase();
+        let has=false;
+        if(tag==='SVG'||tag==='IMG'||el.classList.contains('count')) has=true;
+        else for(const n of el.childNodes){
+          if(n.nodeType===3&&n.textContent.trim()){ has=true; break; }
+        }
+        if(!has)return;
+        const small=(tag==='SVG'||tag==='IMG')&&(el.getBoundingClientRect().width||0)<=200;
+        el.dataset.hv=(small||el.classList.contains('count'))?'pop':leaf;
+      });
+      /* 容器行：只有子元素有手感、自己没有文字时，整行给 row 反馈 */
+      els.forEach(el=>{
+        if(el.dataset.hv||skip(el))return;
+        const cs=getComputedStyle(el);
+        if((cs.display==='flex'||cs.display==='inline-flex')&&el.offsetHeight>=34&&el.offsetHeight<=132){
+          let hasChild=false, hasText=false;
+          for(const c of el.children){ if(c.dataset&&c.dataset.hv){ hasChild=true; break; } }
+          for(const n of el.childNodes){ if(n.nodeType===3&&n.textContent.trim()){ hasText=true; break; } }
+          if(hasChild&&!hasText) el.dataset.hv='row';
+        }
+      });
+    });
+
+    const stg=$('#stage');
+    let hvCur=null;
+    function set(t){
+      if(hvCur===t)return;
+      if(hvCur) hvCur.classList.remove('hv-on');
+      hvCur=t||null;
+      if(hvCur) hvCur.classList.add('hv-on');
+    }
+    stg.addEventListener('pointerover',e=>{
+      let t=(e.target&&e.target.closest)?e.target.closest('[data-hv]'):null;
+      if(t&&t.dataset.hv!=='pop'&&t.parentElement){
+        const row=t.parentElement.closest('[data-hv="row"]');
+        if(row&&row.contains(t)) t=row;
+      }
+      set(t);
+    });
+    stg.addEventListener('pointerleave',()=>set(null));
+    window.addEventListener('pointerout',e=>{ if(!e.relatedTarget) set(null); });
+  })();
+
+  /* ---------- 13. 彩蛋：封面配图点一下，落一阵雪（可删） ---------- */
+  (function(){
+    const fig=$('#coverFig');
+    if(!fig)return;
+    const box=document.createElement('div');
+    box.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:6';
+    $('#cover').appendChild(box);
+    fig.style.cursor='pointer';
+    fig.addEventListener('click',()=>{
+      for(let i=0;i<12;i++){
+        const f=document.createElement('i'), sz=RND(2.4,5.6);
+        f.className='amb';
+        f.style.cssText='position:absolute;border-radius:50%;background:rgba(255,255,255,.98);'+
+          'box-shadow:0 0 0 1px rgba(255,199,44,.5);'+
+          'left:'+RND(700,1160).toFixed(0)+'px;top:'+RND(120,360).toFixed(0)+'px;'+
+          'width:'+sz.toFixed(1)+'px;height:'+sz.toFixed(1)+'px;--sx:'+RND(-40,40).toFixed(0)+'px;'+
+          'animation:ambSnow '+(2.6+Math.random()*2.4).toFixed(2)+'s linear forwards';
+        f.addEventListener('animationend',()=>f.remove());
+        box.appendChild(f);
+      }
+    });
+  })();
+
+  window.FX=FX;
+  window.deck={go:n=>go(n-1), next:()=>go(cur+1), prev:()=>go(cur-1), index:()=>cur+1, total:N};
+})();
+</script>
+</body>
+</html>
