@@ -154,10 +154,42 @@ def git(*args, check=True):
     return r
 
 
+def _reachable(ip, port=443, timeout=2.0):
+    import socket
+    try:
+        with socket.create_connection((ip, port), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+# 国内网络下 github.com 解析出的 IP 常被挡；这些是实测能通的备选
+PUSH_IPS = ["140.82.113.3", "20.205.243.166", "140.82.112.3",
+            "140.82.114.3", "20.27.177.113", "20.200.245.247"]
+
+
+def push():
+    """先常规推；失败就挨个试能连的 GitHub IP（curloptResolve）。"""
+    r = git("push", check=False)
+    if r.returncode == 0:
+        return True, ""
+    err = (r.stderr or r.stdout or "").strip()
+    for ip in PUSH_IPS:
+        if not _reachable(ip):
+            continue
+        r2 = git("-c", "http.curloptResolve=github.com:443:%s" % ip,
+                 "-c", "http.lowSpeedLimit=1000", "-c", "http.lowSpeedTime=30",
+                 "push", check=False)
+        if r2.returncode == 0:
+            return True, "（默认线路不通，改走 %s）" % ip
+    return False, err
+
+
 def sync(message):
-    """提交并推送；推送失败只报错，本地提交保留。"""
+    """提交并推送；推送失败也不回滚，本地提交保留。"""
     git("add", "-A")
     r = git("commit", "-m", message, check=False)
     committed = r.returncode == 0
-    push = git("push", check=False)
-    return committed, push.returncode == 0, (push.stderr or push.stdout or "").strip()
+    pushed, note = push()
+    return committed, pushed, note
+

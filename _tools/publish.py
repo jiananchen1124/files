@@ -96,14 +96,15 @@ def main():
     if a.no_git:
         print("  已改本地，未提交（--no-git）")
         return
-    committed, pushed, err = lib.sync("%s《%s》（%s/%s）" % ("更新" if existed else "加", item["title"], a.board, a.group))
+    committed, pushed, note = lib.sync("%s《%s》（%s/%s）" % ("更新" if existed else "加", item["title"], a.board, a.group))
     if not committed:
         print("  无变化，跳过提交")
     elif pushed:
-        print("  已推送，1-2 分钟后线上生效")
+        print("  已推送%s，1-2 分钟后线上生效" % (" " + note if note else ""))
     else:
-        print("  ⚠ 已本地提交，但 push 失败：%s" % (err.splitlines()[-1] if err else ""))
-        print("  稍后重跑：git -C \"%s\" push" % lib.REPO)
+        print("  ⚠ 已本地提交，但 push 失败：%s" % (note.splitlines()[-1] if note else ""))
+        print("  稍后重跑：python \"%s\" --no-git 之后手动 push，或" % __file__)
+        print("  git -C \"%s\" -c http.curloptResolve=github.com:443:140.82.113.3 push origin master" % lib.REPO)
 
 
 if __name__ == "__main__":
