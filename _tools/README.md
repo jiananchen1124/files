@@ -12,25 +12,41 @@
 | `index.html` | **生成物** | ❌ 不要手改，会被覆盖 |
 | `_tools/*.py` | 工具 | — |
 
+## 页面分两层
+
+| 层 | 放什么 | 命令 |
+|---|---|---|
+| 定版分区（6 个板块） | 用户确认要用的那一版、正式交付物 | `--board` + `--group` |
+| 缓存区（最下方，虚线隔开） | 历史版本、中间稿、每日自动快照、模板样例、作废项目 | `--cache` |
+
+同一份文件后来定为定版：再跑一次 `publish.py` 给 `--board/--group`，它会从缓存区挪走。
+
 ## 日常只需要一条命令
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'
+
+# 定版
 python "D:\个人知识库\03_输出报告\_github_pages\_tools\publish.py" "D:\某个\新报告.html" --board 抖音运营 --group 内容营销 --title "标题"
+
+# 非定版（进缓存区，默认子目录「草稿与中间版」）
+python "D:\个人知识库\03_输出报告\_github_pages\_tools\publish.py" "D:\某个\旧版.html" --cache --group 历史快照
 ```
 
 它会：算 id（原文件名 md5 前 10 位）→ 复制成 `<id>.html` → 更新 manifest → 重建 index
 → commit → push → 打印直链。
 
 - 同一份文件重生成：**文件名别改**，同 id 会原地覆盖，不会出现两个版本。
-- 想换板块/子目录：再跑一次 publish 指定新的即可（会自动从旧位置移走）。
+- 同名不同文件的（比如多处各有一个 `index.html`），第二个起自动按「文件名 + 路径」另算 id。
 - 只看不改：加 `--dry-run`；只改本地不提交：加 `--no-git`。
 
 ## 其他命令
 
 ```powershell
-python _tools\build.py      # 只重建 index.html
-python _tools\report.py     # 列出还没进总链接的 HTML（按时间倒序 + 建议板块）
+python _tools\build.py            # 只重建 index.html
+python _tools\report.py           # 列出还没进总链接的 HTML（按时间倒序 + 建议板块）
+python _tools\scan_import.py      # 全盘演练：还有哪些没归档、会进哪个缓存子目录
+python _tools\scan_import.py --apply   # 真扫进缓存区（按内容哈希去重，不动定版分区）
 ```
 
 ## 板块 / 子目录
@@ -41,6 +57,7 @@ python _tools\report.py     # 列出还没进总链接的 HTML（按时间倒序
 - 产品开发：产品线与品类
 - 供应链：库存与看板
 - 其他：工具与技能 · 未分类
+- 缓存（非定版）：历史快照 · 草稿与中间版 · 模板与样例 · 旧项目
 
 要加板块/子目录：改 `manifest.json` 里的 `boards` 结构（id 依次 `b0..bn`、子目录 `sN-M`），再 `build.py`。
 
