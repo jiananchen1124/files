@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 认知地图 · 三层骨架 四根柱子 ＋ 落地路线</title>
+<style>
+:root{
+  --bg:#ffffff;
+  --paper:#f5f6f6;
+  --ink:#212121;
+  --ink2:#5f5f5f;
+  --ink3:#939393;
+  --line:#e3e7e6;
+  --line2:#eef1f0;
+  --th:#F3FAF9;
+  --red:#C00000;
+  --teal:#0D7F84;
+  --teal-l:#2BB7B3;
+  --teal-bg:#F3FAF9;
+  --dark:#212121;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--paper);
+  font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",-apple-system,sans-serif;
+  color:var(--ink);line-height:1.8;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1060px;margin:0 auto;padding:52px 44px 88px;background:var(--bg)}
+
+/* ══ 头部 ══ */
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;
+  border-bottom:2px solid var(--ink);padding-bottom:30px}
+.hd-l .kick{font-size:12.5px;letter-spacing:.18em;color:var(--teal);font-weight:700;margin-bottom:14px}
+h1{font-size:42px;line-height:1.2;font-weight:700;letter-spacing:-.02em}
+h1 span{color:var(--teal)}
+.hd-l .sub{font-size:17px;color:var(--ink2);margin-top:16px;letter-spacing:.02em}
+.hd-l .redbar{width:52px;height:4px;background:var(--red);margin:20px 0 0}
+.hd-r{flex:0 0 auto;text-align:right;font-size:12.5px;color:var(--ink3);line-height:2;padding-top:8px}
+.hd-r b{display:block;color:var(--ink2);font-weight:700;font-size:13px;letter-spacing:.06em}
+
+/* ══ 读法 ══ */
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:34px;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.read div{padding:18px 22px}
+.read div+div{border-left:1px solid var(--line)}
+.read .k{font-size:11.5px;letter-spacing:.14em;color:var(--teal);font-weight:700;margin-bottom:6px}
+.read p{font-size:14.5px;line-height:1.7;color:var(--ink2);margin:0}
+.read p b{color:var(--ink)}
+
+/* ══ 主体地图 ══ */
+.map{margin-top:34px;padding:34px 30px 0;background:#fbfcfc;border:1px solid var(--line)}
+
+/* 柱子 */
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:stretch}
+.pl{background:#fff;border:1px solid var(--line);border-top:3px solid var(--teal);padding:16px 16px 15px;
+  display:flex;flex-direction:column}
+.pl:nth-child(4){border-top-color:var(--red)}
+.pl-n{font-size:11px;font-weight:700;color:var(--ink3);letter-spacing:.14em;margin-bottom:8px}
+.pl-t{font-size:18px;font-weight:700;color:var(--ink);line-height:1.3}
+.pl-t small{display:block;font-size:12px;font-weight:400;color:var(--teal);letter-spacing:.06em;margin-top:3px}
+.pl:nth-child(4) .pl-t small{color:var(--red)}
+.pl-d{font-size:13px;line-height:1.65;color:var(--ink2);margin-top:9px;flex:1}
+.pl-o{font-size:11px;line-height:1.95;color:var(--ink3);border-top:1px solid var(--line2);
+  padding-top:9px;margin-top:12px}
+.pl-o span{display:block;letter-spacing:.02em}
+.pl-o b{display:block;color:var(--ink);font-weight:700;margin-top:1px}
+
+/* 柱 → 层 的连接说明 */
+.deck{display:flex;justify-content:space-between;align-items:center;gap:20px;
+  padding:13px 0 12px;font-size:12px;color:var(--ink3);letter-spacing:.04em}
+.deck .l{color:var(--teal);font-weight:700;font-size:12px}
+.deck .r{color:var(--ink2)}
+
+/* 金字塔三层 */
+.pyr{display:flex;flex-direction:column;align-items:center;gap:7px;padding-bottom:0}
+.lay{display:grid;grid-template-columns:150px 1fr;gap:24px;align-items:center;
+  padding:19px 26px;background:#fff;border:1px solid var(--line)}
+.l3{width:70%}
+.l2{width:85%}
+.l1{width:100%;background:var(--dark);border-color:var(--dark);padding:24px 26px}
+.lay-k{display:flex;flex-direction:column;gap:2px}
+.lv{font-size:10.5px;letter-spacing:.16em;color:var(--teal);font-weight:700}
+.nm{font-size:24px;font-weight:700;color:var(--ink);letter-spacing:-.01em;line-height:1.2}
+.lay-b{min-width:0}
+.lay-c{font-size:14px;line-height:1.85;color:var(--ink2)}
+.lay-c .tag{display:inline-block;font-size:10.5px;font-weight:700;color:var(--teal);
+  border:1px solid var(--teal);padding:0 5px;margin-right:8px;line-height:1.5;
+  vertical-align:1px;letter-spacing:.06em}
+.lay-c em{font-style:normal;color:var(--ink);font-weight:700}
+.lay-r{margin-top:6px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.lay-r b{font-size:13px;color:var(--ink);font-weight:700;white-space:nowrap}
+.lay-r b::before{content:"\2192";color:var(--teal-l);margin-right:6px;font-weight:400}
+.lay-r span{font-size:12.5px;color:var(--ink3);line-height:1.6}
+.l1 .lv{color:var(--teal-l)}
+.l1 .nm{color:#fff}
+.l1 .lay-c{color:rgba(255,255,255,.66)}
+.l1 .lay-c .tag{color:var(--teal-l);border-color:rgba(43,183,179,.55)}
+.l1 .lay-c em{color:#fff}
+.l1 .lay-r b{color:#fff}
+.l1 .lay-r span{color:rgba(255,255,255,.5)}
+
+/* ══ 通用区块 ══ */
+section{margin-top:64px}
+h2{font-size:26px;font-weight:700;letter-spacing:-.01em;position:relative;padding-left:19px;
+  margin-bottom:7px;line-height:1.35}
+h2::before{content:"";position:absolute;left:0;top:5px;bottom:5px;width:4px;background:var(--teal)}
+h2 em{font-style:normal;color:var(--red)}
+.sec-note{font-size:14px;color:var(--ink3);padding-left:19px;margin-bottom:24px;line-height:1.7}
+p{font-size:15.5px;line-height:1.85;color:var(--ink2);margin-bottom:12px}
+b,strong{color:var(--ink);font-weight:700}
+.hl{color:var(--red);font-weight:700}
+
+/* 四柱详解 */
+.p4{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:8px}
+.p4c{border:1px solid var(--line);padding:20px 22px;background:#fff}
+.p4c .top{display:flex;align-items:baseline;gap:10px;padding-bottom:11px;
+  border-bottom:1px solid var(--line2);margin-bottom:13px}
+.p4c .no{font-size:11px;font-weight:700;color:#fff;background:var(--teal);padding:1px 7px;letter-spacing:.06em}
+.p4c:nth-child(4) .no{background:var(--red)}
+.p4c .nm2{font-size:17px;font-weight:700;color:var(--ink)}
+.p4c .nm2 small{font-size:11.5px;font-weight:400;color:var(--ink3);margin-left:6px}
+.p4r{display:flex;gap:12px;margin-bottom:8px}
+.p4r:last-child{margin-bottom:0}
+.p4k{flex:0 0 56px;font-size:11.5px;font-weight:700;color:var(--teal);letter-spacing:.06em;padding-top:3px}
+.p4v{flex:1;font-size:14px;line-height:1.7;color:var(--ink2)}
+.p4v b{color:var(--ink)}
+.miss{background:#fdf7f7;border-left:2px solid var(--red);padding:9px 12px;font-size:13.5px;
+  line-height:1.65;color:var(--ink2);margin-top:11px}
+.miss::before{content:"缺了它";display:block;font-size:10.5px;letter-spacing:.12em;color:var(--red);
+  font-weight:700;margin-bottom:3px}
+
+/* 三层表 */
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+th{background:var(--th);text-align:left;font-size:12px;font-weight:700;color:var(--ink2);
+  padding:11px 14px;letter-spacing:.05em;border-bottom:2px solid var(--ink)}
+td{padding:12px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.65;
+  vertical-align:top}
+td:first-child{color:var(--ink);font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td.no2{color:var(--red)}
+
+/* 顺序 */
+.order{margin-top:10px;border:1px solid var(--line)}
+.oi{display:grid;grid-template-columns:54px 142px 1fr 92px;gap:18px;align-items:center;
+  padding:15px 20px;border-bottom:1px solid var(--line)}
+.oi:last-child{border-bottom:none}
+.oi .bar{height:26px;width:100%;display:flex;align-items:center;justify-content:center;color:#fff;
+  font-size:11px;font-weight:700;letter-spacing:.06em}
+.oi .n{font-size:11px;font-weight:700;color:var(--ink3);letter-spacing:.1em}
+.oi .t{font-size:15.5px;font-weight:700;color:var(--ink);line-height:1.4}
+.oi .t small{display:block;font-size:12.5px;font-weight:400;color:var(--ink3);margin-top:2px}
+.oi .d{font-size:13.5px;line-height:1.65;color:var(--ink2)}
+.oi.last .t{color:var(--red)}
+
+/* 实例 */
+.case{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line);
+  border-top:3px solid var(--teal);margin-top:8px}
+.cs{padding:20px 18px;position:relative}
+.cs+.cs{border-left:1px solid var(--line)}
+.cs .no{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:var(--teal);margin-bottom:7px}
+.cs .t{font-size:15.5px;font-weight:700;color:var(--ink);margin-bottom:8px}
+.cs p{font-size:13.5px;line-height:1.7;color:var(--ink2);margin:0}
+.case-foot{border:1px solid var(--line);border-top:none;padding:14px 20px;font-size:13.5px;
+  line-height:1.7;color:var(--ink2);background:var(--teal-bg)}
+.case-foot b{color:var(--ink)}
+
+/* 铁律 */
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--ink);margin-top:8px}
+.rl{padding:24px 26px}
+.rl+.rl{border-left:1px solid var(--ink)}
+.rl .k{font-size:10.5px;letter-spacing:.16em;color:var(--red);font-weight:700;margin-bottom:9px}
+.rl .t{font-size:18px;font-weight:700;color:var(--ink);line-height:1.45;margin-bottom:9px}
+.rl p{font-size:14px;line-height:1.75;color:var(--ink2);margin:0}
+
+/* ══ 跳转 ══ */
+.jump{display:flex;gap:14px;align-items:center;margin-top:24px;font-size:13px;flex-wrap:wrap}
+.jump a{color:var(--teal);text-decoration:none;font-weight:700;
+  border-bottom:1px solid rgba(13,127,132,.28);padding-bottom:1px}
+.jump a:hover{border-bottom-color:var(--teal)}
+.jump span{color:var(--line)}
+
+/* ══ 第二部分 分隔 ══ */
+.part2{background:var(--dark);padding:38px 40px;margin-top:78px}
+.part2 .k{font-size:11px;letter-spacing:.2em;color:var(--teal-l);font-weight:700}
+.part2 h2{color:#fff;font-size:29px;padding:0;margin:13px 0 0;line-height:1.35}
+.part2 h2::before{display:none}
+.part2 p{color:rgba(255,255,255,.62);font-size:15px;line-height:1.8;margin:13px 0 0;max-width:790px}
+
+/* ══ 漏斗 ══ */
+.funnel{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.fs{background:#fff;border:1px solid var(--line);padding:15px 12px;text-align:center;position:relative}
+.fs:not(:last-child)::after{content:"";position:absolute;right:-9px;top:50%;width:9px;height:9px;
+  border-top:1.5px solid var(--ink3);border-right:1.5px solid var(--ink3);
+  transform:translateY(-50%) rotate(45deg);z-index:2}
+.fs .lb{font-size:11.5px;color:var(--ink3);line-height:1.55;min-height:36px;display:flex;
+  align-items:flex-end;justify-content:center}
+.fs .n{font-size:38px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;margin-top:4px}
+.fs.c1 .n{color:var(--ink)}
+.fs.c2 .n{color:#6d6d6d}
+.fs.c3 .n{color:#3E979B}
+.fs.c4{background:var(--teal);border-color:var(--teal)}
+.fs.c4 .lb{color:rgba(255,255,255,.78)}
+.fs.c4 .n{color:#fff}
+.fs .tagx{display:inline-block;font-size:10.5px;font-weight:700;color:#fff;background:var(--red);
+  padding:1px 7px;margin-top:7px;letter-spacing:.06em}
+
+/* ══ 淘汰原因 ══ */
+.reasons{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.rs{border:1px solid var(--line);padding:16px 18px;background:#fff}
+.rs .t{font-size:13.5px;font-weight:700;color:var(--ink);padding-bottom:9px;
+  border-bottom:1px solid var(--line2);margin-bottom:10px}
+.rs .t span{color:var(--teal);font-size:11.5px;font-weight:700;letter-spacing:.08em;margin-right:6px}
+.rs ul{list-style:none}
+.rs li{font-size:13.5px;line-height:1.7;color:var(--ink2);padding-left:15px;position:relative;margin-bottom:4px}
+.rs li::before{content:"";position:absolute;left:3px;top:10px;width:4px;height:4px;
+  background:var(--ink3);border-radius:50%}
+.rs .ex{margin-top:10px;font-size:12.5px;color:var(--ink2);line-height:1.6;padding-top:9px;
+  border-top:1px dashed var(--line)}
+.rs .ex b{color:var(--red);font-weight:700}
+
+/* ══ 四象限 ══ */
+.quad-w{position:relative;margin-top:12px}
+.ax-t{font-size:11.5px;color:var(--ink3);letter-spacing:.06em;margin-bottom:8px}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.q{border:1px solid var(--line);padding:16px 18px;min-height:126px;background:#fff}
+.q.on{border:2px solid var(--teal);background:var(--teal-bg)}
+.q.off{background:#fbfbfb}
+.q .t{font-size:14.5px;font-weight:700;color:var(--ink);margin-bottom:4px}
+.q .s{font-size:11.5px;color:var(--ink3);margin-bottom:9px;letter-spacing:.03em}
+.q p{font-size:13px;line-height:1.68;color:var(--ink2);margin:0}
+.q.on .t{color:var(--teal)}
+.ax-x{display:flex;justify-content:space-between;gap:20px;margin-top:9px;
+  font-size:11.5px;color:var(--ink3);letter-spacing:.06em}
+
+/* ══ 成本对照 ══ */
+.cost{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);margin-top:8px}
+.cost>div{padding:18px 20px}
+.cost .in{background:#fcfdfd}
+.cost .out{background:#fdf9f9;border-left:1px solid var(--line)}
+.cost .h{font-size:13px;font-weight:700;letter-spacing:.06em;margin-bottom:11px;
+  padding-bottom:8px;border-bottom:1px solid var(--line2)}
+.cost .in .h{color:var(--teal)}
+.cost .out .h{color:var(--red)}
+.cost li{list-style:none;font-size:13.5px;line-height:1.7;color:var(--ink2);
+  padding:6px 0 6px 16px;position:relative}
+.cost li::before{content:"+";position:absolute;left:2px;color:var(--teal);font-weight:700}
+.cost .out li::before{content:"−";color:var(--red)}
+.cost li b{color:var(--ink)}
+.cost .note{margin-top:11px;padding-top:10px;border-top:1px dashed var(--line);
+  font-size:12.5px;line-height:1.7;color:var(--ink3)}
+
+/* ══ 权重条 ══ */
+.wbar{display:flex;height:46px;border:1px solid var(--line);margin-top:10px}
+.wbar div{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:#fff;font-size:11px;line-height:1.3;text-align:center}
+.wbar b{font-size:14.5px;font-weight:700;letter-spacing:.02em}
+.wlegend{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.wl .k{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:3px}
+.wl .k span{display:inline-block;width:9px;height:9px;margin-right:6px;vertical-align:1px}
+.wl p{font-size:12.5px;line-height:1.65;color:var(--ink2);margin:0}
+
+/* ══ 取舍表 ══ */
+.keep td:first-child{font-weight:700;white-space:normal;color:var(--ink)}
+.keep .y{color:var(--teal);font-weight:700;white-space:nowrap}
+.keep .n{color:var(--red);font-weight:700;white-space:nowrap}
+.keep .h{color:var(--ink);font-weight:400}
+
+/* 清单 */
+.check{list-style:none;margin-top:6px}
+.check li{position:relative;padding:13px 0 13px 32px;font-size:15px;line-height:1.75;
+  color:var(--ink2);border-bottom:1px solid var(--line2)}
+.check li:last-child{border-bottom:none}
+.check li b{color:var(--ink)}
+.check li::before{content:"";position:absolute;left:2px;top:20px;width:12px;height:12px;
+  border:1.5px solid var(--ink3)}
+.check.red li::before{content:"×";border:none;width:auto;height:auto;left:1px;top:13px;
+  font-size:17px;font-weight:700;line-height:1;color:var(--red)}
+
+/* 收尾 */
+.end{margin-top:60px;border-top:1px solid var(--line);padding-top:20px;
+  display:flex;justify-content:space-between;gap:20px;font-size:12px;color:var(--ink3);
+  letter-spacing:.03em}
+
+@media (max-width:900px){
+  .wrap{padding:34px 20px 60px}
+  h1{font-size:30px}
+  .hd{flex-direction:column;gap:18px}
+  .hd-r{text-align:left}
+  .read{grid-template-columns:1fr}
+  .read div+div{border-left:none;border-top:1px solid var(--line)}
+  .pillars{grid-template-columns:1fr 1fr}
+  .map{padding:24px 16px 0}
+  .l3,.l2,.l1{width:100%}
+  .lay{grid-template-columns:1fr;gap:10px}
+  .lay-r{margin-top:4px}
+  .p4,.rules,.case{grid-template-columns:1fr}
+  .cs+.cs{border-left:none;border-top:1px solid var(--line)}
+  .rl+.rl{border-left:none;border-top:1px solid var(--ink)}
+  .oi{grid-template-columns:1fr;gap:8px}
+  .oi .bar{width:100%!important}
+  .oi .v{text-align:left}
+  .part2{padding:26px 20px;margin-top:48px}
+  .part2 h2{font-size:22px}
+  .funnel{grid-template-columns:1fr 1fr}
+  .reasons{grid-template-columns:1fr}
+  .quad{grid-template-columns:1fr}
+  .quad-w{padding-left:0}
+  .cost{grid-template-columns:1fr}
+  .cost .out{border-left:none;border-top:1px solid var(--line)}
+  .wbar{height:auto;flex-direction:column}
+  .wbar div{width:100%!important;height:38px}
+  .wlegend{grid-template-columns:1fr 1fr}
+  .end{flex-direction:column;gap:4px}
+}
+@media print{
+  body{background:#fff}
+  .wrap{max-width:none;padding:0}
+  .pl,.p4c,.oi,.cs,.rl{break-inside:avoid}
+  .map,.case,.rules{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ════════ 头部 ════════ -->
+<div class="hd">
+  <div class="hd-l">
+    <div class="kick">认知地图 · 落地路线</div>
+    <h1>AI <span>认知地图</span></h1>
+    <div class="sub">上半页：三层是骨架，四根柱子往上盖　·　下半页：从老板这边，怎么把它推下去</div>
+    <div class="redbar"></div>
+  </div>
+  <div class="hd-r">
+    <b>版本 2026-11</b>
+    每个季度过一遍<br>
+    工具会换代，图也要改
+  </div>
+</div>
+
+<div class="read">
+  <div>
+    <div class="k">怎么读</div>
+    <p><b>从下往上看。</b>大模型是地基，工具是入口，工作台才是真正干活的桌面。</p>
+  </div>
+  <div>
+    <div class="k">四根柱在哪</div>
+    <p><b>盖在第 3 层上。</b>没有工作台，接口和自动化都无从谈起。</p>
+  </div>
+  <div>
+    <div class="k">怎么用</div>
+    <p><b>缺什么补什么。</b>哪根柱子空着，你的活就卡在哪一步。</p>
+  </div>
+</div>
+
+<nav class="jump">
+  <a href="#sec-map">① 认知地图 · 结构长什么样</a>
+  <span>·</span>
+  <a href="#p2">② 落地路线 · 从老板这边怎么推</a>
+</nav>
+
+<!-- ════════ 主体地图 ════════ -->
+<div class="map" id="sec-map">
+
+  <!-- 四根柱子 -->
+  <div class="pillars">
+    <div class="pl">
+      <div class="pl-n">柱 01</div>
+      <div class="pl-t">Skill 技能<small>把活写成做法</small></div>
+      <div class="pl-d">把一类活的做法固定下来，下次不用重新教一遍。</div>
+      <div class="pl-o"><span>单位 · 复用几次</span><b>输出 · 怎么干</b></div>
+    </div>
+    <div class="pl">
+      <div class="pl-n">柱 02</div>
+      <div class="pl-t">知识库<small>你的口径和标准</small></div>
+      <div class="pl-d">口径、模板、字段、指标解释——让它答得像你们公司的人。</div>
+      <div class="pl-o"><span>单位 · 多少份文档</span><b>输出 · 能不能引用</b></div>
+    </div>
+    <div class="pl">
+      <div class="pl-n">柱 03</div>
+      <div class="pl-t">接口<small>让它自己去取</small></div>
+      <div class="pl-d">对接后台、表格、系统，数据不用你再手动搬一遍。</div>
+      <div class="pl-o"><span>单位 · 对接几个系统</span><b>输出 · 能否替你干</b></div>
+    </div>
+    <div class="pl">
+      <div class="pl-n">柱 04</div>
+      <div class="pl-t">自动化<small>不用人管</small></div>
+      <div class="pl-d">到点自己跑，跑完自己发。人只在出错时出现。</div>
+      <div class="pl-o"><span>单位 · 跑几轮不用人</span><b>输出 · 我用不用管</b></div>
+    </div>
+  </div>
+
+  <div class="deck">
+    <div class="l">四根柱子盖在第 3 层上 · 缺什么补什么</div>
+    <div class="r">先有工作台，才谈得上四根柱子</div>
+  </div>
+
+  <!-- 三层骨架 -->
+  <div class="pyr">
+    <div class="lay l3">
+      <div class="lay-k"><span class="lv">第 3 层</span><span class="nm">工作台</span></div>
+      <div class="lay-b">
+        <div class="lay-c"><span class="tag">通用</span>WorkBuddy · DeepSeek Harness · 扣子 Coze · Dify</div>
+        <div class="lay-r"><b>交给它一件活</b><span>你说要做成啥样，它做出来，随时改</span></div>
+      </div>
+    </div>
+    <div class="lay l2">
+      <div class="lay-k"><span class="lv">第 2 层</span><span class="nm">工具</span></div>
+      <div class="lay-b">
+        <div class="lay-c"><span class="tag">聊天</span>豆包 · 通义 · DeepSeek 官网 · Kimi · ChatGPT<br><span class="tag">办公</span>WPS AI · 飞书 · 钉钉 AI · 联想</div>
+        <div class="lay-r"><b>问一句，答一句</b><span>打开就能用，答的是别人说过的</span></div>
+      </div>
+    </div>
+    <div class="lay l1">
+      <div class="lay-k"><span class="lv">第 1 层</span><span class="nm">大模型</span></div>
+      <div class="lay-b">
+        <div class="lay-c"><span class="tag">国外</span>GPT · Claude · Gemini<br><span class="tag">国内</span>DeepSeek · 通义千问 · 豆包 · Kimi · 文心 · 智谱</div>
+        <div class="lay-r"><b>你摸不到它</b><span>只能通过上面那层去用</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ════════ 四柱详解 ════════ -->
+<section>
+  <h2>四根柱子，各自管什么</h2>
+  <p class="sec-note">判断一个 AI 方案到底行不行，就看这四根柱子立了几根。缺哪根，活就卡在哪一步。</p>
+
+  <div class="p4">
+    <div class="p4c">
+      <div class="top"><span class="no">01</span><span class="nm2">Skill 技能<small>怎么干</small></span></div>
+      <div class="p4r"><div class="p4k">单位</div><div class="p4v">一份 Skill 文件，能被复用几次</div></div>
+      <div class="p4r"><div class="p4k">输出</div><div class="p4v"><b>一套可执行的做法</b>——先干什么、后干什么、什么算做完</div></div>
+      <div class="p4r"><div class="p4k">好比</div><div class="p4v">老师傅带徒弟时说的那套“你按我这个顺序来”</div></div>
+      <div class="miss">每次都得从头教一遍，同样的活做十次还是十个样。</div>
+    </div>
+
+    <div class="p4c">
+      <div class="top"><span class="no">02</span><span class="nm2">知识库<small>能不能用</small></span></div>
+      <div class="p4r"><div class="p4k">单位</div><div class="p4v">有多少份真能用的文档，不是有多少份存着</div></div>
+      <div class="p4r"><div class="p4k">输出</div><div class="p4v"><b>可引用的判断依据</b>——口径、字段、模板、指标解释</div></div>
+      <div class="p4r"><div class="p4k">好比</div><div class="p4v">新同事入职时最想要的那本“我们这儿到底怎么算”</div></div>
+      <div class="miss">它答得挺对，但不对你们的路——因为它不知道你们的口径。</div>
+    </div>
+
+    <div class="p4c">
+      <div class="top"><span class="no">03</span><span class="nm2">接口<small>能不能替你去干</small></span></div>
+      <div class="p4r"><div class="p4k">单位</div><div class="p4v">能对接几个系统：后台、表格、审批、ERP</div></div>
+      <div class="p4r"><div class="p4k">输出</div><div class="p4v"><b>通路</b>——自己取数、自己写回、自己提交</div></div>
+      <div class="p4r"><div class="p4k">好比</div><div class="p4v">从“你告诉我数”变成“你自己去看”</div></div>
+      <div class="miss">数据还得你手动导、手动贴，一次一两个小时，出错还得重来。</div>
+    </div>
+
+    <div class="p4c">
+      <div class="top"><span class="no">04</span><span class="nm2">自动化<small>用不用人管</small></span></div>
+      <div class="p4r"><div class="p4k">单位</div><div class="p4v">能无人值守跑几轮不出事</div></div>
+      <div class="p4r"><div class="p4k">输出</div><div class="p4v"><b>不用人在场的产出</b>——到点跑、跑完发、出错叫人</div></div>
+      <div class="p4r"><div class="p4k">好比</div><div class="p4v">从“我每天记得去做”变成“它自己会做”</div></div>
+      <div class="miss">每次都要你点一下。人一忙、一休假，这条线就断了。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ 三层详解 ════════ -->
+<section>
+  <h2>三层的界，划在哪里</h2>
+  <p class="sec-note">很多人把三层混成一件事，结果是拿工具干工作台的活，干不出来就说 AI 不行。这三层的分工必须分清。</p>
+
+  <table>
+    <thead>
+      <tr><th style="width:104px">层</th><th style="width:246px">代表</th><th>它能给你什么</th><th style="width:196px">别指望它</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>第 3 层<br>工作台</td>
+        <td>WorkBuddy · DeepSeek Harness · 扣子 Coze · Dify</td>
+        <td>你说要做成什么样，它做出东西来，还能按你的意见改；能接文件、能跑多步、能装 Skill。</td>
+        <td class="no2">判断不了什么算“做对”。</td>
+      </tr>
+      <tr>
+        <td>第 2 层<br>工具</td>
+        <td>聊天类：豆包 · 通义 · DeepSeek 官网 · Kimi · ChatGPT<br>办公类：WPS AI · 飞书 · 钉钉 AI</td>
+        <td>打开就能用，问一句答一句，查资料、改文字、想标题，够快。</td>
+        <td class="no2">不知道你们的口径；一次只办一件事，办不了流程。</td>
+      </tr>
+      <tr>
+        <td>第 1 层<br>大模型</td>
+        <td>国外：GPT · Claude · Gemini<br>国内：DeepSeek · 通义千问 · 豆包 · Kimi · 文心 · 智谱</td>
+        <td>能力的天花板在这里——它有多聪明，上面两层就有多聪明。</td>
+        <td class="no2">你摸不到它。没有账号、没有界面、没有记忆。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p style="margin-top:20px">一句话记住：<b>第 1 层决定上限，第 2 层决定门槛，第 3 层决定你能不能真把活交出去。</b>所以真正拉开差距的不是“用哪个模型”，而是有没有一个第 3 层。</p>
+</section>
+
+<!-- ════════ 顺序 ════════ -->
+<section>
+  <h2>顺序不能倒：<em>越往后越值钱</em></h2>
+  <p class="sec-note">四根柱子有先后。跳过前两根直接上自动化，跑得越快，错得越多。</p>
+
+  <div class="order">
+    <div class="oi">
+      <div class="n">第 1 步</div>
+      <div class="t">Skill 技能<small>最便宜</small></div>
+      <div class="d">把一类活的做法写下来。改一次，所有用到它的地方一起变。</div>
+      <div class="bar" style="background:#7FB8BB">成本最低</div>
+    </div>
+    <div class="oi">
+      <div class="n">第 2 步</div>
+      <div class="t">知识库<small>开始有复利</small></div>
+      <div class="d">口径、模板、标准放进去，全团队共享。一个人整理，所有人受益。</div>
+      <div class="bar" style="background:#3E979B">成本低</div>
+    </div>
+    <div class="oi">
+      <div class="n">第 3 步</div>
+      <div class="t">接口<small>要 IT 配合</small></div>
+      <div class="d">能自己取数、自己写回系统。这一步开始需要别人帮忙，推起来最慢。</div>
+      <div class="bar" style="background:#1A8287">成本中</div>
+    </div>
+    <div class="oi last">
+      <div class="n">第 4 步</div>
+      <div class="t">自动化<small>最值钱</small></div>
+      <div class="d">到点自己跑，人不插手。前面三步齐了，这一步才立得住。</div>
+      <div class="bar" style="background:#C00000">价值最高</div>
+    </div>
+  </div>
+
+  <p style="margin-top:20px">判断一个活值不值得自动化，看三个条件：<b>高频</b>（每周至少一次）、<b>规则清楚</b>（好坏有明确标准）、<b>错了不至于出大事</b>。三个都满足，才值得往第 4 步推。</p>
+</section>
+
+<!-- ════════ 实例 ════════ -->
+<section>
+  <h2>实例：每月月报，四柱一起上</h2>
+  <p class="sec-note">同一件活，从"我做"到"它做"，四根柱子各自负责一段。</p>
+
+  <div class="case">
+    <div class="cs">
+      <div class="no">柱 01 · SKILL</div>
+      <div class="t">说清楚怎么算</div>
+      <p>哪几只表、要哪几个数、什么算错了、错了怎么标。写一次，以后每月都用它。</p>
+    </div>
+    <div class="cs">
+      <div class="no">柱 02 · 知识库</div>
+      <div class="t">把口径放进去</div>
+      <p>字段说明、上报模板、指标解释、往期口径变更记录——让它算得像干了三年的老人。</p>
+    </div>
+    <div class="cs">
+      <div class="no">柱 03 · 接口</div>
+      <div class="t">自己去取数</div>
+      <p>自己去拉数据接口，自己把数填进模板。不用你导一遍、贴一遍、核一遍。</p>
+    </div>
+    <div class="cs">
+      <div class="no">柱 04 · 自动化</div>
+      <div class="t">到点自己跑</div>
+      <p>每月 1 号早上 8 点自己跑完，结果发到该发的地方。人不叫它，它也跑。</p>
+    </div>
+  </div>
+  <div class="case-foot">
+    <b>四柱缺一根，最后一步都立不住。</b>没有 Skill，它每次算的口径都不一样；没有知识库，它算得快但算错；没有接口，数据还得你手动搬。四根齐了，才叫“一件活从头到尾不用人管”。
+  </div>
+</section>
+
+<!-- ════════ 铁律 ════════ -->
+<section>
+  <h2>两条铁律</h2>
+  <p class="sec-note">前面的都是方法，这两条是底线。</p>
+
+  <div class="rules">
+    <div class="rl">
+      <div class="k">铁律 01</div>
+      <div class="t">对外输出，必须有人签字</div>
+      <p>AI 改一遍，人再看一遍。对外的制度、通知、报价、公告，签字的人负责——AI 不会替你上仲裁庭。</p>
+    </div>
+    <div class="rl">
+      <div class="k">铁律 02</div>
+      <div class="t">顺序不能倒，别急着上自动化</div>
+      <p>Skill 和知识库没打好就上自动化，等于把错误固定下来，还让它每天自动跑一遍。跑得越稳，错得越一致。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ 第二部分 ════════ -->
+<div class="part2" id="p2">
+  <div class="k">第二部分</div>
+  <h2>从老板这边，怎么把它推下去</h2>
+  <p>上面那张图讲的是"它长什么样"，这一部分讲"怎么落地"。素材来自德勤的 AI 落地方法论——评估、路线图、治理三段式。但那是给几万人规模的企业写的，直接搬过来会太重。所以我做了一件事：把它拆开，标出哪些你们现在能用、哪些先别碰。</p>
+</div>
+
+<section>
+  <h2>一 · 先筛掉不做的，再谈怎么做好</h2>
+  <p class="sec-note">原案例是把 37 个候选场景压到 9 个。你们不需要 37 个，但三道过滤一道都不能省。</p>
+
+  <div class="funnel">
+    <div class="fs c1"><div class="lb">各部门报上来的<br>想做的场景</div><div class="n">37</div></div>
+    <div class="fs c2"><div class="lb">第一道：数据<br>能不能用</div><div class="n">18</div></div>
+    <div class="fs c3"><div class="lb">第二道：账<br>算不算得过来</div><div class="n">12</div></div>
+    <div class="fs c4"><div class="lb">第三道：跟今年<br>重点对不对得上</div><div class="n">9</div><div class="tagx">优先场景</div></div>
+  </div>
+
+  <div class="reasons">
+    <div class="rs">
+      <div class="t"><span>第一道</span>数据这一关</div>
+      <ul>
+        <li>关键数据拿不到，或者质量太差</li>
+        <li>数据在别的系统里，打通成本不合理</li>
+        <li>历史数据不够，没法验证效果</li>
+        <li>权限或合规上有障碍</li>
+      </ul>
+      <div class="ex"><b>淘汰典型：</b>靠人工录入的报表、拿不到的外部数据。</div>
+    </div>
+    <div class="rs">
+      <div class="t"><span>第二道</span>账这一关</div>
+      <ul>
+        <li>预估收益低于门槛</li>
+        <li>落地成本高，回收周期太长</li>
+        <li>好处说不清归谁，没法考核</li>
+        <li>有更省事的替代方案</li>
+      </ul>
+      <div class="ex"><b>淘汰典型：</b>ROI 不达标、成本过高、边际价值不明显的。</div>
+    </div>
+    <div class="rs">
+      <div class="t"><span>第三道</span>战略这一关</div>
+      <ul>
+        <li>跟公司今年的重点不一致</li>
+        <li>跨部门协同阻力大，推不动</li>
+        <li>抢资源时优先级排不上</li>
+        <li>做完了也复制不到别处</li>
+      </ul>
+      <div class="ex"><b>淘汰典型：</b>组织就绪度不足、形不成可复制能力的。</div>
+    </div>
+  </div>
+
+  <p style="margin-top:20px">三道里最容易漏掉的是第三道。<b>技术上完全行得通、演示起来也漂亮，但跟今年要打的那一仗没关系</b>——这种项目最耗预算，因为它永远不缺理由。</p>
+</section>
+
+<section>
+  <h2>二 · 用一张四象限，定先做哪个</h2>
+  <p class="sec-note">不要按"哪个最先进"排序，按"哪个最快能证明值不值"排序。</p>
+
+  <div class="quad-w">
+    <div class="ax-t">纵轴 · 业务价值（上高下低）</div>
+    <div class="quad">
+      <div class="q on">
+        <div class="t">优先试点池</div>
+        <div class="s">高价值 × 低复杂度</div>
+        <p>价值高、又不难做。<b>直接进 90 天试点</b>，快速验证，拿到结果再复制。</p>
+      </div>
+      <div class="q">
+        <div class="t">观察池</div>
+        <div class="s">高价值 × 高复杂度</div>
+        <p>值得做，但现在做不动。纳入观察，等数据或平台条件成熟再上。</p>
+      </div>
+      <div class="q off">
+        <div class="t">按需安排</div>
+        <div class="s">低价值 × 低复杂度</div>
+        <p>顺手能做，但别当项目。谁需要谁自己用。</p>
+      </div>
+      <div class="q off">
+        <div class="t">暂停池</div>
+        <div class="s">低价值 × 高复杂度</div>
+        <p>价值有限、坑还深。明确写进"暂不投入"，省得反复讨论。</p>
+      </div>
+    </div>
+    <div class="ax-x"><span>横轴 · 实施复杂度（数据依赖、模型难度、技术成本）　低</span><span>高 →</span></div>
+  </div>
+
+  <p><b>试点原则：小切口、高价值、可验证、可复制、可衡量。以 90 天为一个周期。</b></p>
+
+  <table style="margin-top:6px">
+    <thead><tr><th style="width:118px">落哪一格</th><th>放在这一格的活（举例）</th></tr></thead>
+    <tbody>
+      <tr><td style="color:#0D7F84">优先试点</td><td>合同要点抽取与风险提示 · 售后工单自动分类与优先级 · 会议纪要自动生成并提取行动项 · 报销单据审核与归类 · 客户线索去重与意向打分</td></tr>
+      <tr><td>观察池</td><td>供应链需求预测与库存优化 · 客户流失预测 · 智能定价与促销策略 · 跨部门经营归因分析</td></tr>
+      <tr><td>暂停池</td><td>全量历史数据重建与治理 · 自研模型 · 跨系统深度集成改造 · 全自动决策闭环（高风险场景）</td></tr>
+    </tbody>
+  </table>
+
+  <p style="margin-top:18px">举个最典型的判断：<b>库存预测是块肥肉，但它在观察池，不在试点池。</b>价值高，复杂度也高——依赖三四年干净的历史数据、依赖多个系统的口径统一。很多公司拿它开局，然后卡死在数据上，一年过去只做出了一个演示。开局要挑那种"三个月能看到数"的活。</p>
+</section>
+
+<section>
+  <h2>三 · 算账时，必须扣掉三块看不见的成本</h2>
+  <p class="sec-note">老板签字之前，先问一句：这四项成本算进去没有。</p>
+
+  <div class="cost">
+    <div class="in">
+      <div class="h">可量化收益</div>
+      <ul>
+        <li><b>省工时</b>　减少人工操作时间，同样的人干更多的活</li>
+        <li><b>减损失</b>　降低出错返工、减少合规与风险损失</li>
+      </ul>
+      <div class="note">只统计这两项，就是老板最常听到的那句“效率提升 30%”——它没说花了多少。</div>
+    </div>
+    <div class="out">
+      <div class="h">全生命周期成本（常被漏掉）</div>
+      <ul>
+        <li><b>模型调用费</b>　按量计费，用得越多越贵</li>
+        <li><b>数据清洗</b>　准备、清洗、校验、标注，通常比想象的贵三倍</li>
+        <li><b>组织变更与培训</b>　流程要改、人要学、习惯要换</li>
+        <li><b>运维与审计</b>　系统要人盯着，出问题要人接</li>
+      </ul>
+    </div>
+  </div>
+
+  <p style="margin-top:20px"><b>净收益 = 可量化收益 − 全生命周期成本。</b>只算省下的工时，一定高估收益——这是老板最容易踩的坑，因为前三项都能在报价单上看到，第四项看不到。</p>
+  <p>最容易被跳过的是"组织变更与培训"。<span class="hl">凡是没把"人改习惯的成本"算进去的 ROI，都会在第七个月开始失真。</span>系统上线了、人不用，钱就白花了。</p>
+</section>
+
+<section>
+  <h2>四 · 人怎么配：谁提出、谁承接、谁考核</h2>
+  <p class="sec-note">这一节是给老板看的。AI 项目绝大多数不是死在技术上，是死在没有人为结果负责。</p>
+
+  <table>
+    <thead>
+      <tr><th style="width:150px">环节</th><th>业务负责人（业务线）</th><th>IT / 平台</th><th style="width:132px">最终考核谁</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>提需求 · 定优先级</td><td><b>主导</b>——提出来，说清楚要解决什么、值多少钱</td><td>咨询——评估技术可行性与影响</td><td style="color:#0D7F84">业务负责人</td></tr>
+      <tr><td>技术实现 · 上线</td><td>知会——看进展，不背实现</td><td><b>交付</b>——实现、测试、发布</td><td>IT / 平台</td></tr>
+      <tr><td>验收 · 运营优化</td><td><b>验收并负责运营</b>——用不用、好不好用，他说了算</td><td>支撑——平台维护、问题响应</td><td style="color:#0D7F84">业务负责人</td></tr>
+    </tbody>
+  </table>
+
+  <p style="margin-top:20px"><b>核心原则只有一句：业务拥有优先级，IT 只负责平台与集成能力。</b>顺序反了，项目就废了——IT 替业务排优先级，排出来的永远是"技术上好玩"的；业务旁观，上线之后就没人用。</p>
+  <p><span class="hl">AI 项目最常见的死法，是 IT 主导、业务旁观。</span>第二种死法是没有具名负责人：每个场景必须落到一个人的名字上，不能是"数字化推进小组"。小组负责协调，但小组不会为结果挨骂，所以小组也不会真的盯到底。</p>
+</section>
+
+<section>
+  <h2>五 · 治理嵌进流程，别另起一套审批</h2>
+  <p class="sec-note">三道关口，各卡一件事。治理不是加流程，是在原有节点上加检查。</p>
+
+  <div class="reasons">
+    <div class="rs">
+      <div class="t"><span>关口一</span>设计阶段</div>
+      <ul>
+        <li>合规性审查：这事能不能做</li>
+        <li>数据隐私红线：哪些字段不许碰</li>
+        <li>数据分级：谁能看、能看几级</li>
+      </ul>
+      <div class="ex"><b>谁签字：</b>业务负责人 + 法务 / 合规。</div>
+    </div>
+    <div class="rs">
+      <div class="t"><span>关口二</span>上线阶段</div>
+      <ul>
+        <li>安全测试：会不会被拿走数据</li>
+        <li>准确度评估：多少分才准上线</li>
+        <li>告知范围：谁知道这是 AI 出的</li>
+      </ul>
+      <div class="ex"><b>谁签字：</b>IT 负责人 + 业务负责人。</div>
+    </div>
+    <div class="rs">
+      <div class="t"><span>关口三</span>运行阶段</div>
+      <ul>
+        <li>效果漂移监控：上个月准，这个月还准吗</li>
+        <li>异常人工复核：错的谁来兜</li>
+        <li>问题上报路径：出事找谁，多久响应</li>
+      </ul>
+      <div class="ex"><b>谁签字：</b>运营负责人 + 人工复核岗。</div>
+    </div>
+  </div>
+
+  <p style="margin-top:20px">三道关里，最容易被省掉的是"人工复核"。<b>但兜底从来不是一段流程，是一个具体的人愿意在晚上八点接那个电话。</b>没有这个岗位，出事之后就是互相推——推到客户那里，就是信任问题。</p>
+</section>
+
+<section>
+  <h2>六 · 怎么验收：不看演示，看闭环</h2>
+  <p class="sec-note">MVP 验收的四个维度，权重是固定的。演示效果好、试用人数多，都不能替代验收。</p>
+
+  <div class="wbar">
+    <div style="width:40%;background:#0D7F84"><b>40%</b>业务流程闭环率</div>
+    <div style="width:30%;background:#2BA0A4"><b>30%</b>输出可用准确率</div>
+    <div style="width:20%;background:#5FB8BA;color:#12333a"><b>20%</b>出错时的兜底</div>
+    <div style="width:10%;background:#9BCFD0;color:#12333a"><b>10%</b>采纳与反馈</div>
+  </div>
+
+  <div class="wlegend">
+    <div class="wl"><div class="k"><span style="background:#0D7F84"></span>闭环</div><p>整条流程跑通的比例 ≥80%，关键节点 ≥5 个，连续三天稳定。</p></div>
+    <div class="wl"><div class="k"><span style="background:#2BA0A4"></span>准确</div><p>关键字段准确率 ≥95%，整体可用率 ≥85%（不用大改就能用）。</p></div>
+    <div class="wl"><div class="k"><span style="background:#5FB8BA"></span>兜底</div><p>出错能被发现、能被接管，接管后流程不断。</p></div>
+    <div class="wl"><div class="k"><span style="background:#9BCFD0"></span>采纳</div><p>真实业务里愿意用的人 ≥50%，不是试点期间来围观的。</p></div>
+  </div>
+
+  <p style="margin-top:20px"><b>验收只要三条硬门槛：闭环率 ≥80%、关键字段准确率 ≥95%、真实采纳率 ≥50%。</b>三条有一条不达标，就不叫成功，叫"还在验证"。这一条建议直接写进立项文件，因为项目一旦启动，标准就会被各种理由往下调。</p>
+</section>
+
+<section>
+  <h2>七 · 先划红线，再谈用起来</h2>
+  <p class="sec-note">四件事不划红线就别做，做了也不许上线。</p>
+
+  <ul class="check red">
+    <li><b>未经人工核验，直接对外答复客户。</b>一句话说错就是承诺，承诺是要赔的。</li>
+    <li><b>敏感数据未做安全评估就上云。</b>身份证、银行卡、薪资、病历——不出事是运气。</li>
+    <li><b>全自动执行高影响操作。</b>大额付款、签约、下单、调价，必须有人点最后那一下。</li>
+    <li><b>让 AI 出法律结论或人事处理结论。</b>它能给你问题和框架，结论必须是人写的、人签的。</li>
+  </ul>
+
+  <p style="margin-top:18px">后两条是给 HR 的：<b>录用、处分、淘汰，永远不要出现"系统判定"这四个字。</b>不是技术做不到，是法律和人心都不接受。</p>
+</section>
+
+<section>
+  <h2>八 · 这套方法论，你们能用的只有一半</h2>
+  <p class="sec-note">原案例是给几万人规模的企业写的。按你们的体量做减法，才不会变成一份没人执行的方案。</p>
+
+  <table class="keep">
+    <thead><tr><th style="width:250px">原文做法</th><th style="width:88px">能不能用</th><th>换成什么</th></tr></thead>
+    <tbody>
+      <tr><td>三道过滤：数据、ROI、战略</td><td class="y">必须用</td><td class="h">一道都不能省。但候选场景列 8–10 个就够，不用凑 37 个。</td></tr>
+      <tr><td>18 个月三段路线图</td><td class="y">用，压缩</td><td class="h">压成 12 个月：头 90 天只做验证，第 4–8 个月复制到第二批，最后四个月才谈规模化。</td></tr>
+      <tr><td>RACI 七行分工</td><td class="y">砍着用</td><td class="h">砍到三行就够：提需求、做实现、验收运营。关键是"考核谁"那一列不能空。</td></tr>
+      <tr><td>三道治理关口</td><td class="y">用，精简</td><td class="h">每道关留 3 条检查项，别做成 20 条的审批表，否则一定被绕过。</td></tr>
+      <tr><td>MVP 验收评分卡</td><td class="y">用，砍指标</td><td class="h">15 个二级指标砍到 6 个。留三个硬门槛：闭环率、准确率、采纳率。</td></tr>
+      <tr><td>价值树 / 全生命周期成本</td><td class="y">必须用</td><td class="h">老板算账就靠这个。特别是"组织变更与培训"那一项，别省。</td></tr>
+      <tr><td>共用能力平台（底座建设）</td><td class="n">先别碰</td><td class="h">指模型网关、向量库、数据连接器这类底座。这是给有十几个场景同时跑的企业用的——你们手上不到 3 个场景时，建平台是纯浪费。</td></tr>
+      <tr><td>全域规模化部署 / 跨系统深度集成</td><td class="n">先别碰</td><td class="h">等高价值场景稳定跑了半年，再谈打通。提前做整合，等于提前给自己上枷锁。</td></tr>
+      <tr><td>自研大模型</td><td class="n">不碰</td><td class="h">没有这个必要，也没有这个成本空间。用好现有模型就够。</td></tr>
+    </tbody>
+  </table>
+
+  <p style="margin-top:22px"><b>方法论不用全搬，但顺序不能改：先筛题，再配人，最后才买工具。</b>倒过来做——先买工具再找场景、先找场景再想谁负责——是绝大多数 AI 项目白花钱的原因，也是最容易避免的那一种。</p>
+</section>
+
+<div class="end">
+  <span>AI 认知地图 · 三层骨架 四根柱子 ＋ 落地路线（老板视角）</span>
+  <span>2026-11 · 每季度更新</span>
+</div>
+
+</div>
+</body>
+</html>

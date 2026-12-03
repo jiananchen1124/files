@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 实战分享 · 60 分钟讲稿大纲</title>
+<style>
+:root{
+  --bg:#ffffff;
+  --paper:#f6f7f7;
+  --ink:#212121;
+  --ink2:#5f5f5f;
+  --ink3:#939393;
+  --line:#e3e7e6;
+  --line2:#eef1f0;
+  --th:#F3FAF9;
+  --red:#C00000;
+  --teal:#0D7F84;
+  --teal-l:#2BB7B3;
+  --teal-bg:#F3FAF9;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--paper);
+  font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",-apple-system,sans-serif;
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  line-height:1.8;
+}
+.wrap{max-width:960px;margin:0 auto;padding:56px 40px 96px;background:var(--bg)}
+
+/* ── 头部 ── */
+.hd{border-bottom:2px solid var(--ink);padding-bottom:34px;margin-bottom:44px}
+.kick{font-size:12.5px;letter-spacing:.16em;color:var(--teal);font-weight:700;margin-bottom:18px}
+h1{font-size:40px;line-height:1.22;font-weight:700;letter-spacing:-.015em;color:var(--ink)}
+.hd .lede{font-size:17px;line-height:1.75;color:var(--ink2);margin-top:18px;max-width:760px}
+.hd .redbar{width:56px;height:4px;background:var(--red);margin:24px 0 22px}
+.meta{display:flex;flex-wrap:wrap;gap:10px 32px;font-size:13px;color:var(--ink3);margin-top:22px}
+.meta b{color:var(--ink2);font-weight:700}
+
+/* ── 定位卡 ── */
+.thesis{background:var(--teal-bg);border-left:4px solid var(--teal);padding:24px 28px;margin:34px 0 0}
+.thesis .lb{font-size:12px;letter-spacing:.14em;color:var(--teal);font-weight:700;margin-bottom:10px}
+.thesis p{font-size:18.5px;line-height:1.7;color:var(--ink);font-weight:700}
+.thesis p+p{font-size:15px;font-weight:400;color:var(--ink2);margin-top:10px}
+
+/* ── 目录 ── */
+.toc{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;margin:44px 0 8px;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:20px 0}
+.toc a{display:flex;gap:12px;align-items:baseline;text-decoration:none;color:var(--ink2);
+  font-size:14.5px;padding:7px 0;border-bottom:1px solid var(--line2)}
+.toc a:nth-last-child(-n+2){border-bottom:none}
+.toc a:hover{color:var(--teal)}
+.toc .no{font-size:12px;font-weight:700;color:var(--teal);font-variant-numeric:tabular-nums;flex:0 0 22px}
+
+/* ── 区块 ── */
+section{margin-top:62px;scroll-margin-top:24px}
+h2{font-size:27px;line-height:1.3;font-weight:700;letter-spacing:-.01em;position:relative;
+  padding-left:20px;margin-bottom:8px}
+h2::before{content:"";position:absolute;left:0;top:5px;bottom:5px;width:4px;background:var(--teal)}
+h2 em{font-style:normal;color:var(--red)}
+.sec-note{font-size:14.5px;color:var(--ink3);padding-left:20px;margin-bottom:26px;line-height:1.7}
+
+h3{font-size:17px;font-weight:700;color:var(--ink);margin:34px 0 12px;padding-bottom:8px;
+  border-bottom:1px solid var(--line)}
+p{font-size:16px;line-height:1.85;color:var(--ink2);margin-bottom:13px}
+b,strong{color:var(--ink);font-weight:700}
+.hl{color:var(--red);font-weight:700}
+
+/* ── 两栏对比 ── */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);margin-top:6px}
+.col{padding:24px 26px}
+.col+.col{border-left:1px solid var(--line)}
+.col .ct{font-size:13px;font-weight:700;letter-spacing:.08em;margin-bottom:14px;
+  padding-bottom:8px;border-bottom:1px solid var(--line2)}
+.col.no .ct{color:var(--ink3)}
+.col.yes .ct{color:var(--teal)}
+.col.yes{background:#fcfdfd}
+.col ul{list-style:none}
+.col li{font-size:15.5px;line-height:1.7;color:var(--ink2);padding:8px 0 8px 18px;position:relative}
+.col li::before{content:"—";position:absolute;left:0;color:var(--ink3)}
+.col.yes li::before{content:"·";color:var(--teal);font-weight:700;left:4px;font-size:18px}
+.col li b{display:block;color:var(--ink)}
+.col li span{font-size:13.5px;color:var(--ink3);display:block;margin-top:2px;line-height:1.6}
+
+/* ── 表格 ── */
+table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0 4px}
+th{background:var(--th);text-align:left;font-size:12.5px;font-weight:700;color:var(--ink2);
+  padding:11px 14px;letter-spacing:.05em;border-bottom:2px solid var(--ink)}
+td{padding:11px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6;
+  vertical-align:top;font-variant-numeric:tabular-nums}
+td:first-child{color:var(--ink);font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td .t{color:var(--teal);font-weight:700}
+
+/* ── 逐页要点卡 ── */
+.pg{border:1px solid var(--line);margin-bottom:14px;background:#fff}
+.pg-hd{display:flex;align-items:flex-start;gap:14px;padding:16px 20px 14px;
+  border-bottom:1px solid var(--line2);background:#fcfdfd}
+.pn{flex:0 0 auto;min-width:44px;height:24px;padding:0 8px;background:var(--teal);color:#fff;
+  font-size:12px;font-weight:700;line-height:24px;text-align:center;letter-spacing:.04em;
+  font-variant-numeric:tabular-nums}
+.pn.sec-tag{background:var(--ink)}
+.pg-t{flex:1;font-size:16.5px;font-weight:700;color:var(--ink);line-height:1.45;padding-top:1px}
+.pg-time{flex:0 0 auto;font-size:12px;color:var(--ink3);line-height:24px;
+  font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.pg-bd{padding:16px 20px 18px}
+.pg-row{display:flex;gap:14px;margin-bottom:12px}
+.pg-row:last-child{margin-bottom:0}
+.pg-k{flex:0 0 62px;font-size:12px;font-weight:700;color:var(--teal);letter-spacing:.06em;
+  padding-top:4px}
+.pg-v{flex:1;font-size:15.5px;line-height:1.8;color:var(--ink2)}
+.pg-v b{color:var(--ink)}
+.pg-v ul{list-style:none;margin:0}
+.pg-v li{position:relative;padding-left:16px;margin-bottom:4px;line-height:1.7}
+.pg-v li:last-child{margin-bottom:0}
+.pg-v li::before{content:"";position:absolute;left:3px;top:11px;width:4px;height:4px;
+  background:var(--teal-l);border-radius:50%}
+
+/* 口播 */
+.say{background:var(--teal-bg);border-left:3px solid var(--teal-l);padding:15px 20px;
+  font-size:16px;line-height:1.85;color:var(--ink);margin:4px 0 2px}
+.say::before{content:"口播";display:block;font-size:11.5px;letter-spacing:.14em;color:var(--teal);
+  font-weight:700;margin-bottom:6px}
+.warn{background:#fdf7f7;border-left:3px solid var(--red);padding:12px 18px;font-size:14.5px;
+  line-height:1.75;color:var(--ink2);margin-top:10px}
+.warn::before{content:"注意";display:block;font-size:11.5px;letter-spacing:.14em;color:var(--red);
+  font-weight:700;margin-bottom:5px}
+
+/* 逐字稿 */
+.script{border:1px solid var(--line);padding:32px 36px;background:#fcfdfd;margin-top:6px}
+.script p{font-size:16px;line-height:2.05;color:var(--ink);margin-bottom:16px;text-indent:0}
+.script p:last-child{margin-bottom:0}
+.script .mark{font-size:12.5px;color:var(--ink3);letter-spacing:.05em;display:block;
+  margin:22px 0 8px;font-style:normal}
+.jar{font-size:14.5px;color:var(--ink3);margin-top:12px;padding-left:2px}
+
+/* 金句 */
+.quote-list{counter-reset:q;margin-top:6px}
+.quote{border-left:3px solid var(--red);padding:14px 0 14px 46px;margin-bottom:18px;position:relative}
+.quote::before{counter-increment:q;content:counter(q);position:absolute;left:14px;top:16px;
+  width:20px;height:20px;text-align:center;line-height:20px;font-size:11px;font-weight:700;
+  color:#fff;background:var(--red)}
+.quote p{font-size:19px;line-height:1.65;color:var(--ink);font-weight:700;margin:0}
+.quote span{font-size:13px;color:var(--ink3);display:block;margin-top:7px}
+
+/* Q&A */
+.qa{border-bottom:1px solid var(--line);padding:20px 0}
+.qa:last-child{border-bottom:none}
+.qa .q{font-size:16px;font-weight:700;color:var(--ink);margin-bottom:10px;
+  padding-left:30px;position:relative;line-height:1.6}
+.qa .q::before{content:"Q";position:absolute;left:0;top:1px;width:20px;height:20px;
+  line-height:20px;text-align:center;font-size:11px;font-weight:700;color:#fff;background:var(--ink)}
+.qa .a{font-size:15.5px;line-height:1.9;color:var(--ink2);padding-left:30px;position:relative}
+.qa .a::before{content:"A";position:absolute;left:0;top:1px;width:20px;height:20px;
+  line-height:20px;text-align:center;font-size:11px;font-weight:700;color:#fff;background:var(--teal)}
+.qa .a b{color:var(--ink)}
+
+/* 清单 */
+.check{list-style:none;margin-top:6px}
+.check li{position:relative;padding:12px 0 12px 30px;font-size:15.5px;line-height:1.75;
+  color:var(--ink2);border-bottom:1px solid var(--line2)}
+.check li:last-child{border-bottom:none}
+.check li::before{content:"";position:absolute;left:2px;top:16px;width:13px;height:13px;
+  border:1.5px solid var(--ink3)}
+.check li b{color:var(--ink)}
+.check.red li::before{border-color:var(--red)}
+
+/* 收尾 */
+.end{border-top:2px solid var(--ink);margin-top:66px;padding-top:26px;
+  font-size:13px;color:var(--ink3);display:flex;justify-content:space-between;gap:20px}
+
+/* 响应式 */
+@media (max-width:760px){
+  .wrap{padding:32px 20px 64px}
+  h1{font-size:28px}
+  .toc,.cols{grid-template-columns:1fr}
+  .col+.col{border-left:none;border-top:1px solid var(--line)}
+  .pg-row{flex-direction:column;gap:4px}
+  .pg-k{padding-top:0}
+  .script{padding:22px}
+  .end{flex-direction:column;gap:6px}
+}
+@media print{
+  body{background:#fff}
+  .wrap{max-width:none;padding:0}
+  .pg,.script,.qa{break-inside:avoid}
+  section{break-before:auto}
+  h2{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ══ 头部 ══ -->
+<div class="hd">
+  <div class="kick">对外分享 · 讲稿大纲</div>
+  <h1>一个不懂代码的副总，<br>把 AI 塞进了四条业务线</h1>
+  <div class="redbar"></div>
+  <p class="lede">60 分钟对外分享的完整讲稿骨架：时间分配、逐页要点、口播说法、现场演示脚本、问答预案。<br>面向 HR 同行沙龙，可现场投屏。</p>
+  <div class="meta">
+    <span><b>时长</b> 60 分钟</span>
+    <span><b>听众</b> 外部 HR 同行为主 · 少量老板</span>
+    <span><b>形式</b> 可投屏演示</span>
+    <span><b>页数</b> 26 页 / 四个段落</span>
+  </div>
+  <div class="thesis">
+    <div class="lb">这场分享只有一句话</div>
+    <p>AI 不是"提效工具"，是"让一个人能干原来三个岗位的活"——所以真问题不是要不要学 AI，而是你的岗位边界该怎么重画。</p>
+    <p>整场都围绕这一句展开：前半场证明它（案例），中间场教它（HR 场景），后半场面对它（组织判断）。</p>
+  </div>
+</div>
+
+<!-- ══ 目录 ══ -->
+<nav class="toc">
+  <a href="#s1"><span class="no">01</span><span>这场分享的定位：讲什么、不讲什么</span></a>
+  <a href="#s2"><span class="no">02</span><span>60 分钟时间轴</span></a>
+  <a href="#s3"><span class="no">03</span><span>逐页要点 P1–P26</span></a>
+  <a href="#s4"><span class="no">04</span><span>开场逐字稿（60 秒）</span></a>
+  <a href="#s5"><span class="no">05</span><span>现场演示脚本与兜底方案</span></a>
+  <a href="#s6"><span class="no">06</span><span>五条金句</span></a>
+  <a href="#s7"><span class="no">07</span><span>Q&amp;A 预案（五问）</span></a>
+  <a href="#s8"><span class="no">08</span><span>不要讲清单</span></a>
+</nav>
+
+<!-- ══ 01 定位 ══ -->
+<section id="s1">
+  <h2>一 · 这场分享的定位</h2>
+  <p class="sec-note">这一节决定讲什么、砍什么。开场前再看一眼。</p>
+
+  <p>听众是 HR 同行加少量老板，比例大约 <b>七比三</b>。这两类人想听的东西完全不同：HR 要的是"我明天怎么用"，老板要的是"这玩意值不值、人该怎么配"。所以内容必须双轨——但双轨不能并行，得有先后。</p>
+
+  <p>顺序上我建议：<b>先证明，再给方法，最后给判断</b>。先用自己的真实案例建立可信度（HR 对"讲道理"免疫，对"讲我真干过什么"有反应），然后给可带走的方法，最后拔到组织和人，这是老板要听的部分。倒过来讲，前十五分钟就会掉一半人。</p>
+
+  <div class="cols">
+    <div class="col no">
+      <div class="ct">不讲这三样</div>
+      <ul>
+        <li><b>大模型原理</b><span>参数、token、训练——第二十分钟就没人听了</span></li>
+        <li><b>工具横向测评</b><span>讲完大家记不住，还会追着问"到底用哪个"</span></li>
+        <li><b>收益承诺</b><span>"降本 30%""效率翻倍"这类话，当场就有人不服</span></li>
+      </ul>
+    </div>
+    <div class="col yes">
+      <div class="ct">必讲这三样</div>
+      <ul>
+        <li><b>我真省下来的时间</b><span>有前后对比、可验证、能追问</span></li>
+        <li><b>HR 六个场景 + 三条公式</b><span>能截图带走，回家就能试</span></li>
+        <li><b>岗位边界正在怎么变</b><span>这才是 HR 该焦虑的地方，也是老板该决策的地方</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="warn">
+    <b>对外场合，案例必须脱敏。</b>库存结构、滞销金额、SKU 数、薪资带宽、具体人员问题——一律不给绝对值。讲<b>结构</b>不讲<b>数字</b>：例如"不到 2% 的品贡献了大部分动销，四成库存在睡觉"，冲击力不减，风险为零。这一条比讲稿本身更重要。
+  </div>
+</section>
+
+<!-- ══ 02 时间轴 ══ -->
+<section id="s2">
+  <h2>二 · 60 分钟时间轴</h2>
+  <p class="sec-note">时间纪律：第二段必须在第 35 分钟结束。最后 5 分钟一定是问答，不要拿来讲内容。</p>
+
+  <table>
+    <thead>
+      <tr><th style="width:76px">时间</th><th style="width:132px">段落</th><th>这一段要达成什么</th><th style="width:104px">关键动作</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>00–05</td><td>开场：一个反差</td><td>用两个数字把人按住，不讲履历</td><td class="t">报数字</td></tr>
+      <tr><td>05–20</td><td>一、我怎么用的</td><td>建立可信度：这个人真干过，而且承认干砸过</td><td class="t">现场演示 90 秒</td></tr>
+      <tr><td>20–35</td><td>二、你们抄得走的</td><td>全场最有用的一段：六个场景 + 三条公式</td><td class="t">停 60 秒让人拍照</td></tr>
+      <tr><td>35–48</td><td>三、真正麻烦的</td><td>拔高度：岗位、招聘、考核、红线</td><td class="t">抛一个问题给全场</td></tr>
+      <tr><td>48–55</td><td>四、回去做什么</td><td>落到行动：三步，附判别标准</td><td class="t">给一句口诀</td></tr>
+      <tr><td>55–60</td><td>Q&amp;A</td><td>收口，把分享变成关系</td><td class="t">用预埋问题启动</td></tr>
+    </tbody>
+  </table>
+
+  <p style="margin-top:20px">注意一个生理规律：听众注意力在<b>第 20 分钟左右开始明显下滑</b>。所以"最有用的一段"必须放在 20–35 分钟，而不是放在最后。最后十分钟适合放判断和态度，不适合再塞信息。</p>
+</section>
+
+<!-- ══ 03 逐页要点 ══ -->
+<section id="s3">
+  <h2>三 · 逐页要点</h2>
+  <p class="sec-note">每页四个字段：核心信息（这页只讲一件事）、口播说法（原话，可直接用）、注意（容易翻车的地方）、时长。</p>
+
+  <h3>第一段 · 我怎么用的（05–20 分钟）</h3>
+
+  <div class="pg">
+    <div class="pg-hd"><div class="pn">P1</div><div class="pg-t">封面</div><div class="pg-time">0 min</div></div>
+    <div class="pg-bd">
+      <div class="pg-row"><div class="pg-k">主标题</div><div class="pg-v"><b>一个不懂代码的副总，把 AI 塞进了四条业务线</b><br>副标：60 分钟 · 真实案例 · 可抄的方法 · 三个坏消息</div></div>
+      <div class="pg-row"><div class="pg-k">注意</div><div class="pg-v">封面不要停。打开就翻过去，第一句话在 P2。</div></div>
+    </div>
+  </div>
+
+  <div class="pg">
+    <div class="pg-hd"><div class="pn">P2</div><div class="pg-t">一个反差：2 人 × 2 天 → 1 人 40 分钟</div><div class="pg-time">2 min</div></div>
+    <div class="pg-bd">
+      <div class="pg-row"><div class="pg-k">核心信息</div><div class="pg-v">跨平台的经营分析月报，过去两个人数两天，现在一个人四十分钟出结论。</div></div>
+      <div class="pg-row"><div class="pg-k">口播</div><div class="pg-v"><div class="say">这个数不是为了炫。我想说的是：这件事不是我变强了，是工具替我做掉了中间那一段。中间那段是什么，我后面讲。</div></div></div>
+      <div class="pg-row"><div class="pg-k">注意</div><div class="pg-v">这一页<b>千万不要解释怎么做到的</b>。留悬念，把答案压到 P6–P7。一解释就变成技术分享，人就散了。</div></div>
+    </div>
+  </div>
+
+  <div class="pg">
+    <div class="pg-hd"><div class="pn">P3</div><div class="pg-t">我是谁 · 今天讲三件事</div><div class="pg-time">3 min</div></div>
+    <div class="pg-bd">
+      <div class="pg-row"><div class="pg-k">核心信息</div><div class="pg-v">
+        <ul>
+          <li>三行履历：人资咨询顾问 → 转企业内部 → 现在管产品、供应链、人资、电商四个摊子</li>
+          <li>一句自我交代：<b>我不是技术出身，连 Excel 函数都是去年才认真学的。</b></li>
+          <li>今天三段：我怎么用的 / 你们抄得走的 / 真正麻烦的</li>
+        </ul>
+      </div></div>
+      <div class="pg-row"><div class="pg-k">口播</div><div class="pg-v"><div class="say">先说清楚我是谁，免得大家误判。我是做人资出身，后来转到企业内部，现在管四摊事：产品、供应链、人资、电商。我不是技术出身，代码一行不会写，Excel 函数是去年才认真学的。所以今天我讲的东西，你们一定能干，因为我都能干。</div></div></div>
+      <div class="pg-row"><div class="pg-k">注意</div><div class="pg-v">主动交代"我不懂技术"是<b>可信度设计</b>，不是谦虚。听众心里那道"你是技术专家我听不懂"的防线，这一句就拆掉了。</div></div>
+    </div>
+  </div>
+
+  <div class="pg">
+    <div class="pg-hd"><div class="pn sec-tag">过渡</div><div class="pg-t">分节页：一、我怎么用的</div><div class="pg-time">10 sec</div></div>
+    <div class="pg-bd"><div class="pg-row"><div class="pg-k">口播</div><div class="pg-v"><div class="say">先讲两个真实的事。一个是好用的，一个是干砸的。</div></div></div></div>
+  </div>
+
+  <div class="pg">
+    <div class="pg-hd"><div class="pn">P5</div><div class="pg-t">案例 A ｜ 以前的样子</div><div class="pg-time">2 min</div></div>
+    <div class="pg-bd">
+      <div class="pg-row"><div class="pg-k">核心信息</div><div class="pg-v">
+        <ul>
+          <li>数据在三个后台，口径都不一样</li>
+          <li>每次都要重新想一遍：这次该看什么</li>
+          <li>报告出来的时候，决策窗口已经过了</li>
+        </ul>
+      </div></div>
+      <div class="pg-row"><div class="pg-k">口播</div><div class="pg-v"><div class="say">最难的不是算，是每次坐下来都要重新想一遍：这次到底该看什么。等你想明白，两个半天过去了，会已经开完了。</div></div></div>
+      <div class="pg-row"><div class="pg-k">注意</div><div class="pg-v">痛点要讲<b>具体到动作</b>（重新定口径、反复改格式、等人确认），不要讲成"效率低"这种抽象词。抽象词听众不会有画面。</div></div>
+    </div>
+  </div>
+
+  <div class="pg">
+    <div class="pg-hd"><div class="pn">P6</div><div class="pg-t">案例 A ｜ 现在的样子：四步</div><div class="pg-time">3 min</div></div>
+    <div class="pg-bd">
+      <div class="pg-row"><div class="pg-k">核心信息</div><div class="pg-v">
+        <ul>
+          <li><b>定口径</b>：我先说清楚要看哪几个数、什么算好什么算差</li>
+          <li><b>喂原料</b>：把三个后台的原始导出直接丢进去，不整理</li>
+          <li><b>出初稿</b>：它给我第一版结论和理由</li>
+          <li><b>我改判断</b>：我删掉它说错的、补上它看不见的</li>
+        </ul>
+      </div></div>
+      <div class="pg-row"><div class="pg-k">口播</div><div class="pg-v"><div class="say">注意第三步和第四步的区别。它做的是"第一版判断"，不是"最终答案"。它替我干活，但不替我做决定。这中间那一步，是我自己干的，也是我为什么还坐在这儿的理由。</div></div></div>
+      <div class="pg-row"><div class="pg-k">注意</div><div class="pg-v">四步里的<b>第一步是关键</b>：AI 的效果八成取决于你有没有把"什么算好"说清楚。这一点后面会变成三条公式里的第一条。</div></div>
+    </div>
+  </div>
+
+  <div class="pg">
+    <div class="pg-hd"><div class="pn">P7</div><div class="pg-t">现场演示（90 秒）</div><div class="pg-time">2 min</div></div>
+    <div class="pg-bd">
+      <div class="pg-row"><div class="pg-k">演示什么</div><div class="pg-v">一份脱敏的三平台月度指标表（各 5–8 行），让 AI 当场说出"哪个平台在拖后腿、三个最可能的原因、还需要看哪几个数才能确认"。</div></div>
+      <div class="pg-row"><div class="pg-k">口播</div><div class="pg-v"><div class="say">这是三个平台导出来的原始表，口径都不一样，我一个字没整理。（提问）帮我找出哪个平台在拖后腿，给三个最可能的原因，并且告诉我你要看哪几个数才能确认。</div></div></div>
+      <div class="pg-row"><div class="pg-k">注意</div><div class="pg-v">详细脚本和兜底方案见第五节。<b>全场只做这一个演示</b>，第二个演示的翻车风险不值当。</div></div>
+    </div>
+  </div>
+
+  <div class="pg">
+    <div class="pg-hd"><div class="pn">P8</div><div class="pg-t">案例 A ｜ 省了什么，哪里还不行</div><div class="pg-time">3 min</div></div>
+    <div class="pg-bd">
+      <div class="pg-row"><div class="pg-k">核心信息</div><div class="pg-v">
+        <b>省下的：</b>时间（两天到四十分钟）、口径统一、能按周跑而不只是按月<br>
+        <b>不行的：</b>它不会告诉你"这个数有问题"。有一次它把一个明显异常的退款率当成正常趋势解释了，我差点照着汇报。
+      </div></div>
+      <div class="pg-row"><div class="pg-k">口播</div><div class="pg-v"><div class="say">说个丢人的。有一次它把一个明显不对的退款率当成正常趋势，给我分析得头头是道，我差点直接拿去汇报。从那以后我定了一条规矩：关键数字我自己校一遍，一页 PPT 上不超过五个数，我五个都自己核。它很会写，但它不负责。负责的还是我。</div></div></div>
+      <div class="pg-row"><div class="pg-k">注意</div><div class="pg-v">这一页是<b>全场可信度的支点</b>。全场都说 AI 好的人，听众会防着；主动讲失败的人，后面讲的话才有人信。这一页不要省。</div></div>
+    </div>
+  </div>
+
+  <div class="pg">
+    <div class="pg-hd"><div class="pn">P9</div><div class="pg-t">案例 B ｜ 一堆表格里的一句话</div><div class="pg-time">2 min</div></div>
+    <div class="pg-bd">
+      <div class="pg-row"><div class="pg-k">核心信息</div><div class="pg-v">几千个 SKU 的库存表，人的眼睛看不出来。AI 跑完给了一句结论：<b>真正在卖的只有很小一部分，大部分在躺着占钱。</b></div></div>
+      <div class="pg-row"><div class="pg-k">口播</div><div class="pg-v"><div class="say">这张表我以前看过三次，每次看完就关掉了，因为看不出问题。它不是不努力，是它长得就像一张正常的表。后来我让 AI 跑了一遍，它给我一句话：真正在卖的只有很小一部分，大部分在躺着占钱。就这一句，比我开三次会都有用。</div></div></div>
+      <div class="pg-row"><div class="pg-k">注意</div><div class="pg-v"><b>只讲结构，不给数字。</b>不说具体 SKU 数、不说金额、不说占比的精确值。用"很小一部分""四成"这种结构性表述。有人追问就说"具体数字涉及公司经营，不方便展开"——这句话本身也是专业表现。</div></div>
+    </div>
+  </div>
+
+  <div class="pg">
+    <div class="pg-hd"><div class="pn">P10</div><div class="pg-t">案例 B ｜ 真正的启示（第一段收口）</div><div class="pg-time">1.5 min</div></div>
+    <div class="pg-bd">
+      <div class="pg-row"><div class="pg-k">核心信息</div><div class="pg-v"><b>以前"会做数据分析"是专业岗，现在"会提对问题"才是专业。</b></div></div>
+      <div class="pg-row"><div class="pg-k">口播</div><div class="pg-v"><div class="say">我想请大家想一个问题：你们团队里，现在更值钱的是那个会用工具的人，还是那个知道该问什么的人？我的答案很明确——知道该问什么的人。因为工具三个月换一茬，会提问这件事，十年都没变。这也是我下面要讲的东西的底层。</div></div></div>
+      <div class="pg-row"><div class="pg-k">注意</div><div class="pg-v">这一页要<b>看向全场、放慢语速</b>，问句问完之后停 2 秒。这是第一段到第二段的转折点。</div></div>
+    </div>
+  </div>
+
+  <h3>第二段 · 你们抄得走的（20–35 分钟）</h3>
+
+  <div class="pg">
+    <div class="pg-hd"><div class="pn sec-tag">过渡</div><div class="pg-t">分节页：二、你们抄得走的</div><div class="pg-time">10 sec</div></div>
+    <div class="pg-bd"><div class="pg-row"><div class="pg-k">口播</div><div class="pg-v"><div class="say">下面这一段是纯干货，目标是让你们今天回去就能用上一样东西。我会给六个场景，然后给三条怎么问的公式。</div></div></div></div>
+  </div>
+
+  <div class="pg">
+    <div class="pg-hd"><div class="pn">P12</div><div class="pg-t">HR 六个高频场景（全景图）</div><div class="pg-time">2 min</div></div>
+    <div class="pg-bd">
+      <div class="pg-row"><div class="pg-k">核心信息</div><div class="pg-v">
+        <ul>
+          <li>① JD / 岗位说明书</li>
+          <li>② 面试提纲与追问链</li>
+          <li>③ 培训课件与考题</li>
+          <li>④ 难谈话排练</li>
+          <li>⑤ 制度与通知起草</li>
+          <li>⑥ 人事数据归因（离职、编制、考勤异常）</li>
+        </ul>
+      </div></div>
+      <div class="pg-row"><div class="pg-k">口播</div><div class="pg-v"><div class="say">六个场景，我不可能每个都展开讲，那样一个都讲不透。我挑三个最有意思的展开，剩下的你们拍照，回去自己试——因为方法是一样的，只是材料不同。</div></div></div>
+      <div class="pg-row"><div class="pg-k">注意</div><div class="pg-v">全景页不要逐条念，<b>念完名字就翻</b>。逐条念会浪费三分钟，而且让后面三个展开显得重复。</div></div>
+    </div>
+  </div>
+
+  <div class="pg">
+    <div class="pg-hd"><div class="pn">P13</div><div class="pg-t">场景① ｜ JD：从"抄同行"到"从结果反推"</div><div class="pg-time">3 min</div></div>
+    <div class="pg-bd">
+      <div class="pg-row"><div class="pg-k">核心信息</div><div class="pg-v">
+        <b>旧做法：</b>搜同行同类岗位，改改就发。<br>
+        <b>新做法：</b>先写清楚"这个岗位前三个月要交付什么结果"，让它反推能力项和筛选题。<br>
+        <b>它给你的不是 JD，是"这个人来了要做成什么"。</b>
+      </div></div>
+      <div class="pg-row"><div class="pg-k">口播</div><div class="pg-v"><div class="say">我们招人招不准，八成不是面试官不行，是 JD 一开始就没想清楚要什么。你抄同行的 JD，抄来的是"需要具备良好的沟通能力"这种话，这话等于没说。我现在是先写：这个人来三个月，要交付三件事。然后让它反推：那他得会什么、我面试该问什么。顺序反过来了，招准率立刻不一样。</div></div></div>
+      <div class="pg-row"><div class="pg-k">注意</div><div class="pg-v">这一页可以让听众<b>当场想一想自己最头疼的一个岗</b>，给 5 秒。有代入感。</div></div>
+    </div>
+  </div>
+
+  <div class="pg">
+    <div class="pg-hd"><div class="pn">P14</div><div class="pg-t">场景② ｜ 面试：让 AI 生成"追问链"</div><div class="pg-time">3.5 min</div></div>
+    <div class="pg-bd">
+      <div class="pg-row"><div class="pg-k">核心信息</div><div class="pg-v">
+        AI 在面试里最大的用处不是"出题"，是<b>顺着你刚才说的话继续往下扎</b>。<br>
+        举例：候选人说"我主导了绩效改革" → 追问链：改之前指标是什么 / 改之后是什么 / 谁反对得最厉害 / 你怎么说服的 / 如果重来你改哪一步。
+      </div></div>
+      <div class="pg-row"><div class="pg-k">口播</div><div class="pg-v"><div class="say">这一条我觉得价值最大。以前我们说"面试靠经验"，老 HR 一坐下就知道该往哪儿问，但他教不会别人。现在这套追问链是可以被写下来的：拿一个真实岗位、真实难题，让它生五层追问，就变成了一份可以传给新人的东西。老 HR 的手感，第一次变成了公司的资产，而不是他个人的本事。</div></div></div>
+      <div class="pg-row"><div class="pg-k">注意</div><div class="pg-v">"老 HR 的手感变成公司资产"这句是全场最有传播力的一句之一，<b>语速放慢，说完停一下</b>。</div></div>
+    </div>
+  </div>
+
+  <div class="pg">
+    <div class="pg-hd"><div class="pn">P15</div><div class="pg-t">场景③ ｜ 培训：把制度文件变成能讲的课</div><div class="pg-time">3.5 min</div></div>
+    <div class="pg-bd">
+      <div class="pg-row"><div class="pg-k">核心信息</div><div class="pg-v">
+        新人培训要讲考勤、福利、薪酬、奖惩、积分好几套制度，过去是照着文件念，新人听不进去。<br>
+        现在：文件丢进去，出成<b>场景题 + 易错点 + 讲师要点</b>。
+      </div></div>
+      <div class="pg-row"><div class="pg-k">口播</div><div class="pg-v"><div class="say">这个是我们真干过的。新人入职要讲考勤、福利、薪酬、奖惩、积分，五套制度，以前就是拿着文件念。说实话我自己念着都想睡。后来我把文件全丢进去，让它出成场景题：小王入职第三天请假，工资怎么算？新人一听就来劲了，因为他真的会遇到。文件是给管理者看的，课是给新人听的，这是两种完全不同的东西，以前我们没人力做第二种。现在有了。</div></div></div>
+      <div class="pg-row"><div class="pg-k">注意</div><div class="pg-v">这一页是<b>你最有权重的一页</b>，因为是你亲手做的。用"我自己念着都想睡"这种自嘲，比任何专业表述都有效。</div></div>
+    </div>
+  </div>
+
+  <div class="pg">
+    <div class="pg-hd"><div class="pn">P16</div><div class="pg-t">场景④ ｜ 难谈话排练（全场最容易被记住的一页）</div><div class="pg-time">4 min</div></div>
+    <div class="pg-bd">
+      <div class="pg-row"><div class="pg-k">核心信息</div><div class="pg-v">
+        辞退面谈、绩效改进面谈、老员工调岗降薪——让 AI 扮演那个最难缠的人，你先排练三遍再进会议室。
+      </div></div>
+      <div class="pg-row"><div class="pg-k">口播</div><div class="pg-v"><div class="say">这一条可能有点出乎大家意料，但我觉得对 HR 最有用。你们最怕的是什么？不是流程不会走，是坐下来以后对方那一句"凭什么是我"。这句话你答不好，后面全崩。这个可以练。你让它扮演那个最不好对付的员工——你就说：你现在是一个干了八年、被裁掉的老员工，你要跟我吵，你要问凭什么是我。然后你练三遍。第三遍你就不慌了。</div></div></div>
+      <div class="pg-row"><div class="pg-k">注意</div><div class="pg-v">这一页大概率会引发点头和议论。<b>说完留 20–30 秒让人消化</b>，不要急着翻页。这类"职场情绪"场景在 AI 分享里很少见，是你区别于其他人的地方。</div></div>
+    </div>
+  </div>
+
+  <div class="pg">
+    <div class="pg-hd"><div class="pn">P17</div><div class="pg-t">三条提问公式（停 60 秒让人拍照）</div><div class="pg-time">4 min</div></div>
+    <div class="pg-bd">
+      <div class="pg-row"><div class="pg-k">公式一</div><div class="pg-v"><b>四件套 = 给角色 + 给材料 + 给标准 + 给反面样例</b><br>关键是最后一项。只说"要好"，它给你正确的废话；告诉它"不要写成那种官腔"，质量立刻不一样。</div></div>
+      <div class="pg-row"><div class="pg-k">公式二</div><div class="pg-v"><b>分步走：先要框架 → 我改 → 再填内容</b><br>一次要成品，得到的一定是平庸的成品。</div></div>
+      <div class="pg-row"><div class="pg-k">公式三</div><div class="pg-v"><b>让它自我批判：</b>"这份东西最可能被老板否掉的三个地方是什么"<br>它挑自己的错，比你自己看三遍有效。</div></div>
+      <div class="pg-row"><div class="pg-k">口播</div><div class="pg-v"><div class="say">这三条不用记，我停一分钟，你们拍照。记住一条就行：只告诉它"要好"，没用；告诉它"不要像什么样"，才有用。我们公司内部文件最典型——你让它写个通知，它写得跟政府公文一样，谁也不看。你就加一句：不要写成公文腔，要像给同事发消息。立刻就不一样了。</div></div></div>
+      <div class="pg-row"><div class="pg-k">注意</div><div class="pg-v"><b>真的停 60 秒。</b>这是全场唯一一次停顿，也是"带得走"的关键动作。不停，听众回去一条都记不住。</div></div>
+    </div>
+  </div>
+
+  <div class="pg">
+    <div class="pg-hd"><div class="pn">P18</div><div class="pg-t">一条铁律：草稿归 AI，判断归人</div><div class="pg-time">3 min</div></div>
+    <div class="pg-bd">
+      <div class="pg-row"><div class="pg-k">三条落地</div><div class="pg-v">
+        <ul>
+          <li>AI 写的制度、通知、offer，必须有人逐字看过再发</li>
+          <li>涉及具体员工的评价、处分、淘汰，AI 只能给框架，不能出结论</li>
+          <li>对外发出的任何文本，<b>签字的人负责</b></li>
+        </ul>
+      </div></div>
+      <div class="pg-row"><div class="pg-k">口播</div><div class="pg-v"><div class="say">这一条不是技术问题，是责任问题。谁签字，谁负责，这条不能因为有了 AI 就变。我见过有人拿 AI 写的辞退理由直接用，出了纠纷，AI 不会替你上仲裁庭，你还是得自己去。所以我的规矩很简单：草稿归 AI，判断归人。</div></div></div>
+      <div class="pg-row"><div class="pg-k">注意</div><div class="pg-v">这一页说完，第二段结束。它同时是第二段的收口和第三段的引子——因为责任问题一出来，就自然会引到"那 HR 这个岗位到底该怎么定"。</div></div>
+    </div>
+  </div>
+
+  <h3>第三段 · 真正麻烦的（35–48 分钟）</h3>
+
+  <div class="pg">
+    <div class="pg-hd"><div class="pn sec-tag">过渡</div><div class="pg-t">分节页：三、真正麻烦的</div><div class="pg-time">10 sec</div></div>
+    <div class="pg-bd"><div class="pg-row"><div class="pg-k">口播</div><div class="pg-v"><div class="say">前面讲的都是好消息。下面讲三个坏消息。这三条，在座的 HR 和老板都躲不掉。</div></div></div></div>
+  </div>
+
+  <div class="pg">
+    <div class="pg-hd"><div class="pn">P20</div><div class="pg-t">坏消息一 ｜ 岗位边界在重画</div><div class="pg-time">3.5 min</div></div>
+    <div class="pg-bd">
+      <div class="pg-row"><div class="pg-k">三个变化</div><div class="pg-v">
+        <ul>
+          <li>原来要一个"数据专员" → 现在要一个"会提问 + 会验收"的人</li>
+          <li>原来课件、文案要外包 → 现在内部一个人能出</li>
+          <li>原来三个人干一件事 → 现在一个人加 AI 干，另两个人去做 AI 干不了的</li>
+        </ul>
+      </div></div>
+      <div class="pg-row"><div class="pg-k">判断句</div><div class="pg-v"><b>未来两年，HR 团队不会变大，但岗位说明书要重写一遍。</b></div></div>
+      <div class="pg-row"><div class="pg-k">口播</div><div class="pg-v"><div class="say">我给老板们一句实话：AI 省下来的不是人力成本，是你终于有人力去做原来没空做的事。这句话区别很大。如果你的结论是"那我可以裁两个人"，你省下的是一笔钱，但你失去的是能力升级的窗口。如果你的结论是"那这两个人可以去做原来做不了的事"，你赚的是一整条新能力。</div></div></div>
+      <div class="pg-row"><div class="pg-k">注意</div><div class="pg-v">这一页同时讲给 HR 和老板，但<b>落脚点是给老板的</b>。台上不要回避"裁员"这个话头，越回避越显得虚。</div></div>
+    </div>
+  </div>
+
+  <div class="pg">
+    <div class="pg-hd"><div class="pn">P21</div><div class="pg-t">坏消息二 ｜ 招聘标准要加一条：会不会提问</div><div class="pg-time">3 min</div></div>
+    <div class="pg-bd">
+      <div class="pg-row"><div class="pg-k">加什么</div><div class="pg-v">拆解问题的能力——拿到一个模糊任务，第一反应是先问清楚背景和约束，还是直接要模板。</div></div>
+      <div class="pg-row"><div class="pg-k">怎么面</div><div class="pg-v">给一个真实工作难题，看他的第一句话。要模板、要案例、要"别人怎么做的"——这类人 AI 一来就被压平。先问"这个事的边界在哪、上一个人为什么没做成"——这类人 AI 越强他越值钱。</div></div>
+      <div class="pg-row"><div class="pg-k">口播</div><div class="pg-v"><div class="say">这一条可以直接用在你们下一次面试。你给候选人一个你们真实遇到的难题，就看他第一句话问什么。如果他问"有没有模板""别的公司怎么做的"，这个人以后会被 AI 替代得很快；如果他问"这件事的卡点到底在哪""上一个人为什么没做成"，这种人你赶紧签下来，因为 AI 越强他越值钱。</div></div></div>
+      <div class="pg-row"><div class="pg-k">注意</div><div class="pg-v">这一页非常"可操作"，HR 会马上记下来。<b>说到"赶紧签下来"时可以笑一下</b>，这是全场少数可以放松的点。</div></div>
+    </div>
+  </div>
+
+  <div class="pg">
+    <div class="pg-hd"><div class="pn">P22</div><div class="pg-t">坏消息三 ｜ 考核会失真</div><div class="pg-time">3.5 min</div></div>
+    <div class="pg-bd">
+      <div class="pg-row"><div class="pg-k">核心问题</div><div class="pg-v">当人均产出翻倍，按工时、按件数考核就失效了。继续按"谁加班多"发奖金，用 AI 的人反而吃亏——这是最要命的反向激励。</div></div>
+      <div class="pg-row"><div class="pg-k">三个方向</div><div class="pg-v">
+        <ul>
+          <li>考结果，不考过程时长</li>
+          <li>加一个"判断质量"指标：返工率、被否率、出错率</li>
+          <li>给"用新办法把事做快"的人明确加权重，哪怕他准点下班</li>
+        </ul>
+      </div></div>
+      <div class="pg-row"><div class="pg-k">口播</div><div class="pg-v"><div class="say">这一条是给老板的，也是最容易被忽略的。一个员工原来做一份分析要三天，现在他半天做完，剩下半天他在学新东西。你怎么考核他？如果你还是看他坐了多少小时，他下次就会磨到三天。制度不改，人就会往回退。这不是员工的问题，是制度在罚先进。</div></div></div>
+      <div class="pg-row"><div class="pg-k">注意</div><div class="pg-v">"制度在罚先进"这句可以记住，容易传播。这一页讲完可以<b>停 3 秒</b>，让老板消化。</div></div>
+    </div>
+  </div>
+
+  <div class="pg">
+    <div class="pg-hd"><div class="pn">P23</div><div class="pg-t">三条红线（HR 场必讲，显专业）</div><div class="pg-time">3 min</div></div>
+    <div class="pg-bd">
+      <div class="pg-row"><div class="pg-k">红线一</div><div class="pg-v"><b>员工个人敏感数据不进外部模型。</b>身份证、银行卡、薪资明细、病历、绩效原始分、家庭情况——一律不喂。</div></div>
+      <div class="pg-row"><div class="pg-k">红线二</div><div class="pg-v"><b>录用、处分、淘汰不做自动决策。</b>工具可以给框架、给问题清单，结论必须人给，并且留痕。</div></div>
+      <div class="pg-row"><div class="pg-k">红线三</div><div class="pg-v"><b>对外发布的文本必须人审签字。</b>制度、通知、公告、offer，一份都不例外。</div></div>
+      <div class="pg-row"><div class="pg-k">口播</div><div class="pg-v"><div class="say">最后讲三条红线，这是 HR 做 AI 的底线。第一条，员工的身份证、银行卡、薪资明细、病历，不要往外部模型里贴，哪怕你觉得很方便。第二条，录用、处分、淘汰，不要让机器给结论，它可以给你问题清单，结论必须是人给的，而且要有记录。第三条，对外发的东西，一定有人签字。归根一句：AI 出错的成本，最后都落在签字的那个人身上。</div></div></div>
+      <div class="pg-row"><div class="pg-k">注意</div><div class="pg-v">这一页会让老板觉得"这人靠谱"。很多人讲 AI 只讲好处，<b>主动讲红线反而是专业信号</b>。语速放慢，不要含糊。</div></div>
+    </div>
+  </div>
+
+  <h3>第四段 · 回去做什么（48–55 分钟）</h3>
+
+  <div class="pg">
+    <div class="pg-hd"><div class="pn">P25</div><div class="pg-t">三步走：本周 / 本月 / 本季</div><div class="pg-time">4 min</div></div>
+    <div class="pg-bd">
+      <div class="pg-row"><div class="pg-k">本周</div><div class="pg-v"><b>挑一件"高频、低风险、有好坏标准"的活，自己跑一遍。</b><br>判别口诀：做错了不会出大事，做对了能省一小时。</div></div>
+      <div class="pg-row"><div class="pg-k">本月</div><div class="pg-v"><b>团队里选 1 个人做种子，不要全员推。</b><br>全员推会变成交作业，一个人跑通会变成口碑。</div></div>
+      <div class="pg-row"><div class="pg-k">本季</div><div class="pg-v"><b>改一份岗位说明书。</b>不是改流程，是改"这个岗位要交付什么"。</div></div>
+      <div class="pg-row"><div class="pg-k">口播</div><div class="pg-v"><div class="say">最后给大家三个动作，都不难。第一，这周挑一件事，标准是：做错了不会出大事，做对了能省一小时。就这种活，最适合第一次试。第二，团队里只选一个人先跑，别全员推。你们推过制度的都知道，全员推最后都变成交作业，一个人跑通才会变成口碑，别人会来问他怎么弄的。第三，这个季度，改一份岗位说明书。不是改流程，是改这个岗位到底要交付什么。这三件事，一年以后回头看，价值比任何培训都大。</div></div></div>
+      <div class="pg-row"><div class="pg-k">注意</div><div class="pg-v">收口一句话：<b>"别做方案，先做一次。"</b>很多人会在这里点头，因为他们公司正在写一个没用的 AI 方案。</div></div>
+    </div>
+  </div>
+
+  <div class="pg">
+    <div class="pg-hd"><div class="pn">P26</div><div class="pg-t">收尾</div><div class="pg-time">2 min</div></div>
+    <div class="pg-bd">
+      <div class="pg-row"><div class="pg-k">主金句</div><div class="pg-v"><b style="font-size:19px">工具的门槛在降低，判断的门槛在升高。</b></div></div>
+      <div class="pg-row"><div class="pg-k">口播</div><div class="pg-v"><div class="say">今天讲了这么多，如果只记一句，记这句：工具的门槛在降低，判断的门槛在升高。工具会越来越简单，简单到最后谁都会用；但知道该做什么、什么算做对了、出了事谁负责——这个门槛，一年比一年高。这也是我觉得 HR 这个行当，未来两年最有意思的地方。</div></div></div>
+      <div class="pg-row"><div class="pg-k">收口动作</div><div class="pg-v">留联系方式 + 一句引导：<b>"想要那六个场景清单和三条公式的，加我微信，我发你。"</b>——这是把一次分享变成一批关系的唯一动作，别省。</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 04 开场逐字稿 ══ -->
+<section id="s4">
+  <h2>四 · 开场逐字稿（60 秒）</h2>
+  <p class="sec-note">前六十秒决定后面五十九分钟有没有人听。这一段建议原话背，不要临场组织。</p>
+
+  <div class="script">
+    <span class="mark">— 上台，站定，不寒暄，直接开口 —</span>
+    <p>先说个数。上个月我们一份三个平台的经营分析，以前是两个人做两天。这次一个人四十分钟出完了，而且看得比原来还细。</p>
+    <p>我今天不是来教大家用工具的。我连代码都不会写，Excel 函数是去年才认真学的。我在公司管产品、管供应链、管人资、还管电商，四个摊子，人不多事不少。我是被逼着找办法的。</p>
+    <p>一个小时，我讲三件事：第一，我具体怎么用的，包括用砸的地方；第二，HR 有六个场景明天就能用，方法我给大家；第三，也是最要紧的——这事干完以后，我们的岗位说明书得重写了。这一条在座的 HR 和老板，谁都躲不掉。</p>
+    <p>不讲原理，不讲哪个软件好。开始。</p>
+    <span class="mark">— 直接翻页，不要问"大家听得到吗"—</span>
+  </div>
+  <p class="jar">字数约 230 字，正常语速 55–65 秒。上台前用手机读一遍掐表。<b>不要</b>在开头感谢主办方超过一句，那不是听众要的。</p>
+</section>
+
+<!-- ══ 05 演示脚本 ══ -->
+<section id="s5">
+  <h2>五 · 现场演示脚本与兜底方案</h2>
+  <p class="sec-note">现场演示是加分项，也是全场唯一的翻车点。规则：只做一次，全程不超过 90 秒，出问题立刻切录屏、不解释第二遍。</p>
+
+  <h3>演示前的三个准备动作（提前 15 分钟做完）</h3>
+  <ul class="check">
+    <li><b>关掉所有通知。</b>微信、邮件、日历弹窗——一个弹窗毁掉整场信任。</li>
+    <li><b>浏览器只留一个标签页。</b>标签页打开一排，听众会先注意你的标签，而不是你的内容。</li>
+    <li><b>题目提前打好、不要现场敲。</b>放在记事本里，复制粘贴，省 20 秒也避免打错字。</li>
+    <li><b>录屏提前录好。</b>就录这一条，存在桌面，名字叫"备用"。不要现场找。</li>
+  </ul>
+
+  <h3>演示台词（90 秒，逐字）</h3>
+  <div class="script">
+    <p><b>① 展示原料（15 秒）</b><br>"这是三个平台导出来的原始表，口径都不一样，我一个字没整理。"<br><span style="color:#939393;font-size:14px">（把原始表滚一下，乱一点反而真实——整理得太干净，听众会怀疑是你准备的样本。）</span></p>
+    <p><b>② 说出提问（20 秒）</b><br>"帮我找出哪个平台在拖后腿，给三个最可能的原因，并且告诉我，你要看哪几个数才能确认。"</p>
+    <p><b>③ 等待时填空（20 秒）</b><br>"它一般二十秒左右。趁这个时间我说一句：注意最后那句——它要告诉我'还需要查什么'。这是我最看重的地方。它不装懂。"<br><span style="color:#939393;font-size:14px">（这段填空台词必须提前备好。现场安静二十秒会让人尴尬，这二十秒是用来加深印象的。）</span></p>
+    <p><b>④ 收口（20 秒）</b><br>"看到没，它没直接给我答案，它告诉我还要查什么。这就是我要的东西。剩下的判断，我自己做。"</p>
+  </div>
+
+  <h3>兜底方案（背下来）</h3>
+  <ul class="check red">
+    <li><b>卡住超过 30 秒</b> → "现场网络不太稳，我放了录屏"，切录屏，<b>不解释第二遍</b>。解释越多越像掩饰。</li>
+    <li><b>输出跑偏、答得离谱</b> → 不要修，直接说："它这次没答好，这就是我为什么说不能全信它。"——<b>把翻车变成论据</b>，反而加分。</li>
+    <li><b>投影不出、笔记本没信号</b> → 直接跳过演示，用 P8 的失败案例顶上，一句话过渡："演示今天不方便，我讲个更真实的。"</li>
+  </ul>
+</section>
+
+<!-- ══ 06 金句 ══ -->
+<section id="s6">
+  <h2>六 · 五条金句</h2>
+  <p class="sec-note">金句不要念，要"说"。念出来是稿子，说出来才是人。这五条各自的位置已标注。</p>
+
+  <div class="quote-list">
+    <div class="quote"><p>它替我干活，但不替我做决定。</p><span>位置：P6 · 讲完四步流程后</span></div>
+    <div class="quote"><p>它很会写，但它不负责。负责的还是我。</p><span>位置：P8 · 讲完失败案例后</span></div>
+    <div class="quote"><p>以前"会做分析"是专业，现在"会提对问题"才是专业。</p><span>位置：P10 · 第一段收口</span></div>
+    <div class="quote"><p>草稿归 AI，判断归人。</p><span>位置：P18 · 铁律页标题</span></div>
+    <div class="quote"><p>工具的门槛在降低，判断的门槛在升高。</p><span>位置：P26 · 全场收尾</span></div>
+  </div>
+
+  <p style="margin-top:22px">如果只留一条，留最后一条。它同时适合 HR 和老板，而且不涉及任何具体工具——三年后还成立。</p>
+</section>
+
+<!-- ══ 07 Q&A ══ -->
+<section id="s7">
+  <h2>七 · Q&amp;A 预案（五问）</h2>
+  <p class="sec-note">冷场比答错更难看。第 55 分钟如果没有问题，自己抛第一个："我猜大家最想问的是数据安全。"</p>
+
+  <div class="qa">
+    <div class="q">我们公司数据敏感，敢用吗？</div>
+    <div class="a">分三层。公开信息和行业资料随便用；内部数据脱敏后用，去掉姓名、身份证、薪资绝对值；员工个人敏感数据一律不进外部模型。这三条线画清楚，剩下的都是操作问题，不是原则问题。<b>怕的是不分层，一怕就全不用——那才是真的落后。</b></div>
+  </div>
+
+  <div class="qa">
+    <div class="q">AI 会不会让 HR 裁员？</div>
+    <div class="a">会减掉"只做流程"的岗，会增加"要判断"的岗。给个具体判断：一个 HR 岗，如果它的产出全是"表格填完、流程走完、通知发完"，两年内一定被压；如果它的产出是"这个人该不该用、这个矛盾怎么解、这个制度合不合理"，AI 只会让它更值钱。<b>与其问会不会裁，不如问自己这个岗的产出是哪一类。</b></div>
+  </div>
+
+  <div class="qa">
+    <div class="q">我们老板不重视，怎么推？</div>
+    <div class="a">不要写方案，做一个小胜利。挑一件老板每周都在问、但每次都要等两天才有数的事，用新办法做到两小时出数。拿这个结果去要预算，比写十页 PPT 有用得多。<b>老板不给资源，通常不是不信 AI，是没看见结果。</b></div>
+  </div>
+
+  <div class="qa">
+    <div class="q">我这年龄还学得会吗？不用学工具吗？</div>
+    <div class="a">不用学工具，学提问。工具三个月换一茬，学一个废一个；提问方式十年不变。你今天记住那三条公式，就够用了。<b>真正学不会的，是舍不得改自己工作习惯的人，跟年龄没关系。</b></div>
+  </div>
+
+  <div class="qa">
+    <div class="q">AI 写的东西一眼假，质量不行。</div>
+    <div class="a">因为大多数人只说了"要好"，没说"不要像什么样"。你把反面样例给它——"不要写成这种官腔""不要用'赋能''闭环'这种词"，质量立刻上一个档。这就是我刚才三条公式里的第一条。<b>写得假，多半不是模型的问题，是提问里没有标准。</b></div>
+  </div>
+</section>
+
+<!-- ══ 08 不要讲 ══ -->
+<section id="s8">
+  <h2>八 · 不要讲清单</h2>
+  <p class="sec-note">这一节比讲稿更值钱。台上踩一个坑，前面攒的信任就掉一半。</p>
+
+  <ul class="check red">
+    <li><b>不用宏大开场。</b>"AI 是第四次工业革命"这类话，第三十秒就开始掉人。</li>
+    <li><b>不逐个介绍工具。</b>讲完没人记得住，还会追着问"到底用哪个"，把整场拖进测评泥潭。被问就说一句："工具不重要，三个月就换，方法才重要。"</li>
+    <li><b>不现场注册、不现场装软件。</b>验证码、登录、网络，三件事必有一件出问题。</li>
+    <li><b>不说"提示词工程"这种词。</b>改说"怎么问"，听众立刻懂。</li>
+    <li><b>不承诺百分比。</b>"效率提升 30%""降本一半"这类话，现场就有人不服，而且你无法验证。</li>
+    <li><b>不放未脱敏的公司真实数据。</b>对外场，这是唯一一条绝对不能碰的。</li>
+    <li><b>不跟人辩论 AI 有没有泡沫。</b>一句话带走："泡沫是资本的事，工具是我的事。"</li>
+  </ul>
+
+  <h3>附 · 时长弹性方案</h3>
+  <table>
+    <thead><tr><th style="width:110px">实际时长</th><th>怎么砍</th></tr></thead>
+    <tbody>
+      <tr><td>60 分钟</td><td>按本稿全讲</td></tr>
+      <tr><td>45 分钟</td><td>砍 P9–P10（案例 B）+ P22（考核失真），其余照讲</td></tr>
+      <tr><td>30 分钟</td><td>只讲：P2 反差 → P6 流程 → P7 演示 → P13 / P14 / P16 三个场景 → P17 三条公式 → P25 三步走 → P26 收尾金句</td></tr>
+      <tr><td>被拖到 90 分钟</td><td>加一个现场互动：让听众出一个自己最头疼的 HR 活，当场拆解怎么问。这段最抓人，但必须放在 Q&amp;A 里，不要打乱主线</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<div class="end">
+  <span>AI 实战分享 · 60 分钟讲稿大纲</span>
+  <span>2026-11-21 · 对外沙龙版</span>
+</div>
+
+</div>
+</body>
+</html>
