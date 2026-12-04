@@ -437,6 +437,16 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 .step .sin b,.step .sout b{color:var(--ink);font-weight:700}
 .steps + .tag7{margin-top:22px}
 
+
+/* 复制文件到剪贴板 */
+.copybar{position:fixed;right:24px;bottom:24px;z-index:70}
+.copybar button{font-family:inherit;font-size:13px;letter-spacing:.04em;padding:11px 20px;
+  cursor:pointer;background:#2E4FD8;color:#fff;border:0;border-radius:999px;
+  box-shadow:0 8px 20px rgba(22,36,95,.18);transition:transform .2s,background-color .2s}
+.copybar button:hover{transform:translateY(-2px);background:#16245F}
+.copybar button.ok{background:#16245F}
+@media print{.copybar{display:none}}
+
 @media print{
   @page{size:1280px 720px;margin:0}
   html,body{height:auto;overflow:visible;background:#fff}
@@ -453,7 +463,7 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 <!-- 01 -->
 <section class="slide on cv">
   <div class="cv-left">
-    <div class="kick">内部培训 · 2026 年 11 月</div>
+    <div class="kick">内部培训 · 2026 年 12 月</div>
     <h1>AI 认知地图</h1>
     <div class="blueline"></div>
     <p class="sub">三层是底子，四样往上加。<br><b>先看全景，再谈哪一层能替我们干活。</b></p>
@@ -1081,7 +1091,7 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
 <!-- 24 结尾 -->
 <section class="slide cv endpage">
   <div class="cv-left">
-    <div class="kick">收尾 · 2026 年 11 月</div>
+    <div class="kick">收尾 · 2026 年 12 月</div>
     <h1>先挑一件<br>明天就用</h1>
     <div class="blueline"></div>
     <p class="sub">三层记住就行。<b>四样不用一次上齐，一样一样加。</b></p>
@@ -1140,6 +1150,29 @@ h1{font-size:80px;line-height:1.04;font-weight:700;letter-spacing:-.035em;margin
     var d=document.createElement('div'); d.className='dots';
     for(var k=0;k<n;k++){ var b=document.createElement('i'); if(k===idx) b.className='on'; d.appendChild(b); }
     el.appendChild(d);
+  });
+})();
+</script>
+<div class="copybar"><button id="copyFileBtn" type="button">复制文件到剪贴板</button></div>
+<script>
+(function(){
+  'use strict';
+  var btn = document.getElementById('copyFileBtn');
+  if (!btn) return;
+  var label = btn.textContent;
+  function flash(text, ok){
+    btn.textContent = text;
+    if (ok) btn.classList.add('ok');
+    setTimeout(function(){ btn.textContent = label; btn.classList.remove('ok'); }, 2600);
+  }
+  btn.addEventListener('click', function(){
+    if (location.protocol !== 'file:') { flash('请先在本地用浏览器打开这份文件'); return; }
+    var p = decodeURIComponent(location.pathname);
+    if (p.charAt(0) === '/') p = p.slice(1);
+    fetch('http://127.0.0.1:7799/copy?path=' + encodeURIComponent(p), { cache: 'no-store' })
+      .then(function(r){ return r.json(); })
+      .then(function(j){ flash(j && j.ok ? '已复制，去微信 Ctrl+V' : '复制失败：' + ((j && j.error) || '未知'), j && j.ok); })
+      .catch(function(){ flash('助手没启动，先开复制助手'); });
   });
 })();
 </script>
