@@ -355,7 +355,7 @@ footer.pf .mono{font-size:var(--fs-small);letter-spacing:2px;color:var(--muted)}
   <div class="note r" style="--d:.14s">
     <b>① </b>手机和电视连<b>同一个 WiFi</b>（同一个路由器；别一个连 5G 主网、一个连访客网络，访客网默认隔离）。<br/>
     <b>② </b>电视已开 <b>设置 → 账号与安全 → 安装未知来源的应用 → 允许</b>。<br/>
-    <b>③ </b>APK 已经在手机里：用手机浏览器打开发布页下载，文件名形如 <code>LibreTV-App-...-universal-android5.apk</code>。<b>别用微信直接点开传过来的包</b>，微信会把它藏进自己的目录。
+    <b>③ </b>APK 已经在手机里。<b>直链（4.04 MB，手机浏览器点开就下）</b>：<a href="https://github.com/wangshaojie/LibreTV-App/releases/download/android-v2.0.23/LibreTV-App-Android-v2.0.23-universal-android5.apk">LibreTV-App-Android-v2.0.23-universal-android5.apk</a>。<b>别在 Release 页乱下 zip</b>：<code>-Source.zip</code> 是源码，Windows 免安装版是电脑用的，电视只认 <code>.apk</code>。
   </div>
 
   <!-- B1 -->
@@ -522,7 +522,7 @@ footer.pf .mono{font-size:var(--fs-small);letter-spacing:2px;color:var(--muted)}
 <!-- 06 排障 -->
 <section class="sec wrap" id="s3" data-reveal>
   <div class="sec-h"><span class="idx mono">06</span><span class="r fade kicker">卡住了</span></div>
-  <h2 class="r h2" style="--d:.06s">十二个最常见的卡点，对号入座。</h2>
+  <h2 class="r h2" style="--d:.06s">十三个最常见的卡点，对号入座。</h2>
 
   <div class="tbl">
     <div class="tr head c3"><span class="mono">现象</span><span>为什么</span><span>怎么办</span></div>
@@ -555,6 +555,11 @@ footer.pf .mono{font-size:var(--fs-small);letter-spacing:2px;color:var(--muted)}
       <span class="td">手机里找不到下载好的 APK</span>
       <span class="td-q">微信/QQ 把文件藏在自家目录</span>
       <span class="td-q">用浏览器重下一次；或在文件管理里搜 <code>.apk</code>，路径常在 Download / 下载。</span>
+    </div>
+    <div class="tr c3">
+      <span class="td">下下来是个 zip，解压出一堆文件</span>
+      <span class="td-q">下错包了：那是源码包或 Windows 免安装版</span>
+      <span class="td-q">回到第 03 节的直链，下 4 MB 的那个 <code>.apk</code>；zip 必须先解压出 apk 才能装。</span>
     </div>
     <div class="tr c3">
       <span class="td">提示「解析程序包时出现问题」</span>
