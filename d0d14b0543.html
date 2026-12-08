@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>小米电视安装 LibreTV · 指导手册</title>
+<title>小米电视手机推送安装 LibreTV · 指导手册</title>
 
 <!--
 =====================================================================
   滚动长页骨架（html-style / page-template.html 派生）
-  用途：安装指导手册。米底 + 暖黑 + 单一金色主色 + 深色结论条收口。
-  内容口径：2026-12-08 实测三链接 + 小米电视通用菜单路径。
+  用途：手机推送安装指导手册。米底 + 暖黑 + 单一金色主色 + 深色结论条收口。
+  内容口径：2026-12-08 实测链接 + 小米电视通用菜单路径。
 =====================================================================
 -->
 
@@ -77,7 +77,7 @@ header.top{position:fixed;left:0;right:0;top:0;z-index:50;
 .hero .kicker{display:inline-flex;align-items:center;padding:8px 16px;border-radius:var(--r-pill);
   background:var(--tint);letter-spacing:2px}
 .hero .h1{margin:18px 0 20px;max-width:940px}
-.hero .lead{max-width:780px}
+.hero .lead{max-width:800px}
 .verdict{background:var(--ink);color:var(--blue);font-weight:700;font-size:var(--fs-h3);line-height:1.6;
   padding:26px 30px;margin:40px 0 0;border-radius:var(--r)}
 
@@ -111,7 +111,6 @@ section.sec{padding-top:104px}
 .tr:last-child{border-bottom:0}
 .tr.c4{grid-template-columns:170px 1fr 1fr 110px}
 .tr.c3{grid-template-columns:230px 1fr 1fr}
-.tr.c3w{grid-template-columns:250px 1fr 250px}
 .tr.head{min-height:48px;background:var(--ink);border-bottom:0;padding:0 20px}
 .tr.head span{font-size:var(--fs-body);font-weight:700;color:var(--blue);letter-spacing:.06em}
 .tr.head span:not(:first-child){color:var(--blueLight)}
@@ -155,6 +154,11 @@ section.sec{padding-top:104px}
 .note{background:var(--tint);border-radius:var(--r-sm);padding:18px 22px;margin-top:22px;
   font-size:var(--fs-body);color:#4A3708;line-height:1.75}
 .note b{color:#2E2200}
+
+/* 小标题（章内分支） */
+.sub{margin-top:52px}
+.sub .h3{margin-bottom:6px}
+.sub .small{margin-bottom:4px}
 
 /* ===================== 7. 深色收尾 ===================== */
 .closing{background:var(--dark);margin:120px auto 0;max-width:1280px;width:calc(100% - 40px);
@@ -231,7 +235,7 @@ footer.pf .mono{font-size:var(--fs-small);letter-spacing:2px;color:var(--muted)}
 </style>
 </head>
 
-<body data-brand="LIBRETV · 小米电视" data-foot="小米电视安装 LibreTV 指导手册">
+<body data-brand="LIBRETV · 手机推送" data-foot="小米电视手机推送安装 LibreTV 指导手册">
 
 <div id="bar"></div>
 
@@ -240,7 +244,7 @@ footer.pf .mono{font-size:var(--fs-small);letter-spacing:2px;color:var(--muted)}
     <div class="brand">LIBRETV</div>
     <nav class="menu">
       <a href="#s1" data-sec="s1">认清链接</a>
-      <a href="#s2" data-sec="s2">开始安装</a>
+      <a href="#s2" data-sec="s2">手机推送</a>
       <a href="#s3" data-sec="s3">卡住了</a>
     </nav>
     <div class="tag">2026 / 12</div>
@@ -249,11 +253,11 @@ footer.pf .mono{font-size:var(--fs-small);letter-spacing:2px;color:var(--muted)}
 
 <!-- 首屏 -->
 <section class="hero wrap" data-reveal>
-  <span class="r fade kicker">小米电视 / 安装手册</span>
-  <h1 class="r h1" style="--d:.08s">你发的那个链接是网页，<br/>不是安装包。</h1>
-  <p class="r lead" style="--d:.18s">它跑在 Cloudflare Pages 上，打开还要输访问密码。想把它“装”到小米电视上，得换一条路：同一个作者把 LibreTV 做成了安卓原生版（叫「静观TV」），一个 APK 手机电视通用，用 U 盘塞进电视就行。</p>
+  <span class="r fade kicker">小米电视 / 手机推送版</span>
+  <h1 class="r h1" style="--d:.08s">不插 U 盘，<br/>手机把包装进电视。</h1>
+  <p class="r lead" style="--d:.18s">你发的那个链接（libretv-89s.pages.dev）是网页，不是安装包；真正能装的是同一个作者做的安卓原生版「静观TV」，4 MB 一个包，手机电视通用。既然用手机推送，就不用碰 U 盘——两条路，先试官方那条。</p>
   <div class="r verdict" style="--d:.28s">
-    结论：走「U 盘 + 静观TV APK」这条，10 分钟能装完。网页版留着在手机上看，别指望它上电视——遥控器点网页，谁用谁知道。
+    结论：先用「小米电视助手」，同 WiFi、输 6 位验证码、选本地安装包，三步完事。它认不出你的电视，再换「甲壳虫 ADB」；两条都不通，才回 U 盘。
   </div>
 </section>
 
@@ -261,19 +265,19 @@ footer.pf .mono{font-size:var(--fs-small);letter-spacing:2px;color:var(--muted)}
 <section class="wrap" data-reveal>
   <div class="kpis">
     <div class="kpi r" style="--d:.04s">
-      <div class="n num">4 MB</div>
-      <div class="l">安装包大小</div>
-      <div class="d">一个包，手机和电视通用</div>
+      <div class="n num">2 条</div>
+      <div class="l">手机推送的路</div>
+      <div class="d">官方助手 · 甲壳虫 ADB</div>
     </div>
     <div class="kpi r" style="--d:.12s">
-      <div class="n num">3 项</div>
-      <div class="l">必须先具备</div>
-      <div class="d">U 盘 · 未知来源权限 · 电视联网</div>
+      <div class="n num">5 分钟</div>
+      <div class="l">试完第一条</div>
+      <div class="d">认得出电视就当场装完</div>
     </div>
     <div class="kpi r" style="--d:.20s">
-      <div class="n num">10 分钟</div>
-      <div class="l">全程耗时</div>
-      <div class="d">第一次开权限慢，熟手 5 分钟</div>
+      <div class="n num">1 个</div>
+      <div class="l">硬前提</div>
+      <div class="d">手机和电视在同一个 WiFi</div>
     </div>
   </div>
 </section>
@@ -297,13 +301,13 @@ footer.pf .mono{font-size:var(--fs-small);letter-spacing:2px;color:var(--muted)}
     <div class="tr c4">
       <span class="td-k">139 网盘分享</span>
       <span class="td-q"><b>别人转存的文件</b>点开看文件名：是 .apk 就是安装包；是 txt 或截图，多半是网页版的访问密码。</span>
-      <span class="td-q">有用——如果里面正好是 APK，这一步就省了，直接跳到第 2 步。</span>
+      <span class="td-q">有用——如果里面正好是 APK，手机直接下到本地，推送时就不用再找。</span>
       <span class="td hi">打开了再看</span>
     </div>
     <div class="tr c4">
       <span class="td-k">libretv-89s.pages.dev</span>
       <span class="td-q"><b>LibreTV 的网页版</b>，部署在 Cloudflare Pages；打开先弹“访问验证”，要输密码，同意使用声明才能进。</span>
-      <span class="td-q">能用，但不算“安装”：电视上得有浏览器，每次开机要重输密码。</span>
+      <span class="td-q">能用，但不算“安装”：手机浏览器看还行，上电视要浏览器 + 每次重输密码。</span>
       <span class="td hi">备选</span>
     </div>
   </div>
@@ -316,147 +320,256 @@ footer.pf .mono{font-size:var(--fs-small);letter-spacing:2px;color:var(--muted)}
 <!-- 三张卡：三条路 -->
 <section class="sec wrap" data-reveal>
   <div class="sec-h"><span class="idx mono">02</span><span class="r fade kicker">选路</span></div>
-  <h2 class="r h2" style="--d:.06s">三条路，按你的情况挑一条。</h2>
+  <h2 class="r h2" style="--d:.06s">三条路，你选的那条排第二。</h2>
   <div class="cards">
     <div class="card r" style="--d:.10s">
       <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect x="1" y="1" width="36" height="36" fill="none" stroke="var(--blueInk)" stroke-width="1.2"/><rect x="10" y="15" width="18" height="9" fill="var(--blueInk)" opacity=".75"/></svg>
       <div class="h3">A · U 盘装</div>
-      <p>最稳、最常见，小米电视全部都支持。需要一台电脑和一个 U 盘。</p>
-      <div class="foot-l">推荐 · 见第 03 节</div>
+      <p>最稳，但要有电脑和 U 盘，还得格成 FAT32。留作兜底。</p>
+      <div class="foot-l">兜底 · 见第 04 节</div>
     </div>
     <div class="card acc r" style="--d:.18s">
       <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect x="1" y="13" width="36" height="11" fill="var(--blueInk)"/><path d="M1 6H21M1 32H29" stroke="var(--blueInk)" stroke-width="1.2" opacity=".55"/></svg>
       <div class="h3">B · 手机推送</div>
-      <p>没有 U 盘时用。手机装个「小米电视助手」，同一 WiFi 下把 APK 推过去。</p>
-      <div class="foot-l">次选 · 装完助手再推</div>
+      <p>你选的这条。同一 WiFi 下，手机把 APK 推给电视，两种工具任选。</p>
+      <div class="foot-l">主线 · 见第 03 节</div>
     </div>
     <div class="card r" style="--d:.26s">
       <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect x="1" y="1" width="36" height="36" fill="none" stroke="var(--blueInk)" stroke-width="1.2" opacity=".5"/><path d="M8 26l7-9 6 6 9-12" fill="none" stroke="var(--blueInk)" stroke-width="1.6"/></svg>
       <div class="h3">C · 电脑 ADB</div>
-      <p>给愿意折腾的人。电视开 ADB 调试，电脑一条命令装，不用 U 盘。</p>
-      <div class="foot-l">进阶 · 见第 06 节</div>
+      <p>手机怎么都连不上时的最后一招，一条命令装完。</p>
+      <div class="foot-l">进阶 · 见第 07 节</div>
     </div>
   </div>
 </section>
 
-<!-- 02 详细步骤 -->
+<!-- 03 手机推送 -->
 <section class="sec wrap" id="s2" data-reveal>
-  <div class="sec-h"><span class="idx mono">03</span><span class="r fade kicker">开始装</span></div>
-  <h2 class="r h2" style="--d:.06s">U 盘安装：七步，照着按。</h2>
+  <div class="sec-h"><span class="idx mono">03</span><span class="r fade kicker">主线</span></div>
+  <h2 class="r h2" style="--d:.06s">手机推送：先官方助手，再 ADB 助手。</h2>
 
+  <div class="r measure" style="--d:.1s">
+    <p>两条路的前提是同一件事，先花一分钟确认，否则后面全是白试：</p>
+  </div>
+
+  <div class="note r" style="--d:.14s">
+    <b>① </b>手机和电视连<b>同一个 WiFi</b>（同一个路由器；别一个连 5G 主网、一个连访客网络，访客网默认隔离）。<br/>
+    <b>② </b>电视已开 <b>设置 → 账号与安全 → 安装未知来源的应用 → 允许</b>。<br/>
+    <b>③ </b>APK 已经在手机里：用手机浏览器打开发布页下载，文件名形如 <code>LibreTV-App-...-universal-android5.apk</code>。<b>别用微信直接点开传过来的包</b>，微信会把它藏进自己的目录。
+  </div>
+
+  <!-- B1 -->
+  <div class="sub">
+    <div class="h3 r" style="--d:.18s">路一 · 小米电视助手（先试这条）</div>
+    <p class="small r" style="--d:.2s">小米官方出的手机端工具，不需要开 ADB，输个验证码就能装。</p>
+
+    <div class="list">
+      <div class="li r" style="--d:.24s">
+        <div class="idx mono">01</div>
+        <div>
+          <div class="t">手机上装「小米电视助手」</div>
+          <div class="d">应用商店搜“小米电视助手”。<b>只认安卓版</b>——iPhone 版没有装本地包的功能。</div>
+        </div>
+      </div>
+      <div class="li r" style="--d:.3s">
+        <div class="idx mono">02</div>
+        <div>
+          <div class="t">连上你的电视</div>
+          <div class="d">打开助手，它会自动扫同一 WiFi 下的小米电视，点电视名字连接。电视屏幕上会弹一屏 <b>6 位验证码</b>，在手机上输进去（区分大小写）。</div>
+          <div class="d">没扫到：确认手机没连访客网络，电视保持在亮屏状态，下拉刷新一次。</div>
+        </div>
+      </div>
+      <div class="li r" style="--d:.36s">
+        <div class="idx mono">03</div>
+        <div>
+          <div class="t">在「本地应用」里找到那个 APK</div>
+          <div class="d">进 <b>应用管理 → 本地应用 / 本地应用安装</b>，这里会列出手机里下载过的安装包。找不到就点“浏览”，手动选到下载目录。</div>
+        </div>
+      </div>
+      <div class="li r" style="--d:.42s">
+        <div class="idx mono">04</div>
+        <div>
+          <div class="t">点「安装到电视」</div>
+          <div class="d">选中 <code>libretv.apk</code> → 安装到电视 → 电视再弹一次确认（有的版本要再输一次验证码）→ 遥控器选<b>允许 / 继续安装</b>。</div>
+          <div class="d">装完回电视桌面，在「我的应用」里就能看到「静观TV」。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- B2 -->
+  <div class="sub">
+    <div class="h3 r" style="--d:.46s">路二 · 甲壳虫 ADB 助手（助手认不出电视时用）</div>
+    <p class="small r" style="--d:.48s">手机当调试主机，直连电视的 5555 端口。前提是电视能开 ADB——小米多数机型有这一项，个别新固件只放 USB。</p>
+
+    <div class="list">
+      <div class="li r" style="--d:.52s">
+        <div class="idx mono">01</div>
+        <div>
+          <div class="t">电视上开 ADB 调试</div>
+          <div class="d"><b>设置 → 账号与安全 → ADB 调试</b>，打开；有「通过网络启用 ADB」的，一并打开。</div>
+          <div class="d">没有这两项：<b>设置 → 关于 → 连点“版本号”7 次</b>，回设置里就会出现开发者选项。</div>
+        </div>
+      </div>
+      <div class="li r" style="--d:.58s">
+        <div class="idx mono">02</div>
+        <div>
+          <div class="t">记下电视的局域网 IP</div>
+          <div class="d"><b>设置 → 网络 → 网络状态</b>，找 IPv4，形如 <code>192.168.1.23</code>。这是路由器分的地址，不是公网 IP。</div>
+        </div>
+      </div>
+      <div class="li r" style="--d:.64s">
+        <div class="idx mono">03</div>
+        <div>
+          <div class="t">手机上装「甲壳虫ADB助手」</div>
+          <div class="d">应用商店或官网下载。它就是个手机版 adb，不需要电脑。</div>
+        </div>
+      </div>
+      <div class="li r" style="--d:.70s">
+        <div class="idx mono">04</div>
+        <div>
+          <div class="t">连过去，并在电视上点允许</div>
+          <div class="d">在甲壳虫里输入 <code>192.168.1.23</code>，端口默认 5555，点连接。<b>电视会弹「是否允许 USB 调试」</b>，遥控器选允许（勾上“一律允许”省事）。</div>
+          <div class="d">这一步电视没反应，就别硬连，跳到第 06 节对号入座。</div>
+        </div>
+      </div>
+      <div class="li r" style="--d:.76s">
+        <div class="idx mono">05</div>
+        <div>
+          <div class="t">装包</div>
+          <div class="d">连上后进 <b>应用管理</b> → 右下角 <b>+</b> → 选手机里的 <code>libretv.apk</code> → 等进度条走完，电视上就多一个「静观TV」。</div>
+          <div class="d">装完回电视设置把 ADB 调试关掉。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tbl" style="margin-top:40px">
+    <div class="tr head c3"><span class="mono">对比</span><span>路一 · 小米电视助手</span><span>路二 · 甲壳虫 ADB</span></div>
+    <div class="tr c3">
+      <span class="td-k">要不要开 ADB</span>
+      <span class="td-q">不用</span>
+      <span class="td-q">必须开</span>
+    </div>
+    <div class="tr c3">
+      <span class="td-k">成功率</span>
+      <span class="td-q">看系统版本，新机型偶有认不出</span>
+      <span class="td-q">ADB 通就基本稳</span>
+    </div>
+    <div class="tr c3">
+      <span class="td-k">装完要做的收尾</span>
+      <span class="td-q">关掉助手的后台权限即可</span>
+      <span class="td-q">回设置关掉 ADB 调试</span>
+    </div>
+  </div>
+
+  <p class="r small" style="--d:.82s;margin-top:14px">口径：菜单路径按小米 / 红米电视 MIUI TV 与 HyperOS 的常见版本整理，个别机型文案略有差异，以你电视实际显示为准。</p>
+</section>
+
+<!-- 04 U 盘 -->
+<section class="sec wrap" data-reveal>
+  <div class="sec-h"><span class="idx mono">04</span><span class="r fade kicker">兜底</span></div>
+  <h2 class="r h2" style="--d:.06s">手机实在推不过去，才用 U 盘。</h2>
+  <div class="r measure" style="--d:.1s">
+    <p>这条最笨也最不会出错：把同一个 APK 拷到 U 盘，插电视上点安装。适合“助手认不出电视、ADB 又只放 USB”的机型。</p>
+  </div>
   <div class="list">
-    <div class="li r" style="--d:.08s">
+    <div class="li r" style="--d:.14s">
       <div class="idx mono">01</div>
       <div>
-        <div class="t">先拿到安装包</div>
-        <div class="d">电脑或手机打开 GitHub 发布页：<a href="https://github.com/wangshaojie/LibreTV-App/releases" target="_blank" rel="noopener">wangshaojie / LibreTV-App · Releases</a>，下载最新一版里文件名带 <code>universal-android5</code> 的 <code>.apk</code>。</div>
-        <div class="d">GitHub 打不开就翻你那条 139 分享；两边都没有，回我一句，我给你转存一份。</div>
+        <div class="t">U 盘格式化成 FAT32</div>
+        <div class="d">32GB 以内最省事，APK 直接放<b>根目录</b>，不要套文件夹；文件名改成纯英文 <code>libretv.apk</code>。</div>
       </div>
     </div>
-
-    <div class="li r" style="--d:.14s">
+    <div class="li r" style="--d:.2s">
       <div class="idx mono">02</div>
       <div>
-        <div class="t">把 APK 放进 U 盘根目录</div>
-        <div class="d">U 盘格式化成 <b>FAT32</b>（容量 32GB 以内最省事），APK 直接丢在根目录，<b>不要套文件夹</b>。</div>
-        <div class="d">文件名改成纯英文，比如 <code>libretv.apk</code>——中文名和空格有时会让电视的文件列表读不出来。</div>
+        <div class="t">确认「未知来源」已开</div>
+        <div class="d"><b>设置 → 账号与安全 → 安装未知来源的应用 → 允许</b>；找不到就试 <b>设置 → 更多设置 → 系统设置 → 安全</b>。</div>
       </div>
     </div>
-
-    <div class="li r" style="--d:.20s">
+    <div class="li r" style="--d:.26s">
       <div class="idx mono">03</div>
       <div>
-        <div class="t">把“未知来源”开关打开</div>
-        <div class="d">遥控器：<b>设置 → 账号与安全 → 安装未知来源的应用 → 允许</b>。</div>
-        <div class="d">找不到这一项，就按这个顺序再找一遍：<b>设置 → 更多设置 → 系统设置 → 安全</b>；新系统也可能在 <b>设置 → 应用设置 → 特殊权限</b>。实在没有这条，先跳到下一步试装，弹窗时再选「允许」。</div>
+        <div class="t">插 U 盘，打开「高清播放器」</div>
+        <div class="d"><b>应用 → 高清播放器 → 设备 → 移动存储设备 / U 盘</b>。没有这个入口就试 <b>电视管家 → U 盘安装包</b>。</div>
       </div>
     </div>
-
-    <div class="li r" style="--d:.26s">
+    <div class="li r" style="--d:.32s">
       <div class="idx mono">04</div>
       <div>
-        <div class="t">插 U 盘，打开「高清播放器」</div>
-        <div class="d">U 盘插电视的 USB 口（靠外侧那个更好插）。遥控器：<b>应用 → 高清播放器 → 设备 → 移动存储设备 / U 盘</b>。</div>
-        <div class="d">没有「高清播放器」：走 <b>电视管家 → U 盘安装包</b>，或者在「我的应用」里找个文件管理器。</div>
-      </div>
-    </div>
-
-    <div class="li r" style="--d:.32s">
-      <div class="idx mono">05</div>
-      <div>
-        <div class="t">选中 APK，按确定</div>
-        <div class="d">焦点落在 <code>libretv.apk</code> 上，按<b>确定</b> → 弹出安装界面 → 选「安装 / 继续安装」。</div>
-        <div class="d">如果系统提示「检测到安装包异常 / 有风险」，选<b>「继续安装」或「仍要安装」</b>，这不是报错，是小米的例行拦截。</div>
-      </div>
-    </div>
-
-    <div class="li r" style="--d:.38s">
-      <div class="idx mono">06</div>
-      <div>
-        <div class="t">首次打开，给它权限</div>
-        <div class="d">装完回桌面，去 <b>我的应用</b> 里找「静观TV」。首次启动会要存储权限（缓存片源和封面用），点允许。</div>
-        <div class="d">首页如果一片空白，进 App 里的「设置 / 源管理」挑一个可用源；菜单叫法各版本略有差别，但都在设置里。</div>
-      </div>
-    </div>
-
-    <div class="li r" style="--d:.44s">
-      <div class="idx mono">07</div>
-      <div>
-        <div class="t">遥控器怎么用</div>
-        <div class="d">焦点是<b>实心色块</b>不是描边，扫一眼就知道停在哪。确定键进入/播放，返回键退一层。</div>
-        <div class="d">播放页里：<b>左右</b>快退/快进 10 秒，<b>上下</b>在进度条和按钮行之间搬焦点，控制区约 8 秒自动隐藏，按任意方向键唤回。</div>
+        <div class="t">选中 APK 按确定</div>
+        <div class="d">弹出安装界面 → 安装 / 继续安装。提示“安装包异常”也选继续，那是例行拦截。</div>
       </div>
     </div>
   </div>
-
-  <p class="r small" style="--d:.5s;margin-top:14px">口径：菜单路径按小米 / 红米电视 MIUI TV 与 HyperOS 的常见版本整理，个别机型文案略有差异，以你电视实际显示为准。</p>
 </section>
 
-<!-- 网页版 -->
+<!-- 05 网页版 -->
 <section class="sec wrap" data-reveal>
-  <div class="sec-h"><span class="idx mono">04</span><span class="r fade kicker">备选</span></div>
+  <div class="sec-h"><span class="idx mono">05</span><span class="r fade kicker">备选</span></div>
   <h2 class="r h2" style="--d:.06s">不想装东西：网页版怎么用。</h2>
-  <div class="r measure" style="--d:.12s">
-    <p>地址就是那条 <code>b8554c32.libretv-89s.pages.dev</code>。打开会先弹「访问验证」要密码，输对之后还有一个使用声明要点“我已了解并接受”。</p>
+  <div class="r measure" style="--d:.1s">
+    <p>地址就是那条 <code>b8554c32.libretv-89s.pages.dev</code>。打开先弹「访问验证」要密码，输对之后还有一屏使用声明要点“我已了解并接受”。</p>
     <p><b>密码在哪？</b>在你那条 139 分享里，或者问发链接给你的人——这种站点的密码是部署者自己设的，外人猜不到。</p>
   </div>
-  <div class="note r" style="--d:.2s">
-    <b>电视上能不能开：</b>能，前提是电视自带浏览器或在应用商店装得到浏览器。但网页版是给鼠标手指设计的，遥控器只能一格一格挪光标，搜索打字更难受。<b>手机上看、要投屏就投屏</b>，别为难遥控器。
+  <div class="note r" style="--d:.18s">
+    <b>手机上看就行，别硬搬上电视：</b>网页版是给鼠标手指设计的，遥控器只能一格一格挪光标，搜索打字更难受。真要在电视上看，还是装 APK。
   </div>
-  <p class="r small" style="--d:.28s;margin-top:14px">另外：网页版的登录状态会过期，关机重开大概率要重新输一次密码。这也是我推荐装 APK 的原因。</p>
+  <p class="r small" style="--d:.24s;margin-top:14px">另外：网页版的登录状态会过期，隔天打开大概率要重新输一次密码。</p>
 </section>
 
-<!-- 排障 -->
+<!-- 06 排障 -->
 <section class="sec wrap" id="s3" data-reveal>
-  <div class="sec-h"><span class="idx mono">05</span><span class="r fade kicker">卡住了</span></div>
-  <h2 class="r h2" style="--d:.06s">九个最常见的卡点，对号入座。</h2>
+  <div class="sec-h"><span class="idx mono">06</span><span class="r fade kicker">卡住了</span></div>
+  <h2 class="r h2" style="--d:.06s">十二个最常见的卡点，对号入座。</h2>
 
   <div class="tbl">
     <div class="tr head c3"><span class="mono">现象</span><span>为什么</span><span>怎么办</span></div>
     <div class="tr c3">
+      <span class="td">手机里的助手搜不到电视</span>
+      <span class="td-q">不在同一网段，或路由器开了 AP 隔离</span>
+      <span class="td-q">两个设备连同一个 WiFi 名；关掉访客网络；电视保持亮屏；下拉刷新一次。</span>
+    </div>
+    <div class="tr c3">
+      <span class="td">电视不弹验证码 / 输了说过期</span>
+      <span class="td-q">配对超时，或验证码大小写输错</span>
+      <span class="td-q">在助手点“重新连接”，看新弹出的码；关掉手机输入法的自动大写。</span>
+    </div>
+    <div class="tr c3">
+      <span class="td">点“安装到电视”后没反应</span>
+      <span class="td-q">新固件限制了助手的安装通道</span>
+      <span class="td-q">换第 03 节路二（甲壳虫 ADB）；先确认电视端“允许安装未知来源”是开的。</span>
+    </div>
+    <div class="tr c3">
+      <span class="td">甲壳虫连 5555 一直失败</span>
+      <span class="td-q">网络 ADB 没开，或机型只放 USB</span>
+      <span class="td-q">确认开了「ADB 调试」和「通过网络启用 ADB」；电视和手机 ping 得通；还不行走第 07 节电脑 USB。</span>
+    </div>
+    <div class="tr c3">
+      <span class="td">连上了，电视却不弹“允许调试”</span>
+      <span class="td-q">以前点过“拒绝并记住”</span>
+      <span class="td-q">电视重启一次再连；或去开发者选项里清除已授权的调试设备。</span>
+    </div>
+    <div class="tr c3">
+      <span class="td">手机里找不到下载好的 APK</span>
+      <span class="td-q">微信/QQ 把文件藏在自家目录</span>
+      <span class="td-q">用浏览器重下一次；或在文件管理里搜 <code>.apk</code>，路径常在 Download / 下载。</span>
+    </div>
+    <div class="tr c3">
       <span class="td">提示「解析程序包时出现问题」</span>
-      <span class="td-q">包没下完整，或者下下来的其实是网页</span>
-      <span class="td-q">看文件大小是不是 4 MB 左右、后缀是不是 .apk。用浏览器下载，别用微信直接传文件。</span>
+      <span class="td-q">包没下完整，或下下来的其实是网页</span>
+      <span class="td-q">看大小是不是 4 MB 左右、后缀是不是 .apk；重下一次。</span>
     </div>
     <div class="tr c3">
       <span class="td">提示「安装包异常 / 风险应用」</span>
       <span class="td-q">小米的系统级拦截，不是文件坏了</span>
-      <span class="td-q">选「继续安装」。仍然不让装，走第 06 节的 ADB 方式。</span>
+      <span class="td-q">选「继续安装」；仍不让装，用 ADB 方式（第 03 或 07 节）。</span>
     </div>
     <div class="tr c3">
       <span class="td">设置里压根没有「安装未知来源」</span>
       <span class="td-q">系统版本不同，这项被挪走或藏起来了</span>
-      <span class="td-q">按 03 节第 3 步的三个备选路径找；都没有就先插 U 盘试装，弹窗时选允许。</span>
-    </div>
-    <div class="tr c3">
-      <span class="td">插上 U 盘没反应</span>
-      <span class="td-q">格式不对，或者这个 USB 口供电不足</span>
-      <span class="td-q">格成 FAT32；换另一个 USB 口；把电视拔电重启一次再插。</span>
-    </div>
-    <div class="tr c3">
-      <span class="td">高清播放器里看得到 U 盘，看不到 APK</span>
-      <span class="td-q">播放器默认只列视频/音乐/图片</span>
-      <span class="td-q">改走「电视管家 → U 盘安装包」，或者装个文件管理器（如小白文件管理器）再打开。</span>
+      <span class="td-q">按第 03 节开头那三条路径找；都没有就先试装，弹窗时选允许。</span>
     </div>
     <div class="tr c3">
       <span class="td">装完了桌面找不到图标</span>
@@ -466,58 +579,53 @@ footer.pf .mono{font-size:var(--fs-small);letter-spacing:2px;color:var(--muted)}
     <div class="tr c3">
       <span class="td">一打开就闪退</span>
       <span class="td-q">系统太老，或装的包和机型不匹配</span>
-      <span class="td-q">确认电视 Android 版本 ≥ 5.0（设置 → 关于）；再到发布页换上一两个版本试。</span>
+      <span class="td-q">确认电视 Android ≥ 5.0（设置 → 关于）；到发布页换上一两个版本试。</span>
     </div>
     <div class="tr c3">
       <span class="td">能进 App，但点开片子一直转圈</span>
       <span class="td-q">那个源失效了，跟安装没关系</span>
       <span class="td-q">换源、换线路重试。这类聚合应用的源本来就会周期性失效。</span>
     </div>
-    <div class="tr c3">
-      <span class="td">网页版密码输不对</span>
-      <span class="td-q">密码是部署者自己设的，不是通用密码</span>
-      <span class="td-q">去问发链接的人，或者翻 139 分享里的说明文字；输错几次就刷新页面重来。</span>
-    </div>
   </div>
 </section>
 
 <!-- 引语 -->
 <section class="wrap">
-  <blockquote class="pull">装不上，九成不是软件的问题，是那个“允许安装未知来源”的开关没找到。</blockquote>
+  <blockquote class="pull">手机推送失败，九成不是软件的问题，是两台设备根本不在一个网里。</blockquote>
 </section>
 
-<!-- ADB -->
+<!-- 07 电脑 ADB -->
 <section class="sec wrap" data-reveal>
-  <div class="sec-h"><span class="idx mono">06</span><span class="r fade kicker">进阶</span></div>
-  <h2 class="r h2" style="--d:.06s">电脑 ADB 装：不用 U 盘，但要开调试。</h2>
-  <div class="r measure" style="--d:.12s">
-    <p>适合 U 盘怎么都不认、或者装完被拦的情况。前提是电视和电脑在同一个 WiFi 下。</p>
+  <div class="sec-h"><span class="idx mono">07</span><span class="r fade kicker">进阶</span></div>
+  <h2 class="r h2" style="--d:.06s">电脑 ADB：手机不通时的最后一招。</h2>
+  <div class="r measure" style="--d:.1s">
+    <p>和手机那条原理一样，只是主机换成电脑，可以用 USB 线直连，绕开“网络 ADB 被固件关掉”的问题。</p>
   </div>
   <div class="list">
-    <div class="li r" style="--d:.12s">
+    <div class="li r" style="--d:.14s">
       <div class="idx mono">01</div>
-      <div><div class="t">电视上开 ADB 调试</div><div class="d"><b>设置 → 账号与安全 → ADB 调试</b> 打开；没有这一项就先开开发者模式：<b>设置 → 关于 → 连点「版本号」7 次</b>。</div></div>
+      <div><div class="t">电视开 ADB 调试</div><div class="d"><b>设置 → 账号与安全 → ADB 调试</b>；没有就 <b>设置 → 关于 → 连点版本号 7 次</b>。</div></div>
     </div>
-    <div class="li r" style="--d:.18s">
+    <div class="li r" style="--d:.2s">
       <div class="idx mono">02</div>
-      <div><div class="t">查电视的局域网 IP</div><div class="d"><b>设置 → 网络 → 网络状态</b>，记下形如 192.168.1.x 的地址。</div></div>
+      <div><div class="t">查电视 IP</div><div class="d"><b>设置 → 网络 → 网络状态</b>，记下 192.168.x.x。有线 USB 直连的话这步可以跳过。</div></div>
     </div>
-    <div class="li r" style="--d:.24s">
+    <div class="li r" style="--d:.26s">
       <div class="idx mono">03</div>
-      <div><div class="t">电脑上连过去并安装</div><div class="d"><code>adb connect 192.168.1.x:5555</code> → 电视会弹「是否允许 USB 调试」，遥控器选<b>允许</b> → 再执行 <code>adb install -r libretv.apk</code>。</div></div>
+      <div><div class="t">电脑上连过去并安装</div><div class="d"><code>adb connect 192.168.1.x:5555</code> → 电视弹「是否允许 USB 调试」选允许 → <code>adb install -r libretv.apk</code>。</div></div>
     </div>
   </div>
-  <p class="r small" style="--d:.3s;margin-top:14px">装完记得回设置把 ADB 调试关掉，长期开着等于给同一网络里的人留了一扇门。</p>
+  <p class="r small" style="--d:.32s;margin-top:14px">装完记得回设置把 ADB 调试关掉，长期开着等于给同一网络里的人留了一扇门。</p>
 </section>
 
-<!-- 提醒 -->
+<!-- 08 提醒 -->
 <section class="sec wrap" data-reveal>
-  <div class="sec-h"><span class="idx mono">07</span><span class="r fade kicker">几句实话</span></div>
+  <div class="sec-h"><span class="idx mono">08</span><span class="r fade kicker">几句实话</span></div>
   <h2 class="r h2" style="--d:.06s">装之前，这三条得知道。</h2>
-  <div class="measure r" style="--d:.14s">
+  <div class="measure r" style="--d:.12s">
     <p><b>一、只从原作者的发布页下。</b>这类 App 被二次打包加广告、加后门的很多，“去广告版”“破解版”尤其别碰。GitHub Release 和原作者给的分享是唯一可信来源。</p>
     <p><b>二、别为它交出账号。</b>全程不需要登录小米账号、不需要输支付密码。任何要你在电视上扫码登录的，直接退出。</p>
-    <p><b>三、片源来自第三方采集站。</b>LibreTV 本身只做搜索和播放，不存内容；但片子里插的广告、二维码跟它无关，别信、别扫。看什么、看多久，你自己把握。</p>
+    <p><b>三、片源来自第三方采集站。</b>LibreTV 本身只做搜索和播放，不存内容；但片子里插的广告、二维码跟它无关，别信、别扫。</p>
     <p><b>不想用了怎么卸：</b>设置 → 应用 → 应用管理 → 找到「静观TV」→ 卸载。会一并清掉观看记录和源配置。</p>
   </div>
 </section>
@@ -526,11 +634,11 @@ footer.pf .mono{font-size:var(--fs-small);letter-spacing:2px;color:var(--muted)}
 <section class="closing" data-reveal>
   <div class="wrap">
     <span class="r fade kicker">— 一句话</span>
-    <div class="r big" style="--d:.1s">先开那个开关，<br/>再谈装什么软件。</div>
-    <p class="r" style="--d:.2s">小米电视对第三方安装的限制，从来不在“能不能装”，而在“允不允许装”。把「安装未知来源」打开，剩下的就是拷文件、点确定。真到哪一步按不下去，把电视上那句话拍照发我，我按截图给你指。</p>
+    <div class="r big" style="--d:.1s">推送拼的是网络，<br/>不是手速。</div>
+    <p class="r" style="--d:.2s">同一个 WiFi、同一个网段、电视亮着，这三件事对了，助手基本一次就成。哪一步按不下去，把手机和电视上的提示各拍一张发我，我照着截图给你指下一步。</p>
     <div class="rule"></div>
     <div class="meta">
-      <span>LIBRETV · 小米电视安装手册</span>
+      <span>LIBRETV · 手机推送安装手册</span>
       <span>2026.12.08</span>
     </div>
   </div>
@@ -538,7 +646,7 @@ footer.pf .mono{font-size:var(--fs-small);letter-spacing:2px;color:var(--muted)}
 
 <footer class="pf">
   <div class="wrap row">
-    <span class="mono">LIBRETV · 小米电视安装手册</span>
+    <span class="mono">LIBRETV · 手机推送安装手册</span>
     <span class="mono">口径：菜单路径截至 2026.12 · 以电视实际显示为准</span>
   </div>
 </footer>
