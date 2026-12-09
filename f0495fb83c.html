@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>松解枪品类市调：630 万的盘，三家在分</title>
+<title>松解枪单品台账与对手打法：19 款卖 7,294 件</title>
 <style>
 :root{
   --bg:#FAF6EA; --paper:#FFFDF6; --navy:#211B12; --blue:#FFC72C; --blueInk:#8A5F00;
@@ -26,7 +26,7 @@ body{
 ::selection{background:rgba(255,199,44,.38)}
 a{color:var(--blueInk);text-decoration:none}
 .wrap{max-width:var(--w);margin:0 auto;padding:0 var(--pad)}
-.measure{max-width:760px}
+.measure{max-width:780px}
 
 .mono{font-family:Arial,Helvetica,sans-serif;letter-spacing:.08em}
 .kicker{font-family:Arial,Helvetica,sans-serif;font-size:var(--fs-small);letter-spacing:2.2px;
@@ -47,11 +47,11 @@ header.top{position:fixed;left:0;right:0;top:0;z-index:50;
   display:flex;align-items:center;justify-content:space-between;gap:24px}
 .brand{font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;
   letter-spacing:3px;color:var(--navy);white-space:nowrap}
-.menu{position:absolute;left:50%;translate:-50% 0;display:flex;gap:4px;align-items:center}
-.menu a{font-size:13px;letter-spacing:1px;color:var(--muted);position:relative;padding:7px 12px;
+.menu{position:absolute;left:50%;translate:-50% 0;display:flex;gap:2px;align-items:center}
+.menu a{font-size:13px;letter-spacing:.6px;color:var(--muted);position:relative;padding:7px 10px;
   border-radius:var(--r-pill);transition:background-color .3s var(--ease),color .3s var(--ease)}
 .menu a:hover{background:rgba(33,27,18,.045)}
-.menu a.on{color:var(--ink);background:var(--blue);font-weight:700;display:flex;align-items:center;gap:8px}
+.menu a.on{color:var(--ink);background:var(--blue);font-weight:700;display:flex;align-items:center;gap:6px}
 .menu a.on::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--blueInk)}
 .tag{font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2.4px;color:var(--muted);white-space:nowrap}
 
@@ -59,7 +59,7 @@ header.top{position:fixed;left:0;right:0;top:0;z-index:50;
 .hero .kicker{display:inline-flex;align-items:center;padding:8px 16px;border-radius:var(--r-pill);
   background:var(--tint);letter-spacing:2px}
 .hero .h1{margin:18px 0 20px;max-width:920px}
-.hero .lead{max-width:780px}
+.hero .lead{max-width:800px}
 .verdict{background:var(--ink);color:var(--blue);font-weight:700;font-size:var(--fs-h3);line-height:1.6;
   padding:26px 30px;margin:40px 0 0;border-radius:var(--r)}
 
@@ -81,25 +81,24 @@ section.sec{padding-top:104px}
 .sec .h3{margin-bottom:8px}
 
 .tbl{margin-top:28px;border-radius:var(--r);overflow:hidden;background:#fff}
-.tbl table{width:100%;border-collapse:collapse;table-layout:fixed}
-.tbl th{background:var(--ink);color:var(--blue);font-size:var(--fs-body);font-weight:700;
-  letter-spacing:.06em;text-align:left;padding:15px 20px;line-height:1.5}
-.tbl td{font-size:var(--fs-body);color:var(--ink);padding:17px 20px;text-align:left;
-  vertical-align:middle;border-bottom:2px solid rgba(33,27,18,.08);line-height:1.6}
+.tbl table{width:100%;border-collapse:collapse}
+.tbl th{background:var(--ink);color:var(--blue);font-size:var(--fs-small);font-weight:700;
+  letter-spacing:.06em;text-align:left;padding:14px 16px;line-height:1.5;white-space:nowrap}
+.tbl td{font-size:var(--fs-body);color:var(--ink);padding:15px 16px;text-align:left;
+  vertical-align:middle;border-bottom:2px solid rgba(33,27,18,.08);line-height:1.5;
+  font-variant-numeric:tabular-nums}
+.tbl.sm td{font-size:var(--fs-body);padding:12px 14px}
 .tbl tbody tr:last-child td{border-bottom:0}
 .tbl td.k{color:var(--muted)}
+.tbl td.mono{white-space:nowrap;letter-spacing:.02em}
 .tbl td.hi{color:var(--blueInk);font-weight:700}
+.tbl .rgt{text-align:right}
+.tbl tr.sum td{font-weight:700;border-top:2px solid var(--ink);background:#FFFCF2}
+.tbl tr.miss td{color:var(--muted);background:#FFFCF2;font-style:normal}
+.tbl td.warn{color:#8A2B00}
 
 .pull{margin:72px 0;padding:32px 38px;border-radius:var(--r);background:var(--ink);
   color:var(--blue);font-size:var(--fs-h2);line-height:1.55;font-weight:700;max-width:900px}
-
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:32px}
-.card{background:#fff;padding:26px 24px 28px;border-radius:var(--r)}
-.card.acc{background:var(--ink)}
-.card .h3{margin-top:20px}
-.card p{font-size:var(--fs-body);color:var(--body);margin-top:8px}
-.card .foot-l{margin-top:18px;font-family:Arial,Helvetica,sans-serif;font-size:var(--fs-small);
-  letter-spacing:1.6px;color:var(--muted)}
 
 .list{margin-top:28px;border-radius:var(--r);overflow:hidden;background:#fff}
 .li{display:grid;grid-template-columns:56px 1fr;gap:20px;padding:24px 26px;
@@ -147,34 +146,28 @@ footer.pf .mono{font-size:var(--fs-small);letter-spacing:2px;color:var(--muted)}
 .kpi:nth-child(1) .l,.kpi:nth-child(1) .d{color:#3A2E10}
 .kpi .n::after{content:'';position:absolute;left:0;bottom:0;width:56px;height:6px;border-radius:3px;background:var(--blue)}
 .kpi:nth-child(1) .n::after{background:var(--ink)}
-.card.acc .h3{color:#fff}
-.card.acc p{color:var(--onDark)}
-.card.acc .foot-l{color:var(--blueLight)}
-.card.acc svg *{stroke:var(--blueLight)}
-.card.acc svg [fill]:not([fill="none"]){fill:var(--blueLight)}
 
 @media (max-width:1080px){
   :root{--pad:40px}
   .kpis{grid-template-columns:1fr 1fr}
-  .cards{grid-template-columns:1fr 1fr}
 }
 @media (max-width:760px){
   :root{--pad:24px;--fs-xl:38px;--fs-h2:24px}
   .menu{display:none}
-  .kpis,.cards{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr}
   .closing{border-radius:24px;padding:56px 0}
   .hero{padding-top:110px}
   .tbl{overflow-x:auto}
-  .tbl table{min-width:600px}
+  .tbl table{min-width:620px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;transition-duration:.01ms!important}
   html{scroll-behavior:auto}
 }
 @media print{
-  @page{size:A4;margin:16mm 18mm}
+  @page{size:A4 landscape;margin:14mm 14mm}
   #bar,header.top,.copybar{display:none}
-  body{background:#fff;font-size:10.5pt}
+  body{background:#fff;font-size:10pt}
   .hero{padding-top:0}
   .closing{background:#fff;color:var(--ink);padding:28px 0 0;margin-top:40px;border-top:2px solid var(--navy);
     border-radius:0;width:auto;max-width:none;box-shadow:none}
@@ -183,7 +176,7 @@ footer.pf .mono{font-size:var(--fs-small);letter-spacing:2px;color:var(--muted)}
   .closing p{color:var(--body)}
   .verdict{background:#FBF0CE;color:var(--navy);border-left:3px solid var(--blue)}
   .r{animation:none!important;opacity:1!important;transform:none!important}
-  .card,.li,.kpi,.tbl tr{break-inside:avoid;box-shadow:none}
+  .li,.kpi,.tbl tr{break-inside:avoid;box-shadow:none}
   .tbl,.list{box-shadow:none}
   section.sec{padding-top:28px}
   .pull{margin:32px 0}
@@ -191,204 +184,245 @@ footer.pf .mono{font-size:var(--fs-small);letter-spacing:2px;color:var(--muted)}
 </style>
 </head>
 
-<body data-brand="松解枪市调" data-foot="松解枪品类市调 · 2026-12-09">
+<body data-brand="松解枪台账" data-foot="松解枪单品台账与对手打法 · 2026-12-09">
 
 <div id="bar"></div>
 
 <header class="top">
   <div class="row">
-    <div class="brand">松解枪市调</div>
+    <div class="brand">松解枪台账</div>
     <nav class="menu">
-      <a href="#s1" data-sec="s1">盘子</a>
-      <a href="#s2" data-sec="s2">竞争格局</a>
-      <a href="#s3" data-sec="s3">价格带</a>
-      <a href="#s4" data-sec="s4">打法对比</a>
-      <a href="#s5" data-sec="s5">结论</a>
-      <a href="#s6" data-sec="s6">待补清单</a>
+      <a href="#s1" data-sec="s1">总账</a>
+      <a href="#s2" data-sec="s2">逐款台账</a>
+      <a href="#s3" data-sec="s3">定价梯</a>
+      <a href="#s4" data-sec="s4">对手家数</a>
+      <a href="#s5" data-sec="s5">打法</a>
+      <a href="#s6" data-sec="s6">结论</a>
+      <a href="#s7" data-sec="s7">待补</a>
     </nav>
     <div class="tag">2026 / 12</div>
   </div>
 </header>
 
 <section class="hero wrap" data-reveal>
-  <span class="r fade kicker">品类市调 / 松解枪 · RRT · DMS</span>
-  <h1 class="r h1" style="--d:.08s">品牌是两家在打，<br/>量是三家在分。</h1>
-  <p class="r lead" style="--d:.18s">你说这个品类只有我们和凹凸兽——按品牌看，对。按成交额看，第三家一直在场：淘宝上 29 个散货链接，一年吃掉 205 万，跟我们平起平坐。</p>
+  <span class="r fade kicker">单品台账 / 2026 全年 · RRT 全线</span>
+  <h1 class="r h1" style="--d:.08s">19 款卖 7,294 件，<br/>一款顶八款。</h1>
+  <p class="r lead" style="--d:.18s">全年成交 219.9 万，净到手 172.6 万。钱几乎压在一个 SKU 上——<span style="white-space:nowrap">25款专业B款黑色</span>一款 66.98 万，占三成。对手 29 家，真正有量的只有 6 家。</p>
   <div class="r verdict" style="--d:.28s">
-    结论：这盘一年 630 万，我们已经是份额第一（35%）。但第一是从一个只占 24% 的价格档里挣来的，钱最多的那档我们只占 10%。不值得再开新品牌，值得把抖音这条腿接上。
+    结论：先治退款，再补 600–1000 的空档，最后才谈抖音。这个顺序不能换——退款漏掉的 13.5 万，比抖音半年的全部成交还多。
   </div>
 </section>
 
 <section class="wrap" data-reveal>
   <div class="kpis">
     <div class="kpi r" style="--d:.04s">
-      <div class="n acc num">630 万</div>
-      <div class="l">品类年盘（主要平台）</div>
-      <div class="d">淘宝 314 + 抖音 164 + 我们其他平台 152</div>
+      <div class="n acc num">219.9 万</div>
+      <div class="l">全年成交额</div>
+      <div class="d">7,294 件，成交均价 301 元</div>
     </div>
     <div class="kpi r" style="--d:.12s">
-      <div class="n num">52%</div>
-      <div class="l">1000–2000 元档占品类 GMV</div>
-      <div class="d">我们在这一档只有 10% 份额</div>
+      <div class="n num">21.5%</div>
+      <div class="l">退款率（金额）</div>
+      <div class="d">退回去 47.2 万，件数退款率 21.9%</div>
     </div>
     <div class="kpi r" style="--d:.20s">
-      <div class="n num">4%</div>
-      <div class="l">松解枪占我们一类电商</div>
-      <div class="d">219.9 万 ÷ 约 5,500 万</div>
+      <div class="n num">30.5%</div>
+      <div class="l">单款占全年销售额</div>
+      <div class="d">25款专业B款黑色一款 66.98 万</div>
     </div>
   </div>
 </section>
 
 <section class="sec wrap" id="s1" data-reveal>
-  <div class="sec-h"><span class="idx mono">01</span><span class="r fade kicker">SIZE</span></div>
-  <h2 class="r h2" style="--d:.06s">630 万，一半在淘宝。</h2>
+  <div class="sec-h"><span class="idx mono">01</span><span class="r fade kicker">P&amp;L</span></div>
+  <h2 class="r h2" style="--d:.06s">7,294 件，219.9 万，到手 172.6 万。</h2>
   <div class="r measure" style="--d:.12s">
-    <p>三条口径拼出来的：淘宝侧是你给的 46 条链接快照，按「月收货人数 × 现价」算月 GMV 26.1 万，年化 314 万；抖音侧是凹凸兽精选店的全年 163.5 万，我们几乎为零；剩下 152 万是我们 RRT 全平台 219.9 万减掉淘宝那 68.1 万。</p>
-    <p>这不是两套独立算法互相印证，是按渠道拆开再拼回去。真正的校验只有一个：我们淘宝快照年化 68.1 万，占我们 RRT 全年 219.9 万的 31%，与我们「天猫为主、京东次之」的店铺结构对得上。</p>
+    <p>卖出去 7,294 件、219.9 万。退回来的分两种：货退回来的 1,337 件、40.3 万；钱退了货没回来的 257 件、7.0 万。两笔加起来 47.2 万，剩下 172.6 万到账，实收 5,700 件。</p>
+    <p>上一版我说这中间有 6.96 万对不上，是我没拆到底。402,894 + 69,562 = 472,456，219.9 万 − 47.2 万 = 172.6 万，一分不差。那 6.96 万就是“仅退款不退货”的 257 件。</p>
   </div>
 
   <div class="tbl">
     <table>
-      <colgroup><col style="width:190px"><col style="width:150px"><col></colgroup>
-      <thead><tr><th class="mono">CHANNEL</th><th>年 GMV</th><th>怎么来的</th></tr></thead>
+      <colgroup><col style="width:210px"><col style="width:140px"><col style="width:140px"><col></colgroup>
+      <thead><tr><th>环节</th><th class="rgt">件数</th><th class="rgt">金额</th><th>说明</th></tr></thead>
       <tbody>
-        <tr><td class="k">淘宝 · 天猫</td><td class="hi"><span class="num">314 万</span></td><td>46 条链接、月收货 346 人 × 现价 × 12</td></tr>
-        <tr><td class="k">抖音</td><td class="hi"><span class="num">164 万</span></td><td>凹凸兽精选店全年 163.5 万（蝉妈妈）</td></tr>
-        <tr><td class="k">我们其他平台</td><td><span class="num">152 万</span></td><td>RRT 全平台 219.9 万 − 淘宝 68.1 万</td></tr>
-        <tr><td class="k">合计</td><td class="hi"><span class="num">630 万</span></td><td>京东、拼多多两侧的竞品未计入，实际更大</td></tr>
+        <tr><td class="k">成交</td><td class="rgt">7,294</td><td class="rgt">219.9 万</td><td>销售金额，含未退部分</td></tr>
+        <tr><td class="k">退货入库</td><td class="rgt">1,337</td><td class="rgt">40.3 万</td><td>货退回来了，能再卖</td></tr>
+        <tr><td class="k">仅退款不退货</td><td class="rgt">257</td><td class="rgt">7.0 万</td><td class="warn">钱退了，货没回来，纯损</td></tr>
+        <tr class="sum"><td>净到手</td><td class="rgt">5,700</td><td class="rgt">172.6 万</td><td>实收均价 303 元/件</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="r small" style="--d:.3s;margin-top:14px">核验状态：淘宝侧为快照直计（已核验，口径为月）；抖音侧单源（蝉妈妈，未交叉）；其他平台为差额推算（推断）。加权客单 756 元，明显高于我们全平台均价 302 元——淘宝这个价位段被高价品撑起来了。</p>
+  <p class="r small" style="--d:.3s;margin-top:14px">口径：ERP 销售明细，品牌 theratools / 治帮，货品分类 RRT，共 19 个 SKU、7,294 件。净销售额取账面值 1,726,489.88。核验：三段金额闭合（219.9 − 40.3 − 7.0 = 172.6），已核。</p>
 </section>
 
 <section class="sec wrap" id="s2" data-reveal>
-  <div class="sec-h"><span class="idx mono">02</span><span class="r fade kicker">SHARE</span></div>
-  <h2 class="r h2" style="--d:.06s">35 / 30 / 35，三分天下。</h2>
+  <div class="sec-h"><span class="idx mono">02</span><span class="r fade kicker">SKU</span></div>
+  <h2 class="r h2" style="--d:.06s">九款的账，一款吃掉三成。</h2>
   <div class="r measure" style="--d:.12s">
-    <p>我们 35%，凹凸兽 30%，散货 35%。散货那 35% 不是小数：29 个链接、月 212 人收货、一年 205 万，比凹凸兽在淘宝上（26.8 万）多七倍。</p>
-    <p>46 条链接里 20 条是淘宝 C 店，占 43%。门槛就摆在这儿——白牌随时能进来，价格战随时能打起来。这是这个品类最不舒服的地方，也是「不值得再开新品牌」的第一条理由。</p>
+    <p>你给的截图只拍到 19 款里的前 9 款，这 9 款占 55.2% 的销售额。剩下 10 款没截到，2,671 件、98.5 万，占 44.8%——这部分现在是个黑箱，只能从合计里倒推。</p>
+    <p>已经看见的九款里，真正赚钱的是两款：25款专业B款黑色（66.98 万）和 25增强款RRT黑色（38.09 万），两款合计 105 万，占 47.8%。按摩头卖了 2,519 件是全店单量第一，但只有 2.07 万，8 块钱一件，纯引流。</p>
   </div>
 
-  <div class="tbl">
+  <div class="tbl sm">
     <table>
-      <colgroup><col style="width:230px"><col style="width:110px"><col style="width:80px"><col></colgroup>
-      <thead><tr><th class="mono">PLAYER</th><th>年 GMV</th><th>占比</th><th>主战场</th></tr></thead>
+      <colgroup><col><col style="width:178px"><col style="width:80px"><col style="width:110px"><col style="width:110px"><col style="width:90px"><col style="width:80px"></colgroup>
+      <thead><tr><th>款式</th><th>商家编码</th><th class="rgt">件数</th><th class="rgt">销售额</th><th class="rgt">净销额</th><th class="rgt">成交均价</th><th class="rgt">退款率</th></tr></thead>
       <tbody>
-        <tr><td class="k">我们（theratools / 新衡 / 健衡物理）</td><td><span class="num">219.9 万</span></td><td class="hi"><span class="num">35%</span></td><td>淘宝 31%｜京东约 27%｜其余 43%</td></tr>
-        <tr><td class="k">凹凸兽（OUTSO）</td><td><span class="num">190.3 万</span></td><td class="hi"><span class="num">30%</span></td><td>抖音 86%｜淘宝 14%</td></tr>
-        <tr><td class="k">散货（29 个链接）</td><td><span class="num">218.9 万</span></td><td class="hi"><span class="num">35%</span></td><td>淘宝自然位，C 店占四成</td></tr>
+        <tr><td>25款专业B款黑色</td><td class="k mono">T-RRT-2321-16-1</td><td class="rgt hi">1,495</td><td class="rgt hi">669,761</td><td class="rgt">535,135</td><td class="rgt">448</td><td class="rgt warn">23.9%</td></tr>
+        <tr><td>25增强款RRT黑色</td><td class="k mono">T-RRT-2321-14</td><td class="rgt">184</td><td class="rgt hi">380,903</td><td class="rgt">263,639</td><td class="rgt">2,070</td><td class="rgt warn">31.5%</td></tr>
+        <tr><td>25款RRT绿色</td><td class="k mono">T-RRT-2321-13</td><td class="rgt">229</td><td class="rgt">70,761</td><td class="rgt">54,874</td><td class="rgt">309</td><td class="rgt">23.6%</td></tr>
+        <tr><td>黑色冷热敷红光高频</td><td class="k mono">T-RRT-2321-17-1</td><td class="rgt">140</td><td class="rgt">53,260</td><td class="rgt">42,724</td><td class="rgt">380</td><td class="rgt">20.7%</td></tr>
+        <tr><td>25按摩头 4 个</td><td class="k mono">T-RRT-2321-11</td><td class="rgt">2,519</td><td class="rgt">20,733</td><td class="rgt">16,718</td><td class="rgt">8</td><td class="rgt">21.0%</td></tr>
+        <tr><td>灰色冷热敷红光高频</td><td class="k mono">T-RRT-2321-17-2</td><td class="rgt">48</td><td class="rgt">17,512</td><td class="rgt">12,276</td><td class="rgt">365</td><td class="rgt">29.2%</td></tr>
+        <tr><td>黑色（治帮）</td><td class="k mono">T-ZBRRT-25242-1</td><td class="rgt">5</td><td class="rgt">454</td><td class="rgt">355</td><td class="rgt">91</td><td class="rgt">20.0%</td></tr>
+        <tr><td>灰色（治帮）</td><td class="k mono">T-ZBRRT-25242-2</td><td class="rgt">2</td><td class="rgt">166</td><td class="rgt">82</td><td class="rgt">83</td><td class="rgt">50.0%</td></tr>
+        <tr><td>酒红色（治帮）</td><td class="k mono">T-ZBRRT-25242-3</td><td class="rgt">1</td><td class="rgt">87</td><td class="rgt">87</td><td class="rgt">87</td><td class="rgt">0%</td></tr>
+        <tr class="sum"><td>9 款小计</td><td class="k">—</td><td class="rgt">4,623</td><td class="rgt">1,213,637</td><td class="rgt">925,890</td><td class="rgt">263</td><td class="rgt">22.5%</td></tr>
+        <tr class="miss"><td>未截到的 10 款</td><td>待补</td><td class="rgt">2,671</td><td class="rgt">985,309</td><td class="rgt">800,599</td><td class="rgt">369</td><td class="rgt">—</td></tr>
+        <tr class="sum"><td>全部 19 款</td><td class="k">—</td><td class="rgt">7,294</td><td class="rgt">2,198,946</td><td class="rgt">1,726,490</td><td class="rgt">301</td><td class="rgt">21.9%</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="r small" style="--d:.3s;margin-top:14px">核验状态：三人份额为闭合推算（推断），因分母 630 万本身是拼的；我们 219.9 万与凹凸兽抖音 163.5 万为各自原始数据（前者已核，后者单源）。腾飞康复理疗工具店 3 条链接卖「新唯肌 RRT」，年约 14 万，已并入散货——若是我们的代销，请告诉我，份额要改成 37%。</p>
+  <p class="r small" style="--d:.3s;margin-top:14px">成交均价 = 销售额 ÷ 销售件数，是实收单价，不是标价。治帮三款一个月不到 10 件，基本没铺开，可以不看。核验：九款逐行数与合计行闭合，已核；未截到的十款为差额推算（推断）。</p>
 </section>
 
 <section class="sec wrap" id="s3" data-reveal>
-  <div class="sec-h"><span class="idx mono">03</span><span class="r fade kicker">PRICE</span></div>
-  <h2 class="r h2" style="--d:.06s">钱在 1000–2000，我们蹲在 300–600。</h2>
+  <div class="sec-h"><span class="idx mono">03</span><span class="r fade kicker">PRICING</span></div>
+  <h2 class="r h2" style="--d:.06s">一条 559 的主价，撑起全部。</h2>
   <div class="r measure" style="--d:.12s">
-    <p>淘宝这个品类一半的钱（52%）落在 1000–2000 元档，这一档 12 款、81 人收货、月 13.6 万。我们在这档只有 10%，靠的是新衡医生那两款 1699 的 DMS。</p>
-    <p>我们真正占住的是 300–600 元档：这档月 6.3 万，我们吃掉 63%，是绝对主导。问题在于这档只占全品类 24% 的钱——守得很稳，赚得不多。600–1000 元档几乎是空的，9 个人，3 款货，要么是没人做，要么是没人买得动。</p>
+    <p>淘宝在售 11 条链接里，8 条挂在 559 或以下，只有两条 DMS 挂在 1,699。这两条 8 件货就做了 1.36 万，占我们淘宝月销的四分之一——单价高四倍，量只少八倍，这笔账是划算的。</p>
+    <p>559 是主销价，往下 459、349、299、262 是四个降价款，等于用同一款货做了五个价格。这样的梯子稳，但也把“我们的东西五百多”这个印象焊死了。</p>
   </div>
 
-  <div class="tbl">
+  <div class="tbl sm">
     <table>
-      <colgroup><col style="width:190px"><col style="width:120px"><col style="width:110px"><col></colgroup>
-      <thead><tr><th class="mono">PRICE BAND</th><th>月 GMV</th><th>占品类</th><th>我们份额</th></tr></thead>
+      <colgroup><col style="width:130px"><col style="width:130px"><col style="width:120px"><col style="width:90px"><col style="width:110px"><col></colgroup>
+      <thead><tr><th class="rgt">在售价</th><th class="rgt">原价</th><th>折扣</th><th class="rgt">链接数</th><th class="rgt">月收货</th><th class="rgt">月 GMV</th></tr></thead>
       <tbody>
-        <tr><td class="k">0–100 元</td><td><span class="num">0.1 万</span></td><td><span class="num">0.5%</span></td><td>—</td></tr>
-        <tr><td class="k">100–300 元</td><td><span class="num">1.8 万</span></td><td><span class="num">7.0%</span></td><td><span class="num">9%</span></td></tr>
-        <tr><td class="k">300–600 元</td><td><span class="num">6.3 万</span></td><td><span class="num">24.0%</span></td><td class="hi"><span class="num">63%</span></td></tr>
-        <tr><td class="k">600–1000 元</td><td><span class="num">0.8 万</span></td><td><span class="num">3.0%</span></td><td><span class="num">21%</span></td></tr>
-        <tr><td class="k">1000–2000 元</td><td><span class="num">13.6 万</span></td><td><span class="num">52.0%</span></td><td class="hi"><span class="num">10%</span></td></tr>
-        <tr><td class="k">2000–3000 元</td><td><span class="num">3.5 万</span></td><td><span class="num">13.4%</span></td><td><span class="num">0%</span></td></tr>
+        <tr><td class="rgt hi">559</td><td class="rgt k">559</td><td>不打折</td><td class="rgt">3</td><td class="rgt hi">65</td><td class="rgt hi">36,335</td></tr>
+        <tr><td class="rgt">459</td><td class="rgt k">559</td><td>82 折</td><td class="rgt">1</td><td class="rgt">3</td><td class="rgt">1,377</td></tr>
+        <tr><td class="rgt">349</td><td class="rgt k">559</td><td>62 折</td><td class="rgt">1</td><td class="rgt">6</td><td class="rgt">2,094</td></tr>
+        <tr><td class="rgt">299</td><td class="rgt k">398</td><td>75 折</td><td class="rgt">1</td><td class="rgt">4</td><td class="rgt">1,196</td></tr>
+        <tr><td class="rgt">262</td><td class="rgt k">298</td><td>88 折</td><td class="rgt">1</td><td class="rgt">2</td><td class="rgt">524</td></tr>
+        <tr><td class="rgt">799</td><td class="rgt k">940</td><td>85 折</td><td class="rgt">1</td><td class="rgt">2</td><td class="rgt">1,598</td></tr>
+        <tr><td class="rgt hi">1,699</td><td class="rgt k">2,869</td><td>59 折</td><td class="rgt">2</td><td class="rgt">8</td><td class="rgt hi">13,592</td></tr>
+        <tr><td class="rgt">1,999</td><td class="rgt k">1,672</td><td class="warn">广告位</td><td class="rgt">1</td><td class="rgt">0</td><td class="rgt">0</td></tr>
+        <tr class="sum"><td class="rgt">合计</td><td class="k">—</td><td>—</td><td class="rgt">11</td><td class="rgt">90</td><td class="rgt">56,716</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="r small" style="--d:.3s;margin-top:14px">口径：淘宝快照，现价 × 月收货人数，非含税 GMV。1000–2000 档里，颐初（1780 元，34 人）与右福（1780 元，16 人）两家湖北荆州店铺合计占该档 68%，卖的都是 DMS 深层肌肉刺激仪。</p>
+  <p class="r small" style="--d:.3s;margin-top:14px">口径：淘宝快照 2026-12-08，只覆盖我们 3 家店在淘宝天猫的 11 条链接，月 GMV = 现价 × 月收货人数。1,999 那条是广告位、原价填成 1,672 比现价还低，数据本身有错，别拿去用。吊牌价与日常价明细里没有，要算折扣率得另给一份价格表。</p>
 </section>
 
 <section class="wrap">
-  <blockquote class="pull">这不是一个能靠开品做大的品类，是一个能靠渠道做大的品类。</blockquote>
+  <blockquote class="pull">真正的天花板不是 559 这个价，是我们习惯了 559。</blockquote>
 </section>
 
 <section class="sec wrap" id="s4" data-reveal>
-  <div class="sec-h"><span class="idx mono">04</span><span class="r fade kicker">PLAYBOOK</span></div>
-  <h2 class="r h2" style="--d:.06s">我们靠搜索，他们靠人。</h2>
+  <div class="sec-h"><span class="idx mono">04</span><span class="r fade kicker">RIVALS</span></div>
+  <h2 class="r h2" style="--d:.06s">32 家店，真正有量的 6 家。</h2>
   <div class="r measure" style="--d:.12s">
-    <p>凹凸兽一年 1,456 条带货视频、1,106 场直播、600 个达人。他们的抖音是淘宝的 6.1 倍。我们是反过来的：淘宝天猫 68.1 万，抖音六个月只有 43 单、有效 10 单、5,784 元。</p>
-    <p>更刺眼的是抖音的退款：43 单退 25 单，退款率 58%，11 月单月 32 单退 25 单。这个数不正常，先行排查是不是直播冲量或刷单，别当成渠道数据用。</p>
+    <p>46 条链接、32 家店，去掉我们 3 家，对手 29 家。月 GMV 过万的只有 8 家店，我们占 2 家。剩下 19 家店一个月合计只卖 2.72 万，平均一家 1,430 元。</p>
+    <p>最赚钱的不是最大牌的。湖北荆州两家——颐初和右福，一共 4 条链接，一个月吃掉 9.93 万，占对手盘的 48.5%。它们只卖一个价：1,780 元的 DMS。</p>
   </div>
 
-  <div class="tbl">
+  <div class="tbl sm">
     <table>
-      <colgroup><col style="width:150px"><col><col></colgroup>
-      <thead><tr><th class="mono">DIMENSION</th><th>我们</th><th>凹凸兽</th></tr></thead>
+      <colgroup><col style="width:210px"><col style="width:70px"><col style="width:80px"><col style="width:100px"><col style="width:130px"><col style="width:110px"><col></colgroup>
+      <thead><tr><th>店铺</th><th class="rgt">链接</th><th class="rgt">月收货</th><th class="rgt">月 GMV</th><th class="rgt">在售价</th><th>产地</th><th>打法</th></tr></thead>
       <tbody>
-        <tr><td class="k">主战场</td><td>淘宝天猫 68.1 万/年</td><td class="hi">抖音 163.5 万/年</td></tr>
-        <tr><td class="k">流量结构</td><td>搜索 + 商品卡</td><td>1,456 视频 / 1,106 直播 / 600 达人</td></tr>
-        <tr><td class="k">客单价</td><td>302 元（全平台均价）</td><td>46.7 元（含低价品）；松解枪款 1,300–1,900</td></tr>
-        <tr><td class="k">抖音战绩</td><td>6 个月 10 单有效，5,784 元</td><td>单款一年 3.3 万，25 件</td></tr>
-        <tr><td class="k">退货率</td><td>21.9%（全平台）</td><td>待补</td></tr>
+        <tr><td>颐初旗舰店</td><td class="rgt">1</td><td class="rgt">34</td><td class="rgt hi">60,520</td><td class="rgt">1,780</td><td>湖北荆州</td><td>单品高价</td></tr>
+        <tr><td>右福个人护理旗舰店</td><td class="rgt">2</td><td class="rgt">18</td><td class="rgt hi">32,040</td><td class="rgt">1,780</td><td>湖北荆州</td><td>单品高价</td></tr>
+        <tr><td>OUTSO旗舰店</td><td class="rgt">3</td><td class="rgt">34</td><td class="rgt hi">22,316</td><td class="rgt">406–1,622</td><td>广东深圳</td><td>双轨，达人</td></tr>
+        <tr><td>昊梦理疗仪器工厂店</td><td class="rgt">1</td><td class="rgt">8</td><td class="rgt">16,340</td><td class="rgt">2,042</td><td>湖北武汉</td><td>多店矩阵</td></tr>
+        <tr><td>puko旗舰店</td><td class="rgt">2</td><td class="rgt hi">55</td><td class="rgt">12,895</td><td class="rgt">222–359</td><td>浙江金华</td><td>低价冲量</td></tr>
+        <tr><td>腾飞康复理疗工具店</td><td class="rgt">3</td><td class="rgt">10</td><td class="rgt">11,797</td><td class="rgt">1,179–1,180</td><td>广东东莞</td><td>借词溢价</td></tr>
+        <tr><td>扶鑫医疗器械旗舰店</td><td class="rgt">1</td><td class="rgt">4</td><td class="rgt">8,720</td><td class="rgt">2,180</td><td>广东佛山</td><td>单品高价</td></tr>
+        <tr><td>颐初品牌店铺</td><td class="rgt">1</td><td class="rgt">4</td><td class="rgt">6,760</td><td class="rgt">1,690</td><td>湖北荆州</td><td>二店包抄</td></tr>
+        <tr><td>artsmith旗舰店</td><td class="rgt">1</td><td class="rgt">7</td><td class="rgt">6,146</td><td class="rgt">878</td><td>福建福州</td><td>中高价</td></tr>
+        <tr><td>摩境旗舰店</td><td class="rgt">1</td><td class="rgt">2</td><td class="rgt">5,856</td><td class="rgt">2,928</td><td>广东揭阳</td><td>最高价</td></tr>
+        <tr class="miss"><td>其余 19 家店</td><td class="rgt">21</td><td class="rgt">68</td><td class="rgt">27,172</td><td class="rgt">33–2,999</td><td>分散</td><td>占坑为主</td></tr>
+        <tr class="sum"><td>对手合计</td><td class="rgt">35</td><td class="rgt">212</td><td class="rgt">204,706</td><td class="k">—</td><td class="k">—</td><td class="k">—</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="r small" style="--d:.3s;margin-top:14px">核验状态：凹凸兽三项为蝉妈妈单源，未交叉；我们退货率来自销售明细（9 个 RRT SKU，退款 1,594 / 销售 7,294 件）。注：销售金额 219.9 万 − 退货入库 40.3 万 = 179.6 万，与账面净销 172.6 万差 6.96 万，差额来源待核（赠品 25 件或折扣），本报告一律用账面值。</p>
+  <p class="r small" style="--d:.3s;margin-top:14px">口径：淘宝快照，月收货人数为单月。月 GMV 过 1 万的店共 8 家，其中 2 家是我们（theratools旗舰店 2.53 万、新衡医生 2.48 万）。Hyperice、SKG、ROOFTREE 三家只买广告位、没有销量显示，未列入上表。</p>
 </section>
 
 <section class="sec wrap" id="s5" data-reveal>
-  <div class="sec-h"><span class="idx mono">05</span><span class="r fade kicker">DECISION</span></div>
-  <h2 class="r h2" style="--d:.06s">三件事，按这个顺序。</h2>
-  <div class="list">
-    <div class="li r" style="--d:.12s">
-      <div class="idx mono">01</div>
-      <div><div class="t">先接抖音这条腿</div><div class="d">凹凸兽 86% 的量在抖音，我们六个月只有 10 单有效。这是唯一能确定拿到的增量：做到他们的一半（60 万/年），我们全平台从 220 万到 280 万，增幅 27%。</div></div>
-    </div>
-    <div class="li r" style="--d:.20s">
-      <div class="idx mono">02</div>
-      <div><div class="t">补 1000–2000 元档</div><div class="d">这档占品类 52% 的钱，我们只有 10%，且只有 DMS 两款。对手是湖北荆州两家（颐初、右福），占该档 68%，打法就是 1780 元的医用级刺激仪。要么出一款对标，要么把这档让掉——别卡在中间。</div></div>
-    </div>
-    <div class="li r" style="--d:.28s">
-      <div class="idx mono">03</div>
-      <div><div class="t">300–600 档守住，别再降价</div><div class="d">这档我们占 63%，但整档只有 24% 的钱。降价换量在这个档是负收益：量已经吃到六成，再降只是把毛利让出去。600–1000 的空档可以试一款进阶款，但别指望它成主力。</div></div>
-    </div>
+  <div class="sec-h"><span class="idx mono">05</span><span class="r fade kicker">PLAYBOOK</span></div>
+  <h2 class="r h2" style="--d:.06s">五种打法，三种我们没在用。</h2>
+  <div class="r measure" style="--d:.12s">
+    <p>把 29 家对手按打法和产地归一下，其实只有五类。前两类占了这个品类六成的钱，后三类要么在抢流量，要么在抢我们的词。</p>
   </div>
-  <p class="r small" style="--d:.34s;margin-top:14px">SOM 锚点：2027 年 280–320 万（+27% 到 +45%），全部来自抖音与 1000–2000 档，不来自降价。这个数已经接近品类 630 万的 50%，再往上就要靠品类外扩（空气波、泡沫轴、巫毒带成套），那是另一个报告。</p>
-</section>
 
-<section class="sec wrap" id="s6" data-reveal>
-  <div class="sec-h"><span class="idx mono">06</span><span class="r fade kicker">GAPS</span></div>
-  <h2 class="r h2" style="--d:.06s">还缺这些，按影响排序。</h2>
-  <div class="r measure" style="--d:.1s">
-    <p>前面三条结论都是通的，但有两处一旦被新数据推翻，结论要重写：凹凸兽的抖音是涨还是跌、我们其他平台那 152 万到底在哪。这两条排最前。</p>
-  </div>
-  <div class="tbl">
+  <div class="tbl sm">
     <table>
-      <colgroup><col style="width:210px"><col style="width:150px"><col></colgroup>
-      <thead><tr><th class="mono">DATA</th><th>谁能给</th><th>会影响什么</th></tr></thead>
+      <colgroup><col style="width:150px"><col style="width:190px"><col><col style="width:210px"></colgroup>
+      <thead><tr><th>打法</th><th>代表</th><th>证据</th><th>对我们意味着什么</th></tr></thead>
       <tbody>
-        <tr><td class="k">凹凸兽抖音 12 个月趋势</td><td>蝉妈妈导出</td><td>他们是在涨还是在下滑，决定我们进抖音是不是接盘</td></tr>
-        <tr><td class="k">我们分平台、分 SKU 月度</td><td>ERP</td><td>152 万是个黑箱，拆不开就定不了投哪</td></tr>
-        <tr><td class="k">连续 3 个月淘宝快照</td><td>你自己抓</td><td>单月快照看不出趋势，只能看结构</td></tr>
-        <tr><td class="k">京东、拼多多品类数据</td><td>商智 / 多多情报通</td><td>630 万之外还有多少，决定盘子大小</td></tr>
-        <tr><td class="k">颐初、右福的抖音数据</td><td>蝉妈妈</td><td>1000–2000 档的对手长什么样，决定补品怎么补</td></tr>
-        <tr><td class="k">DMS 的械字号界定</td><td>NMPA / 省药监</td><td>能不能按「医用」卖，直接决定 1000 以上档能不能站住</td></tr>
-        <tr><td class="k">BOM 成本、出厂价</td><td>供应链</td><td>300–600 档守不守得住毛利</td></tr>
+        <tr><td class="hi">产业带高价</td><td>颐初、右福<br/><span class="k">湖北荆州</span></td><td>4 条链接、56 人、月 9.93 万，占对手盘 48.5%；只做 1,780 元一档</td><td>1,000–2,000 档我们只有 10%，这一档的钱被它们拿走了</td></tr>
+        <tr><td class="hi">多店矩阵</td><td>昊梦 3 店、菠萝君 4 店<br/><span class="k">武汉 / 苏州</span></td><td>昊梦同款 2,042 元挂三个店名；价格从 176 铺到 2,042，全段通吃</td><td>我们也开了 3 个店，但价格带没拉开，等于是同一个店开三遍</td></tr>
+        <tr><td class="hi">低价冲量</td><td>puko、子航、mf、芽凡<br/><span class="k">金华 / 温州</span></td><td>14 条 300 元以下链接，拿走 31% 的单量，只拿到 7.5% 的金额</td><td>我们最低 262，基本不参战。这块量不值得抢，抢了不赚钱</td></tr>
+        <tr><td class="hi">借词溢价</td><td>腾飞康复理疗工具店<br/><span class="k">广东东莞</span></td><td>卖「新唯肌 RRT 三维聚能仪」1,179–1,180，8 人买；我们同叙事卖 559</td><td class="warn">同样叫 RRT，人家卖我们两倍价。559 是习惯，不是天花板</td></tr>
+        <tr><td class="hi">内容达人</td><td>凹凸兽 OUTSO<br/><span class="k">广东深圳</span></td><td>抖音全年 163.5 万，1,456 条视频 / 1,106 场直播 / 600 个达人</td><td>我们抖音六个月 43 单、有效 10 单、5,784 元，等于没做</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="r small" style="--d:.3s;margin-top:14px">前三项拿到，这份报告可以从「判定版」升到「定稿版」。后四项属于加固，不拿到也能决策。</p>
+  <p class="r small" style="--d:.3s;margin-top:14px">核验：前四类来自淘宝快照逐店计（已核）；第五类来自蝉妈妈单源（未交叉）。腾飞那 3 条链接若其实是我们的代销，份额要从 35% 改成 37%，且「借词溢价」这条要改写成「我们的分销商卖得比我们贵」。</p>
+</section>
+
+<section class="sec wrap" id="s6" data-reveal>
+  <div class="sec-h"><span class="idx mono">06</span><span class="r fade kicker">DECISION</span></div>
+  <h2 class="r h2" style="--d:.06s">三件事，顺序不能换。</h2>
+  <div class="list">
+    <div class="li r" style="--d:.12s">
+      <div class="idx mono">01</div>
+      <div><div class="t">先治退款，不是先找流量</div><div class="d">25款专业B款黑色一款退了 357 件、13.5 万，退款率 23.9%；25增强款更差，31.5%。这两款加起来占了一半的销售额，也占了一半的退款。把退款率从 21.5% 压到 15%，等于凭空多出 14 万，一分钱广告不用投。</div></div>
+    </div>
+    <div class="li r" style="--d:.20s">
+      <div class="idx mono">02</div>
+      <div><div class="t">补 600–1000 的空档</div><div class="d">这一档全品类只有 3 款、9 个人，是唯一的真空。我们从 559 直接跳到 1,699，中间断了一千块。腾飞在 1,180 卖得动、荆州两家在 1,780 吃走一半的钱，中间一定有位置。出一款 899–1,180 的进阶款。</div></div>
+    </div>
+    <div class="li r" style="--d:.28s">
+      <div class="idx mono">03</div>
+      <div><div class="t">抖音放最后，但别不做</div><div class="d">凹凸兽 86% 的量在抖音，这是唯一确定的大增量。但我们抖音现在退款率 58%，先把这个数查明白再投钱——一个高退款的渠道只会把亏损放大。</div></div>
+    </div>
+  </div>
+  <p class="r small" style="--d:.34s;margin-top:14px">这三件不改品类盘子（约 630 万/年），改的是我们在盘子里的位置。现在 220 万占 35%，先做退款和中间价位，一年到 280 万是能算出来的；抖音是加项，不是保底项。</p>
+</section>
+
+<section class="sec wrap" id="s7" data-reveal>
+  <div class="sec-h"><span class="idx mono">07</span><span class="r fade kicker">GAPS</span></div>
+  <h2 class="r h2" style="--d:.06s">缺一张表，就缺一半的钱。</h2>
+  <div class="r measure" style="--d:.1s">
+    <p>最要紧的一条：19 款只看见 9 款，44.8% 的销售额在暗处。这张表一补，逐款台账才算完整，定价分析也才做得下去。</p>
+  </div>
+  <div class="tbl sm">
+    <table>
+      <colgroup><col style="width:230px"><col style="width:150px"><col></colgroup>
+      <thead><tr><th>要什么</th><th>谁能给</th><th>会影响什么</th></tr></thead>
+      <tbody>
+        <tr><td>完整 19 款明细（全部行导出）</td><td>ERP 导出 Excel</td><td>补上 98.5 万的暗区，逐款台账才算完整</td></tr>
+        <tr><td>每款的吊牌价 / 日常价</td><td>商品部</td><td>才能算折扣率和毛利，现在只有成交均价</td></tr>
+        <tr><td>退货原因分类（1,594 件）</td><td>客服 / 售后</td><td>357 件退的是什么，决定先治产品还是先治话术</td></tr>
+        <tr><td>各款 BOM 成本</td><td>供应链</td><td>定价能上探到哪，899 那款做不做得出来</td></tr>
+        <tr><td>凹凸兽抖音 12 个月趋势</td><td>蝉妈妈导出</td><td>判断抖音是机会还是坑，决定第三件事投不投</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="r small" style="--d:.3s;margin-top:14px">前两条拿到，这份台账就能升级成「逐款损益表」。后三条决定打法和节奏。</p>
 </section>
 
 <section class="closing" data-reveal>
   <div class="wrap">
     <span class="r fade kicker">— 一句话</span>
-    <div class="r big" style="--d:.1s">630 万的池子，<br/>不值得再开一个品牌。</div>
-    <p class="r" style="--d:.2s">我们已经是份额第一，但第一是从一个只占 24% 的价格档里挣来的。真正的钱在 1000–2000 元档和抖音，两处我们都几乎为零。这不是产品问题，是渠道问题。</p>
+    <div class="r big" style="--d:.1s">钱漏在退款上，<br/>不缺口在流量上。</div>
+    <p class="r" style="--d:.2s">219.9 万成交，47.2 万退回去。把退款压到 15%，就是 14 万净利，不用多投一分钱广告；补一款中间价位，是第二笔。抖音是第三笔，而且是最不确定的一笔。</p>
     <div class="rule"></div>
     <div class="meta">
-      <span>松解枪品类市调 · 判定版 V1</span>
+      <span>松解枪单品台账与对手打法 · V2</span>
       <span>2026.12.09</span>
     </div>
   </div>
@@ -396,8 +430,8 @@ footer.pf .mono{font-size:var(--fs-small);letter-spacing:2px;color:var(--muted)}
 
 <footer class="pf">
   <div class="wrap row">
-    <span class="mono">松解枪品类市调 · 判定版</span>
-    <span class="mono">数据截至 2026.12.08 · 口径见正文</span>
+    <span class="mono">松解枪台账 · 2026 全年</span>
+    <span class="mono">我们：ERP 19 款 · 对手：淘宝 46 条链接快照</span>
   </div>
 </footer>
 
@@ -467,7 +501,7 @@ footer.pf .mono{font-size:var(--fs-small);letter-spacing:2px;color:var(--muted)}
   onScroll();
 
   const stg=document.body;
-  $$('section, .kpi, .card, .li, footer').forEach(box=>{
+  $$('section, .kpi, .li, footer').forEach(box=>{
     $$('*',box).forEach(el=>{
       if(el.closest('header.top'))return;
       if(el.ownerSVGElement)return;
