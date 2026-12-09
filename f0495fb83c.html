@@ -293,6 +293,7 @@ footer.pf .mono{font-size:var(--fs-small);letter-spacing:2px;color:var(--muted)}
   <div class="r measure" style="--d:.12s">
     <p>淘宝在售 11 条链接里，8 条挂在 559 或以下，只有两条 DMS 挂在 1,699。这两条 8 件货就做了 1.36 万，占我们淘宝月销的四分之一——单价高四倍，量只少八倍，这笔账是划算的。</p>
     <p>559 是主销价，往下 459、349、299、262 是四个降价款，等于用同一款货做了五个价格。这样的梯子稳，但也把“我们的东西五百多”这个印象焊死了。</p>
+    <p>你给的四款最低售价，跟账面一比就有意思：三款实际成交价比最低价还高 3–6%，说明没被压到地板价；只有 25增强款RRT黑色反了，实际均价 2,070，比最低售价 2,144 还低 74 块。</p>
   </div>
 
   <div class="tbl sm">
@@ -312,7 +313,27 @@ footer.pf .mono{font-size:var(--fs-small);letter-spacing:2px;color:var(--muted)}
       </tbody>
     </table>
   </div>
-  <p class="r small" style="--d:.3s;margin-top:14px">口径：淘宝快照 2026-12-08，只覆盖我们 3 家店在淘宝天猫的 11 条链接，月 GMV = 现价 × 月收货人数。1,999 那条是广告位、原价填成 1,672 比现价还低，数据本身有错，别拿去用。吊牌价与日常价明细里没有，要算折扣率得另给一份价格表。</p>
+  <p class="r small" style="--d:.3s;margin-top:14px">口径：淘宝快照 2026-12-08，只覆盖我们 3 家店在淘宝天猫的 11 条链接，月 GMV = 现价 × 月收货人数。1,999 那条是广告位、原价填成 1,672 比现价还低，数据本身有错，别拿去用。</p>
+
+  <div class="r" style="--d:.34s;margin-top:56px">
+    <div class="h3">四款最低售价，与账面对照</div>
+    <p style="margin-top:6px">这四款合计 2,048 件、117.5 万。如果全部按最低售价成交，只能做到 114.6 万；实际做到 117.5 万，多出来 2.8 万，是券后加购、套餐和赠品拉起来的。</p>
+  </div>
+
+  <div class="tbl sm">
+    <table>
+      <colgroup><col style="width:160px"><col><col style="width:100px"><col style="width:100px"><col style="width:80px"><col style="width:110px"></colgroup>
+      <thead><tr><th>商家编码</th><th>款式</th><th class="rgt">最低售价</th><th class="rgt">成交均价</th><th class="rgt">差</th><th class="rgt">销售额</th></tr></thead>
+      <tbody>
+        <tr><td class="mono k">T-RRT-2321-16-1</td><td>25款专业B款黑色</td><td class="rgt">423</td><td class="rgt hi">448</td><td class="rgt hi">+25</td><td class="rgt">669,761</td></tr>
+        <tr><td class="mono k">T-RRT-2321-14</td><td>25增强款RRT黑色</td><td class="rgt">2,144</td><td class="rgt hi">2,070</td><td class="rgt warn">−74</td><td class="rgt">380,903</td></tr>
+        <tr><td class="mono k">T-RRT-2321-13</td><td>25款RRT绿色</td><td class="rgt">299</td><td class="rgt hi">309</td><td class="rgt hi">+10</td><td class="rgt">70,761</td></tr>
+        <tr><td class="mono k">T-RRT-2321-17-1</td><td>黑色冷热敷红光高频</td><td class="rgt">364</td><td class="rgt hi">380</td><td class="rgt hi">+16</td><td class="rgt">53,260</td></tr>
+        <tr class="sum"><td class="k">四款合计</td><td class="k">2,048 件</td><td class="rgt k">—</td><td class="rgt k">—</td><td class="rgt">+28,373</td><td class="rgt">1,174,685</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="r small" style="--d:.4s;margin-top:14px">成交均价 = 销售额 ÷ 件数，来自 ERP。2321-14 这条对不上：均价 2,070 低于最低售价 2,144，只有四种可能——有一批按老价或活动价成交、2,144 是不含券的挂牌价、销售额混了运费或配件、或者件数里含换货补发。哪个对，得你确认。剩余 15 款的最低价还没给，给了才能做全盘折扣率。</p>
 </section>
 
 <section class="wrap">
@@ -405,7 +426,7 @@ footer.pf .mono{font-size:var(--fs-small);letter-spacing:2px;color:var(--muted)}
       <thead><tr><th>要什么</th><th>谁能给</th><th>会影响什么</th></tr></thead>
       <tbody>
         <tr><td>完整 19 款明细（全部行导出）</td><td>ERP 导出 Excel</td><td>补上 98.5 万的暗区，逐款台账才算完整</td></tr>
-        <tr><td>每款的吊牌价 / 日常价</td><td>商品部</td><td>才能算折扣率和毛利，现在只有成交均价</td></tr>
+        <tr><td>剩余 15 款的最低售价 / 吊牌价</td><td>商品部</td><td>现在只给了 4 款，全盘折扣率和毛利算不出来</td></tr>
         <tr><td>退货原因分类（1,594 件）</td><td>客服 / 售后</td><td>357 件退的是什么，决定先治产品还是先治话术</td></tr>
         <tr><td>各款 BOM 成本</td><td>供应链</td><td>定价能上探到哪，899 那款做不做得出来</td></tr>
         <tr><td>凹凸兽抖音 12 个月趋势</td><td>蝉妈妈导出</td><td>判断抖音是机会还是坑，决定第三件事投不投</td></tr>
