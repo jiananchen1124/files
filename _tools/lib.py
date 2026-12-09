@@ -11,7 +11,7 @@ import subprocess
 from pathlib import Path
 
 REPO = Path(os.environ.get("HUB_REPO") or r"D:\个人知识库\03_输出报告\_github_pages")
-BASE_URL = "https://jnzs666.github.io/files/"
+BASE_URL = "https://jiananchen1124.github.io/files/"
 MANIFEST = REPO / "manifest.json"
 TEMPLATE = REPO / "template.html"
 INDEX = REPO / "index.html"
