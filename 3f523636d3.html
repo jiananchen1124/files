@@ -1,0 +1,232 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>健衡 · 达人经营工作台 局域网版</title>
+<style id="deskStyle">
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#182e31;font:16px/1.55 "Microsoft YaHei UI","PingFang SC",sans-serif;--g:#087865;--m:#61737b;--b:#e3e9ec;--p:#e6f5f0}button,input,select,textarea{font:inherit;color:inherit;font-size:14px}button,select{cursor:pointer}button,input,select,textarea,.card{border:1px solid var(--b);border-radius:9px;background:white;padding:9px 13px}button{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;font-weight:500}button:hover,button.pick{border-color:#50ac99;background:var(--p);color:#066857}button:focus-visible,input:focus,select:focus,textarea:focus{outline:2px solid #35bea9;outline-offset:1px}button.main{color:#fff;background:var(--g);border-color:transparent;font-weight:600}button.main:hover{background:#066051}button.link{background:none;border:none;padding:5px;color:var(--g);font-weight:600}button.link:hover{text-decoration:underline}select{appearance:none;padding-right:30px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 20 20'%3E%3Cpath d='M5 8l5 5 5-5' stroke='%23566a70' stroke-width='1.8' fill='none'/%3E%3C/svg%3E") no-repeat right 9px center}svg{width:19px;height:19px;flex:none;vertical-align:middle}h1,h2,h3,p{margin:0}h1{font-size:26px;letter-spacing:-.6px}h2{font-size:19px}h3{font-size:16px}small,.meta{font-size:13px;color:var(--m)}small{display:block}aside{position:fixed;inset:0 auto 0 0;width:209px;background:#fff;border-right:1px solid var(--b);display:flex;flex-direction:column;padding:0 15px 16px;overflow:auto}.brand{display:flex;gap:11px;align-items:center;padding:26px 9px 32px;font-size:20px;letter-spacing:1px;font-weight:750}.brand svg{width:38px;height:38px}.brand small{letter-spacing:1.5px;font-weight:500;font-size:12px}.nav{border:0;width:100%;padding:12px 15px;margin:2px 0;justify-content:flex-start;gap:13px;color:#4b5b65;font-size:15px}.nav.on{background:#e0f4ed;color:#006b58;font-weight:700}.label{padding:15px 16px 7px;font-size:13px;color:#79878e}.foot{margin-top:auto;padding:16px 9px 0}.foot div{border-top:1px solid var(--b);padding-top:17px}.count{margin-left:auto;background:#fff0db;color:#a35610;font-size:13px;border-radius:6px;padding:0 7px}main{margin-left:209px}header,.row,.flex,.tools,.tabs,.tags,.profile{display:flex;align-items:center;gap:10px}.row,header{justify-content:space-between}header{height:66px;padding:0 3vw;background:#fff;border-bottom:1px solid var(--b);font-size:14px}header select{border:0;font-weight:600;padding-left:0}.avatar,.ico{border-radius:50%;width:38px;height:38px;display:grid;place-items:center;flex:none;background:#dbf0ea;color:#096751;font-weight:700;font-size:15px}.ico{border-radius:11px;width:36px;height:36px}.body{max-width:1620px;margin:auto;padding:26px 3vw 40px}.hint{color:var(--m);font-size:14px;margin-top:5px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:22px 0}.card{border-radius:15px;box-shadow:0 2px 4px #18344703;padding:20px;min-width:0}.stat{font-size:14px;color:#486068;display:flex;justify-content:space-between;gap:5px;align-items:flex-start;position:relative}.stat strong{display:block;font:650 33px/1.4 Arial;margin:5px 0;color:#1c3138}.stat strong span{font-size:18px;font-weight:400;opacity:.78}.stat:first-child{color:#f8fffe;background:linear-gradient(115deg,#065b50,#078571);border-color:transparent}.stat:first-child strong,.stat:first-child small{color:#fff}.ring{background:conic-gradient(#99f1ce var(--val),#ffffff38 0);border-radius:50%;width:63px;height:63px;padding:6px;align-self:center}.ring b{display:grid;place-items:center;background:#0a7665;height:100%;border-radius:50%;font-size:14px}.panel{padding:0;overflow:hidden}.tabs{gap:23px;overflow-x:auto}.tabs button{border:0;color:var(--m);background:none;border-bottom:3px solid transparent;border-radius:0;padding:14px 0;font-size:15px}.tabs button.on{border-color:var(--g);color:var(--g);font-weight:700}.tabs b{font-size:13px;border-radius:6px;background:#f0f3f5;padding:0 6px}.tabs .on b{background:var(--p)}.tools,.tags{flex-wrap:wrap;gap:8px}.bar{padding:0 20px;border-bottom:1px solid var(--b)}.filters{padding:15px 20px;flex-wrap:wrap}.search{position:relative}.search svg{position:absolute;left:11px;top:11px;color:var(--m);width:17px}.search input{padding-left:36px;width:205px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;white-space:nowrap}th{font-weight:500;color:#647780;background:#f6f8fa}td,th{padding:13px 15px;border-bottom:1px solid #edf0f2}td:first-child,th:first-child{padding-left:21px}td:last-child,th:last-child{text-align:right;padding-right:21px}td:last-child button{padding:6px 10px}tr:last-child td{border:0}tbody tr:hover{background:#fafdfc}.person{display:flex;justify-content:flex-start;text-align:left;border:none;background:none;padding:0;gap:11px}.person b{font-size:15px}.pill{padding:4px 9px;border-radius:6px;font-size:14px;display:inline-block;background:#edf1f5;color:#506276;font-weight:550}.A,.bad{color:#bc442f;background:#fff0eb}.B,.due{color:#99550c;background:#fff4db}.C,.blue{color:#385fbc;background:#ecf2ff}.good{background:#e2f6ee;color:#067159}.muted{color:var(--m)}.next{max-width:225px;white-space:normal;overflow-wrap:anywhere}.empty{text-align:center;color:var(--m);padding:65px 16px;font-size:15px}.stack{display:grid;gap:14px;margin-top:18px}.line{border-bottom:1px solid var(--b);padding:14px 0;font-size:14px;overflow-wrap:anywhere}.line:last-child{border:0}.note{background:#eff7f5;color:#295951;padding:13px 15px;border-radius:10px;font-size:14px;overflow-wrap:anywhere}.warn{background:#fff6e5;color:#87500a}.heading{margin-bottom:20px}.split{display:grid;grid-template-columns:1fr 1fr;gap:13px}.tags button{padding:7px 11px}dialog{padding:0;width:min(600px,100vw);height:100dvh;max-height:none;max-width:none;margin:0 0 0 auto;border:0;color:inherit}dialog::backdrop{background:#10263055}form{display:flex;flex-direction:column;height:100%}.head,footer{padding:18px 23px;border-bottom:1px solid var(--b)}.inside{flex:1;overflow:auto;padding:21px 23px}footer{border-top:1px solid var(--b);border-bottom:0;display:flex;justify-content:flex-end;align-items:center;gap:10px}label,.field{display:block;margin:0 0 17px;font-size:14px;font-weight:600}label input,label textarea,label select{display:block;width:100%;margin-top:7px;font-weight:400}.field .tags{margin-top:8px}textarea{resize:vertical;min-height:72px}input[type=checkbox]{accent-color:var(--g);display:inline;width:auto;margin:0 8px 0 0}#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:11px 18px;border-radius:10px;color:white;background:#143f38;z-index:20;box-shadow:0 5px 25px #172c3620;white-space:nowrap}#toast:empty{display:none}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.sep{margin:22px 0 15px;border-top:1px solid var(--b);padding-top:18px}.wrap{white-space:normal;overflow-wrap:anywhere}.pagebar{padding:12px 20px;border-top:1px solid var(--b)}button:disabled{opacity:.4;cursor:default}
+@media(max-width:1180px){aside{width:178px;padding:0 9px 16px}main{margin-left:178px}.body,header{padding-left:2vw;padding-right:2vw}.stats{gap:10px}.stat{padding:15px}.ring{width:50px;height:50px;padding:4px}td,th{padding:12px 9px}.bar{flex-wrap:wrap}.next{max-width:154px}.grid3{grid-template-columns:1fr}}
+@media(max-width:950px){aside{position:static;width:100%;display:flex;flex-direction:row;padding:6px;align-items:center;gap:5px;border-bottom:1px solid var(--b)}.nav{width:auto;padding:9px;gap:6px}.brand,.foot,.label{display:none}main{margin:0}header{height:54px}.stats{grid-template-columns:1fr 1fr}.body{padding:17px 14px}.heading{flex-wrap:wrap;gap:14px}.bar{padding:0 14px}.filters{padding:12px}.grid3{grid-template-columns:1fr}}
+@media(max-width:620px){.wide{display:none}.stat{padding:13px}.stat strong{font-size:26px}.stat small{font-size:12px}.ico{width:27px;height:27px}.ring{position:absolute;right:10px;top:14px;width:36px;height:36px}.ring b{font-size:10px}.stat:first-child{padding-right:6px}.tabs{gap:15px}.split{grid-template-columns:1fr;gap:0}.inside{padding:17px}.responsive thead{display:none}.responsive table,.responsive tbody{display:block}.responsive tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border-bottom:1px solid var(--b);padding:14px}.responsive td{border:0;padding:0}.responsive td:nth-child(3){margin-left:auto}.responsive td.next{width:100%;max-width:none;padding:6px 0}.responsive td:last-child{margin-left:auto;padding:0}.filters .search input{width:165px}.nav svg{display:none}header{padding:0 12px}.head{padding:14px}.stat:first-child small{max-width:100%}h1{font-size:23px}}
+#login{display:none}body.locked #login{display:grid;min-height:100vh;place-items:center;padding:20px;background:linear-gradient(135deg,#ebf6f1,#f3f7fc)}.locked aside,.locked main{display:none}.signin{width:min(430px,100%);height:auto;padding:36px;box-shadow:0 24px 60px #19473a0f}.signin .flex{color:#087865;font-weight:bold;margin-bottom:25px}.signin input{padding:12px}.err{color:#b04021;margin-top:10px;font-size:14px}#top{height:auto;min-height:66px;flex-wrap:wrap;gap:6px;padding-top:8px;padding-bottom:8px}#top .tools{gap:7px}#top button{padding:7px 10px}.tools #sync{color:#086b58}#toast{white-space:normal;max-width:92vw}.locked #toast{display:none}.signin h1{font-size:24px}#view .stack:empty:after{content:"暂无记录";color:#667679;padding:25px}
+@media(max-width:660px){#top .muted{display:none}#top .tools{justify-content:space-between;width:100%}#top button{padding:5px 6px}.signin{padding:25px}}
+
+
+
+
+
+
+
+
+</style></head><body class="locked"><div id="login">正在连接本地工作台…</div><aside id="side"></aside><main><header id="top"></header><div class="body" id="body"></div></main><dialog id="drawer"><form id="form"></form></dialog><div id="toast" role="status"></div>
+
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const paths={home:'M3 3h7v8H3z M14 3h7v5h-7z M3 15h7v6H3z M14 12h7v9h-7z',people:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2 M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M16 4q7 3 0 7 M17 15q5 1 5 6',log:'M3 11a9 9 0 1 1 2 7 M3 4v7h6 M12 7v5l3 2',task:'M8 3h8v4H8z M8 5H4v16h16V5h-4 M8 14l3 3 5-6',report:'M5 3h10l4 4v14H5z M9 11h6 M9 15h6 M14 3v5h5',chart:'M4 20V9 M11 20V4 M18 20V12',rules:'M3 6h7 M14 6h7 M3 17h12 M19 17h2 M14 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M19 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',plus:'M5 12h14 M12 5v14',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6',chat:'M4 4h16v13H9l-5 4z M8 9h8 M8 13h5',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 7v5l4 2',calendar:'M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4',x:'M6 6l12 12 M6 18L18 6',check:'M3 12l6 6L21 6'};
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>';
+const btn=(name,func,cls='',ic='')=>'<button type="button" class="'+cls+'" onclick="'+func+'">'+(ic?icon(ic):'')+name+'</button>', pill=(v,c='')=>'<span class="pill '+c+'">'+esc(v)+'</span>',badge=g=>pill(g||'待评',g||''), opts=(a,v)=>a.map(x=>'<option '+(x===v?'selected':'')+'>'+esc(x)+'</option>').join('');
+const dateNow=()=>new Date(Date.now()+28800000).toISOString().slice(0,10), day=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),gap=(a,b)=>Math.round((Date.parse(a)-Date.parse(b))/86400000),md=d=>d?d.slice(5).replace('-','/'):'暂无';
+let today=dateNow();const ids='康复师 健身教练 医生 瑜伽老师 普拉提老师 跑步教练 运动员 健康博主 推拿师 带货主播 康复机构 其他 待确认'.split(' '),levels=['A','B','C','D'],period={A:7,B:14},lead={A:2,B:3};
+const fields=[['需求','产品试用 内容选题 拍摄脚本 投流支持 专业资料 更高佣金 长期合作 暂不明确'],['痛点','不知道怎么拍 缺少选题 流量不足 转化偏低 时间不足 担心影响专业形象 收益不稳 暂不明确'],['合作障碍','等待试用 无档期 商务条件 缺拍摄方案 缺产品认知 暂无障碍'],['商业目标','稳定变现 提升客单 打造专业形象 增长粉丝 线下引流 尚待了解'],['合作动机','认可产品 粉丝匹配 佣金合适 看重专业支持 看重长期合作 尚待了解'],['我方独特价值','专业资料 教学示范 脚本支持 选题支持 投流测试 售后保障'],['培养计划','首条试拍 联合选题 持续供稿 直播测试 二次合作 关系维护']];
+const grade=(w,p)=>!w||!p?'':w==='好'&&p==='好'?'A':w==='好'&&p==='一般'?'B':w==='低'&&p==='好'?'C':'D';
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+let page=0,tab=0,filter='',gf='全部等级',idf='全部身份',pg=0,reportDate=today,reviewTab=0,issueTab=0,tm;
+const isBoss=()=>me.role!=='BD',mine=()=>db.rows.filter(r=>isBoss()||who===r.bd),get=id=>byId.get(id),logs=(r,d=today)=>(byDay.get(r.id+'|'+d)||[]),waiting=r=>db.reviews.find(a=>a.id===r.id&&a.draft&&a.status==='待审核');
+const cycle=r=>period[r.g]?day(r.last||r.start,period[r.g]):'',deadline=r=>[cycle(r),r.plan].filter(Boolean).sort()[0]||'',left=r=>deadline(r)?gap(deadline(r),today):99999,done=r=>logs(r).some(l=>l.type==='有效沟通'),dueNow=r=>left(r)<=0,soon=r=>left(r)>0&&left(r)<=(lead[r.g]||2),closed=r=>logs(r).some(l=>l.type==='有效沟通'&&l.due&&l.due<=today),hasAnalysis=r=>r.tags.every(a=>a.length)&&r.w&&r.p&&r.identity!=='待确认';
+function notice(m){clearTimeout(tm);$('toast').textContent=m;tm=setTimeout(()=>$('toast').textContent='',3000)}
+
+function nav(i){page=i;tab=pg=0;filter='';gf='全部等级';idf='全部身份';render()}
+const menus=['今日工作台','达人库','跟进记录','待解决问题','工作日报','重点审核','团队看板','评级与规则','成员管理'],icons=['home','people','log','task','report','check','chart','rules','people'];
+function rate(a,f){return a.length?Math.round(a.filter(f).length*100/a.length)+'%':'—'}function render(){
+let n=db.reviews.filter(a=>a.status==='待审核').length;
+$('side').innerHTML='<div class="brand"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#087865"/><path d="M10 12v16M29 12v16M10 22l19-5" stroke="#fff" stroke-width="4.8" stroke-linecap="round"/><circle cx="20" cy="10" r="3" fill="#9df6bc"/></svg><div>健衡<small>达人经营系统</small></div></div>'+menus.map((x,i)=>((i===5||i===8)&&!manager()||i===6&&!isBoss())?'':(i===0?'<div class="label">日常工作</div>':i===5?'<div class="label">团队管理</div>':i===7?'<div class="label">设置</div>':'')+btn(x+(i===5&&n?'<span class="count">'+n+'</span>':''),'nav('+i+')','nav '+(page===i?'on':''),icons[i])).join('')+'<div class="foot"><div><small>健衡 · 局域网版 2.0<br>共享数据库 · 北京时间</small></div></div>';
+$('top').innerHTML='<div class="flex muted">'+icon('calendar')+today+'</div><div class="tools">'+btn('已同步','refresh(true).catch(e=>notice(e.message))','link').replace('<button','<button id="sync"')+btn('分享入口','shareDesk()')+btn(esc(who)+' · '+me.role,'changePass()')+btn('退出',"submitData('logout',{})",'link')+'</div>';
+let a=mine(),over=a.filter(r=>left(r)<0).length,due=a.filter(r=>left(r)===0).length,cp=a.filter(closed).length,total=cp+due+over,pct=total?Math.round(100*cp/total):0;
+let subtitles=['今天还有 '+(over+due)+' 位达人需要跟进，其中 '+over+' 位已超期。','共 '+a.length+' 位达人，已完成分析 '+a.filter(hasAnalysis).length+' 位。','按时间查看联系结果、沟通内容与异常说明。','记录合作障碍，跟踪解决进度。','根据跟进记录自动汇总，可补充工作计划。','审核 A 类档案、等级调整与跟进异常。','按负责人查看跟进情况和达人需求。','查看当前采用的业务规则。','分配同事账号并管理查看与编辑权限。'];
+$('body').innerHTML='<div class="row heading"><div><h1>'+menus[page]+'</h1><div class="hint">'+subtitles[page]+'</div></div><div class="tools">'+(page<=1&&!viewer()?(page===1&&manager()?btn('导入达人','importSnapshot=null;importPage()'):'')+btn('新增达人','profile(-1)','','plus')+btn('登记跟进','follow(-1)','main','chat'):page===4?'<input aria-label="日报日期" type="date" max="'+today+'" value="'+reportDate+'" onchange="reportDate=this.value||today;render()">':'')+'</div></div><div id="view"></div>';
+let v=$('view');
+if(page<=1){
+let stat=(title,x,desc,ic,c)=>'<div class="card stat"><div>'+title+'<strong>'+x+'</strong><small>'+desc+'</small></div><span class="ico '+c+'">'+icon(ic)+'</span></div>';
+v.innerHTML=(page===0?'<div class="stats"><div class="card stat"><div>今日任务完成<strong>'+cp+' <span>/ '+total+'</span></strong><small>含此前未完成任务</small></div><div class="ring" style="--val:'+pct+'%"><b>'+pct+'%</b></div></div>'+stat('今日已联系',a.filter(r=>logs(r).length).length,'应跟进联系率 '+rate(a.filter(r=>dueNow(r)||closed(r)),r=>logs(r).length),'people','blue')+stat('有效沟通',a.filter(done).length,'应跟进沟通率 '+rate(a.filter(r=>dueNow(r)||closed(r)),done),'chat','good')+stat('超期未完成',over,'今日另有 '+due+' 位到期','clock','bad')+'</div>':'')+
+'<div class="card panel"><div id="tabs" class="bar tabs"></div><div class="row filters"><div class="tools"><div class="search">'+icon('search')+'<input aria-label="搜索达人" placeholder="搜索达人或负责人" value="'+esc(filter)+'" oninput="filter=this.value;pg=0;refreshList()"></div><select aria-label="等级" onchange="gf=this.value;pg=0;refreshList()">'+opts(['全部等级',...levels,'待评'],gf)+'</select><select aria-label="身份" onchange="idf=this.value;pg=0;refreshList()">'+opts(['全部身份',...ids],idf)+'</select></div>'+btn('重置筛选','filter=\'\';gf=\'全部等级\';idf=\'全部身份\';pg=0;render()','link')+'</div><div id="list"></div></div>';refreshList();
+}else if(page===2)v.innerHTML=historyView(a);
+else if(page===3)issuesView(v,a);
+else if(page===4)daily(v,a);
+else if(page===5)reviewsView(v);
+else if(page===6)team(v,a);
+else if(page===8&&manager())accountPage(v);else v.innerHTML=rules();
+}
+const empty=s=>'<div class="empty">'+s+'</div>', table=(cols,rows,mobile=false)=>rows.length?'<div class="scroll '+(mobile?'responsive':'')+'"><table><thead><tr>'+cols.map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+rows.map(t=>'<tr>'+t.map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':empty('当前没有符合条件的记录');
+const tabs=(items,cur,fun)=>items.map((s,i)=>btn(s,fun.replace('@',i),i===cur?'on':'')).join('');
+function person(r){return '<button class="person" onclick="profile('+r.id+')" type="button"><span class="avatar '+['good','blue','due','bad','D'][r.id%5]+'">'+esc(r.name[0])+'</span><span><b>'+esc(r.name)+'</b><small>'+r.platform+' · '+esc(r.identity)+(isBoss()?' · '+r.bd:'')+'</small></span></button>'}
+function state(r){let d=left(r);return pill(d<0?'超期 '+(-d)+' 天':d===0?'今日到期':done(r)?'已完成':d===1?'明日到期':d===99999?'未安排':md(deadline(r))+' 到期',d<0?'bad':!d?'due':done(r)?'good':'')}
+function refreshList(){let a=mine().filter(r=>(r.name+r.bd).toLowerCase().includes(filter.toLowerCase().trim())&&(gf==='全部等级'||gf===(r.g||'待评'))&&(idf==='全部身份'||r.identity===idf));
+let sets=page?[['全部达人',a],['待分析',a.filter(r=>!hasAnalysis(r))],['待审核',a.filter(waiting)],['今日已联系',a.filter(r=>logs(r).length)]]:[['待跟进',a.filter(dueNow)],['即将到期',a.filter(soon)],['已完成',a.filter(closed)],['全部达人',a]];
+$('tabs').innerHTML=tabs(sets.map(([s,b])=>s+'<b>'+b.length+'</b>'),tab,'tab=@;pg=0;refreshList()');
+let arr=sets[tab][1].sort((x,y)=>left(x)-left(y)),end=Math.max(0,Math.ceil(arr.length/15)-1);pg=Math.min(pg,end);
+$('list').innerHTML=table(['达人 / 身份','等级','跟进状态','上次有效沟通','下一步计划','操作'],arr.slice(pg*15,pg*15+15).map(r=>[person(r),badge(r.g)+(waiting(r)?'<small>待审核</small>':''),state(r)+(logs(r).length&&!done(r)?'<small>已联系 · 待沟通</small>':''),'<span class="muted">'+(r.last?md(r.last)+' · '+(gap(today,r.last)||'今')+'天':'暂无')+'</span>','<div class="next">'+esc(r.action||'待安排')+'</div>',btn('分析','profile('+r.id+')','link')+(viewer()?'':btn('跟进','follow('+r.id+')','main'))]),true)+(arr.length?'<div class="row pagebar"><small>共 '+arr.length+' 位达人</small><div class="tools">'+(pg?btn('上一页','pg--;refreshList()'):'')+pill((pg+1)+' / '+(end+1))+(pg<end?btn('下一页','pg++;refreshList()'):'')+'</div></div>':'')}
+function panel(title,html,ok,fn){$('form').innerHTML='<div class="head row"><h2>'+esc(title)+'</h2>'+btn('','closePanel()','','x')+'</div><div class="inside">'+html+'</div><footer>'+btn(ok?'取消':'关闭','closePanel()')+(ok?'<button class="main">'+ok+'</button>':'')+'</footer>';$('form').querySelector('button').ariaLabel='关闭';$('form').onsubmit=e=>{e.preventDefault();if(fn)fn()};if(!$('drawer').open)$('drawer').showModal();$('drawer').querySelector('.inside').scrollTop=0}
+function closePanel(){$('drawer').close()}
+const inp=(k,l,val='',type='text',attrs='')=>'<label>'+l+'<input id="'+k+'" type="'+type+'" value="'+esc(val)+'" '+attrs+'></label>',select=(k,l,a,v,change='')=>'<label>'+l+'<select id="'+k+'" onchange="'+change+'">'+opts(a,v)+'</select></label>',note=(k,l,v='',p='')=>'<label>'+l+'<textarea maxlength="900" id="'+k+'" placeholder="'+p+'">'+esc(v)+'</textarea></label>',val=k=>$(k).value.trim();
+let draft;
+function profile(id){
+let r=get(id)||{id:-1,name:'',bd:isBoss()?staff[0]:who,g:'',platform:'抖音',identity:'待确认',tags:fields.map(()=>[]),mode:'自动',start:today,w:'',p:'',last:'',plan:'',action:'',source:'待验证'};
+if(viewer())return panel(r.name+' · 查看资料',summary(r)+btn('跟进历史','historyOne('+id+')'));
+if(waiting(r)){let q=waiting(r);return panel(r.name+' · 待主管审核','<div class="note">当前等级 '+(r.g||'待评')+'，提交等级 '+q.target+'。审核结束后可继续编辑。</div>'+summary(q.draft)+btn('查看跟进历史','historyOne('+id+')')+(manager()?btn('进入审核','closePanel();nav(5)','main'):''))}
+draft=JSON.parse(JSON.stringify(r));
+panel(id<0?'新增达人':r.name+' · 达人分析',(id<0?inp('nm','达人昵称','','text','required maxlength="32"')+'<div class="split">'+select('pt','平台',['抖音','小红书','视频号'],r.platform)+select('bd','负责人',isBoss()?members.filter(m=>m.enabled&&m.role!=='只读').map(m=>m.name):[who],r.bd)+'</div>':'<div class="row" style="margin-bottom:15px"><div>'+badge(r.g)+' '+r.bd+' · '+r.platform+'</div>'+btn('跟进历史','historyOne('+id+')','link','log')+'</div>')+
+'<div class="split">'+select('identity','主要身份',ids,r.identity)+select('source','判断依据',['待验证','达人主动表达','沟通得知','BD 观察','数据分析'],r.source)+'</div><h3 style="margin-bottom:12px">意愿与业绩</h3><div class="split">'+select('will','合作意愿',['待了解','好','低'],r.w,'preview()')+select('perf','业绩表现',['待验证','好','一般','低'],r.p,'preview()')+'</div><div class="split">'+select('mode','评级方式',['自动','手动'],r.mode,'preview()')+'<div id="manual">'+select('chosen','手动选择等级',levels,r.g,'preview()')+'</div></div><div id="recommend" class="note"></div><div id="why" style="margin-top:10px">'+inp('reason','手动调整原因',r.reason)+'</div><h3 class="sep">达人分析 <span class="meta">可多选，再次点击取消</span></h3>'+fields.map(([label,vs],i)=>'<div class="field">'+label+'<div class="tags">'+vs.split(' ').map((s,j)=>btn(s,'toggleTag('+i+','+j+',this)',r.tags[i].includes(s)?'pick':'')).join('')+'</div></div>').join('')+note('memo','具体情况与判断依据',r.memo,'可选，补充标签表达不清的细节')+'<div id="live" class="note"></div>','保存分析',()=>{
+const a=readDraft();if(id<0){a.name=val('nm');a.bd=val('bd');a.platform=val('pt')}
+
+
+submitData('profile',a,v=>v.pending?'已提交主管审核，原等级继续生效':'已保存达人分析')});preview()}
+function toggleTag(i,j,e){let s=fields[i][1].split(' ')[j],t=draft.tags[i],none=x=>/暂不明确|暂无障碍|尚待了解/.test(x);draft.tags[i]=t.includes(s)?t.filter(x=>x!==s):none(s)?[s]:t.filter(x=>!none(x)).concat(s);Array.from(e.parentNode.children).forEach(b=>b.classList.toggle('pick',draft.tags[i].includes(b.textContent)));preview()}
+function readDraft(){return {...draft,identity:val('identity'),w:val('will')==='待了解'?'':val('will'),p:val('perf')==='待验证'?'':val('perf'),mode:val('mode'),chosen:val('chosen'),reason:val('mode')==='自动'?'':val('reason'),memo:val('memo'),source:val('source')}}
+const targetGrade=a=>a.mode==='手动'?a.chosen:grade(a.w,a.p);
+function preview(){let a=readDraft(),target=targetGrade(a),auto=grade(a.w,a.p);$('manual').hidden=$('why').hidden=a.mode==='自动';$('recommend').innerHTML='系统建议 '+badge(auto)+'　保存目标 '+badge(target)+'<br>'+(target==='A'||a.g&&target!==a.g?'将提交主管审核，通过前保留原等级。':target?'保存后直接生效。':'补齐两项后可自动评级。');$('live').innerHTML='<b>分析摘要</b><br>'+a.tags.map((t,i)=>t.length?fields[i][0]+'为'+esc(t.join('、')):'').filter(Boolean).join('。')}
+
+function summary(a){return '<div class="line">'+esc(a.identity)+' · 意愿'+(a.w||'待了解')+' · 业绩'+(a.p||'待验证')+' · '+a.mode+'评级 · '+esc(a.source)+'</div>'+a.tags.map((t,i)=>'<div class="line">'+fields[i][0]+'　'+esc(t.join('、')||'待了解')+'</div>').join('')+'<div class="line">'+esc(a.memo)+'</div>'}
+function follow(id){
+let a=mine(),r=id<0?a[0]:get(id);if(!r)return profile(-1);
+panel('登记跟进','<label>达人<select id="creator" onchange="follow(+this.value)">'+a.map(t=>'<option value="'+t.id+'" '+(r.id===t.id?'selected':'')+'>'+esc(t.name)+' · '+t.platform+' · '+t.bd+'</option>').join('')+'</select></label><div class="note">'+badge(r.g)+'　'+state(r)+'　'+esc(r.action||'暂无计划')+'<br>上次有效沟通 '+(r.last||'暂无')+'　周期截止 '+(cycle(r)||'暂无强制周期')+'</div><div style="height:16px"></div><div class="split">'+select('via','联系方式',['微信','平台私信','电话','线下','其他'])+select('topic','沟通主题',['日常维护','产品沟通','内容策划','寄样反馈','商务合作','投流支持','售后问题'])+'</div><div class="field">本次结果<div class="tags">'+['未回复','简单回复','有效沟通','未联系'].map((x,i)=>btn(x,'resultPick('+i+',this)',i?'':'pick')).join('')+'</div></div><input id="result" type="hidden" value="未回复"><div id="tip" class="note warn">计入已联系，保留现有到期提醒。</div><br>'+note('comment','沟通要点或未执行原因','','有效沟通、未联系、提交异常时必填')+inp('action','下一步计划',r.action)+inp('next','主动跟进日期（可提前安排）',r.plan>today?r.plan:'','date','min="'+day(today,1)+'"')+'<label><input id="except" type="checkbox">提交异常说明，请主管处理</label><label><input id="addIssue" type="checkbox" onchange="$(\'issueBox\').hidden=!this.checked">新建待解决问题</label><div id="issueBox" hidden>'+inp('issueTitle','需要解决什么？')+'<div class="split">'+select('owner','协作人',[r.bd,'内容运营','投流运营','主管','客服'])+inp('issueDue','解决期限',day(today,2),'date','min="'+today+'"')+'</div></div>','保存记录',()=>{
+let type=val('result'),ok=type==='有效沟通',note=val('comment'),ex=$('except').checked,add=$('addIssue').checked;
+if((ex||ok||type==='未联系')&&!note)return alert('请补充沟通要点或原因。');
+if(add&&(!val('issueTitle')||!val('issueDue')))return alert('请补充待解决问题和期限。');
+submitData('follow',{id:r.id,ver:r.ver,via:val('via'),topic:val('topic'),type,note,ex,action:val('action'),next:val('next'),issue:add?{title:val('issueTitle'),owner:val('owner'),d:val('issueDue')}:null},ok?'已更新有效沟通日期和下一次提醒':'已保存，原沟通周期不变')
+
+
+
+})}
+function resultPick(i,e){$('result').value=e.textContent;Array.from(e.parentNode.children).forEach(x=>x.classList.toggle('pick',x===e));$('tip').textContent=i===2?'请简述实质进展，保存后更新沟通周期。':i===3?'登记原因，不计入已联系，原任务继续保留。':'计入已联系，保留现有到期提醒。'}
+function historyView(a){let rows=db.logs.filter(l=>byId.has(l.id)).reverse();return '<div class="card panel">'+table(['达人','时间','渠道 / 主题','沟通结果','沟通内容与计划'],rows.map(l=>[person(get(l.id)),l.d+' '+l.time+'<small>'+esc(l.actor||get(l.id).bd)+'</small>',l.via+' · '+l.topic,pill(l.type,l.type==='有效沟通'?'good':'')+(l.ex?'<small>已报异常</small>':''),'<div class="wrap" style="text-align:left;min-width:140px;max-width:320px">'+esc(l.note||'—')+'<small>'+esc(l.action||'')+'</small></div>']))+'</div>'}
+function historyOne(id){let r=get(id);panel(r.name+' · 历史跟进',db.logs.filter(l=>l.id===id).reverse().map(l=>'<div class="line">'+pill(l.type)+'　'+l.d+' '+l.time+' · '+l.via+'<p>'+esc(l.topic)+'　'+esc(l.note)+'</p><small>'+esc(l.action||'')+'</small></div>').join('')||empty('尚无沟通记录'))}
+function issuesView(v,a){let items=db.issues.filter(q=>a.some(r=>r.id===q.id));v.innerHTML='<div class="card panel"><div class="bar tabs">'+tabs(['待处理','已解决'],issueTab,'issueTab=@;render()')+'</div>'+table(['达人','问题','协作人','截止日期','处理情况'],items.filter(q=>!!q.closed===!!issueTab).map(q=>[person(get(q.id)),'<div class="wrap">'+esc(q.title)+'</div>',esc(q.owner),pill(q.d,!q.closed&&q.d<today?'bad':''),q.closed?'<div class="wrap">'+esc(q.answer)+'<small>'+q.closed+'</small></div>':viewer()?'待解决':btn('登记解决结果','resolveOne('+db.issues.indexOf(q)+')','main')]))+'</div>'}
+function resolveOne(i){let q=db.issues[i];panel('解决问题','<p class="note">'+esc(q.title)+'</p><br>'+note('answer','处理结果及达人反馈'),'确认解决',()=>{if(!val('answer'))return alert('请填写处理结果');submitData('resolve',{seq:q.seq,answer:val('answer')},'已记录解决结果')})}
+function daily(v,a){let d=reportDate;v.innerHTML='<div class="stack">'+staff.map(b=>{let rs=a.filter(r=>r.bd===b),ls=db.logs.filter(l=>l.d===d&&rs.some(r=>l.id===r.id)),n=rs.filter(r=>logs(r,d).length).length,g=rs.filter(r=>logs(r,d).some(l=>l.type==='有效沟通')).length,m=db.issues.filter(q=>get(q.id)?.bd===b);
+return '<div class="card"><div class="row"><h2>'+b+' · '+d+'</h2>'+(viewer()?'':btn('补充日报','writeDaily('+staff.indexOf(b)+')'))+'</div><div class="note" style="margin:15px 0">已联系 '+n+' 人　有效沟通 '+g+' 人　异常 '+ls.filter(l=>l.ex).length+' 次　新增问题 '+m.filter(q=>q.added===d).length+' 个　解决 '+m.filter(q=>q.closed===d).length+' 个</div>'+ls.map(l=>'<div class="line"><b>'+esc(get(l.id).name)+'</b>　'+pill(l.type)+'　'+esc(l.note||l.topic)+'<small>'+esc(l.action?'下一步　'+l.action:'')+'</small></div>').join('')+'<p style="white-space:pre-wrap" class="hint wrap">'+esc(db.notes[b+d]||'暂无补充')+'</p></div>'}).join('')+'</div>'}
+function writeDaily(i){let k=staff[i]+reportDate;panel('补充日报',note('extra','今日发现、需要支持的事项、明日计划',db.notes[k]),'保存补充',()=>{submitData('note',{bd:staff[i],d:reportDate,body:val('extra'),ver:db.noteVer[k]||0},'已保存日报')})}
+function reviewsView(v){let qs=db.reviews.filter(q=>reviewTab?q.status!=='待审核':q.status==='待审核').reverse();v.innerHTML='<div class="card panel"><div class="bar tabs">'+tabs(['待审核','审核历史'],reviewTab,'reviewTab=@;render()')+'</div>'+table(['达人','提交日期','类型','变更','状态','查看'],qs.map(q=>[person(get(q.id)),q.d,q.kind,q.draft?badge(q.old)+' 调至 '+badge(q.target):'跟进异常',pill(q.status),btn('查看详情','reviewOne('+db.reviews.indexOf(q)+')','main')]))+'</div>'}
+function reviewOne(i){let q=db.reviews[i],r=get(q.id),pending=q.status==='待审核';panel(r.name+' · '+q.kind,'<div class="note">'+(q.draft?badge(q.old)+' 调至 '+badge(q.target)+'　':'')+esc(q.why)+'</div>'+(q.draft?summary(q.draft):'<p class="hint">处理说明不会自动解除跟进提醒。</p>')+(pending?'<br>'+note('feedback','审核意见','','退回时必填')+(q.draft?btn('退回并保留原档案','decide('+i+',false)'):''):'<div class="line">'+q.status+' · '+q.date+'　'+esc(q.feedback)+'</div>'),pending?(q.draft?'审核通过':'确认已处理'):'',()=>decide(i,true))}
+function decide(i,ok){let q=db.reviews[i];submitData('review',{seq:q.seq,feedback:val('feedback'),ok},ok?'已处理':'已退回')}
+function team(v,a){let count=(arr,f)=>arr.filter(f).length;v.innerHTML='<div class="card panel">'+table(['负责人','达人数','A / B 类','已联系','有效沟通','应跟进联系率','应跟进沟通率','待跟进','已超期','已分析'],staff.map(b=>{let rs=a.filter(r=>r.bd===b);return [btn(b,'nav(1);filter=staff['+staff.indexOf(b)+'];render()','link'),rs.length,count(rs,r=>r.g==='A')+' / '+count(rs,r=>r.g==='B'),count(rs,r=>logs(r).length),count(rs,done),rate(rs.filter(r=>dueNow(r)||closed(r)),r=>logs(r).length),rate(rs.filter(r=>dueNow(r)||closed(r)),done),count(rs,dueNow),pill(count(rs,r=>left(r)<0),'bad'),count(rs,hasAnalysis)]}))+'</div><div class="grid3 stack">'+[0,1,2].map(k=>'<div class="card"><h3>'+fields[k][0]+'分布</h3>'+fields[k][1].split(' ').map(t=>[t,count(a,r=>r.tags[k].includes(t))]).sort((a,b)=>b[1]-a[1]).map(([s,n])=>'<div class="line row">'+s+pill(n+' 人')+'</div>').join('')+'</div>').join('')+'</div>'}
+function rules(){return '<div class="stack"><div class="card panel">'+table(['合作意愿','业绩好','业绩一般','业绩低'],['好','低'].map(w=>[w,...['好','一般','低'].map(p=>badge(grade(w,p)))]))+'</div><div class="card"><h2>评级和审核</h2><div class="line">缺少意愿或业绩时暂列待评。初次评为 B、C、D 直接生效。A 类分析和已评级达人的等级变更须由主管审核。手动选级需填写原因，审核期间按原档案执行。</div><div class="line">A 类每 7 天至少有效沟通一次，提前 2 天提醒。B 类每 14 天一次，提前 3 天提醒。C、D 类可自定计划。新达人未有效沟通时从入库日计算。主动计划可以提前提醒，不能推迟周期截止日。</div><div class="line">未回复和简单回复计入已联系。有效沟通需记录具体进展。异常记录可交主管处理，保留原任务。两项比率均以当天到期及超期任务为分母，分别统计其中今日已联系和已有效沟通的达人数。每日按北京时间、按达人去重，完成数只含当天完成的到期与超期任务。</div><div class="line">所有达人均可分析。身份、意愿、业绩和七组标签都填写后计为已分析。主管可管理全队，BD 仅管理本人达人，只读成员可查看全队。点击右上角姓名可修改密码。</div></div></div>'}
+let me=null,staff=[],members=[],who='',rev=-1,lan='',db,byId,byDay,busy=false,polling=false;
+const viewer=()=>me.role==='只读',manager=()=>me.role==='主管';
+async function api(path,data){
+ const opt={cache:'no-store',credentials:'same-origin',headers:{'X-JH':'team'}};
+ if(data){opt.method='POST';opt.headers['Content-Type']='application/json';opt.body=JSON.stringify({...data,_as:who})}
+ let res;try{res=await fetch('/api/'+path,opt)}catch{throw Error('未连接到局域网服务，请检查主机和网络。')}
+ const value=await res.json();
+ if(res.status===401){showLogin(false);throw Error('会话已过期，请重新登录')}
+ if(!res.ok)throw Error(value.error||'操作失败');
+ return value
+}
+function showLogin(setup){
+ me=null;db=null;who='';rev=-1;page=tab=pg=0;filter='';gf='全部等级';idf='全部身份';
+ $('drawer').close();$('side').innerHTML=$('top').innerHTML=$('body').innerHTML='';
+ document.body.classList.add('locked');
+ $('login').innerHTML='<form class="card signin" id="sign"><div class="flex">'+icon('people')+' 健衡 · 达人经营工作台</div><h1>'+(setup?'创建主管账号':'登录团队工作台')+'</h1><div class="hint">'+(setup?'请使用主机部署窗口中显示的一次性初始化码。':'局域网共享版 · 数据保存在公司 Docker 主机')+'</div><div style="height:25px"></div>'+(setup?inp('initCode','初始化码','','password','required autocomplete="off"'):'')+inp('username',setup?'主管姓名':'账号','','text','required maxlength="24" autocomplete="username"')+inp('pwd',setup?'设置密码（至少 10 位）':'密码','','password','required maxlength="128" autocomplete="'+(setup?'new-password':'current-password')+'"')+'<button class="main">'+(setup?'完成初始化':'登录')+'</button><div role="alert" class="err" id="loginErr"></div></form>';
+ $('sign').onsubmit=async e=>{e.preventDefault();const b=$('sign').querySelector('button');b.disabled=true;
+ try{await api('login',{init:setup,code:setup?val('initCode'):'',name:val('username'),password:$('pwd').value});await refresh(true)}
+ catch(err){if($('loginErr'))$('loginErr').textContent=err.message}finally{b.disabled=false}}
+}
+async function refresh(force=false){
+ let s=await api('state');
+ if(!force&&($('drawer').open||busy||s.rev<rev||!me))return;
+ if(me&&me.name!==s.me.name){location.reload();return}
+ if(reportDate===today)reportDate=s.date;
+ today=s.date;db=s.db;me=s.me;who=me.name;rev=s.rev;lan=s.lan;members=s.members;
+ staff=members.filter(a=>a.role!=='只读').map(a=>a.name);
+ byId=new Map(db.rows.map(r=>[r.id,r]));byDay=new Map();
+ for(let l of db.logs)if(l.type!=='未联系'){let k=l.id+'|'+l.d;if(!byDay.has(k))byDay.set(k,[]);byDay.get(k).push(l)}
+ $('login').innerHTML='';document.body.classList.remove('locked');render();
+}
+async function start(){
+ try{let v=await api('status');if(v.setup)showLogin(true);else await refresh(true)}
+ catch(e){if(!$('sign')){$('login').innerHTML='<div class="card">服务暂时不可用。'+btn('重新连接','start()')+'</div>'}}
+}
+async function syncNow(){
+ if(!me||busy||polling||document.hidden)return;
+ polling=true;
+ try{
+ let s=await api('rev');if(!me)return;
+ if(s.user!==who){location.reload();return}
+ let pending=s.rev!==rev||s.date!==today;
+ if(pending&&!$('drawer').open&&!document.activeElement.matches('input,select,textarea'))await refresh();
+ if($('sync'))$('sync').textContent=s.rev!==rev?'有新数据 · 刷新':'已同步';
+ }catch{if($('sync'))$('sync').textContent='连接中断 · 重试'}finally{polling=false}
+}
+async function submitData(op,x,msg){
+ if(busy)return;busy=true;let written=false;
+ try{
+ let ret=await api(op,x);written=true;
+ if(op==='password'||op==='logout'){location.reload();return}
+ $('drawer').close();await refresh(true);
+ notice(typeof msg==='function'?msg(ret.result):msg||'已保存')
+ }catch(e){alert(written?'已保存，加载最新数据失败，请刷新。':e.message)}finally{busy=false}
+}
+function changePass(){panel('修改登录密码',inp('oldPass','当前密码','','password','required')+inp('newPass','新密码（至少 10 位）','','password','required minlength="10" maxlength="128"')+'<div class="note">修改后需重新登录。</div>','保存',()=>submitData('password',{old:$('oldPass').value,password:$('newPass').value}))}
+function accountPage(v){
+ v.innerHTML='<div class="card panel"><div class="row filters"><h2>团队成员</h2>'+btn('新增成员','newMember()','main','plus')+'</div>'+table(['登录账号','权限','状态','操作'],members.map((m,i)=>[esc(m.name),m.role,pill(m.enabled?'在职':'停用',m.enabled?'good':''),m.name===who?'当前账号':btn('重置密码','newMember('+i+')','link')+btn(m.enabled?'停用':'启用','switchMember('+i+')')]))+'</div><div class="note" style="margin-top:16px">主管可查看和管理全部数据，BD 只管理自己的达人，只读可查看全队。停用账号会使其登录失效，原始业务记录保留。</div>'
+}
+function newMember(i){
+ let member=members[i];
+ panel(member?'重置密码 · '+member.name:'新增成员',(member?'':inp('loginName','姓名（同时作为登录账号）','','text','required maxlength="24"')+select('role','权限',['BD','只读','主管'],'BD'))+inp('initPw','初始密码（至少 10 位）','','password','autocomplete="new-password" required minlength="10" maxlength="128"')+'<div class="note">请单独告知该同事，首次登录后可在右上角修改密码。</div>','保存',()=>submitData(member?'reset':'account',{name:member?member.name:val('loginName'),role:member?member.role:val('role'),password:$('initPw').value}))
+}
+function switchMember(i){const m=members[i];if(confirm('确认'+(m.enabled?'停用':'启用')+' '+m.name+'？'))submitData('disable',{name:m.name,enable:!m.enabled})}
+function download(text,name,mime){
+ const url=URL.createObjectURL(new Blob([text],{type:mime}));const el=document.createElement('a');el.href=url;el.download=name;el.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+function shareDesk(){
+ let link=lan;
+ panel('同事访问工作台',(link?'<div class="note">同事在同一局域网内，用浏览器打开下面的地址，再用自己的账号登录。主机和 Docker 需要保持运行。</div><br>'+inp('address','局域网入口',link,'text','readonly onclick="this.select()"')+btn('复制地址','copyURL()','main')+'<br><br><small>请勿把主管密码发到群里。个人账号由主管在「成员管理」中创建。</small>':'<div class="note">当前仅供本机使用。在公司内网双击「01-启动部署」并选择公司网卡，可重新开启共享。</div>')+(viewer()?'':'<h3 class="sep">离线副本</h3><p class="hint">当前视角下的达人清单，包含等级、身份、负责人和计划。导出的 HTML 可离线查看，不会同步后续修改。</p><br>'+btn('保存只读清单','offlineReport()')))
+}
+function copyURL(){$('address').select();try{if(document.execCommand('copy'))return notice('已复制访问地址')}catch{}alert('地址已选中，按 Ctrl+C 复制即可。')}
+function offlineReport(){
+ let html='<!doctype html><html lang="zh"><meta charset="utf-8"><title>健衡达人清单</title><style>body{font:16px/1.7 Microsoft YaHei,sans-serif;color:#18342f;margin:4%}th,td{padding:9px;border-bottom:1px solid #bed6ce;text-align:left}table{width:100%;border-collapse:collapse}th{background:#e7f6f0}</style><h2>健衡 · 达人清单</h2><p>'+today+'　'+esc(who)+'　只读副本　共 '+mine().length+' 位达人</p>'+table(['平台','昵称','身份','负责人','等级','上次有效沟通','下次截止','下一步'],mine().map(r=>[r.platform,r.name,r.identity,r.bd,r.g||'待评',r.last,deadline(r),r.action].map(esc)))+'</html>';
+ download(html,'健衡-达人清单-'+today+'.html','text/html;charset=utf-8')
+}
+function importPage(){
+ panel('导入达人','<div class="note">从 Excel 复制整块表格，含首行表头。平台、达人昵称、负责人必填。相同平台和昵称会跳过。负责人需先在成员管理中创建。</div><br>'+btn('下载表头模板','downloadTemplate()')+'<br><br><label>或选择旧版分享的 HTML 数据副本<input type="file" accept=".html" onchange="oldFile(this)"></label><p class="hint">只读取副本内的达人资料与跟进计划，不执行文件代码。旧版浏览器中的历史流水不会自动迁移。</p><br><label>Excel 表格<textarea id="sheet" rows="8" maxlength="6000000" placeholder="平台　达人昵称　负责人　身份　意愿　业绩　上次有效沟通　计划日期　下一步　备注"></textarea></label><div class="hint" id="importTip">日期用 YYYY-MM-DD，意愿填好或低，业绩填好、一般或低。每批最多 5000 条。</div>','检查并导入',doImport)
+}
+const heads=['平台','达人昵称','负责人','身份','意愿','业绩','上次有效沟通','计划日期','下一步','备注'],keys=['platform','name','bd','identity','w','p','last','plan','action','memo'];
+function downloadTemplate(){download('\ufeff'+heads.join(',')+'\r\n','达人导入模板.csv','text/csv;charset=utf-8')}
+let importSnapshot=null;
+async function oldFile(el){
+ let f=el.files[0];if(!f)return;
+ try{
+ const m=(await f.text()).match(/<script type="application\/json" id="fileData">([\s\S]*?)<\/script>/);
+ if(!m||!JSON.parse(m[1])?.data?.rows)throw Error();
+ let rows=JSON.parse(m[1]).data.rows.map(r=>({...Object.fromEntries(keys.map(k=>[k,r[k]||''])),tags:r.tags}));
+ $('sheet').value='';importSnapshot=rows;
+ $('importTip').textContent='已读取 '+rows.length+' 位达人，涉及 '+[...new Set(rows.map(r=>r.bd))].join('、')+'。填写表格将优先使用表格。'
+ }catch{importSnapshot=null;alert('未找到数据。请在旧版「分享文件」中勾选「包含当前数据」，保存后再选取。')}
+}
+function doImport(){
+ let rows=importSnapshot,raw=$('sheet').value.replace(/^\ufeff/,'').replace(/\r/g,'').trimEnd();
+ if(raw){
+ let [header,...lines]=raw.split('\n'),titles=header.split('\t').map(t=>t.trim());
+ if(!heads.slice(0,3).every(h=>titles.includes(h)))return alert('请从 Excel 连同前三列的表头一起复制。');
+ rows=lines.filter(s=>s.trim()).map(s=>{let v=s.split('\t');return Object.fromEntries(keys.map((key,i)=>[key,(v[titles.indexOf(heads[i])]||'').trim()]))})
+ }
+ if(!rows?.length)return alert('没有可导入的数据。');
+ let bad=rows.findIndex(r=>!staff.includes(r.bd)||!r.name||!['抖音','小红书','视频号'].includes(r.platform));
+ if(bad>=0)return alert('第 '+(bad+1)+' 条数据的平台、昵称或负责人无效，请检查。');
+ if(confirm('确认导入 '+rows.length+' 位达人？已有同平台同名记录将跳过。'))submitData('import',{rows},r=>'已导入 '+r.added+' 位，跳过 '+r.skipped+' 位')
+}
+
+start();setInterval(syncNow,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
+</script></body></html>

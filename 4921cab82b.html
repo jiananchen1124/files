@@ -1,0 +1,142 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>健衡-投放ROI标准表与监控台账-V2</title><style>
+*{box-sizing:border-box}body{font:15px/1.6 "Microsoft YaHei",sans-serif;color:#163649;background:#eef3f5;margin:0;font-variant-numeric:tabular-nums}main{max-width:1230px;margin:22px auto;padding:0 16px}header,section{background:white;padding:20px 24px;margin-bottom:14px;border-radius:5px}header{background:#103448;color:white;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}h1,h2,h3,p{margin:0}h1{font-size:25px}h1 small{color:#91dfcc;font-size:17px}h2{font-size:18px;color:#00685b;margin-bottom:6px}h3{font-size:16px;margin:12px 0 5px}p,small{font-size:14px;color:#4a6876}header p{color:#d6eced;margin-top:4px}.top,.tools{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.top{justify-content:space-between}.tools{margin-top:12px}label{font-weight:bold;font-size:14px;display:block;min-width:0}input,select,button,textarea{font:inherit;color:#173747;background:white;border:1px solid #b4cccf;border-radius:4px;padding:7px 9px;max-width:100%}input,textarea,select{width:100%;font-weight:400;display:block;margin-top:4px}textarea{resize:vertical}button{font-weight:bold;color:#09665b;cursor:pointer}button:hover,.go{background:#056b60;color:white}.grid,.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:13px 0}.stats>div{background:#eaf6f3;padding:11px 15px;font-size:14px;color:#205449}.stats b{font-size:22px;display:block;overflow-wrap:anywhere}.wide{grid-column:span 2}.alert{padding:10px 14px;background:#eaf1f5;color:#33586a;font-weight:bold;margin:10px 0;overflow-wrap:anywhere}.ok{background:#def4eb;color:#09654b}.bad{background:#fcebe8;color:#9a351d}.scroll{overflow-x:auto;margin:10px 0}table{border-collapse:collapse;width:100%;min-width:730px;text-align:left;font-size:14px}th{background:#274c61;color:white;white-space:nowrap}td,th{padding:9px 10px;max-width:230px;overflow-wrap:anywhere;border-bottom:1px solid #d8e5e7}td button{font-size:13px;padding:4px 8px;white-space:nowrap}tr:nth-child(even){background:#f4f8f9}details{padding:10px 12px;background:#f1f6f8;margin-top:12px}summary{font-weight:bold;cursor:pointer;color:#1e5366}details p{margin:7px 0}.note{border-left:3px solid #178370;padding:8px 12px;background:#eff7f4;margin-top:10px}.small{font-size:14px;color:#76542c}footer{margin:12px 0 20px;font-size:14px;color:#54717f}
+@media(max-width:850px){.grid,.stats{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:0 9px;margin:10px auto}header,section{padding:14px}.stats b{font-size:18px}}
+@media(max-width:510px){.grid{display:block}label{margin:9px 0}.stats{gap:6px}.stats>div{padding:9px}h1{font-size:21px}}
+@media print{button,.noprint{display:none}body{background:white}.scroll{overflow:visible}table{min-width:0;font-size:11px}td,th{padding:4px 5px;white-space:normal}main,section{padding:4px;margin:0}header{background:white;color:#183546}header p{color:#356354}@page{size:A4 landscape;margin:10mm}}
+</style></head><body><main>
+<header><div><h1>健衡　/　投放 ROI 标准表与监控台账　<small id="ver">V2</small></h1><p>实际 ROI 达标持续投放，低于标准立即叫停。无金额限制。离线判断需在广告后台手动执行。</p></div><button id="save">另存新版 HTML</button></header>
+<div id="entry">
+<section><div class="top"><h2>投放判断　/　按计划复查</h2><span class="small">同一周期内按归因支付 GMV 合计 ÷ 广告消耗合计计算</span></div>
+<div id="test" class="grid" data-dynamic></div><div class="stats" id="stats" data-dynamic></div><div id="decision" class="alert" aria-live="polite">请选择已登记标准，或先在下方建立产品标准。</div>
+<details><summary>记录处理结果和交接信息</summary><div class="grid" id="action" data-dynamic></div></details>
+<div class="tools"><button class="go" id="log">记录本次检查</button><span id="recordmsg" class="small"></span></div>
+<div class="scroll"><table><thead><tr><th>检查时间 / 周期</th><th>计划 / 素材</th><th>标准编号</th><th>支付 / 消耗</th><th>实际 / 标准</th><th>判断</th><th>经办 / 执行凭证</th></tr></thead><tbody id="logs" data-dynamic></tbody></table></div>
+<p>记录按时间留痕，重复检查同一计划不累加金额。按同一平台、同一计划、同一归因窗口填报，包含空耗。没有消耗时不判达标，有消耗且支付为零时按 ROI 0 叫停。</p></section>
+<section><h2>投放 ROI 标准表　/　每个产品、渠道和佣金组合单独定标</h2>
+<div class="scroll"><table><thead><tr><th>标准编号</th><th>产品 / 规格</th><th>平台 / 合作</th><th>佣金率</th><th>保本 ROI</th><th>执行标准</th><th>生效日 / 复核人</th><th>操作</th></tr></thead><tbody id="sets" data-dynamic></tbody></table></div>
+<div class="top"><h3>建立或复制标准</h3><button id="clear">清空输入</button></div>
+<p>按同一批次的合计金额填写，单位为元。历史数据建议用近 3–6 个月成熟订单，退款及相关费用按实际冲回。无费用填 0，未知留空。</p>
+<div class="grid" id="cost" data-dynamic></div><div id="calc" class="stats" data-dynamic></div><div id="calcmsg" class="alert"></div>
+<details><summary>计算公式与费用边界</summary><p>佣金前可用额 ＝ 支付 GMV − 退款 − 净货品成本 − 实际平台费 − 综合物流 − 其他非广告成本。退回可再售商品冲减货品成本，运费险和换补发计入综合物流，固定合作费、货损及售后等只扣一次。</p>
+<p>有效计佣基数默认按支付 GMV 减退款，可按实际结算口径填写。可承担广告费 ＝ 佣金前可用额 − 有效计佣基数 × 本次佣金率。自营无佣填 0%。</p>
+<p>保本 ROI ＝ 支付 GMV ÷ 可承担广告费。执行标准 ＝ 保本 ROI × 安全系数，向上取至两位小数。实际 ROI 用未四舍五入的数据比较。安全系数暂用 1.15，可调整，最低为 1。安全佣金率上限 ＝（佣金前可用额 − 支付 GMV × 安全系数 ÷ 档位 ROI 下限）÷ 有效计佣基数。理论上限按系数 1 计算。</p></details>
+<h3>给 BD 制定佣金档位</h3><p>填入团队认可的可实现 ROI 下限，按升序生成档位。每档按下限反算，佣金率向下取至 0.01 个百分点。该档可执行佣金默认取安全上限，管理人可下调。无可用佣金空间时不生成报价。</p>
+<div class="grid" id="bandinput" data-dynamic></div><div class="scroll"><table><thead><tr><th>可实现 ROI 区间</th><th>理论最高佣金</th><th>安全最高佣金</th><th>BD 执行标准（%）</th></tr></thead><tbody id="bands" data-dynamic></tbody></table></div>
+<div class="tools"><button id="add" class="go">登记标准并用于监控</button><span id="added" class="small"></span></div>
+<p class="note">交给 BD 时，选中上方计划复查区的产品标准，只复制下方发布内容。价格、退货、佣金、固定费或素材合作条件变化时，复制原标准，以新编号重新核算，旧记录保留。</p>
+<label>发布给 BD 的档位（不含成本明细）<textarea id="publish" rows="3" readonly></textarea></label><div class="tools"><button id="copy">选择并复制佣金标准</button><span id="copied"></span></div></section></div>
+<footer>本表在本地运行。关闭前请另存新版，之后从最新文件继续填写。不同文件不会自动同步。</footer></main>
+<script id="state" type="application/json">{"rev":2,"sets":[],"logs":[]}</script><script>
+const $=id=>document.getElementById(id),db=JSON.parse($('state').textContent)
+const val=k=>$(k).value.trim(),num=k=>val(k)===''?null:Number(val(k))
+const fmt=x=>Number.isFinite(x)?x.toFixed(2):'—',pct=x=>x==null?'—':fmt(x)+'%'
+const now=()=>{let d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
+const say=(id,msg,cls='')=>{$(id).textContent=msg;$(id).className='alert '+cls}
+function fill(id,vals){let tr=$(id).insertRow();for(let v of vals)tr.insertCell().textContent=v;return tr}
+function button(tr,label,fn){let b=document.createElement('button');b.textContent=label;b.onclick=fn;tr.insertCell().append(b)}
+function empty(id,n,t){if(!$(id).children.length)fill(id,[t]).cells[0].colSpan=n}
+function stats(id,pairs){$(id).replaceChildren();for(let [t,n] of pairs){let d=document.createElement('div'),b=document.createElement('b');d.textContent=t;b.textContent=n;d.append(b);$(id).append(d)}}
+function fields(id,defs){for(let item of defs.split(';')){
+ let [k,t,type,hint,w]=item.split('|'),l=document.createElement('label'),el=document.createElement('input')
+ el.id=k;l.textContent=t;el.type=type||'text';if(w)l.className='wide';if(type==='number'){el.min='0';el.step='0.01'}
+ el.placeholder=hint||'';l.append(el);$(id).append(l)
+}}
+function take(id){return Object.fromEntries([...$(id).querySelectorAll('input,select,textarea')].map(e=>[e.id,e.value]))}
+function restore(obj){for(let [k,v] of Object.entries(obj||{}))if($(k)&&$(k).matches('input,select,textarea'))$(k).value=v}
+function pick(id,opts){let o=$(id),last=o.value;o.replaceChildren(new Option('请选择',''),...opts.map((n,i)=>new Option(n,i)));if(last!==''&&+last<opts.length)o.value=last}
+$('save').onclick=()=>{
+ db.draft=take('entry');db.rev++
+ let copy=document.documentElement.cloneNode(true)
+ copy.querySelectorAll('[data-dynamic]').forEach(el=>el.replaceChildren())
+ let rev='V'+db.rev,file='健衡-投放ROI标准表与监控台账-'+rev
+ copy.querySelector('#state').textContent=JSON.stringify(db).replace(/</g,'\\u003c')
+ $('ver').textContent=rev;copy.querySelector('#ver').textContent=rev;copy.querySelector('title').textContent=file
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>'+copy.outerHTML],{type:'text/html;charset=utf-8'}));a.download=file+'.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+fields('test','plan|平台计划号 / 素材版本||例如 抖音 001 · 脚本 A;period|归因周期||起止时间与归因窗口;pay|归因支付 GMV（元）|number;spent|全部广告消耗（元）|number;time|检查时间|datetime-local')
+$('test').insertAdjacentHTML('afterbegin','<label class="wide">产品与合作标准<select id="sel"></select></label>')
+fields('action','operator|投放人;proof|实际动作 / 后台凭证||动作、时间、截图编号|1;feedback|反馈对象 / 复查安排')
+fields('cost','code|标准编号||产品-条件-版次;prod|产品名称 / 规格;channel|平台 / 合作类型||抖音 · 达人短视频;price|适用成交单价（元）|number;date|生效日期|date;reviewer|复核人与依据||姓名 / 结算周期;gmv|基准支付 GMV|number;refund|退款金额|number;goods|净货品成本|number;fee|平台费（退款冲回后）|number;ship|综合物流|number;loss|其他非广告成本（不含佣金）|number;basis|有效计佣基数（留空自动算）|number|支付 GMV 减退款;commission|本次佣金率（%）|number|自营填 0;factor|安全系数|number;note|合作条件 / 适用范围||如含固定费，注明约定')
+fields('bandinput','thresholds|ROI 档位下限（可选，逗号分隔）||例如 4,5,6,8，按实际填写|1')
+const cents=x=>BigInt(Math.round(x*100)), bp=x=>Number(x)/100, up=(a,b)=>(a+b-1n)/b
+function amounts(){
+ let keys=['gmv','refund','goods','fee','ship','loss','commission','factor']
+ if(keys.some(k=>num(k)===null||!$(k).checkValidity())||!$('basis').checkValidity()||num('gmv')<=0||num('commission')>100||num('factor')<1)return null
+ let [g,r,h,f,l,o,c,k]=keys.map(i=>cents(num(i))),b=num('basis')===null?g-r:cents(num('basis')),a=g-r-h-f-l-o
+ if(b>g||b<0n||r>g||c>0n&&b===0n)return null
+ let avail=a*10000n-b*c
+ let breakEven=avail>0n?Number(g*10000n)/Number(avail):null
+ let target=avail>0n?bp(up(g*10000n*k,avail)):null
+ return {g,b,a,k,avail,breakEven,target}
+}
+function tiers(m){
+ if(!m||!val('thresholds')||m.b<=0n)return []
+ let list=[...new Set(val('thresholds').split(/[,，、\s]+/).filter(Boolean).map(Number))].sort((x,y)=>x-y)
+ if(list.some(x=>!(x>0)||!Number.isFinite(x)||Math.abs(x*100-Math.round(x*100))>1e-7))return null
+ return list.map((x,i)=>{
+ let z=cents(x),lim=k=>{let d=m.a*z-m.g*k;if(d<0n)return null;return Math.min(100,bp(d*10000n/(m.b*z)))}
+ return {min:x,max:list[i+1]??null,theory:lim(100n),safe:lim(m.k)}
+ })
+}
+function calc(stored){
+ let m=amounts(),rows=tiers(m)
+ stats('calc',[['计佣基数',m?fmt(bp(m.b)):'—'],['可承担广告费',m?fmt(Number(m.avail)/1000000):'—'],['保本 ROI',fmt(m?.breakEven)],['执行标准 ROI',fmt(m?.target)]])
+ say('calcmsg',!m?'补齐同批次成本、佣金率和安全系数。':!m.target?'无可承担广告费，无法定标。':rows===null?'档位下限须为正数，最多两位小数。':'实际 ROI ≥ '+fmt(m.target)+' 持续投放，低于 '+fmt(m.target)+' 立即叫停。',m?.target&&rows?'ok':'')
+ $('bands').replaceChildren()
+ for(let x of rows||[]){
+ let tr=fill('bands',[fmt(x.min)+(x.max?' 至 < '+fmt(x.max):' 及以上'),pct(x.theory),pct(x.safe)])
+ let td=tr.insertCell()
+ if(x.safe===null){td.textContent='不报价';continue}
+ let inp=document.createElement('input');inp.type='number';inp.min=0;inp.max=x.safe;inp.step='0.01';inp.value=stored?.find(t=>t.min===x.min)?.rate??x.safe;inp.dataset.band=x.min;td.append(inp)
+ }
+ empty('bands',4,'自营无需佣金档位。为 BD 出表时请填写有效计佣基数与 ROI 档位。')
+}
+function publicSet(x){return {format:'JH-BD-1',id:x.data.code,name:x.data.prod,platform:x.data.channel,price:x.data.price,date:x.data.date,condition:x.data.note,bands:x.bands.map(b=>({min:b.min,rate:b.rate}))}}
+function judge(){
+ let x=db.sets[val('sel')],p=num('pay'),a=num('spent'),okData=p!==null&&a!==null&&$('pay').checkValidity()&&$('spent').checkValidity()
+ let y=okData&&a>0?p/a:null,pass=y!==null&&x?cents(p)*100n>=cents(a)*cents(x.target):false
+ let status=!x?'先选择或建立投放标准':x.data.date>val('time').slice(0,10)?'该标准尚未生效，请核对检查时间和标准。':!okData?'补齐支付和消耗后再判断':!a?'无消耗，待产生数据':pass?'达标 · 持续投放，不限金额':'未达标 · 立即叫停并核查原因'
+ stats('stats',[['本次佣金率',x?pct(+x.data.commission):'—'],['保本 ROI',fmt(x?.be)],['执行标准 ROI',fmt(x?.target)],['实际 ROI',y===null?'—':x&&!pass&&+y.toFixed(4)>=x.target?'＜'+fmt(x.target):y.toFixed(4)]])
+ say('decision',status,x&&x.data.date<=val('time').slice(0,10)&&y!==null?pass?'ok':'bad':'')
+ $('publish').value=x?.bands?.length?JSON.stringify(publicSet(x)):''
+ return {status,y}
+}
+function refresh(){
+ $('sets').replaceChildren();$('logs').replaceChildren()
+ pick('sel',db.sets.map(x=>x.data.code+' · '+x.data.prod+' · '+x.data.channel+' · 佣金 '+x.data.commission+'%'))
+ db.sets.forEach((x,i)=>{
+ let d=x.data,tr=fill('sets',[d.code,d.prod+' / ¥'+d.price,d.channel,pct(+d.commission),fmt(x.be),fmt(x.target),d.date+' / '+d.reviewer])
+ button(tr,'选用 / 复制',()=>{restore(d);$('sel').value=i;calc(x.bands);judge();$('added').textContent='已选择 '+d.code+'。修改后请换新编号登记。'})
+ })
+ for(let h of db.logs.slice().reverse()){
+ let d=h.raw,t=fill('logs',[d.time.replace('T',' ')+' / '+d.period,d.plan,h.id,d.pay+' / '+d.spent,h.roi+' / '+fmt(h.target),h.status,d.operator+' '+d.proof+' '+d.feedback])
+ t.cells[5].className=h.status.includes('叫停')?'bad':h.status.includes('持续')?'ok':''
+ }
+ empty('sets',8,'还没有登记标准。请先填写下方成本数据。');empty('logs',7,'暂无检查记录。每次检查都使用同一归因窗口下的支付和消耗。')
+}
+$('add').onclick=()=>{
+ let m=amounts(),rows=tiers(m)
+ if(!m?.target||!rows||!['code','prod','channel','price','date','reviewer'].every(val)||num('price')<=0)return alert('请补齐标准信息、正数价格、复核人和可用成本数据。')
+ if(db.sets.some(x=>x.data.code===val('code')))return alert('编号已使用，请换新编号保留历史。')
+ if(val('thresholds')&&m.b===0n)return alert('请先填写有效计佣基数')
+ for(let b of rows){
+ let input=$('bands').querySelector('[data-band="'+b.min+'"]')
+ if(input&&(!input.checkValidity()||input.value===''||+input.value>b.safe))return alert('执行佣金不能超过安全上限，最多保留两位小数。')
+ b.rate=input?+input.value:null
+ }
+ db.sets.push({data:{...take('cost'),...take('bandinput')},target:m.target,be:m.breakEven,bands:rows})
+ refresh();$('sel').value=db.sets.length-1;judge();$('added').textContent='已登记 '+val('code')+'。请另存新版。'
+}
+$('log').onclick=()=>{
+ let x=db.sets[val('sel')],{status,y}=judge()
+ if(!x||!val('time')||x.data.date>val('time').slice(0,10)||!val('plan')||!val('period')||num('spent')===null||num('pay')===null||!$('pay').checkValidity()||!$('spent').checkValidity())return alert('请选择标准并补齐计划、周期、检查时间、支付及消耗。')
+ db.logs.push({raw:{...take('test'),...take('action')},id:x.data.code,roi:y===null?'—':status.includes('叫停')&&+y.toFixed(4)>=x.target?'＜'+fmt(x.target):y.toFixed(4),target:x.target,status});refresh();judge();$('recordmsg').textContent='已记录。请另存新版。'
+}
+$('copy').onclick=async()=>{let a=$('publish');if(!a.value)return alert('请先选择已登记佣金档位的标准。');a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}$('copied').textContent=ok?'已复制，粘贴至 BD 表。':'已选中，请按 Ctrl+C 复制。'}
+function clear(){$('cost').querySelectorAll('input').forEach(e=>e.value='');$('thresholds').value='';$('factor').value='1.15';$('date').value=now().slice(0,10);calc()}
+$('clear').onclick=clear
+for(let k of ['cost','bandinput'])$(k).oninput=()=>calc()
+$('test').oninput=judge
+$('time').value=now();clear();refresh();restore(db.draft);calc(db.sets.find(x=>x.data.code===val('code'))?.bands);judge()
+
+</script></body></html>

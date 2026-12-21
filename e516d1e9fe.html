@@ -1,0 +1,84 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>健衡-BD佣金标准表-V1</title><style>
+*{box-sizing:border-box}body{font:15px/1.6 "Microsoft YaHei",sans-serif;color:#163649;background:#eef3f5;margin:0;font-variant-numeric:tabular-nums}main{max-width:1230px;margin:22px auto;padding:0 16px}header,section{background:white;padding:20px 24px;margin-bottom:14px;border-radius:5px}header{background:#103448;color:white;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}h1,h2,h3,p{margin:0}h1{font-size:25px}h1 small{color:#91dfcc;font-size:17px}h2{font-size:18px;color:#00685b;margin-bottom:6px}h3{font-size:16px;margin:12px 0 5px}p,small{font-size:14px;color:#4a6876}header p{color:#d6eced;margin-top:4px}.top,.tools{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.top{justify-content:space-between}.tools{margin-top:12px}label{font-weight:bold;font-size:14px;display:block;min-width:0}input,select,button,textarea{font:inherit;color:#173747;background:white;border:1px solid #b4cccf;border-radius:4px;padding:7px 9px;max-width:100%}input,textarea,select{width:100%;font-weight:400;display:block;margin-top:4px}textarea{resize:vertical}button{font-weight:bold;color:#09665b;cursor:pointer}button:hover,.go{background:#056b60;color:white}.grid,.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:13px 0}.stats>div{background:#eaf6f3;padding:11px 15px;font-size:14px;color:#205449}.stats b{font-size:22px;display:block;overflow-wrap:anywhere}.wide{grid-column:span 2}.alert{padding:10px 14px;background:#eaf1f5;color:#33586a;font-weight:bold;margin:10px 0;overflow-wrap:anywhere}.ok{background:#def4eb;color:#09654b}.bad{background:#fcebe8;color:#9a351d}.scroll{overflow-x:auto;margin:10px 0}table{border-collapse:collapse;width:100%;min-width:730px;text-align:left;font-size:14px}th{background:#274c61;color:white;white-space:nowrap}td,th{padding:9px 10px;max-width:230px;overflow-wrap:anywhere;border-bottom:1px solid #d8e5e7}td button{font-size:13px;padding:4px 8px;white-space:nowrap}tr:nth-child(even){background:#f4f8f9}details{padding:10px 12px;background:#f1f6f8;margin-top:12px}summary{font-weight:bold;cursor:pointer;color:#1e5366}details p{margin:7px 0}.note{border-left:3px solid #178370;padding:8px 12px;background:#eff7f4;margin-top:10px}.small{font-size:14px;color:#76542c}footer{margin:12px 0 20px;font-size:14px;color:#54717f}
+@media(max-width:850px){.grid,.stats{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:0 9px;margin:10px auto}header,section{padding:14px}.stats b{font-size:18px}}
+@media(max-width:510px){.grid{display:block}label{margin:9px 0}.stats{gap:6px}.stats>div{padding:9px}h1{font-size:21px}}
+@media print{button,.noprint{display:none}body{background:white}.scroll{overflow:visible}table{min-width:0;font-size:11px}td,th{padding:4px 5px;white-space:normal}main,section{padding:4px;margin:0}header{background:white;color:#183546}header p{color:#356354}@page{size:A4 landscape;margin:10mm}}
+</style></head><body><main>
+<header><div><h1>健衡　/　BD 佣金标准表　<small id="ver">V1</small></h1><p>按产品、平台、价格和可实现 ROI 确认报价。仅供内部 BD 使用。</p></div><button id="save">另存新版 HTML</button></header>
+<div id="entry"><section><h2>按产品查可报佣金</h2><p>先确认产品、成交价和合作条件一致。用同平台、同条件下有依据的可实现 ROI 匹配档位。首次合作没有可靠 ROI 时，先请运营核定适用档位。</p>
+<div class="grid" id="query" data-dynamic></div><div class="stats" id="stats" data-dynamic></div><div id="answer" class="alert"></div>
+<div class="scroll"><table><thead><tr><th>标准编号 / 生效日</th><th>产品 / 成交价</th><th>平台与适用条件</th><th>可实现 ROI 区间</th><th>最高可报佣金率</th></tr></thead><tbody id="rates" data-dynamic></tbody></table></div>
+<p class="note">档位含下限、不含上限。可报佣金率是上限，实际报价可低于上限。达人 ABCD 定级用于跟进优先级，不直接决定佣金。成交价、固定服务费、退货或授权条件改变时，先让运营重算。</p></section>
+<section><h2>登记合作沟通</h2><div class="grid" id="deal" data-dynamic></div><div class="tools"><button class="go" id="record">记录本次沟通</button><span class="small" id="saved"></span></div>
+<div class="scroll"><table><thead><tr><th>日期 / BD</th><th>达人</th><th>标准编号</th><th>ROI / 依据</th><th>佣金上限</th><th>拟报价</th><th>判断 / 约定</th></tr></thead><tbody id="records" data-dynamic></tbody></table></div><p>合作确认后把实际佣金、固定费用、授权期限和素材编号反馈给投放人，按实际条件重新确认执行 ROI。</p></section>
+<section><h2>导入运营发布的标准</h2><p>把投放表中“发布给 BD 的档位”完整粘贴到下方，每次导入一个产品和合作条件。标准变更后使用新编号，历史沟通保留。</p>
+<textarea id="payload" rows="3" placeholder="在这里粘贴运营复制的标准内容"></textarea><div class="tools"><button id="import" class="go">导入并选用</button><span class="small" id="info"></span></div>
+<details><summary>手工登记已确认的档位</summary><div class="grid" id="manual" data-dynamic></div><p>每行一个档位，先填 ROI 下限，再填佣金百分数，两项之间用空格。例如“5 10”表示从 ROI 5 起可报至 10%，仅演示格式。不要自行估报。</p><textarea id="lines" rows="4" placeholder="按运营发布的标准填写"></textarea><div class="tools"><button id="manualBtn">登记手工标准</button></div></details></section></div>
+<footer>本表在本地运行。关闭前请另存新版，之后从最新文件继续填写。不同文件不会自动同步。</footer></main>
+<script id="state" type="application/json">{"rev":1,"sets":[],"logs":[]}</script><script>
+const $=id=>document.getElementById(id),db=JSON.parse($('state').textContent)
+const val=k=>$(k).value.trim(),num=k=>val(k)===''?null:Number(val(k))
+const fmt=x=>Number.isFinite(x)?x.toFixed(2):'—',pct=x=>x==null?'—':fmt(x)+'%'
+const now=()=>{let d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
+const say=(id,msg,cls='')=>{$(id).textContent=msg;$(id).className='alert '+cls}
+function fill(id,vals){let tr=$(id).insertRow();for(let v of vals)tr.insertCell().textContent=v;return tr}
+function button(tr,label,fn){let b=document.createElement('button');b.textContent=label;b.onclick=fn;tr.insertCell().append(b)}
+function empty(id,n,t){if(!$(id).children.length)fill(id,[t]).cells[0].colSpan=n}
+function stats(id,pairs){$(id).replaceChildren();for(let [t,n] of pairs){let d=document.createElement('div'),b=document.createElement('b');d.textContent=t;b.textContent=n;d.append(b);$(id).append(d)}}
+function fields(id,defs){for(let item of defs.split(';')){
+ let [k,t,type,hint,w]=item.split('|'),l=document.createElement('label'),el=document.createElement('input')
+ el.id=k;l.textContent=t;el.type=type||'text';if(w)l.className='wide';if(type==='number'){el.min='0';el.step='0.01'}
+ el.placeholder=hint||'';l.append(el);$(id).append(l)
+}}
+function take(id){return Object.fromEntries([...$(id).querySelectorAll('input,select,textarea')].map(e=>[e.id,e.value]))}
+function restore(obj){for(let [k,v] of Object.entries(obj||{}))if($(k)&&$(k).matches('input,select,textarea'))$(k).value=v}
+function pick(id,opts){let o=$(id),last=o.value;o.replaceChildren(new Option('请选择',''),...opts.map((n,i)=>new Option(n,i)));if(last!==''&&+last<opts.length)o.value=last}
+$('save').onclick=()=>{
+ db.draft=take('entry');db.rev++
+ let copy=document.documentElement.cloneNode(true)
+ copy.querySelectorAll('[data-dynamic]').forEach(el=>el.replaceChildren())
+ let rev='V'+db.rev,file='健衡-BD佣金标准表-'+rev
+ copy.querySelector('#state').textContent=JSON.stringify(db).replace(/</g,'\\u003c')
+ $('ver').textContent=rev;copy.querySelector('#ver').textContent=rev;copy.querySelector('title').textContent=file
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>'+copy.outerHTML],{type:'text/html;charset=utf-8'}));a.download=file+'.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+fields('query','roi|可实现 ROI|number;offer|拟报佣金（%）|number')
+$('query').insertAdjacentHTML('afterbegin','<label class="wide">适用产品及标准<select id="sel"></select></label>')
+fields('deal','day|沟通日期|date;bd|负责 BD;creator|达人编号 / 定级;evidence|ROI 依据||同类历史或运营确认;feedback|沟通结果 / 下一步||是否涉及额外费用、排期、授权|1')
+fields('manual','id|标准编号;name|产品名称;platform|平台与合作类型;price|适用成交价|number;date|生效日期|date;condition|适用条件')
+function range(a,i){return fmt(a[i].min)+(a[i+1]?' 至 < '+fmt(a[i+1].min):' 及以上')}
+function getSet(){return db.sets[val('sel')]}
+function check(){
+ let x=getSet(),v=num('roi'),o=num('offer'),t=x?.bands.filter(b=>b.min<=v).at(-1),r=t?.rate
+ let reason=!x?'先在下方导入已核定的标准。':x.date>val('day')?'未到生效日，暂不报价。':v===null||v<=0?'填写有依据的可实现 ROI。':r==null?'未达到可报价档位，先与运营复核。':o===null?'当前最高可报 '+pct(r)+'。':!$('offer').checkValidity()||o>r?'超过标准或格式错误，调整报价后再沟通。':'在标准内，可按此报价。'
+ stats('stats',[['适用单价（元）',x?fmt(+x.price):'—'],['当前档位下限',fmt(t?.min)],['可报佣金上限',pct(r)],['拟报佣金率',pct(o)]])
+ say('answer',reason,reason.includes('标准内')?'ok':/超过|未达到|未到/.test(reason)?'bad':'')
+ $('rates').replaceChildren()
+ if(x)x.bands.forEach((b,i)=>{let tr=fill('rates',[x.id+' / '+x.date,x.name+' / ¥'+x.price,x.platform+' '+x.condition,range(x.bands,i),b.rate==null?'不报价':pct(b.rate)]);if(t===b)tr.cells[4].className=r==null?'bad':'ok'})
+ empty('rates',5,'暂无标准，请先在下方导入运营发布的档位。');return {reason,r}
+}
+function refresh(){
+ pick('sel',db.sets.map(x=>x.id+' · '+x.name+' · '+x.platform+' · ¥'+x.price))
+ $('records').replaceChildren()
+ for(let h of db.logs.slice().reverse())fill('records',[h.day+' / '+h.bd,h.creator,h.id,h.roi+' / '+h.evidence,pct(h.r),pct(+h.offer),h.reason+' '+h.feedback])
+ empty('records',7,'暂无沟通记录。超出标准的诉求可以登记，不能据此直接承诺。')
+}
+function install(x){
+ if(!x||x.format!=='JH-BD-1'||![x.id,x.name,x.platform,x.date].every(y=>typeof y==='string'&&y.trim())||!(Number(x.price)>0)||!Array.isArray(x.bands)||!x.bands.length||!x.bands.every(b=>Number.isFinite(b.min)&&b.min>0&&(b.rate===null||Number.isFinite(b.rate)&&b.rate>=0&&b.rate<=100)))throw Error('标准内容不完整，请核对编号、价格、日期和档位。')
+ let bands=x.bands.map(({min,rate})=>({min,rate})).sort((a,b)=>a.min-b.min)
+ if(bands.some((b,i)=>i&&b.min===bands[i-1].min))throw Error('同一份标准中有重复档位。')
+ if(db.sets.some(y=>y.id===x.id))throw Error('该编号已登记。变更标准须使用新编号。')
+ db.sets.push({id:x.id,name:x.name,platform:x.platform,price:x.price,date:x.date,condition:x.condition||'',bands})
+ refresh();$('sel').value=db.sets.length-1;check();$('payload').value='';$('info').textContent='已导入 '+x.id+'。请另存新版 HTML。'
+}
+$('import').onclick=()=>{try{install(JSON.parse(val('payload')))}catch(e){alert('导入失败，请粘贴运营发布的完整内容。'+e.message)}}
+$('manualBtn').onclick=()=>{try{let bands=val('lines').split(/\n/).map(line=>{let [m,r]=line.trim().split(/[ ,，\t]+/);return {min:+m,rate:+r}});install({...take('manual'),format:'JH-BD-1',bands})}catch(e){alert(e.message)}}
+$('record').onclick=()=>{
+ let x=getSet(),c=check()
+ if(!x||!['day','bd','creator','evidence','roi','offer'].every(val)||num('roi')<=0||!$('offer').checkValidity())return alert('请补齐达人、BD、日期、ROI、依据和拟报佣金。')
+ db.logs.push({...take('deal'),id:x.id,roi:val('roi'),offer:val('offer'),...c});refresh();check();$('saved').textContent='已记录。请另存新版 HTML。'
+}
+$('day').value=now().slice(0,10);$('query').oninput=check;$('day').oninput=check
+refresh();restore(db.draft);check()
+
+</script></body></html>

@@ -1,0 +1,191 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>健衡-投放管理台账-V1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#ecf1f3;font:15px/1.6 "Microsoft YaHei",sans-serif;color:#193c50;font-variant-numeric:tabular-nums}main{max-width:1240px;margin:auto;padding:18px}header,section{background:white;margin-bottom:14px;padding:19px 22px}header{background:#103447;color:white;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1,h2,h3,p{margin:0}h1{font-size:24px}h2{font-size:19px;color:#0b665b}h3{font-size:16px;margin-top:10px}header small{color:#b8e7df}p,small{color:#4d6876;font-size:14px}input,select,button,textarea{font:inherit;padding:7px 9px;color:#143646;background:white;border:1px solid #b7cdcf;border-radius:5px;max-width:100%}input,select,textarea{display:block;width:100%;margin-top:4px;font-weight:400}textarea{resize:vertical}button{cursor:pointer;font-weight:600;white-space:nowrap;color:#086455}button:hover,button.primary{background:#086b60;color:white}.line{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.line h2{margin-right:auto;align-self:center}.line input{max-width:180px}label{display:block;font-weight:600;font-size:14px;min-width:0}.grid,.totals,.results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin:12px 0}.totals>div,.results>div{background:#ebf6f3;padding:12px 14px;color:#206657;font-size:14px}.totals b,.results b{display:block;font-size:21px;line-height:1.4;overflow-wrap:anywhere}#limits{padding:9px 0}.wide{grid-column:span 2}.box{overflow:auto;margin-top:10px}table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;min-width:900px}th{background:#254d60;color:white;white-space:nowrap}td,th{padding:9px 10px;border-bottom:1px solid #dde7eb;max-width:245px;overflow-wrap:anywhere}tr:nth-child(even){background:#f6f8f9}td button{font-size:13px;padding:4px 7px}.red{color:#9f3119;background:#fdefea}.amber{color:#83500d;background:#fcf3df}.green{color:#006251;background:#e0f4ec}.gray{color:#3c5c70;background:#edf3f7}.flag{padding:10px 13px;font-weight:bold}.pill{font-weight:bold}.hint{padding:10px 13px;border-left:3px solid #168370;background:#eef6f4;margin:10px 0}.foot{position:sticky;bottom:0;background:white;box-shadow:0 -2px 10px #0c354312;z-index:2;padding:11px 18px}.foot .line{margin-top:8px;align-items:center}#dirty{margin-left:auto;color:#8a4a12;font-size:14px}summary{cursor:pointer;font-weight:bold;color:#006958}details{margin-top:11px}.tab{padding:2px 8px;background:#0f7267;color:white;margin-right:9px;font-size:15px}.muted{opacity:.8}#past td{white-space:pre-line}#past td:nth-child(5){min-width:260px}.check{font-size:14px;font-weight:400}.check input{display:inline;width:auto;margin-right:7px}
+@media(max-width:860px){main{padding:9px}section,header{padding:14px}.grid,.totals,.results{grid-template-columns:repeat(2,minmax(0,1fr))}.foot{position:static}.line{align-items:start}.totals b,.results b{font-size:18px}.line h2{width:100%}}
+@media(max-width:510px){.grid{display:block}.grid label{margin:9px 0}.line input{max-width:140px}.line{gap:7px}.results,.totals{gap:7px}.totals>div,.results>div{padding:9px}h1{font-size:20px}h2{font-size:17px}}
+@media print{main{padding:0}.foot{position:static}button{display:none}table{min-width:0;font-size:11px}td,th{padding:4px}section{padding:8px}.box{overflow:visible}@page{size:A4 landscape;margin:10mm}}
+</style></head><body><main>
+<header><div><h1>健衡　/　投放管理台账　<span id="ver">V1</span></h1><small>一个月共用一份文件。金额单位为元。记录和预警只在本文件内生效，不会操作广告后台。</small></div><button id="save">另存新版 HTML</button></header>
+<section><div class="line"><h2>月度预算与待办</h2><label>预算月份<input type="month" id="month"></label><label>月度批准总额（元）<input type="number" id="budget" min="0.01" step="0.01" placeholder="主管核定"></label><button id="apply">登记月预算</button></div>
+<div class="totals" id="totals"></div><div id="monthmsg"></div>
+<div class="box"><table><thead><tr><th>计划 / 责任人</th><th>产品 / 素材</th><th>实际动作</th><th>计划上限</th><th>消耗</th><th>支付 ROI</th><th>保本 / 安全</th><th>当前判断</th><th>复查时间</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="limits">只计每个计划最新一次累计数。月度未分配额度扣除在投上限及已结案实际消耗，超支按实际计。月预算和计划上限属于内部登记，须在平台另行执行。</p>
+<details><summary>首次使用与复查方法</summary><p>先登记月份和总额，再按下方三张表填写。首投时，已核实尚未花费和成交可填 0。未知留空。点击“记入台账”后另存新版，关闭前务必保存。下次打开最新文件，点计划旁的“复查”更新累计数。相同计划不重复新增。</p><p>以“平台＋计划编号”区分计划。关联不同佣金、成本或混投口径的计划要拆开统计。月中不要混用不同月份的支出。结案后如有退款更新可复查，跨月核对成熟订单时回到原月文件。不同文件不自动同步。</p></details>
+<details><summary>历史记录与审批依据</summary><div class="box"><table><thead><tr><th>登记时间</th><th>计划 / 经办</th><th>上限 / 消耗</th><th>当时判断</th><th>实际动作、审批和反馈</th><th>原始表单</th></tr></thead><tbody id="past"></tbody></table></div></details></section>
+<form id="form">
+<section id="edit"><div class="line"><h2 id="editTitle">新增计划</h2><button type="button" id="clear">新建空白计划</button></div>
+<div class="grid" id="identity"></div>
+<h2><span class="tab">01</span>产品与合作成本底表</h2><p>用同产品、同合作条件的成熟订单核定投前基准。填同一批次的合计金额，非单件成本。若无同口径历史数据，先由财务确认预算测算依据。</p>
+<div class="grid" id="costs"></div><div id="thresholds" class="results"></div>
+<details><summary>成本与 ROI 口径</summary><p>可承担广告费 ＝ 支付 GMV − 退款 − 净货品成本 − 实际佣金 − 实际平台费 − 综合物流 − 其他非广告成本。保本 ROI ＝ 支付 GMV ÷ 可承担广告费。安全 ROI ＝ 保本 ROI × 安全系数。界面保留两位小数，判断按原始精度。</p><p>可再售退货扣回货品成本，退款对应的佣金和平台费按实际冲回。综合物流含快递、运费险、换补发。其他项包含未计入前述项目的货损、售后、小额打款和合作固定费分摊。费用只计一次。安全系数 1.15 为暂用值，按月复核。</p></details></section>
+<section><h2><span class="tab">02</span>素材准入与预算审批表</h2><p>引用产品场景、达人台账和脚本版本。自有素材确认权属，达人素材核定授权平台、范围及到期日。计划到期不得晚于授权到期日。</p><div id="access" class="grid"></div><p class="hint">首次批准、调整上限和续投均须有主管确认依据。原则上新变量新建计划，避免原有版本与改动后的消耗混算。到限即暂停，申请通过后再登记新的累计上限。</p></section>
+<section><h2><span class="tab">03</span>投放监控、止损与复盘表</h2><p>按本月该计划截至检查时的累计值填写，包含空耗。支付 GMV 用同口径归因数据，多计划不得重复归因。在首笔消耗、达到观察额、预算过半、每日收盘和异常发生时复查。</p><div id="tracking" class="grid"></div>
+<div class="results" id="outcomes"></div><p>估算贡献 ＝ 归因支付 GMV × 基准可承担广告费率 − 全部消耗。成熟贡献 ＝ 实际 GSV − 实际非广告成本 − 全部消耗。估算仅供预警。成熟订单的损益由财务核清后再用于加投决策。</p>
+<div id="actions" class="grid"></div><p class="hint">增量贡献 ＝ 剔除自然波动后新增的可承担广告费 − 新增广告消耗。加投后不增利时先回退，回退额度与实际操作写入记录。点击弱反馈编导，承诺不符反馈 BD，退款或毛利异常反馈产品和运营。</p></section>
+</form>
+<section class="foot"><div id="advice" class="flag gray" aria-live="polite"></div><div class="line"><button type="button" class="primary" id="commit">记入台账</button><button type="button" id="save2">另存新版 HTML</button><span id="dirty"></span></div></section>
+</main>
+<script id="data" type="application/json">{"rev":1,"month":"","budget":null,"entries":[],"changes":[]}</script>
+<script>
+const $=id=>document.getElementById(id),db=JSON.parse($('data').textContent),form=$('form')
+const money=x=>Number.isFinite(x)?x.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}):'—'
+const now=()=>{let t=new Date();return new Date(t-t.getTimezoneOffset()*60000).toISOString().slice(0,16)}
+let active='',dirty=false,saved=true
+const fields={}
+function populate(id,defs){
+ for(let line of defs.split(';')){
+ let [k,label,t='',tip='']=line.split('|')
+ const l=document.createElement('label'),el=document.createElement(t.includes('/')?'select':t==='memo'?'textarea':'input')
+ l.textContent=label;el.name=k;el.id='x'+k;fields[k]=label
+ if(el.tagName==='SELECT')for(let opt of t.split('/'))el.add(new Option(opt,opt))
+ else if(t==='memo'){l.className='wide';el.rows=2}
+ else{el.type=t||'text';if(t==='number'){el.min=0;el.step='any'}}
+ el.placeholder=tip;l.append(el);$(id).append(l)
+ }}
+populate('identity','platform|平台||抖音等;pid|平台计划编号||同月唯一;person|投放负责人;product|产品编号 / 场景编号')
+populate('costs','basis|成本依据与核定人||批次、条件、核定人;base|基准支付 GMV|number;refund|基准退款金额|number;goods|净货品成本|number;commission|结算达人佣金|number;fee|实际平台费|number;logistics|综合物流|number;other|其他非广告成本|number;factor|安全系数|number')
+populate('access','source|素材来源|待核/自有/达人;artist|达人编号 / 定级||自有可空;script|脚本号与素材版本;test|测试变量与对照版本;auth|授权凭证 / 范围||自有填权属依据;expiry|达人授权到期日|date;ready|权属、链接、库存、归因|待核/全部核实/存在异常;approval|主管 / 审批记录号;cap|批准累计上限|number;guard|最大容许估算亏损|number;observe|最低观察消耗|number;end|计划截止时间|datetime-local')
+populate('tracking','spend|该计划全部消耗|number;gmv|归因支付 GMV|number;issue|实时检查|未检查/正常/错链或缺货/授权异常/归因中断/其他异常;mature|订单状态|待成熟/已成熟;net|成熟订单实际 GSV|number;nonad|成熟订单非广告成本合计|number;stage|投放阶段|试投或常规/加投后;inc|加投后增量贡献（可负）|number;raise|拟新增预算（元）|number;rollback|回退到的预算上限（元）|number')
+$('xinc').removeAttribute('min')
+populate('actions','actual|已执行动作|未处理/限额观察/调整素材/已暂停/已申请加投/审批后执行/已回退/结案;next|下次复查时间|datetime-local;note|执行凭证与反馈对象|memo|时间、平台截图编号、下一步、接收人；加投填依据与回退额度')
+$('xfactor').defaultValue='1.15'
+function collect(){
+ let r={};for(let k in fields){let el=$('x'+k);r[k]=el.type==='number'?(el.value===''?null:Number(el.value)):el.value.trim()}
+ return r
+}
+const key=r=>JSON.stringify([r.platform.toLowerCase(),r.pid.toLowerCase()])
+function latest(){let m=new Map();for(let e of db.entries)m.set(key(e.r),e.r);return m}
+function amounts(r){
+ let a=['base','refund','goods','commission','fee','logistics','other','factor']
+ let allowed=a.every(k=>r[k]!==null&&r[k]>=0)&&r.base>0&&r.refund<=r.base&&r.factor>=1?r.base-r.refund-r.goods-r.commission-r.fee-r.logistics-r.other:null
+ let floor=allowed>0?r.base/allowed:null,safe=floor?r.factor*floor:null,roi=r.spend>0&&r.gmv!==null?r.gmv/r.spend:null
+ let est=floor&&r.gmv!==null&&r.spend!==null?r.gmv/floor-r.spend:null
+ let real=r.mature==='已成熟'&&r.net!==null&&r.nonad!==null&&r.spend!==null&&r.gmv!==null&&r.net<=r.gmv?r.net-r.nonad-r.spend:null
+ return {allowed,floor,safe,roi,est,real}
+}
+let reserved=r=>Math.max(r.actual==='结案'?0:r.cap||0,r.spend||0)
+function sums(items){
+ let all=[...items.values()],sum=fn=>all.reduce((n,r)=>n+fn(r),0)
+ return {used:sum(r=>r.spend||0),held:sum(reserved),cap:db.budget}
+}
+function judge(r,m,time=now()){
+ const {allowed,floor,safe,roi,est,real}=amounts(r)
+ let stop=x=>['red','暂停 · '+x],wait=x=>['amber',x],hold=x=>[r.spend>0?'red':'gray',(r.spend>0?'暂停核查 · ':'暂缓 · ')+x]
+ if(r.actual==='结案')return ['gray','已结案 · '+(real===null?'待核成熟结果':'贡献 '+money(real))]
+ if(!m.cap||!db.month)return hold('未核定月预算')
+ if(m.used>=m.cap)return stop('本月总额已用尽')
+ if(r.spend!==null&&r.cap>0&&r.spend>=r.cap)return stop('本计划已到限')
+ if(r.end&&r.end<=time)return stop('已到截止时间')
+ if(r.source==='达人'&&r.expiry&&r.expiry<time.slice(0,10))return stop('授权已过期')
+ if(r.ready==='存在异常'||!['未检查','正常'].includes(r.issue))return stop('核查授权、链接、库存或归因')
+ if(allowed!==null&&allowed<=0)return stop('无可承担广告费')
+ if(r.guard>0&&est!==null&&est<=-r.guard)return stop('触及估算亏损线')
+ if(real!==null&&real<0)return stop('成熟贡献为负')
+ if(r.stage==='加投后'&&r.inc!==null&&r.inc<=0)return ['red','回退 · 加投没有带来正增量']
+ if(!floor||!r.basis)return hold('补齐成本依据及测算金额')
+ if(!r.platform||!r.person||!r.pid||!r.product||!r.script||!r.test)return hold('补齐计划、场景与素材')
+ if(r.source==='待核'||!r.auth||r.ready!=='全部核实'||r.issue!=='正常')return hold('核实权属和平台状态')
+ if(r.source==='达人'&&(!r.artist||!r.expiry||r.end.slice(0,10)>r.expiry))return hold('补齐达人及有效期，计划须在授权内')
+ if(!r.approval||!(r.guard>0&&r.cap>0&&r.observe>0&&r.observe<r.cap)||!r.end||!r.end.startsWith(db.month))return hold('核定审批、当月截止时间、限额及亏损线，观察额须小于上限')
+ if(m.held>m.cap+0.00001)return hold('全月分配超额，重新核定各计划上限')
+ if(r.spend===null||r.gmv===null||r.spend<0||r.gmv<0||(!r.spend&&r.gmv>0))return hold('核对消耗与支付金额')
+ if(r.spend>=r.observe&&roi<floor)return stop('达到观察额且低于保本线')
+ if(!r.next||r.next<=time||r.next>r.end)return hold('复查时间缺失、已到或超出期限')
+ if(!r.spend)return ['green','可限额试投 · 首笔消耗后检查']
+ if(r.spend<r.observe)return wait('未达观察额 · 限额观察，继续执行止损')
+ if(roi<safe)return wait('介于保本与安全线 · 限额优化')
+ if(real===null)return wait('达安全线 · 等待核对成熟结算，不加投')
+ if(real===0)return wait('成熟贡献为零 · 不加投')
+ if(r.stage==='加投后'&&r.inc===null)return wait('待核增量 · 不再加投')
+ if(m.held>=m.cap)return wait('月度无未分配额度 · 暂不加投')
+ return ['green','可申请加投 · 主管批准后执行']
+}
+
+function cards(id,list){$(id).replaceChildren();for(let [l,n] of list){let d=document.createElement('div'),b=document.createElement('b');d.textContent=l;b.textContent=money(n);d.append(b);$(id).append(d)}}
+function flag(id,pair){$(id).className='flag '+pair[0];$(id).textContent=pair[1]}
+function status(){ $('dirty').textContent=dirty?'当前修改尚未记入台账':saved?'':'已登记，请另存新版 HTML'}
+function present(){
+ let r=collect(),t=amounts(r),m=latest()
+ m.set(active||key(r),r)
+ cards('thresholds',[['可承担广告费',t.allowed],['保本 ROI',t.floor],['安全 ROI',t.safe],['可承担广告费率（%）',t.floor?100/t.floor:null]])
+ cards('outcomes',[['支付 ROI',t.roi],['计划剩余额度',r.cap!==null&&r.spend!==null?r.cap-r.spend:null],['估算贡献',t.est],['成熟贡献',t.real]])
+ let pair=judge(r,sums(m))
+ if(!active&&latest().has(key(r)))pair=['amber','计划已存在，请从上方点击“复查”']
+ let txt=pair[1];if(pair[1].startsWith('可申请加投')&&sums(m).held>=db.budget)txt='暂不加投 · 月度无未分配额度'
+ if(r.cap>0&&r.spend>=r.cap/2&&r.actual!=='结案')txt+='　｜　已用过半，核对预算和归因'
+ flag('advice',[pair[0],txt]);status()
+}
+function put(tr,ls){for(let x of ls){let td=tr.insertCell();td.textContent=x}}
+function show(){
+ let m=latest(),a=sums(m)
+ cards('totals',[['月度批准总额',a.cap],['累计消耗',a.used],['月度可用余额',a.cap?a.cap-a.used:null],['尚未分配额度',a.cap?a.cap-a.held:null]])
+ let alerts=0
+ $('rows').replaceChildren()
+ for(let [k,r] of m){
+ let calc=amounts(r),j=judge(r,a),tr=$('rows').insertRow()
+ if(j[0]==='red')alerts++
+ put(tr,[r.platform+' '+r.pid+' / '+r.person,r.product+' / '+r.script,r.actual,money(r.cap),money(r.spend),money(calc.roi),money(calc.floor)+' / '+money(calc.safe),j[1],r.actual==='结案'?'—':r.next.replace('T',' ')||'未设置'])
+ tr.cells[7].className='pill '+j[0]
+ let btn=document.createElement('button');btn.textContent='复查';btn.onclick=()=>loadPlan(r);tr.insertCell().append(btn)
+ }
+ if(!m.size){let c=$('rows').insertRow().insertCell();c.colSpan=10;c.textContent='暂无计划。先登记当月总预算，再核算产品、素材和计划额度。'}
+ flag('monthmsg',!a.cap?['gray','尚未登记月预算']:a.used>=a.cap?['red','本月额度已用尽，暂停投放并复核后台']:a.held>a.cap+.00001?['red','分配额度超过月预算，暂停新增并调整上限']:alerts?['red',alerts+' 项计划需暂停、回退或复核。请到平台执行并登记。']:['gray','当前无红色预警。请按复查时间更新累计数据。'])
+ $('past').replaceChildren()
+ for(let e of db.changes.slice().reverse())put($('past').insertRow(),[e.when,'月度预算',money(e.cap),'登记',e.month,'—'])
+ for(let {r,when,decision} of db.entries.slice().reverse()){
+ let tr=$('past').insertRow()
+ put(tr,[when,r.platform+' '+r.pid+' / '+r.person,money(r.cap)+' / '+money(r.spend),decision,[r.actual,r.approval,r.note].join('\n')])
+ let details=document.createElement('details'),summary=document.createElement('summary')
+ summary.textContent='展开';details.append(summary,document.createTextNode(Object.keys(fields).map(k=>fields[k]+'　'+(r[k]??'—')).join('\n')));tr.insertCell().append(details)
+ }
+ present()
+}
+function loadPlan(r){
+ if(dirty&&!confirm('放弃尚未记入的输入？'))return
+ form.reset();active=r?key(r):'';dirty=false
+ if(r)for(let k in fields)$('x'+k).value=r[k]??''
+ $('xplatform').readOnly=$('xpid').readOnly=!!r
+ $('editTitle').textContent=r?'复查计划　'+r.pid:'新增计划'
+ present();$('edit').scrollIntoView()
+}
+$('month').value=db.month||now().slice(0,7);$('month').disabled=!!db.entries.length;$('budget').value=db.budget??''
+$('apply').onclick=()=>{
+ let month=$('month').value,cap=Number($('budget').value)
+ if(!month||!(cap>0)||!$('budget').checkValidity())return alert('请填写月份和正数预算。')
+ db.month=month;db.budget=cap;db.changes.push({when:now(),month,cap});saved=false;show()
+}
+$('clear').onclick=()=>loadPlan(null)
+form.oninput=()=>{dirty=true;present()}
+form.onsubmit=e=>e.preventDefault()
+$('commit').onclick=()=>{
+ if(!form.reportValidity())return
+ let r=collect(),m=latest(),k=key(r),prev=m.get(k)
+ if(!db.month||db.month!==$('month').value||db.budget!==Number($('budget').value))return alert('请先登记月预算。')
+ if(!r.pid||!r.platform||!r.person||!r.product)return alert('请填写计划编号、平台、负责人及产品编号。')
+ if(!active&&prev)return alert('该计划已登记，请从看板复查。')
+ if(r.spend===null||r.gmv===null)return alert('请填累计消耗和归因支付。确认没有时填 0。')
+ if(!r.note||r.actual==='未处理')return alert('请登记实际动作和执行依据，便于交接。')
+ if(prev&&r.cap>prev.cap&&(!r.approval||r.approval===prev.approval))return alert('提高上限请填新的审批记录，不能沿用原审批。实际超支请按原批准上限登记。')
+ if(r.actual==='结案'&&(r.mature!=='已成熟'||amounts(r).real===null))return alert('结案须核对成熟 GSV 与实际非广告成本。未结算时可登记已暂停。')
+ if(r.actual==='结案'&&r.spend>0&&!confirm('确认后台已停止消耗，且已核实成熟结算？结案将释放尚未使用的计划额度。'))return
+ m.set(k,r);let j=judge(r,sums(m))
+ if(r.actual==='已申请加投'&&(!(r.raise>0)||r.rollback===null||r.rollback>r.cap||sums(m).held+r.raise>db.budget+0.00001))return alert('请确认拟新增金额、回退额度及当月未分配余额。')
+ if(r.actual==='已申请加投'&&!j[1].startsWith('可申请加投'))return alert('当前未满足加投条件，请按提示处理。')
+ if(j[0]==='red'&&!['已暂停','已回退'].includes(r.actual)&&!confirm('有红色预警，请立即在后台处理。仍按实际情况记录异常？'))return
+ db.entries.push({r,when:now(),decision:j[1]});active=k;dirty=false;saved=false
+ $('month').disabled=true;$('xplatform').readOnly=$('xpid').readOnly=true;$('editTitle').textContent='复查计划　'+r.pid
+ show();window.scrollTo(0,0)
+}
+$('save2').onclick=$('save').onclick=()=>{
+ if(dirty)return alert('请先记入当前记录，或点“新建空白计划”放弃输入。')
+ if(db.budget!==null&&(db.budget!==Number($('budget').value)||db.month!==$('month').value))return alert('请先登记变更后的月预算。')
+ let doc=document.documentElement.cloneNode(true)
+ doc.querySelectorAll('#rows,#past,#identity,#costs,#access,#tracking,#actions,#dirty').forEach(x=>x.replaceChildren())
+ doc.querySelector('#editTitle').textContent='新增计划'
+ db.rev++;doc.querySelector('#data').textContent=JSON.stringify(db).replace(/</g,'\\u003c')
+ let rev='V'+db.rev,name='健衡-'+(db.month||'当月')+'-投放管理台账-'+rev
+ doc.querySelector('title').textContent=name;doc.querySelector('#ver').textContent=rev;$('ver').textContent=rev
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>'+doc.outerHTML],{type:'text/html;charset=utf-8'}));a.download=name+'.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);saved=true;status()
+}
+show();setInterval(show,60000)
+</script></body></html>
