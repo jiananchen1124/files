@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>短视频内容负责人 · 岗位画像与招聘包</title>
+<style>
+:root{
+  --bg:#faf9f7;
+  --surface:#ffffff;
+  --ink:#1e1c1a;
+  --body:#3d3935;
+  --muted:#6d6964;
+  --line:#e3ddd6;
+  --head:#f2eeea;
+  --red:#d32f10;
+  --red-dark:#a4260d;
+  --red-tint:#fbefeb;
+  --fs-display:54px;
+  --fs-h2:28px;
+  --fs-h3:22px;
+  --fs-body:16px;
+  --fs-small:13px;
+  --r-lg:20px;
+  --r:16px;
+  --r-sm:10px;
+  --pill:999px;
+  --w:1120px;
+  --pad:32px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--body);
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  font-size:var(--fs-body);
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--red-tint);color:var(--ink)}
+a{color:var(--red-dark);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 var(--pad)}
+.small{font-size:var(--fs-small);color:var(--muted);line-height:1.7}
+.num{font-variant-numeric:tabular-nums}
+
+/* 顶部栏 */
+.top{
+  position:sticky;
+  top:0;
+  z-index:40;
+  background:rgba(250,249,247,.96);
+  border-bottom:1px solid var(--line);
+}
+.top .row{
+  max-width:var(--w);
+  margin:0 auto;
+  padding:0 var(--pad);
+  min-height:64px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+}
+.brand{font-size:var(--fs-small);font-weight:600;color:var(--ink);letter-spacing:.06em;white-space:nowrap}
+.nav{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.nav a{
+  font-size:var(--fs-small);
+  color:var(--muted);
+  padding:8px 12px;
+  border-radius:8px;
+  transition:background-color .16s ease,color .16s ease;
+}
+.nav a:hover{background:var(--head);color:var(--ink);text-decoration:none}
+.nav a:focus-visible,.copybar button:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+
+/* 首屏 */
+.hero{
+  display:grid;
+  grid-template-columns:minmax(0,1.45fr) minmax(312px,.72fr);
+  gap:64px;
+  align-items:start;
+  padding-top:96px;
+  padding-bottom:80px;
+}
+.eyebrow{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:0;
+  font-size:var(--fs-small);
+  color:var(--muted);
+  font-weight:500;
+  letter-spacing:.05em;
+}
+.eyebrow::before{content:"";width:32px;height:2px;background:var(--red);flex:0 0 auto}
+h1{
+  margin:24px 0;
+  font-size:var(--fs-display);
+  line-height:1.15;
+  letter-spacing:-.02em;
+  font-weight:600;
+  color:var(--ink);
+}
+.hero-lead{
+  max-width:680px;
+  margin:0;
+  font-size:var(--fs-h3);
+  line-height:1.65;
+  color:var(--ink);
+  font-weight:400;
+}
+.verdict{
+  margin-top:40px;
+  padding:24px 28px;
+  background:var(--ink);
+  color:#ffffff;
+  border-left:4px solid var(--red);
+  border-radius:var(--r);
+}
+.verdict .label{
+  display:block;
+  margin:0 0 8px;
+  font-size:var(--fs-small);
+  line-height:1.6;
+  color:#f0c5b8;
+  font-weight:500;
+  letter-spacing:.04em;
+}
+.verdict p{margin:0;font-size:var(--fs-h3);line-height:1.55;color:#ffffff;font-weight:500}
+.role-sheet{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-top:4px solid var(--red);
+  border-radius:var(--r-lg);
+  padding:28px;
+}
+.role-sheet .mini{margin:0;font-size:var(--fs-small);color:var(--red-dark);font-weight:600;letter-spacing:.04em}
+.role-sheet h2{margin:8px 0 16px;font-size:var(--fs-h3);line-height:1.45;font-weight:600;color:var(--ink)}
+.role-sheet dl{margin:0}
+.role-sheet dl div{
+  display:grid;
+  grid-template-columns:76px minmax(0,1fr);
+  gap:16px;
+  padding:16px 0;
+  border-top:1px solid var(--line);
+}
+.role-sheet dt{font-size:var(--fs-small);color:var(--muted);line-height:1.8}
+.role-sheet dd{margin:0;font-size:var(--fs-body);color:var(--ink);line-height:1.65}
+
+/* 正文区 */
+.sec{padding-top:64px;margin-top:16px;border-top:1px solid var(--line)}
+.sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:16px}
+.sec-num{
+  flex:0 0 auto;
+  padding-top:6px;
+  font-size:var(--fs-small);
+  line-height:1.4;
+  font-weight:600;
+  color:var(--red);
+  letter-spacing:.04em;
+}
+h2{margin:0;font-size:var(--fs-h2);line-height:1.4;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.sec-intro{max-width:820px;margin:0 0 24px;color:var(--body)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:28px}
+.panel h3{margin:0 0 12px;font-size:var(--fs-h3);line-height:1.5;font-weight:600;color:var(--ink)}
+.panel p:last-child{margin-bottom:0}
+
+/* 表格 */
+.table-wrap{
+  margin-top:24px;
+  overflow-x:auto;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--r);
+}
+table{width:100%;min-width:720px;border-collapse:collapse}
+th,td{text-align:left;vertical-align:top}
+th{
+  padding:16px 24px;
+  background:var(--head);
+  color:var(--muted);
+  font-size:var(--fs-small);
+  line-height:1.6;
+  font-weight:600;
+  letter-spacing:.02em;
+  border-bottom:1px solid var(--line);
+}
+td{
+  padding:20px 24px;
+  color:var(--body);
+  font-size:var(--fs-body);
+  line-height:1.7;
+  border-bottom:1px solid var(--line);
+}
+tr:last-child td{border-bottom:0}
+td strong{color:var(--ink);font-weight:600}
+.table-role td:first-child{color:var(--ink);font-weight:500}
+.table-rubric td:first-child{color:var(--ink);font-weight:500}
+.table-rubric th:nth-child(2),.table-rubric td:nth-child(2){width:96px;text-align:right;white-space:nowrap}
+.weight{font-size:var(--fs-h3);font-weight:600;color:var(--ink)}
+.table-q th:first-child{width:32%}
+
+/* 配置提醒 */
+.alert{
+  margin-top:32px;
+  padding:28px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-left:4px solid var(--red);
+  border-radius:var(--r);
+}
+.alert .label{display:block;margin:0 0 8px;font-size:var(--fs-small);color:var(--red-dark);font-weight:600;letter-spacing:.04em}
+.alert h3{margin:0 0 12px;font-size:var(--fs-h3);line-height:1.5;font-weight:600;color:var(--ink)}
+.alert p{margin:12px 0 0}
+.formula{
+  margin:16px 0;
+  padding:16px 20px;
+  background:var(--head);
+  border-radius:var(--r-sm);
+  color:var(--ink);
+  font-size:var(--fs-body);
+  line-height:1.7;
+  font-weight:500;
+  font-variant-numeric:tabular-nums;
+}
+.alert .foot{margin-top:16px;font-size:var(--fs-small);line-height:1.7;color:var(--muted)}
+
+/* 对外 JD */
+.pub-note{margin:0 0 16px;color:var(--muted);font-size:var(--fs-small);line-height:1.75}
+.job-sheet{
+  margin-top:16px;
+  padding:40px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+}
+.job-top{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:24px;
+  flex-wrap:wrap;
+  padding-bottom:24px;
+  border-bottom:2px solid var(--ink);
+}
+.job-kicker{margin:0 0 8px;font-size:var(--fs-small);color:var(--muted);letter-spacing:.04em}
+.job-title{margin:0;font-size:var(--fs-h2);line-height:1.4;font-weight:600;color:var(--ink);letter-spacing:-.01em}
+.job-tags{display:flex;gap:8px;flex-wrap:wrap;padding-top:4px}
+.tag{
+  display:inline-flex;
+  align-items:center;
+  min-height:32px;
+  padding:4px 12px;
+  border-radius:var(--pill);
+  background:var(--head);
+  color:var(--body);
+  font-size:var(--fs-small);
+  line-height:1.6;
+  font-weight:500;
+}
+.job-lead{max-width:850px;margin:24px 0 8px;font-size:var(--fs-h3);line-height:1.65;color:var(--ink)}
+.job-sheet h3{margin:32px 0 12px;font-size:var(--fs-h3);line-height:1.5;font-weight:600;color:var(--ink)}
+.job-sheet ul,.job-sheet ol{margin:0;padding-left:24px}
+.job-sheet li{padding:8px 0;color:var(--body);line-height:1.75}
+.job-sheet li::marker{color:var(--red);font-weight:600}
+.job-sheet li strong{color:var(--ink);font-weight:600}
+.job-callout{
+  margin-top:32px;
+  padding:20px 24px;
+  background:var(--head);
+  border-radius:var(--r);
+}
+.job-callout h3{margin:0 0 4px;font-size:var(--fs-h3)}
+.job-callout p{margin:0}
+.jd-foot{margin:24px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:var(--fs-small);color:var(--muted)}
+
+.unsuitable{
+  display:grid;
+  grid-template-columns:232px minmax(0,1fr);
+  gap:32px;
+  margin-top:32px;
+  padding-top:28px;
+  border-top:1px solid var(--line);
+}
+.unsuitable h3{margin:0;font-size:var(--fs-h3);line-height:1.5;font-weight:600;color:var(--ink)}
+.unsuitable > div > p{margin:8px 0 0;font-size:var(--fs-small);color:var(--muted);line-height:1.7}
+.unsuitable ul{
+  list-style:none;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0 24px;
+  margin:0;
+  padding:0;
+}
+.unsuitable li{
+  position:relative;
+  padding:12px 0 12px 20px;
+  border-top:1px solid var(--line);
+  color:var(--body);
+  font-size:var(--fs-body);
+  line-height:1.65;
+}
+.unsuitable li::before{content:"";position:absolute;left:0;top:24px;width:8px;height:2px;background:var(--red)}
+
+/* 筛选流程 */
+.steps{
+  list-style:none;
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:16px;
+  margin:24px 0 0;
+  padding:0;
+}
+.steps li{position:relative;padding:16px 0 0;border-top:2px solid var(--line)}
+.steps li::before{content:"";position:absolute;left:0;top:-4px;width:6px;height:6px;border-radius:50%;background:var(--red)}
+.steps b{display:block;margin:0;color:var(--ink);font-size:var(--fs-body);line-height:1.5;font-weight:600}
+.steps span{display:block;margin-top:4px;color:var(--muted);font-size:var(--fs-small);line-height:1.6}
+
+/* 实操题 */
+.exam{
+  margin-top:32px;
+  padding:32px;
+  background:var(--ink);
+  color:#ffffff;
+  border-radius:var(--r-lg);
+}
+.exam-top{
+  display:flex;
+  justify-content:space-between;
+  gap:24px;
+  align-items:flex-start;
+  flex-wrap:wrap;
+  margin-bottom:8px;
+}
+.exam-kicker{margin:0;font-size:var(--fs-small);line-height:1.6;color:#f0c5b8;font-weight:500;letter-spacing:.04em}
+.exam h3{margin:4px 0 0;font-size:var(--fs-h3);line-height:1.5;font-weight:600;color:#ffffff}
+.exam .exam-meta{margin:0;font-size:var(--fs-small);line-height:1.7;color:#c8c1b8;white-space:nowrap}
+.exam p{margin:12px 0 0;color:#d8d2ca}
+.exam ol{margin:16px 0 0;padding-left:24px}
+.exam li{margin:0;padding:8px 0;color:#ffffff;line-height:1.75}
+.exam li::marker{color:#f0aa95;font-weight:600}
+.exam strong{color:#ffffff;font-weight:600}
+.exam .exam-foot{margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,.16);font-size:var(--fs-small);line-height:1.7;color:#c8c1b8}
+.criteria{margin:16px 0 0;padding:16px 20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);font-size:var(--fs-small);line-height:1.75;color:var(--body)}
+.criteria strong{color:var(--red-dark);font-weight:600}
+.criteria p{margin:0}
+.criteria p + p{margin-top:8px}
+
+/* 90 天 */
+.timeline{list-style:none;margin:24px 0 0;padding:0;border-top:1px solid var(--line)}
+.timeline li{
+  display:grid;
+  grid-template-columns:184px minmax(0,1fr);
+  gap:32px;
+  padding:24px 0;
+  border-bottom:1px solid var(--line);
+}
+.when{margin:0;font-size:var(--fs-h3);line-height:1.45;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.when span{display:block;margin-top:4px;font-size:var(--fs-small);line-height:1.6;color:var(--muted);font-weight:400}
+.timeline h3{margin:0 0 8px;font-size:var(--fs-h3);line-height:1.5;font-weight:600;color:var(--ink)}
+.timeline p{margin:0}
+.timeline .pass{margin-top:8px;font-size:var(--fs-small);line-height:1.7;color:var(--muted)}
+.stoplist{
+  margin-top:32px;
+  padding:24px 28px;
+  background:var(--head);
+  border-radius:var(--r);
+}
+.stoplist h3{margin:0 0 8px;font-size:var(--fs-h3);line-height:1.5;font-weight:600;color:var(--ink)}
+.stoplist ul{margin:0;padding-left:22px}
+.stoplist li{padding:4px 0;color:var(--body);line-height:1.65}
+.stoplist li::marker{color:var(--red)}
+
+/* 收口与页脚 */
+.closing{
+  position:relative;
+  margin-top:64px;
+  padding:48px;
+  overflow:hidden;
+  background:var(--ink);
+  color:#ffffff;
+  border-radius:var(--r-lg);
+}
+.closing::before{content:"";position:absolute;left:0;top:0;width:100%;height:4px;background:var(--red)}
+.closing .label{display:block;font-size:var(--fs-small);line-height:1.7;color:#f0c5b8;font-weight:500;letter-spacing:.04em}
+.closing .big{margin:16px 0;font-size:var(--fs-h2);line-height:1.45;font-weight:600;letter-spacing:-.01em;color:#ffffff}
+.closing p{margin:0;color:#d8d2ca}
+.closing p + p{margin-top:12px}
+footer{margin-top:32px;padding:24px 0 48px;border-top:1px solid var(--line)}
+footer p{margin:0;font-size:var(--fs-small);line-height:1.8;color:var(--muted)}
+footer p + p{margin-top:8px}
+footer strong{font-weight:500;color:var(--body)}
+
+/* 复制文件到剪贴板 */
+.copybar{position:fixed;right:26px;bottom:26px;z-index:70}
+.copybar button{
+  font-family:inherit;
+  font-size:var(--fs-small);
+  letter-spacing:1px;
+  padding:12px 20px;
+  cursor:pointer;
+  background:var(--red);
+  color:#ffffff;
+  border:0;
+  border-radius:var(--pill);
+  transition:translate .24s cubic-bezier(.22,1,.36,1),background-color .24s cubic-bezier(.22,1,.36,1);
+}
+.copybar button:hover{background:var(--ink);color:#ffffff;translate:0 -2px}
+.copybar button.ok{background:var(--ink);border-color:var(--ink);color:#ffffff}
+
+@media (max-width:1000px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:40px}
+  .steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  :root{--pad:20px;--fs-display:36px;--fs-h2:24px;--fs-h3:20px}
+  .nav{display:none}
+  .hero{padding-top:56px;padding-bottom:48px}
+  .sec{padding-top:48px}
+  .job-sheet,.exam,.closing,.alert,.panel{padding:24px}
+  .steps{grid-template-columns:1fr 1fr}
+  .timeline li{grid-template-columns:minmax(0,1fr);gap:12px}
+  .unsuitable{grid-template-columns:minmax(0,1fr);gap:16px}
+  .unsuitable ul{grid-template-columns:minmax(0,1fr)}
+  .role-sheet dd{overflow-wrap:anywhere}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+}
+@media print{
+  @page{size:A4;margin:14mm 14mm}
+  .top,.copybar{display:none!important}
+  body{background:#ffffff;font-size:10.5pt}
+  .wrap{max-width:none;padding:0}
+  .hero{padding-top:0}
+  .sec{padding-top:24px}
+  .verdict,.exam,.closing{background:#ffffff!important;color:var(--ink)!important;border:1px solid var(--ink);padding:24px}
+  .verdict .label,.verdict p,.exam-kicker,.exam h3,.exam li,.exam strong,.exam .exam-meta,.exam .exam-foot,.exam p,.closing .label,.closing .big,.closing p{color:var(--ink)!important}
+  .exam .exam-foot{border-top-color:var(--line)}
+  .table-wrap,.job-sheet,.alert,.timeline li,.exam,.closing{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="row">
+    <div class="brand">健衡 · 内容岗招聘</div>
+    <nav class="nav" aria-label="本页导航">
+      <a href="#role">先定岗</a>
+      <a href="#jd">对外 JD</a>
+      <a href="#screen">怎么筛</a>
+      <a href="#run">怎么用</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" aria-labelledby="hero-title">
+    <div>
+      <p class="eyebrow">人力资源 / 招聘 · 建议稿 v1 · 2026-12-25</p>
+      <h1 id="hero-title">招一个能扛<br>内容线的人</h1>
+      <p class="hero-lead">短视频内容负责人（编导型）。从产品理解、选题、脚本、拍摄到成片验收，对整条内容线负责；公司配一名剪辑。</p>
+      <div class="verdict">
+        <span class="label">先给判断权，再要产量</span>
+        <p>这个人要能拍板、能下场、能带出片。只会等需求、照搬爆款、离开大预算就不会拍的人，不要。</p>
+      </div>
+    </div>
+    <aside class="role-sheet" aria-label="岗位速览">
+      <p class="mini">岗位速览</p>
+      <h2>一句话说清这个岗</h2>
+      <dl>
+        <div>
+          <dt>岗位</dt>
+          <dd>短视频内容负责人（编导型）</dd>
+        </div>
+        <div>
+          <dt>使命</dt>
+          <dd>把专业康复产品，做成有人看、看得懂、愿意信的内容</dd>
+        </div>
+        <div>
+          <dt>配置</dt>
+          <dd>本人 + 1 名剪辑；拍摄与出镜支持需另定</dd>
+        </div>
+        <div>
+          <dt>汇报</dt>
+          <dd>建议直接向抖音业务负责人或你汇报</dd>
+        </div>
+      </dl>
+    </aside>
+  </section>
+
+  <section class="sec" id="role" aria-labelledby="role-title">
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <h2 id="role-title">先定岗位：内容负责人，不是加强版编导</h2>
+    </div>
+    <p class="sec-intro">你描述的工作横跨四件事：产品判断、内容创意、拍摄导演、成片统筹。能独立扛这四件事的人，通常不是普通“短视频编导”的岗位级别。按负责人岗招，才筛得到，也才留得住。</p>
+
+    <div class="table-wrap">
+      <table class="table-role">
+        <thead>
+          <tr><th>招对人</th><th>最容易招错的人</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>对内容结果负责：</strong>定方向、定选题，敢说哪个不值得拍</td>
+            <td>接需求、写稿、交差，等别人告诉他拍什么</td>
+          </tr>
+          <tr>
+            <td><strong>从产品到成片亲自下场：</strong>会写、会拍，能到现场定镜头</td>
+            <td>只出方案，不进现场，成片好不好看运气</td>
+          </tr>
+          <tr>
+            <td><strong>有网感和审美判断：</strong>能拆爆款，也能从用户和产品里长出新角度</td>
+            <td>离开爆款模板就不会想选题，把别人的台词换个品名</td>
+          </tr>
+          <tr>
+            <td><strong>能把标准交给团队：</strong>剪辑照着他的要求稳定出片</td>
+            <td>所有事自己抱着，或把问题都推给产品不专业、剪辑不听话</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>他拍板</th><th>他把关</th><th>别人提供</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>选题取舍、内容角度、叙事和视觉风格、脚本与分镜、成片验收</td>
+            <td>产品事实有没有讲对、开头有没有留人、剪辑有没有表达出意图、复盘有没有给出下一步</td>
+            <td>产品或合规给事实和禁用说法；投放、运营给目标、预算和后台数据；剪辑完成剪辑执行</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small" style="margin-top:12px">建议把最终内容表达权给他，把功效宣称的否决权给产品或合规。否则“统筹”会变成谁都能改一嘴。</p>
+
+    <div class="alert">
+      <span class="label">配置冲突，先做一道算术题</span>
+      <h3>600 条/月，和“高网感、高审美、原创”不在同一套配置里</h3>
+      <p>按 11 月 23 日《抖音 2027 年度规划 · 四个方向逐项拆解》，Q3–Q4 的目标是 10 个号、600 条/月。600 条 ÷ 22 个工作日 ≈ 27 条/工作日；两个人分摊，每人每天约 14 条。这还没有算选题、拍摄、审片和复盘。</p>
+      <div class="formula">600 ÷ 22 ≈ 27 条/工作日　｜　2 人分摊 ≈ 14 条/人/工作日</div>
+      <p>原来的执行表按“1 名内容运营 1.2 万/月 + 拍摄剪辑全外包 600 条/月、50 元/条”测算，并单独留出了信任层 20 条/月。现在改成“1 名负责人 + 1 名剪辑”，如果 600 条不降，就少了原方案里的外包产能。要跑这个量，需再补矩阵运营或外包；更稳的是把“立信任的主片”和“走量的投放素材”分开，各用各的质量标准。</p>
+      <p class="foot">如果 600 条已不是最新目标，以你的决定为准。但不能一边按 600 条考核他，一边按精品标准要求原创。</p>
+    </div>
+  </section>
+
+  <section class="sec" id="jd" aria-labelledby="jd-title">
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <h2 id="jd-title">对外招聘版：可以直接发</h2>
+    </div>
+    <p class="pub-note">这一版是建议对外发布稿。发布前补齐：工作地点、薪资、简历投递方式；并确认第 01 节的授权和拍摄支持由公司兑现。</p>
+
+    <article class="job-sheet" aria-label="短视频内容负责人招聘稿">
+      <div class="job-top">
+        <div>
+          <p class="job-kicker">我们在找一个愿意把内容当成作品、也当成生意的人</p>
+          <h3 class="job-title">短视频内容负责人（编导型）</h3>
+        </div>
+        <div class="job-tags" aria-label="岗位特点">
+          <span class="tag">从产品到成片</span>
+          <span class="tag">配 1 名剪辑</span>
+        </div>
+      </div>
+
+      <p class="job-lead">我们做专业康复器械。这个岗位要把专业、难懂、容易被说得夸张的东西，做成用户愿意看完、看得懂、愿意相信的短视频。你从产品到成片负责整条内容线。</p>
+
+      <h3>你要做什么</h3>
+      <ol>
+        <li><strong>把产品吃透。</strong>跟产品、康复师和真实用户聊，知道用户卡在哪、产品能证明什么、哪些话不能说。先把产品事实、用户疑问和禁用说法整理清楚。</li>
+        <li><strong>决定拍什么。</strong>对账号内容方向、选题和栏目负责。既能提出新角度，也能否掉不值得拍的方向。</li>
+        <li><strong>把内容写出来。</strong>写脚本、分镜和拍摄方案。需要时自己拿机器拍，现场定机位、定动作、定节奏。</li>
+        <li><strong>带剪辑把片做完。</strong>给剪辑讲清要什么，盯粗剪、精剪、字幕、声音和节奏，对成片质量负责。</li>
+        <li><strong>复盘并沉淀。</strong>和投放、运营一起看数据，知道哪条为什么行、哪条为什么不行；把有效做法变成能重复的栏目、选题库和审片标准。</li>
+      </ol>
+
+      <h3>我们希望你</h3>
+      <ul>
+        <li><strong>有作品。</strong>3 年以上短视频或品牌内容经验，至少独立主导过一个账号、栏目或产品内容线从想法到成片。作品能打，年限可以放宽。</li>
+        <li><strong>能写、能拍、能导。</strong>会用镜头讲清楚一件事，能用有限条件拍出干净的片子。公司配剪辑，不要求你包掉后期。</li>
+        <li><strong>有网感，也会拆爆款。</strong>知道用户为什么停、为什么看完、为什么愿意信；能借别人的结构，也能长出自己的角度，不会把别人的台词换个品名就用。</li>
+        <li><strong>审美在线。</strong>对画面、节奏、字幕、声音有判断，能说出哪里不好、为什么不好、怎么改。不是只有高预算才能拍出质感。</li>
+        <li><strong>对产品肯钻研。</strong>愿意补康复器械知识，能分清产品事实、使用体验和夸大承诺。懂康复、健身、运动不是硬门槛。</li>
+        <li><strong>能扛落地。</strong>能排期、能协调、能催进度，也能接受数据不好时改方向。不会把问题都丢给产品、投放或剪辑。</li>
+      </ul>
+
+      <div class="job-callout">
+        <h3>面试请带</h3>
+        <p>3 条你主导的作品，说清自己负责了哪一段、为什么这么做。再带 1 条你喜欢但数据不高的视频，聊聊它好在哪。</p>
+      </div>
+      <p class="jd-foot">发布前补齐：工作地点｜薪资｜简历投递方式</p>
+    </article>
+
+    <div class="unsuitable">
+      <div>
+        <h3>这几类人，可以不见</h3>
+        <p>省下时间，比多面几个人更有用。</p>
+      </div>
+      <ul>
+        <li>简历写满爆款，问到具体负责哪一段就含糊</li>
+        <li>开口就是抄模板、抄同行，讲不出为什么有效</li>
+        <li>只写脚本，不愿碰拍摄现场</li>
+        <li>要靠大制作、大预算才能出效果</li>
+        <li>把网感理解成热梗、擦边、吼叫和快切</li>
+        <li>对功效和医疗宣传没有边界感</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" id="screen" aria-labelledby="screen-title">
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <h2 id="screen-title">怎么筛：把网感和审美做成能考的题</h2>
+    </div>
+    <p class="sec-intro">网感和审美很难靠简历证明。用作品、真产品和现场协作来验。初筛先问候选人要 3 条本人主导的作品；团队作品要追问哪句话是他写的、哪个镜头是他定的，说不清就不算。只看播放量，很容易把平台红利当成个人能力。</p>
+
+    <ol class="steps" aria-label="招聘流程">
+      <li><b>作品初筛</b><span>只认本人主导的 3 条</span></li>
+      <li><b>30 分钟电话</b><span>问判断，听细节</span></li>
+      <li><b>90 分钟真产品题</b><span>3 个角度 + 1 条分镜</span></li>
+      <li><b>60 分钟深访 + 剪辑面</b><span>当面讲一遍怎么改片</span></li>
+      <li><b>背景核查</b><span>问协作过的人</span></li>
+    </ol>
+
+    <h3 style="margin:32px 0 0;font-size:var(--fs-h3);line-height:1.5;font-weight:600;color:var(--ink)">六个问题，听真本事</h3>
+    <div class="table-wrap">
+      <table class="table-q">
+        <thead>
+          <tr><th>问什么</th><th>好信号</th><th>直接减分</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>选一条你最喜欢、但数据一般的视频。它好在哪？</strong></td>
+            <td>能说清目标人群、取舍和具体镜头，不拿播放量撑腰</td>
+            <td>只看数据，讲不出自己的判断</td>
+          </tr>
+          <tr>
+            <td><strong>最近哪条爆款你认可？哪些能学，哪些不能学？</strong></td>
+            <td>拆结构和用户心理，能换成我们的产品事实</td>
+            <td>只会说“抄这个模板”，或者把形式照搬</td>
+          </tr>
+          <tr>
+            <td><strong>一个专业产品很枯燥，你怎么找切入口？</strong></td>
+            <td>先找用户问题和场景，再决定拍法；会查事实</td>
+            <td>第一步就是找参考爆款或堆热梗</td>
+          </tr>
+          <tr>
+            <td><strong>你最不满意自己哪条？重做怎么改？</strong></td>
+            <td>能点到开头、镜头、节奏的具体问题</td>
+            <td>说都挺好，都是别人改的</td>
+          </tr>
+          <tr>
+            <td><strong>只有半天拍摄和一名剪辑，你会砍什么？</strong></td>
+            <td>知道保什么、分优先级，能用手机拍出可用素材</td>
+            <td>没大预算、没全组人就做不了</td>
+          </tr>
+          <tr>
+            <td><strong>你准备怎么跟剪辑改片？哪类功效话术你绝对不写？</strong></td>
+            <td>把想要的情绪、镜头和节奏说清楚；知道不承诺治疗、治愈、根治，会主动确认口径</td>
+            <td>只说“感觉不对”，把问题推给剪辑；觉得“先写爆一点，后面再删”</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="exam">
+      <div class="exam-top">
+        <div>
+          <p class="exam-kicker">真产品题</p>
+          <h3>90 分钟，不用做成片</h3>
+        </div>
+        <p class="exam-meta">给一页已确认可对外使用的产品事实卡</p>
+      </div>
+      <p>用“空气波/气压腿套”这类有知识门槛的产品。不给后台数据，不给标准答案。只看思路、镜头感和判断。</p>
+      <ol>
+        <li><strong>3 个原创角度。</strong>给 3 类不同的人或场景，各写 1 个。每条说清：谁会停下来、开头 3 秒说什么、内容核心是什么。3 个不能是同一个模板换 3 个开头。</li>
+        <li><strong>把其中一个写成 6–8 个镜头的分镜。</strong>手机可拍、1 名剪辑可完成。写清景别、动作、画面重点、字幕或旁白大意、预计时长。</li>
+        <li><strong>3 条“我不会写”的话。</strong>列出这个产品容易踩坑、但提案里不会用的宣称，并说明为什么。</li>
+      </ol>
+      <p class="exam-foot">加分：附 3 张参考画面，一句话说清为什么适合这个产品。全程不要求精修排版；不拿他的方案商用。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="table-rubric">
+        <thead>
+          <tr><th>看什么</th><th>权重</th><th>评分要看的具体证据</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>网感与原创</strong></td>
+            <td><span class="weight num">30</span></td>
+            <td>3 个角度是否真的不同；开头有没有让人继续看的具体理由；是从用户出发，还是从模板出发</td>
+          </tr>
+          <tr>
+            <td><strong>审美与镜头</strong></td>
+            <td><span class="weight num">25</span></td>
+            <td>分镜有没有画面感和节奏，手机能不能拍；为什么这样拍；能不能用有限条件做出质感</td>
+          </tr>
+          <tr>
+            <td><strong>产品转译与合规</strong></td>
+            <td><span class="weight num">20</span></td>
+            <td>事实有没有讲错；有没有把专业内容讲成人话；能不能主动避开治疗、治愈、根治等宣称</td>
+          </tr>
+          <tr>
+            <td><strong>落地与协作</strong></td>
+            <td><span class="weight num">15</span></td>
+            <td>1 名剪辑、短周期内能不能做完；给剪辑的信息是否具体；有没有取舍</td>
+          </tr>
+          <tr>
+            <td><strong>表达与判断</strong></td>
+            <td><span class="weight num">10</span></td>
+            <td>说人话，分得清事实和判断，知道自己的方案哪里没把握</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="criteria">
+      <p><strong>建议门槛：</strong>每项 1–5 分，按权重算加权均分；达到 3.5 分再进终面。</p>
+      <p><strong>直接淘汰：</strong>3 个角度只是换标题；说不清为什么这样拍；触碰功效红线还觉得是“创意”；说不清自己在作品里的真实贡献。</p>
+    </div>
+
+    <p class="small" style="margin-top:24px">最后一面让未来的剪辑在旁边听，并请候选人给一条样片提 3 条修改意见。看两件事：他说的能不能落地，以及他是不是把剪辑当合作的人。背景核查问曾一起做过项目的人：点子是不是他想的，改片改到第几版，出问题怎么收场。</p>
+  </section>
+
+  <section class="sec" id="run" aria-labelledby="run-title">
+    <div class="sec-head">
+      <span class="sec-num">04</span>
+      <h2 id="run-title">怎么用：90 天看三样东西</h2>
+    </div>
+    <p class="sec-intro">试用期别只数条数。前 90 天要留下内容标准、生产流程和能持续的方向；结果按入职时的数据基线比。没有基线，就先一起把当前数据和口径定下来。</p>
+
+    <ol class="timeline">
+      <li>
+        <p class="when">0–30 天<span>立标准</span></p>
+        <div>
+          <h3>先把“什么算好内容”说清楚，再做样片</h3>
+          <p>看清当前内容的问题、用户到底在问什么、哪些话不能说。交：1 份内容诊断；1 个 30 天栏目/选题计划；首批由他主导的样片。</p>
+          <p class="pass">过线：样片能代表他的真实水平，不是靠堆预算；剪辑知道下一批要做什么。</p>
+        </div>
+      </li>
+      <li>
+        <p class="when">31–60 天<span>跑节奏</span></p>
+        <div>
+          <h3>把生产节奏跑起来，测不同表达</h3>
+          <p>按周推进，测不同开头、场景和表达方式，不是只换标题。交：稳定的排期、选题库、素材库、审片规范；每轮复盘写明下一轮改什么。</p>
+          <p class="pass">过线：方向能由数据验证，剪辑按他的要求能独立出可用粗剪，返工变少。</p>
+        </div>
+      </li>
+      <li>
+        <p class="when">61–90 天<span>留下资产</span></p>
+        <div>
+          <h3>收起无效尝试，把有效方向做成栏目</h3>
+          <p>交：1–2 个能持续生产的栏目；1 份 90 天内容复盘；下一季度内容计划。把做法写下来，不锁在他一个人脑子里。</p>
+          <p class="pass">过线：内容标准、生产流程、能持续的方向三样都留下；他请假三天，线也不断。</p>
+        </div>
+      </li>
+    </ol>
+
+    <div class="stoplist">
+      <h3>出现这些情况，别等到 90 天</h3>
+      <ul>
+        <li>3 个选题都想不出，只会改竞品脚本</li>
+        <li>没有预算、没有大团队就出不了完整成片</li>
+        <li>给剪辑的反馈只有“感觉不对”，反复返工</li>
+        <li>说错产品事实或触碰功效红线，还觉得是创意</li>
+        <li>数据不好都怪产品、投放，自己提不出下一步</li>
+      </ul>
+    </div>
+
+    <h3 style="margin:40px 0 0;font-size:var(--fs-h3);line-height:1.5;font-weight:600;color:var(--ink)">发招聘前，先拍板四件事</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>要定的事</th><th>建议</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>600 条/月还要不要</strong></td>
+            <td>若保留，先补矩阵运营或外包产能；否则别用这个数考核负责人</td>
+          </tr>
+          <tr>
+            <td><strong>汇报线</strong></td>
+            <td>直接向抖音业务负责人或你汇报；不要放在投放或某个店下面</td>
+          </tr>
+          <tr>
+            <td><strong>谁拍、谁出镜</strong></td>
+            <td>要求会拍就写清楚；不要求会拍就补摄影或兼职出镜</td>
+          </tr>
+          <tr>
+            <td><strong>薪酬</strong></td>
+            <td>按“能独立扛内容线”的负责人岗询价，别按普通编导或内容运营定薪；本页不拍数字</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="closing">
+      <span class="label">收口</span>
+      <p class="big">先定权，再定量。<br>先看作品和判断，再谈产量。</p>
+      <p>招一个“网感好、审美高”的人，不如招一个能持续证明自己判断的人。这个岗位值不值得设，90 天看三样：内容标准、生产流程、能留下的栏目。</p>
+    </div>
+
+    <footer>
+      <p><strong>依据：</strong>男哥 2026-12-25 需求口述；《抖音 2027 年度规划 · 四个方向逐项拆解》（2026-11-23）Q2–Q4 目标 10 个号、500→600 条/月；《抖音 2027 执行表 · 800 万退后收入》（2026-11-21）内容运营 1 人 1.2 万/月、拍摄剪辑全外包 600 条/月、50 元/条、信任层 20 条/月。</p>
+      <p><strong>边界：</strong>岗位定义、筛选题、验收线为建议，未做郑州本地薪酬市场调查；地点、薪资和汇报关系由公司拍板。判断把握：8 成。</p>
+    </footer>
+  </section>
+</main>
+
+<div class="copybar">
+  <button id="copyFileBtn" type="button">复制文件到剪贴板</button>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var btn = document.getElementById('copyFileBtn');
+  if (!btn) return;
+  var label = btn.textContent;
+  function flash(text, ok){
+    btn.textContent = text;
+    if (ok) btn.classList.add('ok');
+    setTimeout(function(){ btn.textContent = label; btn.classList.remove('ok'); }, 2600);
+  }
+  btn.addEventListener('click', function(){
+    if (location.protocol !== 'file:') { flash('请先在本地用浏览器打开这份文件'); return; }
+    var p = decodeURIComponent(location.pathname);
+    if (p.charAt(0) === '/') p = p.slice(1);
+    fetch('http://127.0.0.1:7799/copy?path=' + encodeURIComponent(p), { cache: 'no-store' })
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if (j && j.ok) flash('已复制，去微信 Ctrl+V', true);
+        else flash('复制失败：' + ((j && j.error) || '未知'));
+      })
+      .catch(function(){ flash('复制助手没启动，跟我说一声'); });
+  });
+})();
+</script>
+
+</body>
+</html>
