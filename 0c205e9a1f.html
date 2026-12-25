@@ -279,6 +279,41 @@ td strong{color:var(--ink);font-weight:600}
 .review-points li::marker{color:var(--red);font-weight:600}
 .review-points strong{color:var(--ink);font-weight:600}
 
+/* 能力素质模型 */
+.score-card{
+  margin-top:24px;
+  padding:24px 28px;
+  background:var(--head);
+  border-radius:var(--r);
+}
+.score-card h3{margin:0 0 8px}
+.score-card p{margin:0;color:var(--body);line-height:1.75}
+.score-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 28px;
+  margin:12px 0;
+  color:var(--ink);
+  font-size:var(--fs-body);
+  line-height:1.7;
+  font-variant-numeric:tabular-nums;
+}
+.score-row span{white-space:nowrap}
+.score-row strong{font-weight:600}
+.model-block{margin-top:40px;padding-top:20px;border-top:2px solid var(--ink)}
+.model-block h3{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.model-block h3 span{font-size:var(--fs-small);font-weight:500;color:var(--muted);letter-spacing:.01em}
+.model-lede{margin:4px 0 0;font-size:var(--fs-small);color:var(--muted);line-height:1.7}
+.model-table{table-layout:fixed;min-width:880px}
+.model-table th:nth-child(1){width:29%}
+.model-table th:nth-child(2){width:38%}
+.model-table th:nth-child(3){width:33%}
+.model-table td{padding:18px 20px;line-height:1.65}
+.model-table td:first-child strong{display:block;color:var(--ink);font-weight:600;line-height:1.55}
+.model-table .def{display:block;margin-top:4px;color:var(--muted);font-size:var(--fs-small);line-height:1.65}
+.model-table td:nth-child(2){color:var(--ink)}
+.model-table td:nth-child(3){font-size:var(--fs-small);line-height:1.7}
+
 /* 初筛题 */
 .table-q{margin-top:20px}
 .table-q td:first-child{color:var(--ink);font-weight:500}
@@ -411,6 +446,7 @@ footer strong{font-weight:500;color:var(--body)}
     <div class="brand">健衡 · 招聘需求单</div>
     <nav class="nav" aria-label="本页导航">
       <a href="#scope">岗位范围</a>
+      <a href="#model">能力模型</a>
       <a href="#hr">人资初筛</a>
       <a href="#jd">对外发布稿</a>
     </nav>
@@ -420,7 +456,7 @@ footer strong{font-weight:500;color:var(--body)}
 <main class="wrap">
   <section class="hero" aria-labelledby="hero-title">
     <div>
-      <p class="eyebrow">人力资源 / 招聘 · 内部需求单 v2 · 2026-12-25</p>
+      <p class="eyebrow">人力资源 / 招聘 · 内部需求单 v3 · 2026-12-25</p>
       <h1 id="hero-title">品牌片 + 投流片<br>都要能扛</h1>
       <p class="hero-lead">岗位：短视频内容负责人（编导型）。负责公司品牌视频和投流视频，从产品理解、脚本、分镜、拍摄到成片验收；公司配一名剪辑。</p>
       <div class="verdict">
@@ -437,6 +473,7 @@ footer strong{font-weight:500;color:var(--body)}
         <div><dt>负责</dt><dd>公司品牌视频 + 投流视频</dd></div>
         <div><dt>配置</dt><dd>公司配 1 名剪辑；本人能拍、能导</dd></div>
         <div><dt>门槛</dt><dd>3 年以上；品牌、投流两类作品都有</dd></div>
+        <div><dt>模型</dt><dd>专业 / 知识 / 能力，各 5 项</dd></div>
         <div><dt>待公司定</dt><dd>工作地点、薪资、汇报对象</dd></div>
       </dl>
     </aside>
@@ -493,12 +530,148 @@ footer strong{font-weight:500;color:var(--body)}
     </div>
   </section>
 
-  <section class="sec" id="hr" aria-labelledby="hr-title">
+  <section class="sec" id="model" aria-labelledby="model-title">
     <div class="sec-head">
       <span class="sec-num">02</span>
+      <h2 id="model-title">能力素质模型：专业、知识、能力各 5 项</h2>
+    </div>
+    <p class="sec-intro">参照公司现有能力素质模型的三类分法，按这个岗位重新列。这里“专业”指岗位专业技能，不是学历专业；“知识”是懂产品、平台和规则；“能力”是能持续把事做对。三类各 5 项，共 15 项。</p>
+
+    <div class="score-card">
+      <h3>怎么打分</h3>
+      <p>每项 1–5 分：<strong>1</strong> 没做过；<strong>2</strong> 能做局部；<strong>3</strong> 能独立负责，达到本岗要求；<strong>4</strong> 能稳定做优、处理复杂情况；<strong>5</strong> 能建方法、带别人复制。</p>
+      <div class="score-row">
+        <span><strong>专业 40%</strong> · 5 项</span>
+        <span><strong>知识 25%</strong> · 5 项</span>
+        <span><strong>能力 35%</strong> · 5 项</span>
+      </div>
+      <p class="small">权重为招聘建议，类内 5 项均分。各项 3 分作为招聘参考线；人资记录作品和回答里的证据，用人部门做专业判断。</p>
+    </div>
+
+    <div class="model-block">
+      <h3>专业 <span>P1–P5 · 权重 40%</span></h3>
+      <p class="model-lede">专业技能：能不能独立做出合格的品牌片和投流片。</p>
+      <div class="table-wrap">
+        <table class="model-table">
+          <thead>
+            <tr><th>素质项与定义</th><th>3 级标准：能独立负责</th><th>怎么验</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>P1 选题与内容策划</strong><span class="def">从产品事实、用户场景和平台语境里找出值得拍的方向，能定栏目和系列。</span></td>
+              <td>能独立提出选题，说清给谁看、为什么现在拍、想影响什么行为；有连续选题或栏目案例。</td>
+              <td>看选题清单或作品；问“这条为什么拍、给谁看、想让人做什么”。</td>
+            </tr>
+            <tr>
+              <td><strong>P2 脚本与分镜</strong><span class="def">把方向写成能拍的脚本和分镜，开头、冲突、信息节奏和结尾清楚。</span></td>
+              <td>独立写出品牌片和投流片脚本；能给出 6–8 个镜头的分镜，含景别、动作、字幕或旁白、时长。</td>
+              <td>看脚本或分镜原件；问一条片从初稿到成片改了什么；现场笔试。</td>
+            </tr>
+            <tr>
+              <td><strong>P3 拍摄与现场导演</strong><span class="def">能独立完成或现场主导拍摄，用机位、构图、灯光和动作把内容拍出来。</span></td>
+              <td>能自己拍，能到现场定机位、调动作和节奏；条件有限也能交出可用画面。</td>
+              <td>问最近一次拍摄的分工和现场问题；看工作照或花絮；复试可试拍。</td>
+            </tr>
+            <tr>
+              <td><strong>P4 剪辑把控与成片验收</strong><span class="def">懂剪辑语言，能控制叙事节奏、字幕、声音和画面风格，对最终成片负责。</span></td>
+              <td>能写出清楚的剪辑要求；看粗剪能指出具体问题并给出改法；成片达到品牌审美。</td>
+              <td>让候选人点评一条粗剪，提 3 条修改意见；问一次返工。</td>
+            </tr>
+            <tr>
+              <td><strong>P5 投流视频设计与迭代</strong><span class="def">能把卖点做成可投放的开头、利益点和行动理由，并围绕同一卖点做多个版本。</span></td>
+              <td>有本人主导的投流作品；能说清测试变量、数据反馈和下一版改动；能给出 2–3 个不同开头或版本。</td>
+              <td>看投流片和数据复盘；问“当时测了什么、下一版改了什么”。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="model-block">
+      <h3>知识 <span>K1–K5 · 权重 25%</span></h3>
+      <p class="model-lede">懂不懂产品、平台、数据和合规，能不能把专业内容讲对。</p>
+      <div class="table-wrap">
+        <table class="model-table">
+          <thead>
+            <tr><th>素质项与定义</th><th>3 级标准：能独立负责</th><th>怎么验</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>K1 康复产品与使用场景</strong><span class="def">公司主力产品的原理、适用人群、使用场景、禁忌和竞品差异。</span></td>
+              <td>经过基础培训后，能用用户听得懂的话解释产品能做什么、不能做什么；能把参数讲成场景；不确定会查证。</td>
+              <td>面试给一页产品事实卡，请他现场讲给非专业用户听；问“哪些人不能用、为什么”。</td>
+            </tr>
+            <tr>
+              <td><strong>K2 抖音 / 千川平台与流量知识</strong><span class="def">抖音内容生态、推荐和搜索的基本逻辑；千川或信息流素材的规则和审核要求。</span></td>
+              <td>知道什么素材容易被判违规或限流；能区分自然内容和付费投流的目标；能按平台语境判断内容是否成立。</td>
+              <td>问最近一次素材被拒、限流或规则变化怎么处理；看他怎么解释自然流量与投流的差别。</td>
+            </tr>
+            <tr>
+              <td><strong>K3 投放数据与测试知识</strong><span class="def">曝光、点击率、3 秒/5 秒完播、转化率、ROI/净 ROI 等指标，以及素材测试的基本方法。</span></td>
+              <td>能看懂投手给的复盘表；知道开头留不住、卖点不清、人群不对分别看什么指标；能提出下一轮的具体改法。</td>
+              <td>请他讲一条自己投流片的指标和改动；现场问“开头完播低先改什么”。</td>
+            </tr>
+            <tr>
+              <td><strong>K4 广告与医疗宣称合规</strong><span class="def">广告法、平台内容规则和公司产品类目的宣称边界；知道功效、疾病治疗、绝对化等高风险表达。</span></td>
+              <td>按公司确认的合规口径写；不自行写疾病治疗、治愈、根治、绝对化等高风险表述；拿不准会找产品或合规确认。</td>
+              <td>问“哪些话你绝对不写？拿不准怎么办？”；看作品里有没有擦边表述。</td>
+            </tr>
+            <tr>
+              <td><strong>K5 目标用户与内容趋势</strong><span class="def">目标用户是谁、担心什么、爱看什么；近期平台上的内容形式、话题和视觉趋势。</span></td>
+              <td>能说出核心用户的典型场景、购买顾虑和内容偏好；能举出最新的相关参考，说清哪些值得借鉴、哪些不适合我们。</td>
+              <td>问“我们的用户为什么会停下来看、为什么会不信？”；让他推荐 3 条近期内容并讲理由。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="model-block">
+      <h3>能力 <span>A1–A5 · 权重 35%</span></h3>
+      <p class="model-lede">能不能看透用户、持续原创、用数据改进，并把一群人推动到成片。</p>
+      <div class="table-wrap">
+        <table class="model-table">
+          <thead>
+            <tr><th>素质项与定义</th><th>3 级标准：能独立负责</th><th>怎么验</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>A1 用户洞察</strong><span class="def">从评论、搜索词、客服问题、访谈和使用反馈里找到真实需求，分辨表面问题和真正动机。</span></td>
+              <td>面对陌生品类，能较快找出 3 类典型用户场景和核心疑问，并用评论、数据或访谈证据验证，不凭感觉。</td>
+              <td>问“你哪条选题是从用户评论或客服问题里挖出来的？结果怎样？”</td>
+            </tr>
+            <tr>
+              <td><strong>A2 网感与审美判断</strong><span class="def">对内容节奏、画面、风格和平台情绪有感觉，能判断什么会让人停下来、看完、相信。</span></td>
+              <td>能从多条参考里选出适合我们的方向并说明理由；看粗剪能指出哪里不好、怎么改；不是只会追热点。</td>
+              <td>让他二选一评价参考片或画面并说理由；能否具体到开头、镜头、节奏、文字。</td>
+            </tr>
+            <tr>
+              <td><strong>A3 原创与迁移</strong><span class="def">能拆解爆款的结构和用户心理，迁移到自己的产品、人群和品牌表达，而不是照搬。</span></td>
+              <td>能拆出一条爆款的“为什么有效”，也能说出哪些不能学；给出新题目时，能产出不同的原创角度，而不是只换品名。</td>
+              <td>现场拆一条竞品爆款；问“保留什么、改什么、为什么”；看他的原创题。</td>
+            </tr>
+            <tr>
+              <td><strong>A4 数据复盘与学习</strong><span class="def">用数据检查自己的判断，找原因、改下一版；愿意持续学产品、平台和新工具。</span></td>
+              <td>能把自己一条数据不好的作品拆明白，讲清下一步怎么改；有复盘记录或方法沉淀，不把问题都推给别人。</td>
+              <td>问“你最不满意哪条？重做会改什么？”；看是否讲得出数据之外的取舍。</td>
+            </tr>
+            <tr>
+              <td><strong>A5 统筹与协作</strong><span class="def">能定优先级、排节点，协调产品、康复师、剪辑和投手，把片子按时按质做出来。</span></td>
+              <td>独立主导过一个项目从需求到上线；资源不齐时能推动进度；给剪辑具体反馈，对结果负责。</td>
+              <td>问一次跨角色项目的具体卡点和解决过程；复试让未来剪辑旁听。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="hr" aria-labelledby="hr-title">
+    <div class="sec-head">
+      <span class="sec-num">03</span>
       <h2 id="hr-title">人资怎么筛：先卡条件，再看作品</h2>
     </div>
-    <p class="sec-intro">人资不用替用人部门判断全部审美。先把范围不对、经历不真、只做过一类视频的人挡在初筛外面；专业关交用人部门。</p>
+    <p class="sec-intro">人资先用上一节模型记录证据，再用 3 条硬门槛挡住范围不对的人；审美和专业深度判断交用人部门。</p>
 
     <ol class="must-list">
       <li>
@@ -520,20 +693,6 @@ footer strong{font-weight:500;color:var(--body)}
         <div>
           <h3>能写、能拍、能导，懂剪辑语言</h3>
           <p>能自己写脚本和分镜，能到现场拍摄、定机位和节奏，能给剪辑清楚的要求。只写稿不下现场、只做后期、只出点子的，都不合适。</p>
-        </div>
-      </li>
-      <li>
-        <span class="must-no">04</span>
-        <div>
-          <h3>有网感，也有审美判断</h3>
-          <p>能说清一条片为什么好看、为什么有效；会拆爆款的结构，但不照搬。看品牌片重审美、叙事和信任；看投流片重开头、点击和迭代。</p>
-        </div>
-      </li>
-      <li>
-        <span class="must-no">05</span>
-        <div>
-          <h3>愿意钻产品，有合规意识</h3>
-          <p>能跟产品、康复师和用户把产品事实聊清楚，不写夸大功效。有康复、健康、运动或高客单消费品经验更好，但不是硬门槛。</p>
         </div>
       </li>
     </ol>
@@ -585,8 +744,8 @@ footer strong{font-weight:500;color:var(--body)}
 
     <div class="handoff">
       <span class="label">专业关交用人部门</span>
-      <h3>人资不用出题，也不用打分</h3>
-      <p>复试时用一页真实产品事实卡，让候选人 90 分钟内各做 1 个品牌向、1 个投流向的开头和分镜，并让未来的剪辑旁听。品牌向看审美和叙事，投流向看开头、卖点和迭代。</p>
+      <h3>人资记证据，用人部门做判断</h3>
+      <p>人资按上一节的 15 项把作品和回答里的证据记下来，专业深度判断交用人部门。复试时用一页真实产品事实卡，让候选人 90 分钟内各做 1 个品牌向、1 个投流向的开头和分镜，并让未来的剪辑旁听。</p>
     </div>
 
     <p class="sourcing"><strong>找人时搜：</strong>短视频编导、品牌视频编导、信息流编导、短视频内容负责人。只搜“剪辑”或“短视频运营”，大概率筛不到这个岗。</p>
@@ -594,7 +753,7 @@ footer strong{font-weight:500;color:var(--body)}
 
   <section class="sec" id="jd" aria-labelledby="jd-title">
     <div class="sec-head">
-      <span class="sec-num">03</span>
+      <span class="sec-num">04</span>
       <h2 id="jd-title">对外发布稿：可直接用</h2>
     </div>
     <p class="pub-note">给候选人看的一版。发布前补齐：工作地点、薪资范围、简历投递方式。</p>
@@ -648,6 +807,7 @@ footer strong{font-weight:500;color:var(--body)}
 
     <footer>
       <p><strong>用途：</strong>这份文件给人资做招聘用。岗位范围以男哥 2026-12-25 口径为准；年限、作品数量、初筛方式为招聘建议，最终按公司编制、薪酬和汇报口径确认。</p>
+      <p><strong>模型口径：</strong>参照公司《电商能力素质模型 V1.0》（2026-12-22）的分类方法；本岗按专业、知识、能力补充 15 项，权重和目标等级为招聘建议。</p>
       <p><strong>判断把握：</strong>8 成。岗位名称、年限、薪资与汇报关系待公司确认。</p>
     </footer>
   </section>
